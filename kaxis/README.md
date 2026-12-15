@@ -114,6 +114,44 @@ low K (which is why tuning is observed), gradient availability declines with K,
 and where biology's large coordinated machines fall is bracketed by real numbers
 on both ends rather than assumed. Run it: `python -m kaxis.biology`.
 
+### Slice 7 correction: indirect paths
+
+The figures above count direct paths only (each differing site changed once,
+straight to its final amino acid). Wu et al. (2016), the source of the GB1 data,
+showed that detours through other amino acids bypass many blocked direct paths.
+`ridge/indirect.py` measures this on the same targets. Share of fitter variants
+reachable from the wild type without ever losing fitness:
+
+| landscape | K | direct | detours, any amino acid | direct, one DNA letter | detours, one DNA letter |
+|-----------|---|--------|-------------------------|------------------------|-------------------------|
+| GB1       | 2 | 43%    | 64%                     | 14%                    | 33%                     |
+| GB1       | 3 | 15%    | 55%                     | 3%                     | 13%                     |
+| GB1       | 4 | 12%    | 53%                     | 2%                     | 16%                     |
+| TrpB      | 2 | 32%    | 64%                     | 10%                    | 23%                     |
+| TrpB      | 3 | 14%    | 58%                     | 3%                     | 17%                     |
+| TrpB      | 4 | 2%     | 44%                     | 1%                     | 12%                     |
+
+What changes, and what does not:
+
+- **The steep decline with K was largely an artefact of counting direct paths.**
+  With detours it nearly flattens (64%, 55%, 53% for GB1).
+- **TrpB's global peak, reported as unreachable (0 of 24 direct paths), is
+  reached in five steps by a detour**, strictly uphill, using only single-letter
+  changes.
+- **The steroid receptor's new function is reachable without a dead step**: all
+  59 new-function helices (51 by single-letter changes) can be reached with the
+  receptor active on the old or the new element throughout, via two helices
+  that work on both. The earlier reading, that every path must descend a valley
+  on the old function, does not hold on this data. (Some of these values are
+  model-imputed in the source; see ridge/data/SOURCE.md.)
+- **A large share stays blocked.** Under the realistic rule, one DNA letter per
+  step, only 12% to 17% of targets three or four sites away are reachable
+  without a fitness loss. A population would have to cross a valley, or have a
+  double mutation, to reach the rest.
+
+These are still tuning landscapes: every target sits within four sites of a
+working protein. Run it: `python -m ridge.indirect_experiment`.
+
 ## Next slices
 
 - **A protocell demonstration** of the same K contrast in readable code, so a

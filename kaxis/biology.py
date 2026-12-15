@@ -34,7 +34,7 @@ Run: python -m kaxis.biology
 import math
 import sys
 
-from ridge import betalactamase, gb1_experiment
+from ridge import betalactamase, gb1, gb1_experiment, indirect_experiment
 
 KEEFE_SZOSTAK_FREQUENCY = 1e-11  # ~1 functional ATP binder per 10^11 random sequences
 
@@ -50,11 +50,29 @@ def tuning_gradient_by_k():
     Accessible here is non-decreasing (drift-allowed), the generous criterion, so
     the decline with k is a lower bound on how fast the pure-gradient share falls.
     """
-    gb1 = gb1_experiment.analyse()
+    scan = gb1_experiment.analyse()
     rows = []
-    for k, (crossable, valley) in sorted(gb1['crossable_by_distance'].items()):
+    for k, (crossable, valley) in sorted(scan['crossable_by_distance'].items()):
         total = crossable + valley
         rows.append((k, crossable / total, total))
+    return rows
+
+
+def detour_gradient_by_k():
+    """ :return: List of (k, direct, any_detour, one_letter_detour) for GB1.
+
+    The same targets as tuning_gradient_by_k, with indirect paths allowed (see
+    ridge/indirect.py). `any_detour` lets a step change a site to any amino acid;
+    `one_letter_detour` allows only changes one DNA letter can make, which is
+    what a real point mutation does.
+    """
+    land = gb1.load_gb1_landscape(indirect_experiment.GB1_DATA)
+    rows = []
+    for k, row in sorted(indirect_experiment.by_distance(land).items()):
+        total = row['direct_targets']
+        if k >= 2:
+            rows.append((k, row['direct'] / total, row['direct_any'] / total,
+                         row['direct_nucleotide'] / total))
     return rows
 
 
@@ -83,7 +101,14 @@ def main():
     print('number of sites that must change together:')
     for k, fraction, targets in tuning_gradient_by_k():
         print(f'  K={k}: {fraction:.0%} of {targets} fitter targets have an accessible path')
-    print('  The gradient share falls as K rises: real protein data, not assumption.')
+    print('  Those figures count direct paths only. With detours allowed (a site')
+    print('  may pass through a third amino acid), on the same targets:')
+    print('         direct   detours, any amino acid   detours, one DNA letter')
+    for k, direct, any_detour, one_letter in detour_gradient_by_k():
+        print(f'  K={k}:  {direct:5.0%}   {any_detour:22.0%}   {one_letter:22.0%}')
+    print('  If any amino-acid change is allowed, detours open about half the')
+    print('  valleys and nearly flatten the decline with K. Limited to what one DNA')
+    print('  letter can change, about one target in six is reachable at K=3 and 4.')
     print()
     regimes = betalactamase_regimes()
     print(f'Beta-lactamase (K={regimes["k"]}), split into the kaxis regimes:')
@@ -100,7 +125,8 @@ def main():
     print()
     print('Honest placement: landscapes adjacent to an existing enzyme sit in the')
     print('buildable, gradient-available regime at low K, which is why tuning is')
-    print('observed. But the gradient share declines with K, and scans cannot reach')
+    print('observed. The direct-path gradient share declines with K; detours recover')
+    print('much of it, less under single-letter mutation. Scans cannot reach')
     print('the de novo end at all, since every scanned target is next to a working')
     print('enzyme. Where biology\'s large coordinated machines fall between the ends')
     print('is the open question, now bracketed by real numbers instead of assumed.')
