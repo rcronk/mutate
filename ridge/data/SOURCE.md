@@ -100,3 +100,98 @@ wild type. The landscape is the most rugged of the three, with 802 local maxima,
 and its global peak is not reachable from the wild type by any direct
 non-decreasing path, matching the paper's finding that epistasis prevents
 directed evolution from reaching the optimum.
+
+## phillips2021_cr9114.csv.gz
+
+Binding affinity of all 2^16 = 65536 combinations of the sixteen heavy-chain
+mutations separating the germline from the mature broadly neutralising
+anti-influenza antibody CR9114, to three antigens, from:
+
+  Phillips AM, Lawrence KR, Moulana A, Dupic T, Chang J, Johnson MS, Cvijovic I,
+  Mora T, Walczak AM, Desai MM (2021). "Binding affinity landscapes constrain
+  the evolution of broadly neutralizing anti-influenza antibodies."
+  eLife 10:e71393.
+
+Four columns: `genotype`, sixteen characters of 0 (germline state) or 1 (mature
+state), one per mutation; and `h1`, `h3`, `fluB`, the mean -log10(Kd) over three
+replicates for influenza H1, H3 and B haemagglutinin. The assay floor (no
+detectable binding) is 7.0 for H1 and 6.0 for H3 and B. A blank is a genotype
+with no mean reported in the source: 442 for H1, 1 for H3, 2 for B.
+
+Obtained from the article's Figure 1 source data 1
+(https://cdn.elifesciences.org/articles/71393/elife-71393-fig1-data1-v3.csv,
+CC BY 4.0), reduced here to the genotype and the three mean columns, rounded to
+four decimals and sorted by genotype. The authors' repository is
+https://github.com/klawrence26/bnab-landscapes.
+
+## sarkisyan2016_gfp.tsv.gz
+
+Sarkisyan et al. (2016), "Local fitness landscape of the green fluorescent
+protein", Nature 533:397-401. Fluorescence (log10 brightness) of avGFP variants
+carrying 1 to 15 random amino-acid changes.
+
+- Source: figshare, doi:10.6084/m9.figshare.3102154.v1, file
+  `amino_acid_genotypes_to_brightness.tsv`
+  (https://ndownloader.figshare.com/files/4820647).
+- Licence: none is stated in the figshare record (the API returns an empty
+  licence field). Check before redistributing.
+- Changes: the `std` column dropped, brightness rounded to four decimals,
+  header renamed to `mutations`, `barcodes`, `brightness`, gzipped.
+- Mutation notation is the authors': `SA108D` is a substitution of A by D at
+  zero-based position 108. `*` marks a stop codon. The empty first row is the
+  wild type (3645 barcodes, brightness 3.7192).
+- 54,025 rows; 51,715 without a stop codon.
+
+## moulana2022_omicron.csv.gz
+
+Moulana et al. (2022), "Compensatory epistasis maintains ACE2 affinity in
+SARS-CoV-2 Omicron BA.1", Nature Communications 13:7011. All 2^15 combinations
+of the 15 receptor-binding-domain mutations between Wuhan Hu-1 and Omicron BA.1.
+
+- Source: https://github.com/desai-lab/compensatory_epistasis_omicron, file
+  `Analyze/generating-figures/data/cleaned_Kds_RBD_ACE2.tsv`. Repository
+  licence: MIT.
+- Changes: kept `geno` (as `genotype`) and `log10Kd` (as `ace2`, rounded to
+  four decimals), gzipped. `ace2` is -log10 of the dissociation constant.
+- Genotype 000000000000000 is Wuhan Hu-1, 111111111111111 is Omicron BA.1.
+  32,768 rows, none blank.
+
+## phillips2021_cr6261.csv.gz
+
+Phillips et al. (2021), eLife 10:e71393 (same paper as the CR9114 entry). The
+11 mutations of antibody CR6261, binding to H1 and H9.
+
+- Source: https://cdn.elifesciences.org/articles/71393/elife-71393-fig1-data2-v3.csv
+  (CC BY 4.0).
+- Changes: kept `genotype`, `h1_mean` (as `h1`), `h9_mean` (as `h9`), rounded
+  to four decimals, gzipped. 1,917 of the 2,048 genotypes are present.
+
+## poelwijk2019_fp.csv.gz
+
+Poelwijk, Socolich and Ranganathan (2019), "Learning the pattern of epistasis
+linking genotype and phenotype in a protein", Nature Communications 10:4213.
+All 2^13 combinations of 13 mutations between mTagBFP2 (blue) and mKate2 (red).
+
+- Source: Supplementary Data 3 of the article
+  (`41467_2019_12130_MOESM7_ESM.xlsx`). The article is open access; the
+  licence of the supplementary file was not checked separately.
+- Changes: kept the binary genotype and the red and blue "brightness" columns,
+  rounded to five decimals, gzipped.
+- "Brightness" is a normalised sorting enrichment, not a direct measurement.
+  Genotype 0000000000000 is the blue parent, 1111111111111 the red parent.
+
+## somermeyer2022_gfps.tsv.gz
+
+Gonzalez Somermeyer et al. (2022), "Heterogeneity of the GFP fitness landscape
+and data-driven protein design", eLife 11:e75842. Random multi-mutants of
+amacGFP, cgreGFP and ppluGFP2.
+
+- Source: https://github.com/aequorea238/Orthologous_GFP_Fitness_Peaks, file
+  `analysis/ML/_02_RawData/amac_cgre_pplu_aa_genotype_indexed_clean_CDF_april2020.txt`.
+  Repository licence: GPL-3.0. Check what that implies before redistributing
+  this file with code under another licence.
+- Changes: kept `gene`, `aa_genotype_native` (as `mutations`, empty for the
+  wild type), `n_replicates` (as `replicates`), `replicates_mean_brightness`
+  (as `brightness`, linear, one decimal), gzipped. 92,388 rows.
+- `*` in a mutation refers to the stop codon; those variants are excluded by
+  the analysis.
