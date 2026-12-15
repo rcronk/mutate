@@ -1,0 +1,11 @@
+study,starting_material,activated,supplied_by_experimenter,max_length,yield_percent,detection,note
+Ferris and Ertem 1992,5'-ImpA imidazolide,yes,washed montmorillonite clay; NaCl; MgCl2,10,61,HPLC-UV,activated monomer made by chemists
+Costanzo et al. 2009,"3',5'-cyclic AMP and GMP",partly,Tris buffer at 85 C,35,,radiolabel PAGE,"table note: ""No subsequent replication of the results from other groups"""
+Rajamani et al. 2008,AMP,no,lipids; 1 mM HCl; 5-7 cycles at 90 C,100,3,PAGE (100); nanopore (50); HPLC (10),products RNA-like with bases lost at low pH; length depends on method
+Morasch et al. 2014,"3',5'-cyclic GMP",partly,vacuum drying at 50 C,40,2,PAGE; MALDI-TOF,"table note: ""no polymerization in ref conditions"""
+Dagar et al. 2020,"2',3'- and 3',5'-cyclic AMP and CMP",partly,lipid; 10-30 cycles at 90 C; CO2 flow,4,21,HPLC-UV; TOF-MS,
+Wunnava et al. 2021,"3',5'-cyclic GMP",partly,NaCl; vacuum drying at 80 C; pH 3,12,0.01,PAGE; HPLC-MS,
+Jerome et al. 2022,nucleoside triphosphates,yes,glass surfaces; pH 7.5,14,,radiolabel PAGE,"table note: ""No clear identification of higher MW products"""
+Dass et al. 2023,"2',3'-cyclic nucleotides",partly,KOH or NaOH; pH 10; 40 C,10,3,HPLC-UV; HPLC-MS,
+Rout et al. 2025,"2',3'-cyclic nucleotides",partly,KOH; nitrogen flow; pH 10-12,10,16,HPLC-UV; HPLC-MS,
+Caimi et al. 2025,"2',3'-cyclic nucleotides, all four",partly,"bought pure sodium salts at 50 mM; KOH to pH 10-11; water added daily for 10 days at 23 C",10,36,HPLC-UV; HPLC-MS,"10-mers at 0.1% by mass in the four-letter mixture; 3'-5' and 2'-5' links not distinguished"

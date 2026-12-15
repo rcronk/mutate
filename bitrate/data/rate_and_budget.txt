@@ -1,0 +1,91 @@
+Information gained under selection. N=1000, genome=1000 sites
+(so 1000 bits is a fully specified genome), 3000 generations,
+perfect gradient, truncation selection, random start.
+
+  survive  one-choice  mut/genome  mode      peak bits/gen   held bits
+      90%        0.15         0.1  asexual            0.25         286  (still climbing)
+      90%        0.15         0.1  sexual             4.99         998
+      90%        0.15         1.0  asexual            0.28         127
+      90%        0.15         1.0  sexual             3.25         807
+      50%        1.00         0.1  asexual            1.24         998
+      50%        1.00         0.1  sexual            18.64         998
+      50%        1.00         1.0  asexual            1.31         773
+      50%        1.00         1.0  sexual            16.11         981
+      10%        3.32         0.1  asexual            2.70         998
+      10%        3.32         0.1  sexual            36.38         998
+      10%        3.32         1.0  asexual            3.11         989
+      10%        3.32         1.0  sexual            34.18         989
+
+Scaling with genome length and mutation load (survive 50%, N=1000):
+  sites  mode     mut/genome  peak bits/gen  held bits
+    250  asexual        1.0           0.95        185
+    250  asexual        5.0           0.92         38
+    250  sexual         1.0           7.06        235
+    250  sexual         5.0           3.20        105
+   1000  asexual        1.0           1.31        773
+   1000  asexual        5.0           1.03        172
+   1000  sexual         1.0          16.11        981
+   1000  sexual         5.0           9.85        712
+   4000  asexual        1.0           1.31       2546  (still climbing)
+   4000  asexual        5.0           1.10        694
+   4000  sexual         1.0          33.99       3976
+   4000  sexual         5.0          25.77       3569
+
+Reproduce: python -m bitrate.experiment ; scaling rows via
+  experiment.measure(0.5, load, sexual, length=L, generations=3000 (4000 for L=4000))
+
+Bit budget: deliverable / required. Above 1 the pipe is wide enough.
+Required is an upper bound (2 bits for every functional base).
+
+  scenario                                                required  generations    Worden    MacKay
+  bacterium, 1 generation/day                              9.3e+06      1.3e+12  1.38e+05       n/a
+  bacterium, 1 generation/100 days                         9.3e+06      1.3e+10  1.38e+03       n/a
+  human genome, all of it, in human-length generations     5.1e+08      1.4e+08     0.275  4.39e+03
+  human lineage since the chimpanzee split                 3.1e+06      2.6e+05    0.0852       105
+
+Reading. Bacterial genomes fit easily at either rate. A whole human
+genome does not fit at one bit per human-length generation, but nobody
+proposes that: most of it was inherited from ancestors with fast
+generations. The last row is the tight one: at Worden's rate the human
+lineage could fix by selection only a fraction of the constrained sites
+that differ, so either most of those differences are not adaptive, or
+recombination widens the pipe as MacKay says. Rate alone does not say
+whether a climbable path exists; that is the kaxis question.
+
+Luck budget: bits obtainable by random trial alone, before any
+replicator exists and so before selection can act.
+
+  scenario      trials   bits   longest fully specified RNA
+  modest       8.4e+40    136   68 nucleotides
+  generous     1.5e+50    167   83 nucleotides
+
+  One simple ATP binder (Keefe and Szostak): 37 bits. Fits easily.
+  Laboratory RNA polymerase ribozymes: 150 to 300 nucleotides, so up to
+  300 to 600 bits if every nucleotide had to be exact, and they do not
+  yet copy themselves. Their true functional information is lower and
+  has not been measured.
+
+Reading. Luck alone supplies roughly 135 to 170 bits. A first replicator
+found by luck must need no more than that: about 70 to 85 exactly
+specified nucleotides, or a longer molecule that tolerates many
+substitutions. Whether any self-copying system is that simple is not
+known. This is the unclosed gap, stated as a number.
+
+The largest blind jump life could have made, granting every cell that
+ever lived one independent try:
+  1e+39 cells: 130 bits     1e+40 cells: 133 bits
+
+What each published estimate of protein rarity implies. "Finds" is how
+many times blind trial would hit such a target in 1e+40 tries.
+
+  estimate                   rarity  bits     finds   measured
+  Keefe and Szostak 2001      1e-11    37     1e+29   weak ATP binding, 80 residues
+  Durston 2007, ankyrin       1e-14    46     1e+26   33-residue repeat, from alignment
+  Taylor 2001                 1e-23    76     1e+17   chorismate mutase, constrained library
+  Axe 2004                    1e-77   256     1e-37   beta-lactamase domain, 150 residues
+
+Reading. Three of the four estimates leave blind trial with room to
+spare. Axe's leaves none: not one such protein in the history of life,
+short by 37 orders of magnitude. So the argument turns on whether
+working folds are as rare as Axe measured, which nobody has settled
+with a direct experiment on a full-size enzyme from random sequence.

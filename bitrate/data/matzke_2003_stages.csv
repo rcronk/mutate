@@ -1,0 +1,7 @@
+stage,name,proteins,own_function,precedent,precedent_kind,author_caveat
+1,export apparatus,FliF;FlhA;FlhB;FliI;FliH;FliJ;FliO;FliP;FliQ;FliR,exports proteins into the periplasm,F1F0 ATP synthase,homology proposed,"""this step remains speculative""; FliF FlhA FlhB have ""no identified potential homologs""; FliJ FliO FliP matches retracted in the 2006 update"
+2,secretion system,FlgH;FlgI,secretes proteases or antibiotics,secretin and lipoprotein of type II secretion,analogy,"""would be strengthened if"" other lipoproteins form outer-membrane rings"
+3,adhesion system,,sticks the cell to a surface,autotransporter adhesins,analogy,"the ancestor of the axial proteins has ""no identified potential homologs"""
+4,pilus,FlgB;FlgC;FlgF;FlgG;FlgE;FlgK;FlgL;FliC;FliD;FlgD,better attachment,Hrp pilus of the type III injection system,analogy,the precedent belongs to a system now placed as a descendant of the flagellum
+5,undirected motility,MotA;MotB;FliG;FlgJ,random dispersal,TolQR and ExbBD transporters,homology,"FliG from TolA has ""little current supporting evidence"""
+6,taxis-enabled motility,FliM;FliN,steering by chemotaxis,CheC,homology proposed,"FliN has ""no identified potential homologs"""

@@ -1,0 +1,10 @@
+protein,relative,what_the_relative_does,basis,checked
+FliG,MgtE,magnesium transporter,structure-based phylogeny (University of Auckland thesis); sequence identity low,summary
+FliF,SpoIIIAH;SpoIIIAG,sporulation channel between mother cell and forespore,"Meisner et al. 2008: found only by a remote-homology search (HHpred), one domain, 78 residues at 23% identity; SpoIIIAG ""limited similarity""; no statement on direction of descent",read
+FlhB,SpoIIIAF,sporulation channel,"Meisner et al. 2008: ""shows similarity"", attributed to unpublished data, no numbers given",read
+FlgB,autotransporter-2,adhesins and autotransporters,shared regions reported in one review,summary
+FlgC,autotransporter-2,adhesins and autotransporters,shared regions reported in one review,summary
+FlgF,autotransporter-2,adhesins and autotransporters,shared regions reported in one review,summary
+FlgG,autotransporter-2,adhesins and autotransporters,shared regions reported in one review,summary
+FlgE,autotransporter-2,adhesins and autotransporters,shared regions reported in one review,summary
+FlgK,autotransporter-2,adhesins and autotransporters,shared regions reported in one review,summary

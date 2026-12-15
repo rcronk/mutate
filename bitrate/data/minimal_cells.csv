@@ -1,0 +1,6 @@
+cell,what_it_is,proteins,unknown_function,source,read
+JCVI-syn3.0,smallest genome built that grows; 473 genes; divides irregularly,438,149,Hutchison et al. 2016 Science,full text
+JCVI-syn3A,syn3.0 plus 19 genes; divides normally; 493 genes,452,91,Breuer et al. 2019 eLife,first 80000 characters
+JCVI-syn3A essential or quasi-essential,genes whose loss kills or cripples the cell,384,62,Breuer et al. 2019 eLife Table 1,first 80000 characters
+Universal ancestor (conservative),gene families present with probability 0.75 or more in both domains,399,,Moody et al. 2024 Nat Ecol Evol,first 80000 characters
+Universal ancestor (model estimate),"proteins encoded, interval 2451 to 2855",2657,,Moody et al. 2024 Nat Ecol Evol,first 80000 characters

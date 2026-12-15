@@ -1,0 +1,536 @@
+# What the experimenter supplied: an audit of prebiotic RNA experiments
+
+Companion to `ARRIVAL_AUDIT.md` (which covers proteins from random sequence)
+and `prebiotic.py` (which does the arithmetic). Written 2026-12-14. Every
+statement is tagged by how it was read: **[read]** verbatim from the source,
+**[summary]** seen only through a machine summary or a third party's quotation
+and not checked at source.
+
+## The question, stated so that it can be answered
+
+"A chemist set it up, so it shows design" is not by itself a sound inference.
+Every experiment is set up by someone, including one that measures water
+freezing. The sound form of the objection is narrower: for each thing the
+experimenter did, is there a natural process on the early Earth that would
+have done the same? If yes, the intervention is a stand-in. If no, the
+experiment shows what chemists can do, not what unassisted chemistry does.
+
+Both sides accept this test. A mainstream paper proposes it as the standard:
+White and Rimmer (2024, Accounts of Chemical Research) define "do-nothing
+prebiotic chemistry" as testing reactions "either with no interference from a
+chemist" "or with the interference of the chemist minimized and carefully
+accounted for", and write that "intervention to achieve such a goal for its
+own sake is implausible" **[read]**. They also note that most experiments run
+at product concentrations a thousand times above what would let products feed
+later steps in nature, and that over a long sequence with competing reactions
+"the concentration of the desired products will drop exponentially"
+**[read]**. They do not report a new result obtained without intervention;
+they cite others' work and say "Further research is necessary" **[read]**.
+
+## The interventions, experiment by experiment
+
+Chain-building (the term `prebiotic.py` depends on). From the comparison table
+in Caimi et al. 2025 **[read]**; full rows in `data/rna_polymerization.csv`.
+
+| Experiment | Supplied | Longest chain, by what method |
+|---|---|---|
+| Ferris and Ertem 1992 | chemically activated nucleotide; washed clay | 10, HPLC |
+| Costanzo 2009 | cyclic nucleotides; buffer at 85 C | 35, gel; "No subsequent replication of the results from other groups" |
+| Rajamani 2008 | lipids, acid, 90 C cycles | 100 by gel, 50 by nanopore, 10 by HPLC; bases lost |
+| Morasch 2014 | cyclic GMP; vacuum drying | 40, gel; "no polymerization in ref conditions" |
+| Caimi 2025 | four cyclic nucleotides bought pure, 50 mM; KOH to pH 10-11; water added daily | 10, mass spectrometry; 0.1% by mass |
+
+Reports of chains "tens to hundreds" long (PNAS 2024) and over 2,000 long by
+microscopy (Scientific Reports 2022) were seen in search results only; a 2026
+paper is reported to say that confirmation of such lengths "is lacking"
+**[summary]**. Neither was read.
+
+The self-copying ribozyme (Gianni et al. 2026) **[read, first 40%]**: 1.2e13
+chains made by machine; 18 rounds of selection and mutagenesis; purified
+three-letter substrates and one six-letter piece; frozen 72 days; strands made
+in separate reactions; 0.2% yield.
+
+Protein-free division (Zambrano et al. 2024) **[read]**: fuel added by the
+experimenter; no new membrane made; no genome copied.
+
+## The critics
+
+James Tour, a synthetic chemist, in *Inference* (a review whose peer-review
+status its pages do not state).
+
+- "Much Ado About Nothing" (2022) **[read]**, on a DNA-forming experiment from
+  the Krishnamurthy laboratory. Objections: the starting material was pure and
+  of one handedness ("obtained from biological sources or produced in a manner
+  with no relevance for prebiotic chemistry"); "How can synthesis outpace
+  decomposition at ultralow concentrations?"; the phosphorylating agent "is
+  now simply accepted as being prebiotically relevant"; no competing
+  substances were present; the products are unstable.
+- "Animadversions of a Synthetic Chemist" (2016). Its general points were
+  **[read]**: "Few reactions ever afford a one hundred percent yield";
+  "Intermediate products are often unstable"; "Nature does not perform
+  retrosynthetic analyses". Its specific criticisms of named papers were seen
+  **[summary]** only. The same summary reports that he does not argue for
+  design in that essay and offers no alternative mechanism.
+
+## The replies
+
+- The criticised authors did not reply in *Inference*. The one published
+  letter, from Anthony Futerman (Weizmann Institute), accepts that "the study
+  is well performed", agrees the same five objections apply to another
+  prominent experiment, and concludes that claims should be "toned down"
+  **[read]**. That is a mainstream scientist conceding the point about
+  overstatement, not the point about impossibility.
+- Steven Benner is reported to have answered that prebiotic chemists "work
+  very hard to not make that criticism apply", and to have conceded the
+  criticism for experiments that start from ultra-pure materials. This comes
+  from a Discovery Institute article paraphrasing a video interview
+  **[summary]**; Benner's own words were not read.
+- The same outlet quotes Benner (2014, "Paradoxes in the Origin of Life"):
+  "organic systems, given energy and left to themselves, devolve to give
+  uselessly complex mixtures", and Branscomb and Russell (2018): "On its own,
+  chemistry is far too indiscriminate and uncontrollable" **[summary]**.
+  (Benner 2014 has since been read in full; see its own section below.)
+  Neither paper was read, and both authors go on to propose natural solutions,
+  which the article characterises rather than quotes.
+- On Totani's calculation, the only critique found is a blog post arguing he
+  understates autocatalytic chemistry **[summary]**. No peer-reviewed reply
+  was found.
+
+## What the audit shows, and what it does not
+
+Shows:
+
+1. No experiment read here runs from plausible raw materials to a product
+   without steps the experimenter performed. The field's own proposed standard
+   says so by implication, since it is offered as a reform.
+2. Where chain length was measured by mass, the ceiling is about 10 letters.
+   Longer claims rest on weaker methods or were not replicated.
+3. The only self-copying RNA known is a product of selection run by people
+   from machine-made chains.
+
+Does not show:
+
+1. That any of the interventions lacks a natural counterpart. Daily wetting
+   has an obvious one (day and night, tides). Pure, concentrated, single-handed
+   nucleotides do not have a demonstrated one. Each needs its own evidence.
+2. That the chemistry is impossible. The arithmetic in `prebiotic.py` reverses
+   depending on a decay rate that has not been measured past length 10.
+3. Design. An unexplained step is unexplained. Neither critic read here
+   argues from these experiments to a designer in the texts read.
+
+## Update: what theory says about the fall per letter
+
+Tags as above: [read] means the passage was seen verbatim, [summary] means
+it reached me only through a machine summary.
+
+**Higgs 2016** (Life 6:24; first 48% read, the rest summary only).
+
+- [read] For reversible chain growth the equilibrium concentration of chains
+  of length m "is exponentially decreasing": C_m = a x^(m-1), with x always
+  below one. Mean length is 1 / (1 - x).
+- [read] Wet-dry cycling "can never do better than this limit". Without
+  diffusion in the dry phase the distribution "falls off much more rapidly".
+- [read] The paper gives no measured value of x for RNA. Its values of K are
+  model parameters.
+- [summary] A hydrolysis rate "of order 1e-7 per second" citing Li and
+  Breaker 1999. Not verified; the half-life the summary attached to it does
+  not match the rate. Li and Breaker 1999 itself could not be fetched.
+
+So theory supports a constant fall per letter (the shape measured by Caimi
+et al. from 4 to 10 letters), not the 1/l! fall of Totani's model. It does
+not say what the constant is. `prebiotic.critical_decline` gives the values
+that matter for a 45-letter ribozyme at the measured abundance: one expected
+per planet at a 2.4-fold fall, one in the observable universe at 9.4-fold.
+The measured 2.0-fold is inside the first figure, by a small margin, under
+conditions the experimenters chose.
+
+**Song, Simonis, Deamer and Zare 2024** (PNAS 121:e2412784121; first 56%
+read; Methods not seen).
+
+- [read] Claims UMP chains "up to 53 nucleotides" by mass spectrometry; the
+  Results say 50. Mean lengths 16.3 +/- 10.5 (U) and 14.7 +/- 9.3 (A).
+- [read] 85 C, 10 mM, two or three cycles of 30 minutes, glass slide.
+- [read] No yield is given. "The intensities of different lengths only
+  represent an approximate estimate of the abundances".
+- [read] Mixed nucleotides gave "mostly homopolymers"; only short sequences
+  were mixed.
+- [read] A zero-cycle control still showed dimers and "small amounts of U38
+  and U39". Repeated twice by the same group; no independent reproduction is
+  mentioned.
+- Not seen: pH, the acid, whether 2'-5' and 3'-5' links were told apart,
+  base loss.
+
+Without a yield this claim cannot be entered in the calculation, and it is
+not in `data/rna_polymerization.csv` as a measured supply.
+
+**Not obtained.** Eiby et al. 2026 (search snippet only: mass spectrometry
+cannot necessarily tell links between chains from links within one); a
+paper titled "Strong Hydration and Salt Association Complicate Nucleotide
+Oligomer Analysis by Mass Spectrometry" (title only); Benner 2014 and
+Branscomb and Russell 2018 (both closed access; only catalogue abstracts
+seen). A published reply to Branscomb and Russell exists: "It is Neither
+Frankenstein Nor a Submarine Alkaline Vent, It is Just the Second Law"
+(BioEssays 2018, doi 10.1002/bies.201800149), not read.
+
+## Update: how far the laboratory numbers are from a natural setting
+
+The user's objection: the fall per letter used above was measured under
+unrealistic conditions. This section replaces three laboratory inputs with
+figures from sources that model or measure the natural case.
+
+**Supply and concentration. Pearce, Pudritz, Semenov and Henning 2017**
+(PNAS 114:11327; arXiv version, main text passages read, SI searched).
+
+- [read] A model, not a measurement. Nucleobases reach ponds of radius 1 to
+  10 m on meteorite fragments "each carrying up to a few mg of adenine".
+- [read] "10-3840" depositions into ponds in the Hadean; with the pond
+  count varied tenfold each way, "1-384" to "100-38,400".
+- [read] "A maximum adenine concentration of 2 ppm", which is "1-2 orders of
+  magnitude lower than the initial adenine concentrations in aqueous
+  experiments forming adenosine and AMP".
+- [read] Seepage and ultraviolet light remove the base "in one to a few
+  wet-dry cycles", so nucleotide synthesis and polymerisation "would need
+  to be fast".
+- [read] The supporting experiment they cite for polymerisation is the claim
+  of chains "possibly greater than 300 monomers", which is one of the
+  mass-spectrometry claims without a yield.
+- [read] A 10 m pond catches roughly 72 fragments of a strewn field.
+- Not covered: bases made on Earth (for example from atmospheric hydrogen
+  cyanide), ribose, phosphate, handedness. Later work by the same group on
+  those sources is not read.
+
+`prebiotic.pond_supply` turns this into a count: at most about 1e26
+molecules of adenine in ponds over the whole Hadean, against the 5e33
+nucleotide-cycles of Totani's baseline. With that supply one ribozyme is
+expected only if the fall per letter is 1.38-fold or gentler; the measured
+fall is 2.0. The peak pond concentration (2 ppm, about 15 micromolar of the
+base, not the nucleotide) is about 3,400 times below the 50 mM that Caimi et
+al. used.
+
+**Handedness. Schmidt, Nielsen and Orgel 1997** (JACS 119:1494; read in
+full, two pages).
+
+- [read] "Prebiotic syntheses of chiral monomers always yield racemic
+  mixtures."
+- [read] Right-handed activated G alone on a template: "oligomers up to an
+  octamer in good yields". A racemic mixture at the same total
+  concentration: "up to only a tetramer with yields diminished". Doubling
+  the concentration did not help: "the tetramer was still the longest
+  detectable oligomer".
+- [read] "it now seems unlikely that the choice of a new template, whether
+  chiral or achiral, will overcome enantiomeric cross-inhibition".
+- [read] Limits stated by the authors: only G was tested; other bases may be
+  less affected. The origin of the RNA world "presumably depended on the
+  availability of substrates that were chirally-enriched".
+- This is template-directed copying with activated nucleotides, not
+  untemplated wet-dry growth. No measurement of a racemic mixture under
+  wet-dry cycling was found. Caimi et al. used single-handed nucleotides.
+
+**Where the nucleotides come from. Sutherland 2010** (Cold Spring Harb
+Perspect Biol 2:a005439; first 49% read) and **Powner and Sutherland 2011**
+(Phil Trans R Soc B 366:2870; first 59% read), on the 2009 synthesis.
+
+- [read] Five steps from glycolaldehyde, cyanamide, glyceraldehyde,
+  cyanoacetylene and phosphate.
+- [read] "purification in between certain steps was carried out to make
+  analysis of the chemistry easier."
+- [read] "the route as operated thus far in the laboratory is associated
+  with several steps, and the conditions for these steps are different."
+  "Clearly, these issues need to be addressed before the synthesis can be
+  seen as geochemically plausible."
+- [read] Single-handed product needs single-handed glyceraldehyde or an
+  enrichment step: "A means of enantioenrichment is, therefore, needed at
+  some point." A crystallisation that works above about 60% excess is
+  proposed.
+- [read] Purine nucleotides: conditions "are currently being sought".
+- These are 2010 and 2011 statements. The group's later work (2015 on) is
+  not read and may answer some of them. The 2009 paper itself is not read.
+- Critics: Meyer's blog statement that Sutherland "intervened to purify" at
+  each step is seen in a search summary only; Sutherland's own wording is
+  "certain steps". No peer-reviewed critique was found in this search.
+
+**What this does to the calculation.** The verdict now depends on which
+supply is used as well as on the fall per letter:
+
+| Supply of nucleotides | Fall per letter that still gives one ribozyme |
+|---|---|
+| Totani baseline, 5e33 | 2.4-fold |
+| Pond model, most depositions, 1e26 | 1.38-fold |
+| Pond model, central upper figure, 1e25 | 1.29-fold |
+| Measured in the laboratory | 2.0-fold |
+
+Under the pond supply the measured fall fails by a wide margin even before
+concentration, handedness and purity are considered. That rests on one
+model of one source of bases, and on my reading of "a few mg" as 3 mg.
+
+## Update: bases made on Earth
+
+**Pearce, Molaverdikhani, Pudritz, Henning and Cerrillo 2022** (Astrophys J
+932:9; arXiv version; abstract, results and discussion passages read). A
+model by the group that favours the pond scenario.
+
+- [read] Adenine made in ponds from atmospheric hydrogen cyanide peaks "at
+  7.3 nM" for the early, reducing atmosphere and "0.2 pM" for the later,
+  oxidising one. The limit without seepage is "0.05 µM".
+- [read] These levels "can be sustained for more than 100 million years
+  rather than days", unlike the meteorite peak of 10.6 µM.
+- [read] Laboratory experiments "typically use 400 µM-100 mM concentrations
+  of nucleobases"; the lowest of these "is three orders of magnitude higher
+  than the maximum nucleobase concentrations" of the model without seepage.
+- [read] "experiments at nanomolar concentrations to produce nucleotides and
+  RNA have not been reported". Concentrating mechanisms "would likely be
+  necessary"; mineral surfaces and lipid matrices are suggested.
+- [read] Ribose and 2-aminooxazole are "in the sub-nM range", against "mM to
+  M" in the laboratory.
+
+This corrects the previous section in one respect: the 1e26 figure counted
+meteorite delivery only. Bases made on Earth give a larger stock, about
+1e30 molecules in all ponds at once by `prebiotic.standing_stock` (my
+arithmetic, with generous pond numbers and sizes), at a concentration a
+million to ten million times below the laboratory's. How often that stock
+is renewed is not given in what was read, so a total supply cannot be
+computed and the supply question is open. The concentration gap is the
+firm result, and it is stated by the model's own authors.
+
+## Update: Sutherland's later work
+
+**Patel, Percivalle, Ritson, Duffy and Sutherland 2015** (Nat Chem 7:301;
+about 60% of PMC4568310 read; Methods and Conclusions not seen).
+
+- [read] Claim: "precursors of ribonucleotides, amino acids and lipids can
+  all be derived by reductive homologation of hydrogen cyanide and some of
+  its derivatives", driven by ultraviolet light with hydrogen sulfide and
+  copper.
+- [read] Not one pot: "we had also originally hoped to be able to find
+  conditions under which the whole network could operate in one pot ... our
+  results now suggested that this would be difficult."
+- [read] Order matters: the chemistry "requires the periodic delivery of
+  hydrogen cyanide and hydrogen sulfide", and "there are several points in
+  the network in which the sequential delivery of other reagents is
+  required."
+- [read] The proposed natural counterpart is a landscape: streams over an
+  evaporite basin after a meteorite impact, where "Convergent synthesis can
+  result when streams with different reaction histories merge". This is a
+  proposed scenario, not an experiment.
+- [read] Step yields are given (roughly 25% to 100%). The new work is on
+  precursors; the nucleotides shown are the pyrimidines of the 2009 route.
+  No purine nucleotide appears in the text read.
+- [read] Nothing on handedness in the text read.
+- Not seen: whether intermediates were purified; concentrations.
+
+This does not remove the 2010 concessions; it restates them as a required
+sequence of deliveries and proposes a landscape to perform the sequence.
+Whether such a landscape existed is a geological claim not tested here.
+
+## Where thread 5c stands
+
+- Established: no experiment read runs from natural-setting inputs to RNA
+  chains; modelled pond concentrations are a thousand to ten million times
+  below laboratory ones, and the modellers say experiments at those levels
+  "have not been reported"; mixed-handed nucleotides halve templated chain
+  length; the building-block synthesis needs ordered deliveries; the only
+  self-copying-type ribozyme came from a selection run by people.
+- Not established: that the step is impossible or improbable. The
+  arithmetic depends on a fall per letter and a total supply that have not
+  been measured under natural conditions.
+- What would settle it: wet-dry chain yields by mass, beyond 10 letters, at
+  micromolar or lower concentration, from mixed-handed and impure material.
+
+## Benner 2014 (read in full: the user's PDF, 5 pages)
+
+Orig Life Evol Biosph 44:339-343, "Paradoxes in the Origin of Life". A
+conference essay by a working origin-of-life chemist. It reports no new
+data and cites few sources for its factual claims. This entry replaces the
+earlier [summary] note; the sentence quoted there by the Discovery Institute
+article is in the paper, word for word.
+
+**What he says about the field.**
+
+- "That era has produced tens of thousands of papers ... For the most part,
+  these papers report 'success' in the sense that those papers define the
+  term. And yet, the problem remains unsolved."
+- "even if we stipulate that any particular biological molecule can be
+  produced in high yield in chiral form without (too much) supervision by a
+  graduate student ... it is quite possible that we may still not have in
+  hand the solution".
+- Lipid compartments form "under the close supervision of a graduate
+  student" and are "quite non-robust" to changes in salt, solvent or
+  temperature.
+
+**The five paradoxes**, each a pair of accepted statements that together
+"suggest that the 'origins problem' cannot be solved".
+
+- Asphalt: "organic systems, given energy and left to themselves, devolve to
+  give uselessly complex mixtures". "the literature reports (to our
+  knowledge) exactly zero confirmed observations where [evolution] emerged
+  spontaneously from a devolving chemical system."
+- Water: "RNA requires water to function, but RNA cannot emerge in water,
+  and does not persist in water without repair."
+- Information need: "by any current theory, biopolymers that might plausibly
+  support [evolution] are too long to have arisen spontaneously from the
+  amounts of building blocks that might plausibly ... have escaped asphaltic
+  devolution in water."
+- Single biopolymer: a molecule that carries inheritance should not fold or
+  catalyse; a catalyst must do both.
+- Probability: "experiments show that RNA molecules that catalyze the
+  destruction of RNA are more likely to arise in a pool of random ...
+  sequences than RNA molecules that catalyze the replication of RNA". No
+  citation is given for this.
+
+**What he does not say.**
+
+- He does not conclude that life's origin was impossible or designed. "the
+  concept of 'paradox' should not be daunting. We expect that (hope that?)
+  most of these paradoxes will be resolved by experiments that show that the
+  theories that generate them are incorrect, incomplete, or inapplicable".
+- The paradoxes are offered as a way to choose experiments.
+- The paper is from 2014. Whether later work (his own included) claims to
+  resolve any of them was not checked in this step.
+
+**Bearing on this project.**
+
+- The information-need paradox is the supply-against-length calculation of
+  `prebiotic.py`, stated in words by a specialist: plausible building-block
+  amounts give chains too short. It is an assertion here, not a calculation;
+  he says the estimates "vary widely".
+- The probability paradox names something `prebiotic.py` leaves out: the
+  calculation counts chains that copy RNA and ignores chains that cut it.
+  Unsourced in this paper, so not used.
+- The "supervision by a graduate student" remarks are the investigator-
+  interference point, made from inside the field ten years before White and
+  Rimmer's "do-nothing" proposal.
+
+## Update: the experiments behind Benner's probability paradox (2026-12-14)
+
+Benner states, without a citation, that "experiments show that RNA
+molecules that catalyze the destruction of RNA are more likely to arise
+in a pool of random ... sequences than RNA molecules that catalyze the
+replication of RNA". I looked for those experiments.
+
+### What was read
+
+| Source | How much read | What it gives |
+|---|---|---|
+| Ekland, Szostak & Bartel 1995, Science 269:364 | full (8 pages, authors' lab copy) | RNA-joining ribozymes (ligases) from random sequence, with frequencies |
+| Tang & Breaker 2000, PNAS 97:5784 (PMC18511) | ~61% verbatim | RNA-cutting ribozymes from random sequence; no frequency |
+| Knight & Yarus 2003, RNA 9:218 (PMC1370388) | ~53% verbatim | calculation only: how often known motifs appear in random sequence |
+| Nehdi & Perreault 2006, NAR 34:584 (PMC1345697) | ~56% verbatim | the HDV cutting motif is rare |
+| Hammann et al. 2012, RNA 18:871 (PMC3334697) | ~36% verbatim | hammerhead review; frequency passage not reached |
+| Higgs & Muller 2025, J R Soc Interface 22:20240878 | ~42% verbatim | theory of selection; no measured frequencies seen |
+
+Not read (subscription only): Salehi-Ashtiani & Szostak 2001 (Nature
+414:82), the one experiment that searched random sequence for
+self-cutting RNA and should hold the frequency; Bartel & Szostak 1993
+(Science 261:1411); Benner, Kim & Carrigan 2012 (Acc Chem Res).
+
+### RNA-joining side (measured)
+
+Ekland 1995: a pool of 1.4e15 molecules, each with 220 random letters,
+gave after four rounds "65 independent sequences capable of carrying
+out this self-ligation reaction at low but detectable levels". My
+arithmetic: 65 / 1.4e15 = about 1 in 2e13. Their own calculated
+frequencies: smallest class (class III) 8e-12, which they call an
+overestimate because it predicts 10,000 in the pool against 65 found;
+largest class (class I, 93-letter core) at most 4e-19, so finding it at
+all had a calculated chance of 5e-4. They read that as meaning very
+many different large structures can do the job.
+
+These are joiners, not copiers. No RNA-copying ribozyme has been
+isolated directly from random sequence in anything I read: the first
+(Johnston et al. 2001) was built by attaching 76 random letters to the
+already-evolved class I ligase and selecting again [search summaries of
+PMC3039146 and others; not read at source].
+
+### RNA-cutting side (no measured frequency found)
+
+Tang & Breaker 2000: about 1e14 molecules with 40 random letters
+(flanks designed), 20 mM magnesium, 4 hours, conditions the authors
+call "exceedingly permissive". At least 12 structural classes of
+self-cutting RNA after 6-15 rounds; one was the natural hammerhead.
+Rates mostly below 0.05 per minute against about 1e-7 uncatalysed.
+No frequency per random sequence is given. Most classes also worked
+when split into a separate enzyme and target (so can cut other RNA);
+two could not be made to.
+
+Knight & Yarus 2003 (calculation, sequence only, folding ignored): the
+hammerhead "may" be found in "tens to hundreds of thousands of
+molecules" at its minimum of 11 fixed letters, or need far more at the
+upper bound of 37, which they call unrealistic. Hammann 2012 notes the
+minimal hammerhead is not active at physiological magnesium, so the
+low-end figure describes a weak catalyst.
+
+Nehdi & Perreault 2006: for the HDV cutting motif, "just because a
+self-cleaving RNA motif is small does not imply that it occurs easily".
+
+### Verdict
+
+- Direction: supported. Cutting motifs are shorter (a 40-letter pool of
+  1e14 gave 12 classes) than joining ones (cores of ~50 to 93+ letters),
+  and no copier has come from random sequence at all.
+- Size: not established. I found no measured frequency for cutters, so
+  no cutter-to-copier ratio can be stated. The calculated hammerhead
+  figure is sequence-only and spans many orders of magnitude.
+- Missing step: none of these papers tests whether cutters in a mixture
+  actually stop a copier from getting started. Self-cutters cut
+  themselves; the harm to others depends on the trans activity, the
+  concentration and the magnesium level. Ordinary uncatalysed
+  breakdown of RNA in water (Benner's water paradox) is a separate and
+  probably larger loss.
+- Not entered in prebiotic.py: there is no measured number to enter.
+
+### Addendum: Salehi-Ashtiani, Luptak, Litovchick & Szostak 2006 (user's PDF)
+
+Science 313:1788, "A Genomewide Search for Ribozymes Reveals an
+HDV-Like Sequence in the Human CPEB3 Gene" (6 pages; relevant passages
+read, not the whole paper). This is NOT the 2001 Nature paper: it
+selects self-cutting RNA from human genome fragments, not from random
+sequence, so it holds no random-pool frequency. It does describe the
+2001 result at second hand: of the pool of self-cutters previously
+isolated from random sequences, "About 83% of this pool consists of new
+ribozymes, and 17% are diverse hammerhead-like sequences", and no
+HDV-like fold was found among them. That is the make-up of the
+selected pool, not a frequency per random sequence. The 2001 paper
+(Nature 414:82-84, doi 10.1038/35102081) is still unread.
+
+### Salehi-Ashtiani & Szostak 2001 (read in full: the user's PDF, 3 pages)
+
+Nature 414:82-84. Read whole, including Methods and Table 1.
+
+- Pool: two random regions of 63 and 65 letters (128 random in all)
+  with fixed leader, middle and end segments. The number of distinct
+  molecules in the starting pool is NOT stated anywhere in the paper.
+- Conditions: 5 mM magnesium, pH 7.8, 26 C; 17-20 hours in rounds 1-5,
+  then shortened. A blocking strand prevented cutting during copying.
+- No mutagenesis until after round 12, so everything seen up to round
+  12 was in the starting pool.
+- Round 5: first activity, pool rate about 0.003 per minute. Of 40
+  clones sequenced, 1 independent hammerhead and 39 independent
+  non-hammerhead sequences: "many unique sequences were present,
+  consistent with the high diversity of low-activity ribozymes
+  previously observed by Tang and Breaker".
+- Later rounds (independent sequences with/without the hammerhead
+  motif): round 7, 20/5; round 9, 23/8; round 11, 17/0; round 12, 22/1.
+  Fast clones cut at 0.083 to 0.89 per minute.
+- Authors' conclusion: the hammerhead is "the simplest RNA motif
+  capable of catalysing RNA strand cleavage at rates between 0.1 and
+  1.0 min-1". They list alternatives they cannot exclude (other motifs
+  copied less well by their procedure, or needing other target
+  sequences).
+- No frequency per random sequence is given, and none can be computed
+  from the paper because the pool size is missing.
+
+What can be said:
+- Slow cutters were diverse: 40 clones at round 5 gave 40 different
+  sequences with no repeats, so the pool held many more than 40. A
+  count cannot be inferred from a sample with no repeats.
+- Fast cutters were few in kind: about 20 independent hammerheads and
+  one other motif.
+- Compared with Ekland 1995 (65 slow joiners counted in 1.4e15
+  molecules of 220 random letters): slow cutters look at least as
+  numerous, probably more, in a shorter random region. That supports
+  the direction of Benner's claim. A ratio still cannot be stated.
+- All of these are self-cutters at a designed target site held next to
+  the random region; none was tested on other RNA.
+
+Verdict on the probability paradox is unchanged: direction supported,
+size not established.
