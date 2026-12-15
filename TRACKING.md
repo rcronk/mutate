@@ -1,0 +1,380 @@
+# Tracking: open threads and where each one stands
+
+One page listing every line of inquiry in the biology-facing work, what has
+been established, and what is still open. Updated as work proceeds. Nothing
+listed under "uncommitted" is in git yet.
+
+Standing rules: every biological example is checked against its source and its
+critics before it is used; anything seen only in a search summary is marked as
+such; results are reported whichever way they come out.
+
+## 1. How fast can selection write information? (`bitrate/`)
+
+- **Done.** Engine, rate and load experiments, budget, luck budget, blind-jump
+  threshold. See `bitrate/README.md`.
+- **Finding.** Rate alone does not rule out a bacterial genome. Blind trial is
+  capped near 130 bits.
+- **Open.** None active.
+
+## 2. Is Axe's multiplication step sound? (`ridge/extrapolation*`)
+
+- **Done.** Preregistered test on six complete landscapes and three whole
+  proteins. See `ridge/EXTRAPOLATION.md`.
+- **Finding.** Multiplying tolerances is off by a few fold at most, in both
+  directions. Not the weak point of the method; does not confirm 10^-77.
+- **Open.** A whole-protein multi-mutant dataset that is not a fluorescent
+  protein (one candidate preprint, doi:10.1101/2024.04.08.588565, not opened).
+- **Parked** as of 2026-12-13: it tests adjustment of existing proteins, not
+  origin.
+
+## 3. Can paths route around valleys? (`ridge/indirect*`, `kaxis/`)
+
+- **Done.** Indirect paths on GB1, TrpB, steroid receptor; slice 7 corrected.
+- **Finding.** Detours open about half the valleys with any amino-acid change,
+  far fewer with single DNA-letter changes.
+- **Open.** None active.
+
+## 4. What has been obtained from random sequence? (`bitrate/ARRIVAL_AUDIT.md`)
+
+- **Done.** Keefe and Szostak 2001, Tong/Lee/Seelig 2021, Hayashi 2006 read in
+  full.
+- **Finding.** The one folded protein from random sequence binds ATP and does
+  no chemistry. No enzyme of known structure has come from random sequence.
+  The 10^-11 and 10^-77 figures do not measure the same thing.
+- **Open.** Read in full: Seelig and Szostak 2007; the Hecht laboratory
+  papers; Axe 2004; Taylor 2001 (the last two are paywalled; need PDFs).
+  Neme 2017 and its critiques seen in summary only.
+
+- 2026-12-14: Seelig and Szostak 2007 (59%) and Fisher/Hecht 2011 (47%) read
+  and added to ARRIVAL_AUDIT.md. Neither is a draw from random sequence
+  (scaffold with 21 random positions; designed four-helix library); Hecht
+  rescuers not shown to be enzymes. Murphy 2015 (PMC4744525) read 46%. Open: Digianantonio and Hecht 2016
+  (no link yet) and the Fes-rescuer enzyme claim at source; Axe 2004 and
+  Taylor 2001 (user is trying to obtain paywalled PDFs).
+
+- 2026-12-14: Axe 2004 read in full (user supplied PDF). Arithmetic
+  reproduced; published range is 1e-77 to 1e-53, both beyond the limit;
+  13 of the 77 orders are theory or assumption. Entry in ARRIVAL_AUDIT.md.
+  Open: re-check Hunt 2007 and other critics against the paper's text;
+  Taylor 2001 (Axe's description implies our 1e-23 entry is conditional on
+  the natural pattern); Lau and Dill 1990 (source of the 1e-10).
+
+## 5. Machines of many parts (`bitrate/machine.py`, `bitrate/flagellum.py`)
+
+- **Done.** Bit bookkeeping for a 24-part machine. Part-by-part checklist of
+  the flagellum from Pallen and Matzke 2006, Table 1, with relatives reported
+  since. Abby and Rocha 2012 read (abstract, introduction and early results
+  verbatim; the rest through a summary). Luskin 2023 (intelligent-design
+  response) read about three-quarters verbatim.
+- **Finding.** All-at-once is out of reach on every rarity estimate. Of 23
+  indispensable flagellar proteins, 3 have a clear relative with its own job
+  elsewhere. Between 11 and 19 (9 to 12 independent families) have none,
+  depending on whether weak later-reported similarities are accepted. The
+  intelligent-design count from the same table ("at best 4 of 42" usable as
+  precursors) agrees with the tally here. Abby and Rocha state that of the
+  proteins shared with the injection system only the ATPase has relatives in
+  other machinery.
+- **Pathway scored (`bitrate/pathway.py`).** Matzke 2003 (web essay, not peer
+  reviewed; read in full except tables and figures, which are images) proposes
+  six stages. Scored against the 2006 table: only the motor stage (MotA, MotB,
+  FliG) has sourced parts. Stage 1 (export apparatus) needs 6 unsourced
+  independent parts at once, over the limit of 3. Stages 2 to 4 rest on
+  analogy, not relatives. The author states stage 1 "remains speculative" and
+  that FliF, FlhA, FlhB, FliN and the axial ancestor have "no identified
+  potential homologs". FliE and FliK are not placed in any stage in the text
+  read.
+- **Primary papers read since.** Meisner 2008 (sporulation channel; weak,
+  one-domain, no direction). Kishikawa 2013 (FliI, FliH, FliJ and the ATP
+  synthase; first ~60% verbatim; FliJ is not indispensable, so the tally is
+  unchanged). Tan 2021 (Cell) could NOT be read; only the passages quoted by
+  Luskin 2021 were seen, and those report structural differences and one
+  narrow convergence claim (FlgI), not "independent origins" of the systems.
+- **Pathway literature read (2026-12-14).**
+  - Liu and Ochman 2007 (PNAS, peer reviewed; full text and its correction
+    read). "Stepwise" means an inferred order of gene duplication (rod, then
+    hook, then filament), not tested working stages. No first gene is named.
+    Thresholds: e-value 1e-4 between core proteins. The correction changed the
+    search option and raised hits to non-flagellar proteins from 24 to 70,
+    stated not to affect conclusions. No published critique found in PMC (one
+    results page checked; earlier search summaries said the all-from-one-gene
+    claim was widely criticised, primary critiques still unread).
+  - Selcuk et al. 2026 (bioRxiv v1 via PMC, NOT peer reviewed; v2 unread and
+    reported to say 49, not 52). Infers 52 flagellar proteins already in the
+    last bacterial common ancestor; "the evolutionary steps that gave rise to
+    this system remain to be resolved"; argues against gradual build-up within
+    bacteria. Gives no timescale. Says nothing on precursors.
+  - Dembski 2003 reply to Matzke: objections are lack of detail, missing
+    homologues, untested function of intermediates, untestability. Gives NO
+    probability calculation. Matzke 2005 rejoinder names no new homologues and
+    calls his own essay "badly in need of an update".
+  - Net: no source on either side supplies a pathway with evidence for each
+    stage, and no source on either side supplies a number for the difficulty.
+- **Time window (`bitrate/window.py`, 2026-12-14).** Cells that lived before
+  the last bacterial common ancestor: 5e35 to 2.5e38, a limit of 119 to 128
+  bits against 133 for all of history. Parts per step are unchanged (3, 1, 0,
+  0). Sources: Moody 2024 (universal ancestor 4.2 Gyr, 4.09 to 4.33; first
+  ~half verbatim), Wang and Luo 2025 (bacterial ancestor 4.0 to 3.5; abstract
+  and first half verbatim), Lotem 2025 (Archean productivity ~100-fold lower;
+  first half verbatim), Crockford 2023 (ABSTRACT ONLY; the cells-per-Gt
+  conversion is inferred from its two ranges, not read). Unread: the
+  GOE-calibrated timescale giving 4.5 to 4.3 (bioRxiv 10.1101/2023.08.08.552427),
+  the Royal Society earliest-evidence review (rstb.2024.0106), Ward 2019.
+- **Open.**
+  - FliG and MgtE; rod and hook proteins and adhesins: still seen only in
+    search summaries.
+  - Tan et al. 2021 full text (cell.com S0092-8674(21)00430-X).
+  - Selcuk 2026 v2 (why 52 became 49); published critiques of Liu and Ochman.
+  - Tables 5 and 6 of Matzke 2003 are images; stage assignments come from the
+    body text only.
+  - The cost of an interface between parts: no measured value found.
+  - Assembly order and regulation ("irreducible complexity squared"): not
+    examined.
+
+## 5b. The cell before the flagellum (`bitrate/minimal_cell.py`)
+
+- **Why.** A flagellum is only selectable in a cell that already divides
+  (user's point, 2026-12-14). `window.py` now also starts the flagellum's
+  window at the universal ancestor (4.2 Gyr); cost about one bit.
+- **Done.** Census of the smallest cells and the earliest dated cell.
+  Hutchison 2016 and Pelletier 2021 (PDFs from cba.mit.edu, text extracted and
+  searched, not read end to end); Breuer 2019 and Moody 2024 (first ~80,000
+  characters each); Zambrano 2024 protocell division (full).
+- **Finding.** Smallest built cell: 438 proteins, 149 genes of unknown
+  function, fed almost everything by a rich broth. Normal division needs 7
+  genes together, 2 of known function. Earliest dated cell: about 2,657
+  proteins (399 families at high confidence), at most 0.31 Gyr after the
+  Moon-forming impact; its authors call the interval "surprisingly short" and
+  the route "an open question". The protein-free division demonstration read
+  is fuel-triggered, shrinks each cycle and copies no genome, by its authors'
+  own account.
+- **Limit of the method.** No bit limit can be computed for this stage:
+  before cells there are no cell-trials to count.
+- **Open.**
+  - A checked count of prebiotic trials (molecules, not cells), from both
+    sides of the debate. Nothing read yet.
+  - The RNA-world account of how a protein-free replicator arises and what
+    has been shown in the lab; read primary sources and critics.
+  - Toparlak 2023 (ACS Nano) statement that vesicle growth conditions are
+    incompatible with genome copying: PDF downloaded by the fetch tool but
+    not read.
+  - Breuer 2019 gives 60% essential in the text and 68% in the abstract;
+    unresolved. Its Discussion was not read.
+  - Comparative minimal gene sets (not built cells) not surveyed.
+
+## 5c. Trials before cells (`bitrate/prebiotic.py`)
+
+- **Done (2026-12-14).** Reproduced Totani 2020 (Sci Rep; body read verbatim,
+  equations garbled in the web text). His lengths 21, 27, 32 and the 1e39
+  stars for length 40 reproduce; his 1e167 for length 100 matches only his
+  shortcut formula (full formula here gives 1e185), unresolved. Put in the
+  measured abundance of a 45-letter polymerase ribozyme, 9.5e-17 (Gianni et
+  al. 2026, Science; first ~40% verbatim).
+- **Finding.** In this model the cost is 186 bits for making a 45-letter chain
+  by random addition and 53 bits for its sequence, against 112 bits of trials
+  per planet: 1e39 stars needed at baseline supply, 1e27 at the upper limit,
+  1e22 available. The verdict rests on the chain-supply assumption, not on
+  sequence rarity. The measured ribozyme is not a self-replicator (0.2% yield
+  in 72 days, 94% fidelity, supplied triplets, cycle not closed).
+- **Open.**
+  - Koonin 2007 appendix (1.5e61 trials, 1e-1018) and its four reviewers:
+    seen only in a tool summary; publisher pages blocked. NOT used.
+  - How long do RNA chains get in prebiotic-chemistry experiments, measured?
+    This is the term everything rests on. Nothing read yet.
+  - Published criticism of Totani's model. Not searched.
+  - The 9.5e-17 derivation is in a supplement not read; the ribozyme's later
+    sections (cycle closure, quasispecies estimate) seen only in summary.
+  - FEBS Letters 2025 review of open problems (403). Not read.
+  - Where nucleotides come from at all (Orgel's point, summary only).
+
+- **Update (2026-12-14, later).** Measured chain supply added to
+  `prebiotic.py` from Caimi et al. 2025 (body read in full): 10-mers at 0.1%
+  by mass, about twofold fall per letter from 4 to 10, nothing longer.
+  Extrapolated to 45 letters the verdict REVERSES at twofold (about 100
+  expected per planet) and holds at tenfold (1e23 stars). Unmeasured beyond
+  10. `bitrate/PREBIOTIC_AUDIT.md` lists what each experiment supplied, the
+  critics (Tour) and replies (Futerman; Benner secondhand), and the
+  mainstream "do-nothing" standard (White and Rimmer 2024).
+- **Open (added).**
+  - Read at source: Benner 2014 "Paradoxes"; Branscomb and Russell 2018;
+    Tour's specific criticisms in "Animadversions" (unread 60%); PNAS 2024
+    and Sci Rep 2022 long-chain claims and the 2026 ChemSystemsChem paper
+    disputing them.
+  - Hydrolysis: chain breakdown rate against build rate, measured. Decides
+    whether the twofold fall can continue to 45.
+  - Where pure, concentrated, single-handed nucleotides come from; the
+    Sutherland and Powner syntheses and their critics. Not read.
+  - Fraction of 3'-5' links, and whether mixed-link chains can be ribozymes.
+
+## 6. De novo genes and "junk" DNA
+
+- **Done.** Cod antifreeze found contested and withdrawn; BSC4 holds up
+  modestly; Cit+ is capture of an existing gene.
+- **Open.** The 2023 "four classic de novo genes" preprint could not be
+  fetched (403). ENCODE 80% versus 8.2% constrained is unresolved in the
+  literature and has not been examined here.
+
+## 7. Ideas raised and not started
+
+- Minimal cell division machinery as a test case (7 of 19 genes needed for
+  normal division in the JCVI minimal cell; wall-less bacteria reported to
+  divide without FtsZ).
+- A "gradient audit" of digital-evolution experiments: how much of the answer
+  the fitness function supplies.
+- A design-detection experiment.
+
+## Housekeeping
+
+- **Uncommitted:** all of `bitrate/`, the `ridge/extrapolation*` and
+  `ridge/indirect*` files, the new data files, `ridge/EXTRAPOLATION.md`,
+  `ridge/PREREGISTRATION_extrapolation.md`, this file, and edits to
+  `kaxis/biology.py`, `kaxis/README.md`, `ridge/data/SOURCE.md`.
+- **Preregistration timestamp:** `ridge/PREREGISTRATION_extrapolation.md` has
+  no provable date until it is committed.
+- **Licences to check before publishing data:** `somermeyer2022_gfps.tsv.gz`
+  (GPL-3.0 source), `sarkisyan2016_gfp.tsv.gz` (none stated),
+  `poelwijk2019_fp.csv.gz` (supplementary file, not checked).
+- **Tools:** pylint is installed as a uv tool at `~/.local/bin/pylint`.
+
+### 5c update: shape of the supply curve
+
+- Higgs 2016 (48% read): reversible chain growth gives a constant fall per
+  letter, not Totani's 1/l!. `prebiotic.critical_decline`: one ribozyme per
+  planet at 2.4-fold, one per observable universe at 9.4-fold; measured 2.0.
+- Song 2024 (56% read): 50-letter chains claimed, no yield, Methods unseen.
+- Still open: a measured fall per letter beyond 10 letters; Li and Breaker
+  1999 hydrolysis rates; Eiby 2026; the salt-cluster mass-spectrometry
+  paper; Benner 2014, Branscomb and Russell 2018 and its published reply
+  (all closed access; user may need to supply PDFs); source of pure
+  nucleotides.
+
+### 5c update: realistic inputs
+
+- User objection (2026-12-14): the numbers come from unrealistic experiments.
+- `prebiotic.pond_supply` (Pearce 2017 pond model): supply at most ~1e26
+  adenine molecules, 8 orders below Totani's baseline; one ribozyme then
+  needs a fall of 1.38-fold or gentler per letter (measured 2.0). Pond peak
+  concentration ~3,400 times below the laboratory's.
+- Schmidt, Nielsen, Orgel 1997 read: racemic mixture halves the longest
+  templated chain (8 to 4). No racemic wet-dry measurement found.
+- Sutherland 2010 / Powner and Sutherland 2011 part read: own concessions
+  recorded in PREBIOTIC_AUDIT.md.
+- Still open: bases made on Earth (HCN route; later Pearce papers), which
+  would raise the supply; Powner 2009 and Sutherland 2015+ at source;
+  peer-reviewed critics of the Sutherland route; racemic and dilute wet-dry
+  measurements; Joyce 1984.
+
+### 5c update: bases made on Earth; paywalled papers
+
+- Pearce 2022 read (passages): on-Earth adenine 7.3 nM (0.05 uM without
+  seepage), 1e6 to 1e7 below laboratory; authors: no experiments at
+  nanomolar concentrations reported. `prebiotic.standing_stock` ~1e30.
+  Renewal rate unknown, so total supply is open; the 1e26 figure was
+  meteorites only.
+- Paywalled and unread (user asked 2026-12-14): Axe 2004 (JMB), Benner 2014
+  (OLEB), Branscomb and Russell 2018 parts 1-2 and reply (BioEssays), Li and
+  Breaker 1999 (JACS), Joyce 1984 and Powner 2009 (Nature), Crockford 2023
+  (Curr Biol), Eiby 2026 (ChemSystemsChem, status unchecked).
+- Free but blocked to my tools (user can download): Koonin 2007
+  (PMC1892545), Tan 2021 (Cell, marked open access), Taylor 2001 (PNAS,
+  status unchecked), PNAS/bioRxiv items.
+
+### 5c update: summary written
+
+- Patel 2015 (60%) read: network not one-pot; needs ordered deliveries;
+  stream-landscape scenario proposed. Summary "Where thread 5c stands" is
+  at the end of bitrate/PREBIOTIC_AUDIT.md. Thread 5c is paused there.
+
+### 5c update: Benner 2014 read in full (user supplied PDF, 2026-12-14)
+
+- Five paradoxes recorded in PREBIOTIC_AUDIT.md; the Discovery Institute
+  quotation is accurate; Benner expects the paradoxes to be resolved and
+  does not argue for design. Open: source for his claim that RNA-cutting
+  ribozymes are commoner than RNA-copying ones; whether later work claims
+  to resolve any paradox (Benner 2009 book, Neveu 2013).
+
+
+**5c update: Benner's probability paradox checked (2026-12-14).** See
+"the experiments behind Benner's probability paradox" in
+bitrate/PREBIOTIC_AUDIT.md. Direction supported (cutters are shorter
+and readily found; ligases measured at ~1 in 2e13 by Ekland 1995, read
+in full; no copier ever isolated directly from random sequence). Size
+not established: no measured cutter frequency found. Open:
+Salehi-Ashtiani & Szostak 2001 (Nature, paywalled; the key cutter
+experiment); Bartel & Szostak 1993; Johnston 2001 at source; any
+experiment mixing cutters with a copier. Nothing added to code.
+
+**Thread 4 update: Axe's critics checked (2026-12-14).** See "published
+criticism checked against the paper" in bitrate/ARRIVAL_AUDIT.md. Hunt
+2007 read in full (web essay); two defences (Miller 2019; Miller &
+Luskin 2023) and a forum thread read. No peer-reviewed rebuttal found.
+Hunt's points reduce to the question Axe himself poses in his Figure 9
+(can sub-threshold crude activity be improved into a folded enzyme).
+Open: Tian & Best 2017 (independent estimate, 1e-24 to 1e-126 per
+defenders; unread); Tokuriki & Tawfik (unread); Axe's own reply to
+critics (not found); Mercer's antibody-library claim (no source).
+  Tian & Best 2017 since read in part (34%): ten domains 2.9e-24 to
+  2.6e-126; six of ten exceed the blind-jump limit; fold-specific and
+  model-based. Open: rest of paper; decide whether to add to ESTIMATES.
+  Salehi-Ashtiani & Szostak 2001 since read in full (user's PDF): no
+  pool size and no frequency in the paper; 40 of 40 round-5 clones
+  distinct. Probability paradox stays "direction supported, size
+  unknown". Would need: pool size (perhaps in a later paper or thesis)
+  or an experiment mixing cutters with a copier.
+
+**Thread 4 update: the open question tested (2026-12-14).** See "the open
+question tested" in bitrate/ARRIVAL_AUDIT.md. Hayashi 2006 (PLoS ONE,
+read in full) is the closest experiment: a random 139-residue sequence
+replacing a needed viral domain improved 1.7e4-fold over 20 generations
+but stayed ~2,000-fold below the natural domain; the authors extrapolate
+a library of 1e70 to close the gap by substitution alone and name
+recombination as the missing mechanism. Chao 2013 (read ~60%): the
+Seelig ligase is a working catalyst with little regular secondary
+structure, which counts against Axe's assumption that a working active
+site implies a native-like fold; further evolution toward a natural
+enzyme is named as future work, not done. Kurihara 2023 (passages):
+Hecht's Syn-F4 is folded but 1,000-fold slower than the natural enzyme
+and uses a different mechanism. Open: whether anyone has evolved the
+Seelig ligase further; the clean test (raising sub-threshold activity
+above threshold in Axe's own system) not found; whether the 1e70
+extrapolation holds.
+
+**Thread 4 correction (2026-12-14).** The Seelig ligase WAS evolved
+further, twice; the 2013 paper's "future work" sentence was already out
+of date. Morelli 2014 (PLoS ONE, read in full): five more rounds of
+selection at 65 C raised melting temperature by 35 C and activity 8-10x.
+Tong 2022 (NAR, read in full): fusing natural binding domains raised
+activity 12x more, reaching k_cat/K_M 397 M^-1s^-1, "just below" the
+10^3-10^6 range of most natural enzymes "by only 3-fold". This weakens
+the "improvement stalls" reading I had leaned toward. Step 2 was hand-
+designed fusion, not selection, but the mechanism (recombining existing
+domains) is the same one Hayashi 2006 names as its missing ingredient.
+The fold still lacks regular secondary structure, so Axe's rarity claim
+for packed folds is untouched; the step undercut is his assumption that
+a working active site implies a native-like fold. Open: has anyone run
+blind selection (not design) for domain fusions; how often does fusion
+of random pairs help.
+
+**Thread 4, fusion question answered (2026-12-14).** Blind selection over
+domain fusions HAS been done, three times, and the step is cheap.
+Ostermeier 1999 PNAS (~68% read): every cut point of enzyme PurN tested
+by selection, "the frequency of functional heterodimers ... 0.67%", best
+pieces at 5-10% of wild-type activity, survivors cluster in surface loops
+and "no heterodimers ... result from a complete break in an alpha-helix
+or beta-sheet". Nadler 2016 (full text): transposon-driven GFP insertion
+at every position of MBP, "twelve unique cpGFP insertion sites ... marked
+activity" of 370 possible, and blind beat the best hand-built sensor
+(dF/F 2.4 vs 0.5). Coyote-Maestas 2021 (full text): "over 300,000
+variants", and "72% of productive promiscuous domain insertions occur at
+either N- or C-termini", against "~71%" of real domain gains in the human
+genome. My arithmetic: 7.2 bits for a viable split, ~5 bits for a viable
+insertion site -- single digits against the 130-133 bit ceiling. So
+recombination of working parts is nearly free and needs no designer. But
+every donor and recipient in all three is an already-folding natural
+domain; nobody has fused random sequence to random sequence. The cost
+sits entirely in the parts, not the joining, so these bits cannot be
+subtracted from Axe, Tian & Best, or the Hayashi 1e70 gap -- different
+step. Also an upper bound only: Coyote-Maestas measured trafficking, not
+conductance, and say so. Open: Coyote-Maestas ref 67 (source of the ~71%
+genomic figure) unread; Ostermeier's Nat Biotechnol ITCHY paper (two
+different genes, random crossovers) blocked by 403 and paywall; no
+random-to-random fusion experiment found.
