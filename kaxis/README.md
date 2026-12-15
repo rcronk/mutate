@@ -152,10 +152,77 @@ What changes, and what does not:
 These are still tuning landscapes: every target sits within four sites of a
 working protein. Run it: `python -m ridge.indirect_experiment`.
 
+## Slice 9: the gradient audit (`avida.py`)
+
+Slices 6 and 7 established that the gradient assumption carries the cost of
+building a K-part structure, and asked where real biology sits on that axis.
+This slice turns the question on the experiment most often cited as having
+settled it the other way, and which is unusual in having run both regimes in
+the same system: Lenski, Ofria, Pennock & Adami (2003), "The evolutionary
+origin of complex features", *Nature* 423:139 (read in full).
+
+The audit does not dispute the result. It asks how much of the answer the
+reward structure supplied. Run it: `python -m kaxis.avida`.
+
+**1. The two treatments are the two K-axis regimes.** EQU needs a minimum of
+five NAND operations and the reward table pays at each of those five levels, so
+"reward-all" is the gradient regime at K = 5 and "only EQU rewarded" is the
+no-gradient regime at K = 5. Published outcomes: 23 of 50 populations and 0 of
+50. The unfitted apparatus puts the cost of removing the gradient at about 22x
+at K = 5. Because the split depends on where a shared budget falls, the budget
+is swept rather than chosen:
+
+| generations | gradient | no gradient |
+|---|---|---|
+| 200 | 75% | 0% |
+| 500 | 100% | 0% |
+| 1,000 | 100% | 3% |
+| 2,000 | 100% | 23% |
+| 10,000 | 100% | 98% |
+| 30,000 | 100% | 100% |
+
+The published split sits inside a wide band, so it needs no lucky budget. The
+top of the sweep matters too: without a gradient the structure is not
+unbuildable, only about 20x dearer.
+
+**2. The 0 of 50 is a floor, not a measurement.** Zero successes in 50 runs
+bounds the no-gradient success rate at p < 0.058 and no further. Against the
+genotypes each arm actually tested (1.22e7 and 2.15e7 per population, both
+published), the design can show the gradient was worth **at least 3.8 bits**,
+whatever it was really worth. Resolving 20 bits would need about 3.9 million
+replicate populations; 103 bits would need about 4e31. The headline comparison
+is qualitative by construction.
+
+**3. The paper's own functional genomics measures what its treatments cannot.**
+From the null-mutation array: 35 instructions were required for EQU, and "of
+the 35 instructions required for EQU, 22 were needed for simpler functions". At
+log2(26) = 4.70 bits per instruction:
+
+| | instructions | bits |
+|---|---|---|
+| required for EQU | 35 | 165 |
+| held by the rewarded simpler functions | 22 | **103** |
+| left as EQU's own problem | 13 | 61 |
+
+So the reward schedule held 63% of the information budget. For scale the
+blind-jump ceiling is about 130 bits (`bitrate/threshold.py`), so the 103 bits
+the schedule held is of the same order as every blind trial life ever ran, while
+the 61 bits left over sits comfortably inside that ceiling — the residual being
+findable is consistent with EQU being found.
+
+**What this does not show.** Avida is not biology and its reward table is not a
+claim about any organism; the authors do not present it as one. Finding 3 treats
+each required instruction as needing exact specification, which overstates the
+cost wherever instructions are substitutable, and the required-35 set was found
+by null mutation, which tests necessity and not sufficiency. The reading is that
+the reward structure carried most of the information budget in this experiment,
+so the experiment does not measure what blind search can do — and was not
+designed to.
+
 ## Next slices
 
-- **A protocell demonstration** of the same K contrast in readable code, so a
-  layperson can see the structure that did or did not get built, not only the
-  curve.
-- **Lit-check** (Avida, Tierra, and the waiting-time literature) before any
-  write-up.
+- **The reward schedule as a variable.** Avida rewards at every NAND level with
+  an exponential schedule. Nobody appears to have measured how sparse or how
+  flat the schedule can get before the result collapses, which is the quantity
+  finding 2 says the published design cannot resolve.
+- **Lit-check** (Tierra, and the waiting-time literature) before any write-up.

@@ -378,3 +378,48 @@ conductance, and say so. Open: Coyote-Maestas ref 67 (source of the ~71%
 genomic figure) unread; Ostermeier's Nat Biotechnol ITCHY paper (two
 different genes, random crossovers) blocked by 403 and paywall; no
 random-to-random fusion experiment found.
+
+**Thread 7 started: the gradient audit (2026-12-15).** Slice 9,
+`kaxis/avida.py`, 20 tests. Target: Lenski, Ofria, Pennock & Adami 2003,
+Nature 423:139, read in full (free course copy, 6 pages; Nature itself is
+closed). Verified at source, all quoted in avida.PUBLISHED: "23 of which
+acquired EQU" of 50 reward-all runs; "none of these populations evolved
+EQU" of 50 where only EQU was rewarded; those runs "tested more
+genotypes, on average" (2.15e7 vs 1.22e7), so the failure was not for
+want of search; "the minimum number of nand operations needed to perform
+EQU is five", and the reward table pays at all five levels, so the two
+treatments ARE the gradient and no-gradient regimes at K=5. A reading
+check that passed: 50 sites x log2(26) = 235.0 bits against the paper's
+own "~5.6 x 10^70 genotypes" = 235.0 bits.
+
+Three findings. (1) The unfitted kaxis apparatus puts the cost of
+removing the gradient at ~22x at K=5, and the published split sits inside
+a wide band of budgets (gradient 75-100% built vs no-gradient 0-3% for
+budgets 200-1000 generations), so it needs no lucky budget. But at large
+budgets the no-gradient arm builds too: 0/50 means "not within this
+budget", not "impossible". (2) 0 of 50 is a floor. Rule of three bounds
+the no-gradient rate at p<0.058, so the design resolves a gradient
+contribution of >=3.8 bits and no more; resolving 20 bits would need
+~3.9e6 replicate populations, 103 bits ~4e31. The headline comparison is
+qualitative by construction. (3) The decisive number comes from the
+authors' own null-mutation array, not from any model of mine: "Of the 35
+instructions required for EQU, 22 were needed for simpler functions", and
+all but one of the 27 derived instructions appeared before EQU was ever
+performed. At 4.70 bits per instruction that is 103 of 165 bits held by
+the reward schedule, 63% of the budget, leaving 61 bits as EQU's own
+problem. 61 bits is inside the ~130-bit blind ceiling, which is
+consistent with EQU being found; 103 bits is of the same order as every
+blind trial life ever ran.
+
+Stated limits, in the module and the README: Avida is not biology and the
+authors do not claim it is; finding 3 assumes each required instruction
+needs exact specification, which overstates the cost where instructions
+are substitutable; and the required-35 set was found by null mutation,
+which tests necessity not sufficiency. The reading is that the reward
+structure carried most of the budget in this experiment, so it does not
+measure what blind search can do and was not designed to.
+
+Open, and the natural slice 10: nobody appears to have measured how
+sparse or how flat the reward schedule can get before the result
+collapses. That is precisely the quantity finding 2 says the published
+design cannot resolve, and it is cheap to measure in Avida itself.
