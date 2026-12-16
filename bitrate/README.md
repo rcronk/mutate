@@ -197,6 +197,122 @@ figure in `prebiotic.py` does — is an assumption with a direction.
 
 Run: `python -m bitrate.decay`. Tests: `python -m unittest discover -s bitrate -t .`
 
+## Result 7: the reactive fraction (reactive.py)
+
+`prebiotic.py` reproduces Totani's trial count and `decay.py` adds the loss
+term he omitted. This asks what neither does: of the water where these trials
+are supposed to happen, how much is in the state the chemistry requires, and
+for how much of the time?
+
+**The common objection is wrong, and worth retiring.** Totani does not count
+every drop on the planet. He restricts the venue explicitly — nucleobases
+"are deposited into warm little ponds which cover a fraction of 10⁻⁶ on the
+Earth surface", one metre deep, about 510 km² of pond on the whole planet. He
+also destroys the feedstock on schedule: "These nucleobases survive for 1 yr,
+i.e., a seasonal cycle before they are destroyed by UV radiation or seepage."
+That accounting is sound.
+
+**Where it breaks is concentration.** The quantity his formula needs is "the
+number of activated monomers participating in a cycle of polymerization on a
+planet". The quantity he derives is the number of nucleobases delivered into
+ponds. Nothing connects the two.
+
+| supply | nucleobases | concentration | below lab | dried coverage |
+|---|---|---|---|---|
+| meteorite, low | 1e20 | 3.3e-16 M | 1.5e14x | 2e-7 layers |
+| **baseline** | **1e25** | **3.3e-11 M** | **1.5e9x** | **0.02 layers** |
+| Earth-made | 1e27 | 3.3e-9 M | 1.5e7x | 2.0 layers |
+| upper limit | 7e37 | 2.3e2 M | — | 1e11 layers |
+
+Ten to the twenty-five nucleobases in 510 km² of metre-deep pond is **33
+picomolar** — about 4 kg of material in 510 billion litres, and 1.5 billion
+times below the 50 mM at which Caimi et al. ran the experiment whose chain
+lengths `prebiotic.py` extrapolates.
+
+Drying cannot close it. Reaching 50 mM by evaporation needs a 1.5e9-fold
+volume reduction: one metre of water down to 0.65 nm, a film about **2.3 water
+molecules thick** — a damp surface, not a solution. And that is the same fact
+as the coverage column, because at that thickness the nucleotides present
+cover only **2% of the pond floor**: mostly isolated molecules, the one
+arrangement in which they cannot react with each other. (The module tests that
+these two routes to the same number agree.)
+
+**So the material is either too dilute or too sparse.** Drying moves it from
+one to the other without passing through the laboratory's condition. Only the
+Earth-made figure of 1e27 reaches monolayer coverage.
+
+### The parameter that carries the result
+
+The production rate is `N_m · p_r^l / l!`, and `p_r` — "the reaction
+probability with a monomer up to the time t" — has "The baseline value of p_r
+is set to unity in the following analysis."
+
+| p_r | cost at length 45 | in bits |
+|---|---|---|
+| 1.00 | 1 | 0 |
+| 0.90 | 115 | 6.8 |
+| 0.50 | 3.5e13 | 45.0 |
+| 0.10 | 1e45 | 149.5 |
+
+His own grounds for unity are conditional twice over: "At the **saturated
+clay-phase** monomer concentration, the reaction rate is κ ~ 1 h⁻¹", and the
+needed concentration "may be achieved **at some points during a cycle**". The
+model applies it to every monomer in every pond at all times. He states the
+number can fall — "If activated monomers are lost earlier by some other
+processes (e.g. hydrolysis), p_r would be smaller than unity" — and does not
+estimate it.
+
+### Four of six factors are set to one without measurement
+
+| factor | measured? | basis |
+|---|---|---|
+| ponds, not all water | **yes**, 1e-6 | stated and used |
+| feedstock renewed yearly | **yes** | stated and used |
+| alkaline enough to react | **no** | no pH in the model; "negligible oligomerization at pH 6" |
+| in the productive part of the cycle | **no** | "at some points during a cycle" |
+| at a saturated patch | **no** | "the saturated clay-phase monomer concentration" |
+| chain survives being built | **no** | no polymer hydrolysis; see `decay.py` |
+
+The empty rows are the finding, not placeholders. The honest value of "how
+much of a drying pond is at saturation" is that nobody read here has measured
+it.
+
+### Why nucleobases get imported from space
+
+Asked because the import looks like it is doing hidden work. In the pond
+scenario's own figures (Pearce et al. 2022), neither route reaches the
+chemistry:
+
+| route | peak adenine | duration |
+|---|---|---|
+| made on Earth, reducing atmosphere | 7.3 nM | >100 Myr |
+| delivered by meteorite | 10.6 µM | days |
+| weakest laboratory condition | 400 µM | — |
+
+Import buys a factor of about 1,450 against a remaining shortfall of about 38,
+and trades a supply lasting 100 million years for one lasting days. It
+relocates the problem rather than solving it. Totani's own Earth-made estimate
+(1e27) is *larger* than his meteorite estimate, so the model does not depend on
+import; import is simply the branch with physical samples behind it.
+
+### What this result does not show
+
+- **The filters are not shown to be small.** Drying does not spread solutes
+  evenly — rings, cracks and pores concentrate material locally, which is
+  presumably what the scenario intends. An average of 2% of a monolayer does
+  not prove no patch reaches saturation. It shows the model assumes the
+  productive state everywhere and always, and that the burden of measuring it
+  has not been discharged.
+- **The monolayer figure is order-of-magnitude.** It takes a nucleotide to
+  cover about 1 nm², which is an estimate, not a measurement.
+- **A reducing atmosphere is contested, not excluded.** A search summary
+  claiming HCN cannot form in a CO₂/N₂ atmosphere was checked and is too
+  strong: a 2026 *Communications Chemistry* review lists formation by
+  "lightning shock in CO₂- and N₂-dominated atmospheres" among other routes.
+  That claim is not used.
+
+Run: `python -m bitrate.reactive`. Tests: `python -m unittest discover -s bitrate -t .`
+
 ## What this does and does not show
 
 - It does **not** support "the pipe is too narrow to have written a genome".
@@ -210,6 +326,10 @@ Run: `python -m bitrate.decay`. Tests: `python -m unittest discover -s bitrate -
   demonstrably grow, they come apart faster than the measured chemistry builds
   them. That is a ratio of two rates, not a probability, so more time and more
   planets do not move it.
+- `reactive.py` adds the other half of that: the venue these trials are counted
+  in is correctly restricted, but the material in it sits about a billion times
+  below the concentration the chemistry needs, and four of the six factors in
+  the trial count are set to one with no measurement behind them.
 
 Full output: data/rate_and_budget.txt. Run: `python -m bitrate.experiment`,
 `python -m bitrate.budget`. Tests: `python -m unittest discover -s bitrate -t .`

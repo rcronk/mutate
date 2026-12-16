@@ -628,3 +628,100 @@ and in opposite directions from the experimenter's point of view.
 - Whether any measured ligation rate at neutral pH exists, which is the other
   jaw of the vise and is currently inferred only from the absence of neutral-pH
   entries in `data/rna_polymerization.csv`.
+
+## Update: what the trial count is a count of (2026-12-16)
+
+Prompted by the user's question: are these models counting all the water on
+Earth as the venue, when only a vanishing fraction of it can do what the
+laboratory does? Answered in `reactive.py`. Totani 2020 was read at source for
+this (PMC6997386, via NCBI efetch; Europe PMC was returning 503). Quotations
+below are verbatim from that download.
+
+### The objection does not land on the venue
+
+- [read] "Carbonaceous meteorites contain nucleobases with a mass fraction of
+  10^-7, and they are deposited into warm little ponds which cover a fraction
+  of 10^-6 on the Earth surface."
+- [read] "These nucleobases survive for 1 yr, i.e., a seasonal cycle before
+  they are destroyed by UV radiation or seepage."
+- [read] Alternative Earth-made route: "Assuming a carbon abundance similar to
+  the present seawater, we expect 10^27 nucleobases in the ponds assuming
+  their depth to be 1 m."
+- [read] "We then use N_m = 10^25 as the baseline, though it could be wrong by
+  many orders of magnitude".
+
+So the venue is one millionth of Earth's surface, the feedstock is destroyed
+and renewed yearly rather than accumulated, and the baseline is *below* his own
+Earth-made estimate. An earlier suspicion of mine — that a standing stock was
+being multiplied by 5e8 annual cycles — is wrong, and recorded here as wrong:
+the yearly renewal is matched to yearly delivery, by his own destruction term.
+
+### Where it does land
+
+- [read] The quantity the formula needs: "N_m is the number of activated
+  monomers participating in a cycle of polymerization on a planet".
+- The quantity derived is nucleobases delivered into ponds. Nothing in the
+  derivation makes them activated, concentrated, or at a reactive pH.
+- My arithmetic from his figures: 10^25 nucleobases in 510 km2 of metre-deep
+  pond is 3.3e-11 M, about 1.5e9 below the 50 mM Caimi et al. used. Reaching
+  50 mM by evaporation needs the same 1.5e9-fold volume reduction: one metre
+  down to 0.65 nm, a film 2.3 water molecules thick, at which point the
+  nucleotides cover 2% of the floor. Either too dilute or too sparse.
+
+### The parameter set to unity
+
+- [read] "p_r = kappa t is the reaction probability with a monomer up to the
+  time t"; "The baseline value of p_r is set to unity in the following
+  analysis."
+- [read] The grounds: "At the saturated clay-phase monomer concentration, the
+  reaction rate is kappa ~ 1 h^-1, and thus p_r ~ 1 is reached within a few
+  hours, which is much shorter than the hydrolysis time scale of activated
+  monomers."
+- [read] And: "Aqueous monomer concentration needs to be higher than a certain
+  level to keep kappa large enough for p_r ~ 1, and this may be achieved at
+  some points during a cycle, for example, by variable amount of water
+  expected in dry-wet cycles around warm little ponds".
+- [read] He states it can fall: "If activated monomers are lost earlier by some
+  other processes (e.g. hydrolysis), p_r would be smaller than unity."
+
+Since p_r enters as p_r^l, at l = 45 a value of 0.5 costs 45 bits and 0.1 costs
+150. It is the most leveraged number in the model and the least measured.
+
+Note also that p_r concerns hydrolysis of the *monomers* only. The growing
+polymer has no loss term anywhere in the model, which is the hole `decay.py`
+fills.
+
+### Why import from space
+
+- [read, Caimi 2025] Their monomers are "bought pure sodium salts at 50 mM".
+- [recorded earlier, Pearce et al. 2022] Earth-made adenine peaks at 7.3 nM
+  and is sustained "for more than 100 million years rather than days"; the
+  meteorite peak is 10.6 microM; laboratory work uses "400 microM-100 mM".
+
+Import buys about 1,450-fold and leaves about 38-fold, trading a supply that
+lasts 100 Myr for one that lasts days. It relocates the concentration problem.
+It is also the only branch with physical samples behind it: nucleobases have
+been measured in Murchison, Murray and Tagish Lake with contamination controls
+(Oba et al. 2022) **[summary only; the paper was not read and its figures are
+not used]**.
+
+### A claim checked and NOT used
+
+A search summary asserted that HCN does not form in a weakly reducing CO2/N2
+Hadean atmosphere, which would have made the import load-bearing. Checked
+against Moldogazieva et al. 2026 (Commun Chem; PMC13046766, read at source):
+HCN is listed as forming by "photochemistry in CH4- and NH3-dominated
+atmospheres, lightning shock in CO2- and N2-dominated atmospheres, and
+meteorite impacts in CO-dominated and N2-rich atmosphere". Multiple routes, so
+the claim is too strong and is not used. The same review does describe the
+reducing atmosphere as transient and impact-derived, which is noted but not
+relied on.
+
+### Still open
+
+- What fraction of a drying pond is at saturation, measured. This is now the
+  load-bearing unknown for the whole chain-supply term.
+- What fraction of ponds were alkaline enough to react. No number found.
+- Toner and Catling 2020 on carbonate-rich lakes: publisher blocked, not in
+  PMC, unread. The lake pH range is unverified here.
+- Oba et al. 2022 at source, for measured nucleobase abundances in meteorites.

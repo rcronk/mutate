@@ -270,6 +270,59 @@ such; results are reported whichever way they come out.
   - Li and Breaker 1999 still unfetched (ACS, subscription), but no longer
     load-bearing: the anchor now comes from a source that was read.
 
+- **Update (2026-12-16, later). What the trial count counts — `bitrate/reactive.py`.**
+  The user asked whether these models count all the water on Earth as the
+  venue when only a tiny fraction of it can do what the lab does. Totani 2020
+  read at source (PMC6997386) to answer it. 137 tests, pylint 10.00.
+  - **The objection does not land on the venue, and that is worth recording.**
+    He restricts it: ponds "cover a fraction of 10^-6 on the Earth surface",
+    one metre deep, ~510 km2 planet-wide, with the feedstock destroyed and
+    renewed yearly ("destroyed by UV radiation or seepage"). A suspicion of
+    mine that a standing stock was multiplied by 5e8 annual cycles was
+    **wrong** and is recorded as wrong.
+  - **It lands on concentration.** His formula needs "the number of activated
+    monomers participating in a cycle of polymerization"; what he derives is
+    nucleobases delivered into ponds. 10^25 of them in 510 km2 of metre-deep
+    pond is **33 pM, about 1.5e9 below the 50 mM** Caimi et al. used. Drying
+    cannot close it: reaching 50 mM means a 1.5e9-fold volume reduction, one
+    metre down to 0.65 nm — a film 2.3 water molecules thick — at which point
+    the nucleotides cover **2% of the pond floor**. Either too dilute or too
+    sparse; drying moves it from one to the other without passing through the
+    laboratory's condition. (A first draft of this said "thinner than one water
+    molecule"; that was wrong by about 2.3x and was caught and fixed.)
+  - **The leveraged parameter.** p_r enters as p_r^l and "The baseline value of
+    p_r is set to unity". Grounds: "At the saturated clay-phase monomer
+    concentration" and "may be achieved at some points during a cycle" —
+    applied to every monomer in every pond at all times. At l=45, p_r=0.5 costs
+    45 bits, p_r=0.1 costs 150. He notes it can fall and does not estimate it.
+  - **Four of six factors in the trial count are set to one with no
+    measurement**: alkaline fraction, productive fraction of the cycle,
+    saturated-patch fraction, chain survival. The first three are new here;
+    the fourth is `decay.py`.
+  - **Why import from space** (asked because it looked like hidden work):
+    Earth-made adenine peaks at 7.3 nM over 100 Myr, meteorite delivery at
+    10.6 microM for days, laboratory work uses 400 microM-100 mM. Import buys
+    ~1,450x against a remaining ~38x shortfall. Totani's own Earth-made
+    estimate (1e27) exceeds his meteorite one, so the model does not depend on
+    import.
+  - **Claim checked and rejected.** A search summary said HCN cannot form in a
+    CO2/N2 atmosphere, which would have made import load-bearing. The 2026
+    Commun Chem review (PMC13046766, read at source) lists "lightning shock in
+    CO2- and N2-dominated atmospheres" among the routes. Too strong; not used.
+- **Open (added 2026-12-16, later).**
+  - **What fraction of a drying pond reaches saturation, measured.** Now the
+    load-bearing unknown for the whole chain-supply term, and the honest
+    counter to Result 7: rings, cracks and pores concentrate locally, so an
+    average of 2% of a monolayer does not prove no patch reaches saturation.
+  - What fraction of ponds were alkaline enough to react. No number found.
+  - Toner and Catling 2020 (carbonate-rich lakes): publisher blocked, not in
+    PMC, unread; the lake pH range is unverified here.
+  - Oba et al. 2022 at source, for measured meteorite nucleobase abundances.
+  - Early-Earth pH now anchored: Krissansen-Totton et al. 2018 (PNAS, read at
+    source) give "6.6 +0.6 -0.4 at 4.0 Ga (2 sigma)". Caimi et al. measured
+    "only negligible oligomerization at pH 6". Still to do: fold these into
+    `decay.py`, which currently sweeps pH without naming the natural case.
+
 ## 6. De novo genes and "junk" DNA
 
 - **Done.** Cod antifreeze found contested and withdrawn; BSC4 holds up
