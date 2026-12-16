@@ -469,3 +469,59 @@ how steep the schedule was.
 Open: whether there is a clean placement law behind finding 2, and
 whether it matches the Durrett and Schmidt treatment already in
 kaxis/analytic.py. Not examined.
+
+**Thread 7 slice 11: provenance audit of our own fitness sources
+(2026-12-15).** `kaxis/provenance.py`, 11 tests. Prompted by the user's
+objection that the only data path is reproduction or death and that a
+gradient can be a tester leading a test to its goal. This audits THIS
+repository's slices, not someone else's paper. Three classes, each entry
+carrying a checkable quote from SOURCE.md or the paper.
+
+REPRODUCTIVE (survival or growth measured; nobody set the payoff), 2 of
+8 landscapes: beta-lactamase MIC of cefotaxime (Weinreich 2006), TrpB
+"a growth rate in a tryptophan-starved E. coli auxotroph" (Johnston
+2024).
+
+PROXY (a molecular property measured and called fitness), 6 of 8: GB1
+"enrichment-based binding fitness" (display enrichment, no organism
+reproducing); Phillips 2021 "-log10(Kd)"; Moulana 2022 ACE2 "-log10 of
+the dissociation constant"; Sarkisyan 2016 fluorescence brightness;
+Poelwijk 2019 "'Brightness' is a normalised sorting enrichment, not a
+direct measurement"; Herrera 2025 fluorescence binding, partly
+"model estimates, not direct readings".
+
+DESIGNED, 1: Avida's reward table. The objection lands squarely and
+cannot be answered, only acknowledged.
+
+**Finding that counts against our own slice 7.** Six of eight landscape
+sources measure a molecular property, not reproduction. Slice 7's
+conclusion that real landscapes supply a usable gradient at low K is
+carried mainly by those six, and the step from "binds tighter" to
+"leaves more offspring" is supplied by the reader, not the experiment.
+That was not stated when slice 7 was written. Now it is.
+
+**A hypothesis of mine that failed its own test, recorded as such.** I
+expected reproductive landscapes to look more rugged than proxy ones
+(slice 7's direct-path figures showed TrpB 2% vs GB1 12% at four sites).
+Computed on the better detour measure: 64% vs 64% at two sites, 55% vs
+58% at three, 52% vs 44% at four. The hypothesis fails; the earlier
+impression was the direct-path counting artefact that slice 7's own
+correction had already identified. Assay class does not predict
+ruggedness on this evidence. Confounds would have blocked a positive
+reading anyway (n=1 vs 1, different site choices, differing dynamic
+range, and proxy assays can resolve differences too small to matter to
+any organism).
+
+**The point where no class applies, stated in code.** Selection requires
+reproduction, heritable variation, and a difference in reproductive
+success, all at once. Before reproduction there is no selection, so
+there is no gradient of any class to argue about. Every source above
+concerns a world that already reproduces; none bears on how the first
+reproducing thing arrived. That is a logical point, not an empirical
+one, and it is why nothing in kaxis/ answers the arrival question in
+bitrate/ARRIVAL_AUDIT.md. The user's objection is correct for that case
+and the package now says so explicitly.
+
+Open: whether any combinatorially complete landscape measured on actual
+reproduction exists besides TrpB and beta-lactamase. If more appear the
+refuted hypothesis becomes testable properly.
