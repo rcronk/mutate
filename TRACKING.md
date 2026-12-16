@@ -423,3 +423,49 @@ Open, and the natural slice 10: nobody appears to have measured how
 sparse or how flat the reward schedule can get before the result
 collapses. That is precisely the quantity finding 2 says the published
 design cannot resolve, and it is cheap to measure in Avida itself.
+
+**Thread 7 slice 10: reward sparsity and flatness (2026-12-15).**
+`kaxis/sparsity.py`, 22 tests. Measures the range slice 9's finding 2 said
+Avida's design cannot resolve. Structural point that shapes the whole
+thing: the engine records the target on appearance, so a reward on the
+target cannot help it be FOUND. The schedule space is the 16 subsets of
+stages 1-4, all run rather than sampled.
+
+Four findings, and three of them go against the project's objection.
+
+1. Count is not the governing variable. One reward at stage 2 costs 676
+generations; two at stages 1 and 4 cost 737. More rewards placed badly is
+worse.
+
+2. No single-variable summary survives. Longest neutral run fails:
+[2,3] and [1,4] have the same reward count AND the same longest run of 2,
+yet sit 3.3x apart. Both counterexamples are found by searching the
+measured sweep, so a future regime that removed them would make the
+module withdraw the claim instead of asserting it.
+
+3. Removing ONE reward is cheap: each single omission roughly triples the
+cost, still far inside any budget the full schedule finishes in. That is
+exactly the shape of Avida's 36-environment arm (124 of 360, "only
+slightly less"), so that arm was not luck. Stripping right down is not
+cheap: sparsest schedules cost 40x+ the full one.
+
+4. The one that costs most. Flatness sweep on the full schedule: 0% ->
+3350 gens, 1% -> 744 (4.5x), 5% -> 279 (12x), 20% -> 108 (31x), 100%
+(Avida) -> 43 (77x), 200% -> 33 (102x). A 1% advantage per stage, far
+below anything Avida grants and well inside what real populations
+experience, already pays 4.5x. So the reward schedule CANNOT be dismissed
+as unrealistically steep or unrealistically dense.
+
+Net effect on the project: the "Avida's rewards are too generous" line of
+attack is dead, and I should not use it. The gradient's value does not
+rest on its steepness or its completeness, only on its existence. That
+pushes the live question back onto whether a graded series of separately
+rewarded intermediates exists in the real case, which is slice 7's
+question and, for the arrival of a first working part, the open one.
+Slice 9's finding 3 (103 of 165 bits held by the schedule) is untouched
+by this: it is a claim about where the information came from, not about
+how steep the schedule was.
+
+Open: whether there is a clean placement law behind finding 2, and
+whether it matches the Durrett and Schmidt treatment already in
+kaxis/analytic.py. Not examined.

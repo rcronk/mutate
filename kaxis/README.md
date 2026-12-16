@@ -219,10 +219,75 @@ the reward structure carried most of the information budget in this experiment,
 so the experiment does not measure what blind search can do — and was not
 designed to.
 
+## Slice 10: how sparse and how flat can the reward be? (`sparsity.py`)
+
+Slice 9's finding 2 was that Avida's design resolves only the two extremes of
+its own variable — pay for every stage, or pay for none. This measures the
+range in between on the validated engine, where replicates are cheap. Run it:
+`python -m kaxis.sparsity`.
+
+One structural point decides what counts as an intermediate: the engine records
+the target the moment it appears, so **a reward on the target cannot help the
+target be found**, only keep it once found. The schedule space is therefore the
+2<sup>K-1</sup> = 16 subsets of stages 1–4, and all 16 are run, not sampled.
+
+| rewarded | n | neutral runs | mean generations |
+|---|---|---|---|
+| 1,2,3,4 | 4 | 1 | 43 |
+| 1,2,3 | 3 | 2 | 134 |
+| 2,3,4 | 3 | 1,1 | 143 |
+| 2,3 | 2 | 1,2 | 221 |
+| 2,4 | 2 | 1,1,1 | 252 |
+| 3,4 | 2 | 2,1 | 664 |
+| 2 | 1 | 1,3 | 676 |
+| 1,4 | 2 | 2,1 | 737 |
+| 1 | 1 | 4 | 1,794 |
+| 4 | 1 | 3,1 | 1,900 |
+| none | 0 | 5 | 3,350 |
+
+**1. The number of rewards is not the governing variable.** One reward at stage
+2 costs 676 generations; two rewards at stages 1 and 4 cost 737. More rewards,
+placed badly, is worse.
+
+**2. No single-variable summary survives.** The longest neutral run is the
+obvious candidate and it fails: `[2,3]` and `[1,4]` have the same number of
+rewards *and* the same longest run of 2, yet sit 3.3× apart. Both counterexamples
+are found by searching the measured sweep, so if a future parameter regime
+removed them the module would say so rather than assert the claim anyway.
+
+**3. Removing one reward is cheap, which is why Avida's middle arm saw almost
+nothing.** Each of the four single omissions roughly triples the cost, and a
+tripled cost is still far inside any budget the full schedule finishes in — the
+exact shape of the 36-environment arm, where 124 of 360 populations still
+reached EQU, "only slightly less" than reward-all. Stripping the schedule right
+down is not cheap: the sparsest cost over forty times the full one.
+
+**4. Flatness, and this is the finding that costs the objection most.**
+
+| reward per stage | mean generations | vs no gradient |
+|---|---|---|
+| 0% | 3,350 | 1.0× |
+| 1% | 744 | 4.5× |
+| 5% | 279 | 12.0× |
+| 20% | 108 | 31.0× |
+| 100% (Avida) | 43 | 77.4× |
+| 200% | 33 | 101.7× |
+
+A **1% advantage per stage** — far below anything Avida grants, and well inside
+what real populations experience — already multiplies the speed 4.5-fold.
+Avida's doubling is more generous than it needed to be, but the effect does not
+rest on the generosity.
+
+**Reading.** The reward schedule cannot be dismissed as unrealistically dense or
+unrealistically steep. The result survives stripping most of the rewards out and
+shrinking the rest a hundredfold; what it does not survive is removing the
+gradient altogether. So the live question is not how steep a gradient the real
+case offers but **whether it offers one at all** — which is where `biology.py`
+left it, and where, for the arrival of a first working part, it remains open.
+
 ## Next slices
 
-- **The reward schedule as a variable.** Avida rewards at every NAND level with
-  an exponential schedule. Nobody appears to have measured how sparse or how
-  flat the schedule can get before the result collapses, which is the quantity
-  finding 2 says the published design cannot resolve.
 - **Lit-check** (Tierra, and the waiting-time literature) before any write-up.
+- **The placement law.** Finding 2 shows placement governs cost and that no
+  obvious summary captures it. Whether there is a clean law here, and whether it
+  matches the Durrett–Schmidt treatment already in `analytic.py`, is unexamined.
