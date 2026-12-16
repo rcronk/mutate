@@ -725,3 +725,151 @@ relied on.
 - Toner and Catling 2020 on carbonate-rich lakes: publisher blocked, not in
   PMC, unread. The lake pH range is unverified here.
 - Oba et al. 2022 at source, for measured nucleobase abundances in meteorites.
+
+## Update: the calendar the experiments borrow (2026-12-16)
+
+Raised by the user: the wet-dry experiments are run on 24-hour cycles and
+Totani's destruction term is called "a seasonal cycle". Were there seasons at
+4.0 Ga? Was this before or after the Moon-forming impact? What was the tilt?
+Built as `clock.py`.
+
+### Read at source
+
+**Williams 2000, Rev. Geophys. 38:37** (publisher PDF via eoas.ubc.ca, read
+here). Late Neoproterozoic Elatina-Reynella tidal rhythmites, South Australia,
+quoted verbatim:
+
+> "Paleotidal and paleorotational values provided by late Neoproterozoic
+> (~620 Ma) tidal rhythmites in South Australia are validated by these tests
+> and indicate 13.1 +/- 0.1 synodic (lunar) months/yr, 400 +/- 7 solar
+> days/yr, a length of day of 21.9 +/- 0.4 h, and a relative Earth-Moon
+> distance a/a0 of 0.965 +/- 0.005."
+
+and on the Paleoproterozoic banded iron formation of Western Australia:
+
+> "Cyclicity displayed by Paleoproterozoic (2450 Ma) banded iron formation in
+> Western Australia may record tidal influences ... and suggests 14.5 +/- 0.5
+> synodic months/yr and a/a0 = 0.906 +/- 0.029."
+
+> "suggesting that a close approach of the Moon did not occur during earlier
+> time."
+
+**Eulenfeld and Heubeck 2023, JGR Planets** (arXiv 2207.05464, read here). The
+oldest tidal record that can be analysed at all:
+
+> "We find that the Earth-Moon distance 3.2 billion years ago was about 70% of
+> today's value. The Archean solar day was around 13 hours long."
+
+> "The angular momentum of the Earth-Moon system was initially dominated by
+> Earth's rotation with a short solar day of around 5 hours duration."
+
+Their table 2 gives 12.9 h with bounds (11.5, 13.9), a/a0 = 0.703 (0.628,
+0.749), and 680 solar days per year. The 5-hour figure is a model, not a
+measurement, and is kept out of the anchor set in `clock.py` for that reason.
+
+On obliquity, citing Goldreich 1966 and Rubincam 2016:
+
+> "precise calculations of Goldreich (1966) and Rubincam (2016) suggest
+> obliquity variations only down to around 20 degrees for a = 0.6."
+
+**Cuk, Lock, Stewart and Hamilton 2021, PSJ** (arXiv 2107.03353, read here).
+The high-obliquity alternative and the constraint on where it lands:
+
+> "when the Moon first formed, at a distance of a few Earth radii, Earth had a
+> 5-hour spin period and an obliquity of about 10 degrees."
+
+> "Based on the constraints of the current lunar orbit and terrestrial
+> rotation rate, the post-LPT obliquity of Earth would need to have been in
+> the range 10 - 15 degrees (Touma & Wisdom 1994b; Rubincam 2016)."
+
+> "Our results demonstrate that a giant impact that left Earth with high
+> angular momentum and high obliquity (theta > 61 degrees) is a promising
+> scenario..."
+
+Their own simulations put the three secular resonances of the Laplace Plane
+transition at 3-11, 13-40 and 44-114 Myr into the run, so the branch closes
+within about 114 Myr of the impact.
+
+### Marked as summary, not read at source
+
+The age of the Moon-forming impact: **4.52 to 4.36 Ga, a disputed range**
+**[summary only]**. Hf-W work gives ~4.52; a more recent line of argument
+favours ~4.36 from lunar magma ocean cumulates and disputes Hf-W for this
+purpose. Not read at source, and **the conclusion drawn here does not depend
+on which value is right** - every proposed date precedes 4.0 Ga by more than
+the 114 Myr the Laplace Plane transition takes.
+
+### What the module concludes
+
+Seasons existed. The impact was over, the obliquity branches had converged, and
+every published scenario puts the tilt well away from zero at 4.0 Ga, somewhere
+near 10-15 degrees rising toward 23.4. **Totani's year-long destruction cycle
+survives the question**, and the year was the same length in absolute time.
+
+What does not survive is the 24-hour day. There is no measurement of Earth's
+rotation rate at 4.0 Ga at all; the oldest clock reading in rock is 780 Myr
+younger. The day can be bracketed without a tidal model - lunar recession is
+monotonic, so the pond era is capped by the oldest measurement at 13.9 h, and
+no body spins faster than it holds together, which for Earth is 84 min. Against
+that, Caimi's 8-10 h slow-evaporation phase overruns the available daylight by
+1.2 to 1.4 times at the most generous day and 3.2 to 4.0 times on the standard
+5-hour day.
+
+Stated narrowly, because the broad version would be false: the material could
+dry faster. Fast drying is the condition Caimi measured and reported as worse.
+
+### Reported against the argument
+
+A shorter day means more cycles - 680 a year at 12.9 h rather than 365 - and,
+if a letter is added per cycle rather than per hour, a faster chain and a 1.36x
+better length ceiling. Both are in the module and both are tested. A ten per
+cent monomer loss over a 45-mer costs more than the whole correction returns.
+
+## Update: the spherical cow, replaced (2026-12-16)
+
+Also raised by the user: a pond drying uniformly into a 0.65 nm film is not
+physical; real water leaves puddles and cracks. Correct, and `reactive.py`'s
+film was the weaker form of the claim. Built as `patches.py`.
+
+The replacement is algebraic rather than cited, so there is nothing new to
+verify, but the result is worth recording because it went the opposite way from
+what the objection suggests. Subdividing the pond leaves every puddle at the
+same concentration, because concentration is intensive. Re-wetting a dry
+deposit also leaves it unchanged, because the covered fraction cancels out of
+`(N*f)/(f*A*d)`. What is left is a transport factor equal to
+`depth / critical depth`, which is 1.5 million at a millimetre, and a terminal
+puddle that beats it needs `depth * shortfall / evaporation rate` of
+uninterrupted inflow - about 420,000 years at a millimetre in a 10 mm/day
+climate.
+
+### One figure verified for this
+
+The diffusivity used for the travel-time calculation. Quoted verbatim from
+arXiv 1707.06663, read at source here:
+
+> "The diffusion coefficient of D_AMP ~ 0.75 * 10^-5 cm^2 s^-1 was measured
+> for a nucleotide adenosine monophosphate (AMP) in aqueous solution [37]."
+
+Their reference 37 is Wang, Kriegs and Wiegand, J. Phys. Chem. B 116:7463
+(2012), which is behind an ACS subscription and **has not been read here**, so
+the figure is secondary and no temperature is attached to it. A search summary
+also offered 7.01e-6 cm^2/s for Na2ATP at 25 C from Physiol. Rev. 81:767, but
+that publisher returns 403 and the figure is **not used**.
+
+This value, 7.5e-10 m^2/s, is faster than the 5e-10 first assumed in the
+module, and faster is the value that works against the argument, so it is the
+one used. The conclusion has about five orders of magnitude of margin and a
+test pins it against a tenfold error.
+
+### Still open after this slice
+
+- The collection efficiency of sheet flow across a drying pond floor: what
+  fraction of a catchment's deposit actually reaches a surviving puddle. This
+  has displaced "what fraction of a drying pond is at saturation" as the
+  load-bearing unknown, because it is the same question asked in a form that
+  could actually be measured in a flume.
+- Whether any natural terminal basin concentrates nucleotides rather than
+  salts, and whether nucleotides survive the residence time it takes.
+- The length distribution Caimi's chemistry gives under fast drying, which is
+  the regime a short day forces. They report that fast drying is worse but
+  publish the distribution only for the slow case.

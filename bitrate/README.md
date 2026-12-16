@@ -313,6 +313,142 @@ import; import is simply the branch with physical samples behind it.
 
 Run: `python -m bitrate.reactive`. Tests: `python -m unittest discover -s bitrate -t .`
 
+## Result 8: the clock (clock.py)
+
+Every wet-dry oligomerization experiment runs on a 24-hour cycle, explicitly as
+an analogy to day and night on early Earth. The early Earth did not have a
+24-hour day. This slice asks what it did have, and what that does to the
+transplanted chemistry.
+
+**Were there seasons?** Yes, and this was checked rather than assumed, because
+`reactive.py` quotes Totani using a season as his destruction timescale. The
+Moon-forming impact is dated to 4.52-4.36 Ga on a disputed range, so it precedes
+the 4.0 Ga pond era on every proposed date. The high-obliquity branch, in which
+the impact leaves Earth tipped past 61 degrees, resolves through the Laplace
+Plane transition within about 114 Myr of the impact, so by 4.0 Ga either branch
+is in the same place: obliquity somewhere near 10-15 degrees, rising toward
+today's 23.4. **Totani's year-long cycle survives the question.** The year was
+the same length in absolute time. What changed is the day.
+
+**What the rock record says about the day:**
+
+| record | Ma | day (h) | bounds | days/yr | a/a0 |
+|---|---|---|---|---|---|
+| Elatina-Reynella rhythmites | 620 | 21.9 | 21.5-22.3 | 400 | 0.965 |
+| Hamersley banded iron | 2450 | - | - | - | 0.906 |
+| Moodies Group tidal bundles | 3220 | 12.9 | 11.5-13.9 | 680 | 0.703 |
+
+The oldest clock reading in rock is 780 Myr younger than the era the model is
+about. **At 4.0 Ga there is no measurement of Earth's rotation rate at all.**
+
+**The bracket that needs no tidal model.** Two facts bound it. Lunar recession
+runs one way, so the day only lengthens, which caps the pond era at the oldest
+measurement. And no body spins faster than it holds together, which for Earth's
+own mass and radius is 84 minutes. That gives 1.41 to 13.9 hours with nothing
+assumed, or 5.0 to 13.9 if the standard post-impact figure is granted. Every
+value in the bracket is shorter than the 24 hours the experiments use.
+
+**What that does to the protocol.** Caimi et al. are specific that the slowness
+of their drying is what produced their result: "slow evaporation without any gas
+flow (8 to 10 h, see Methods) significantly improved the yield and length
+distribution of the oligomers." On the longest day the pond era can have had,
+13.9 hours, daylight is about 7 hours.
+
+| day (h) | light (h) | 8 h dry | 10 h dry | verdict |
+|---|---|---|---|---|
+| 24.0 | 12.0 | 0.67 | 0.83 | fits |
+| 21.9 | 10.9 | 0.73 | 0.91 | fits |
+| 12.9 | 6.5 | 1.24 | 1.55 | 1.2-1.6x too long |
+| 10.0 | 5.0 | 1.60 | 2.00 | 1.6-2.0x too long |
+| 5.0 | 2.5 | 3.20 | 4.00 | 3.2-4.0x too long |
+
+This is **not** the claim that the material could not dry. It could dry faster,
+and fast drying is precisely the condition Caimi measured and reported as worse.
+The claim is narrower: the protocol that produced the published lengths needs
+more hours of slow evaporation than the early-Earth day had to give.
+
+**What the shorter day gives back**, reported because it goes the other way: at
+12.9 hours there are 680 wet-dry cycles in a year instead of 365 (1.86x), and
+if a letter is added per cycle rather than per hour the chain grows faster, which
+raises `decay.length_ceiling` by 1.36x. Both are real and both are counted. A
+ten per cent monomer loss over a 45-mer costs more than the whole clock
+correction gives back, and the ceiling gift is conditional on the chemistry
+counting cycles rather than hours, which Caimi's own evaporation result says it
+does not.
+
+Run: `python -m bitrate.clock`. 44 tests in `test_clock.py`.
+
+## Result 9: the geometry (patches.py)
+
+`reactive.py` reaches its result by drying one metre of pond into a uniform
+0.65-nanometre film. That is a spherical cow, and a fair objection: real water
+retreats into puddles, cracks and pores and leaves its solute piled unevenly.
+This slice replaces the uniform film with the geometry the objection asks for.
+The result is not the one the objection expects.
+
+**Subdividing the pond changes nothing, exactly.** Concentration is intensive.
+Split 5.1e11 litres of 33 picomolar solution into a thousand puddles or a
+quadrillion and every puddle is still 33 picomolar. The shortfall of 1.5e9 is
+invariant under every rearrangement of the water that conserves solute.
+
+**Re-wetting a dry deposit changes nothing either.** Let the pond dry out
+completely and a puddle of depth `d` form over a fraction `f` of the floor. It
+holds `N*f` molecules in `f*A*d` of water, so `f` cancels:
+
+    concentration = N / (A * d)
+
+A puddle the size of a fingernail and one covering the whole pond reach exactly
+the same concentration. **Puddle area is not the variable; only depth is.**
+
+**What is left is a transport requirement.** Define the critical depth as the
+depth at which a puddle on its own deposit is already at the target. For
+Totani's baseline against Caimi's 50 mM it is 0.651 nm - the same number
+`reactive.py` reaches by evaporation, which a test asserts to 12 places. Then
+the sweep ratio a puddle must achieve against its own footprint is just
+`depth / critical depth`:
+
+| depth (m) | molarity | sweep needed | wet floor | wet area (m2) |
+|---|---|---|---|---|
+| 1e+00 | 3.26e-11 | 1.54e+09 | 6.51e-10 | 0.33 |
+| 1e-02 | 3.26e-09 | 1.54e+07 | 6.51e-08 | 33 |
+| 1e-03 | 3.26e-08 | 1.54e+06 | 6.51e-07 | 332 |
+| 1e-04 | 3.26e-07 | 1.54e+05 | 6.51e-06 | 3,321 |
+| 1e-06 | 3.26e-05 | 1.54e+03 | 6.51e-04 | 332,100 |
+| 1e-08 | 3.26e-03 | 1.54e+01 | 6.51e-02 | 3.32e+07 |
+
+A one-square-centimetre puddle a millimetre deep must collect, with no losses,
+every nucleotide deposited on 154 square metres of pond floor. Equivalently: at
+any instant **no more than one part in 1.5 million of the pond floor may be wet,
+and all of the planet's pond feedstock must be in that part** - 332 square
+metres out of 510 square kilometres.
+
+**And transport has a clock.** The catchment radius for that puddle is 7 metres.
+Molecular diffusion crosses 7 metres of water in about 1,030 years, using the
+measured AMP diffusivity. A drying cycle is hours. So the sweep cannot be
+diffusive; it needs water running across the floor, which is the filling phase
+rather than the drying phase, and its solute delivery has not been measured.
+
+**The one mechanism that genuinely works, and its price.** A terminal puddle:
+water runs in, evaporates, and leaves its solute, as every evaporite on Earth
+does. The puddle's own volume must pass through it once per factor of
+concentration gained, so the area cancels again and the duty is
+`depth * shortfall / evaporation rate`. A millimetre-deep puddle in a climate
+evaporating 10 mm/day - hotter and drier than the Dead Sea - needs about
+**420,000 years of uninterrupted inflow and evaporation** to reach 50 mM. A
+one-micron film needs 420 years. Totani's own model destroys the feedstock
+annually, and `decay.py` gives a 45-mer a half-life in days at that pH.
+
+**The invariant underneath all of it.** Every geometry is the same equation in
+different clothes: `concentration * depth = areal density * sweep`. The areal
+density is fixed by how much material fell on the pond, so each mechanism is
+only a way of buying sweep, and each has a currency. Subdivision buys none.
+Re-wetting buys none. Diffusion buys it with centuries of travel. Bulk flow buys
+it with a collection efficiency nobody has measured. Evaporation buys it with
+geological time. **The shortfall does not shrink when the picture gets more
+realistic. It changes units.**
+
+Run: `python -m bitrate.patches`. 40 tests in `test_patches.py`.
+
 ## What this does and does not show
 
 - It does **not** support "the pipe is too narrow to have written a genome".
@@ -330,6 +466,15 @@ Run: `python -m bitrate.reactive`. Tests: `python -m unittest discover -s bitrat
   in is correctly restricted, but the material in it sits about a billion times
   below the concentration the chemistry needs, and four of the six factors in
   the trial count are set to one with no measurement behind them.
+- `clock.py` checks the calendar the experiments borrow. Seasons existed at
+  4.0 Ga, so the year-long destruction cycle survives, but the day was at most
+  13.9 hours and the drying phase that produced the published chain lengths is
+  8 to 10 hours long. It does **not** show that nothing could dry in time; it
+  shows the measured protocol does not fit the measured planet.
+- `patches.py` answers the spherical-cow objection to the uniform drying film,
+  and finds that it does not help: subdividing the pond and re-wetting a dry
+  deposit both leave the concentration exactly unchanged, and what remains is
+  a transport factor of the same size with a clock attached to it.
 
 Full output: data/rate_and_budget.txt. Run: `python -m bitrate.experiment`,
 `python -m bitrate.budget`. Tests: `python -m unittest discover -s bitrate -t .`

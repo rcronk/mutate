@@ -310,10 +310,13 @@ such; results are reported whichever way they come out.
     Commun Chem review (PMC13046766, read at source) lists "lightning shock in
     CO2- and N2-dominated atmospheres" among the routes. Too strong; not used.
 - **Open (added 2026-12-16, later).**
-  - **What fraction of a drying pond reaches saturation, measured.** Now the
+  - ~~**What fraction of a drying pond reaches saturation, measured.** Now the
     load-bearing unknown for the whole chain-supply term, and the honest
     counter to Result 7: rings, cracks and pores concentrate locally, so an
-    average of 2% of a monolayer does not prove no patch reaches saturation.
+    average of 2% of a monolayer does not prove no patch reaches saturation.~~
+    **Restated 2026-12-16** by `patches.py` as the collection efficiency of
+    sheet flow across a drying floor - the same question in a form a flume
+    could answer. See the 5c update below.
   - What fraction of ponds were alkaline enough to react. No number found.
   - Toner and Catling 2020 (carbonate-rich lakes): publisher blocked, not in
     PMC, unread; the lake pH range is unverified here.
@@ -322,6 +325,100 @@ such; results are reported whichever way they come out.
     source) give "6.6 +0.6 -0.4 at 4.0 Ga (2 sigma)". Caimi et al. measured
     "only negligible oligomerization at pH 6". Still to do: fold these into
     `decay.py`, which currently sweeps pH without naming the natural case.
+
+### 5c update: the calendar and the geometry (2026-12-16)
+
+Two user questions, both of which changed the slice.
+
+**"Were there seasons? Was this before or after the Moon-creating collision?
+What was the tilt?"** Built as `bitrate/clock.py`, 44 tests.
+
+- **Seasons existed, and Totani's year-long cycle survives.** The Moon-forming
+  impact is dated 4.52-4.36 Ga (disputed range, **summary only, not read at
+  source**) and so precedes 4.0 Ga on every proposed date. The high-obliquity
+  branch (Cuk et al. 2021, arXiv 2107.03353, read at source: impact leaves
+  Earth tipped past 61 degrees) closes through the Laplace Plane transition
+  within about 114 Myr, so by 4.0 Ga either branch gives a tilt near 10-15
+  degrees, rising to today's 23.4. The year was the same length in absolute
+  time. **The seasonal objection does not land.**
+- **The day does not survive.** There is no measurement of Earth's rotation
+  rate at 4.0 Ga. The oldest clock reading in rock is the 3.22 Ga Moodies Group
+  (Eulenfeld and Heubeck 2023, arXiv 2207.05464, read at source): 12.9 h with
+  bounds 11.5-13.9, a/a0 = 0.703, 680 solar days a year. That is 780 Myr
+  younger than the era modelled. Next oldest is Williams 2000 at 620 Ma: 21.9 h
+  and 400 days a year, read at source.
+- **A bracket that needs no tidal model.** Lunar recession is monotonic, so the
+  pond era is capped by the oldest measurement at 13.9 h; and no body spins
+  faster than it holds together, which for Earth's mass and radius is 84 min.
+  So 1.41-13.9 h with nothing assumed, 5.0-13.9 h if the standard post-impact
+  figure is granted. All shorter than the 24 h the experiments use.
+- **The collision.** Caimi et al. report that slow evaporation over 8-10 h is
+  what produced their yield and length distribution. On a 13.9 h day there are
+  about 7 h of light, so the drying phase overruns by 1.2-1.4x, and by 3.2-4.0x
+  on a 5 h day. Stated narrowly on purpose: the material **could** dry faster,
+  and fast drying is the condition Caimi measured and reported as worse.
+- **Counted against the argument:** 680 cycles a year instead of 365 (1.86x),
+  and a 1.36x better length ceiling if a letter is added per cycle rather than
+  per hour. Both tested. A ten per cent monomer loss over a 45-mer costs more
+  than the whole correction returns.
+
+**"The whole pond drying is kind of a spherical cow... little bits of water
+here and there, not one giant lake that dries out to a 2.3 molecule thick
+perfect thing."** Correct, and the uniform film was the weaker claim. Built as
+`bitrate/patches.py`, 40 tests. Replacing it did not soften the result.
+
+- **Subdividing the pond changes nothing, exactly.** Concentration is
+  intensive: split 5.1e11 L of 33 pM into a thousand puddles or a quadrillion
+  and every puddle is still 33 pM. The 1.5e9 shortfall is invariant under every
+  rearrangement of water that conserves solute.
+- **Re-wetting a dry deposit changes nothing either.** A puddle of depth d over
+  a fraction f of the floor holds N*f molecules in f*A*d of water, so f cancels
+  and the concentration is N/(A*d). **Puddle area is not the variable; only
+  depth is.** A fingernail of water and a pond-wide sheet of the same depth
+  reach the same concentration.
+- **What is left is transport**, equal to `depth / critical depth` where the
+  critical depth is 0.651 nm - the same number `reactive.py` reaches by
+  evaporation, asserted to 12 places by a test. A 1 cm2 puddle 1 mm deep must
+  collect, losing nothing, the deposit from 154 m2. Equivalently: no more than
+  one part in 1.5 million of the pond floor may be wet at any instant, and all
+  of the planet's pond feedstock must be in it - 332 m2 out of 510 km2.
+- **And transport has a clock.** That catchment has a 7 m radius; diffusion
+  crosses it in about 1,030 years at the measured AMP diffusivity (0.75e-5
+  cm2/s, arXiv 1707.06663 read at source, citing Wang et al. 2012 which is
+  paywalled and unread - secondary, no temperature stated). A drying cycle is
+  hours. The required bulk flow speed, 8e-5 m/s, is **not** itself extreme,
+  and that is reported as such.
+- **The mechanism that works, and its price.** A terminal puddle: water runs
+  in, evaporates, leaves its solute. Area cancels again and the duty is
+  `depth * shortfall / evaporation rate` - about 420,000 years of uninterrupted
+  inflow for a 1 mm puddle in a 10 mm/day climate, 420 years for a 1 um film.
+  Totani destroys the feedstock annually; `decay.py` gives a 45-mer days.
+- **The invariant:** `concentration * depth = areal density * sweep`. Every
+  geometry is a different way of buying sweep and each has a currency.
+  **The shortfall does not shrink when the picture gets more realistic. It
+  changes units.**
+
+Corrected while doing this: the diffusivity was first set to 5e-10 m2/s from
+general knowledge. Checked, and the measured AMP value is 7.5e-10 - faster,
+which works against the argument, so that is the one used.
+
+On the user's wider concern about fitting numbers to a predetermined answer:
+this slice recorded that the seasonal objection fails, that Totani's year-long
+cycle is sound, that the shorter day helps the scenario on two counts, and that
+the required flow speed is unremarkable. Those are in the modules and in the
+tests, not only in the prose.
+
+Open after this slice, replacing "what fraction of a drying pond is at
+saturation" as the load-bearing unknown:
+
+- The **collection efficiency of sheet flow** across a drying pond floor: what
+  fraction of a catchment's deposit reaches a surviving puddle. Same question
+  as before, but in a form a flume could actually answer.
+- Whether any natural terminal basin concentrates nucleotides rather than
+  salts, and whether nucleotides survive its residence time.
+- The length distribution Caimi's chemistry gives under **fast** drying, the
+  regime a short day forces. They report it is worse; they publish the
+  distribution only for the slow case.
 
 ## 6. De novo genes and "junk" DNA
 
