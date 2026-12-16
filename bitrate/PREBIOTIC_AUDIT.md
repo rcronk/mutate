@@ -135,6 +135,8 @@ it reached me only through a machine summary.
 - [summary] A hydrolysis rate "of order 1e-7 per second" citing Li and
   Breaker 1999. Not verified; the half-life the summary attached to it does
   not match the rate. Li and Breaker 1999 itself could not be fetched.
+  **Superseded 2026-12-16**: the rate was found measured elsewhere and is now
+  in `decay.py`. See the section below.
 
 So theory supports a constant fall per letter (the shape measured by Caimi
 et al. from 4 to 10 letters), not the 1/l! fall of Totani's model. It does
@@ -534,3 +536,95 @@ What can be said:
 
 Verdict on the probability paradox is unchanged: direction supported,
 size not established.
+
+## Update: the loss term, measured (2026-12-16)
+
+The question `Where thread 5c stands` names as decisive — chain breakdown rate
+against build rate — now has measured numbers. They are in `decay.py`. This
+section records where they came from and how far they can be trusted.
+
+### What was read, and how
+
+**Lönnberg (2018), "Phosphodiester models for cleavage of nucleic acids",
+Beilstein J. Org. Chem. 14:1977.** Open access; downloaded and read here in
+full. All quotations below are verbatim from that download, not relayed.
+
+- [read] "The predominant buffer-independent reactions of RNA phosphodiester
+  linkages at physiological pH (pH 6-8) are pH-independent isomerization to
+  2',5'-bonds ... and hydroxide-ion-catalyzed transesterification to a
+  2',3'-cyclic phosphate by departure of the 5'-linked nucleoside".
+- [read] "The predominant buffer-independent reactions of RNA
+  3',5'-phosphodiester linkages under neutral conditions are approximately as
+  fast pH-independent isomerization to 2',5'-bonds and
+  hydroxide-ion-catalyzed transesterification to a 2',3'-cyclic phosphate."
+- [read] "The half-life at pH 6-7 and 25 °C is around 10 years [4,5]". Its
+  references 4 and 5 are Kaukinen et al. 2002 (Nucleic Acids Res. 30:468) and
+  Linjalahti and Mikkola 2007 (Chem. Biodiversity 4:2938).
+- [read] "... in striking contrast to cleavage of RNA which turns
+  hydroxide-ion-catalyzed already at pH 5 [44]." First order in hydroxide
+  means tenfold per pH unit from pH 5 up.
+- [read] On DNA, for contrast: "no reliable estimate for the half-life of the
+  cleavage of an individual 3',5'-phosphodiester linkage is available",
+  with 31 million years estimated from dineopentyl phosphate. A search summary
+  had attached this "no reliable estimate" sentence to **RNA**; it is about
+  DNA. Checking the download caught it.
+
+**Lönnberg (2022), The Chemical Record e202200141.** Downloaded (open-access
+copy at d-nb.info); only the title page and abstract extracted cleanly, the
+body did not. Its abstract agrees that at neutral pH "the predominant
+spontaneous reaction is isomerization of the 3',5'-phosphodiester linkages to
+their 2',5'-counterparts". Not otherwise used.
+
+**Kaukinen, Lyytikäinen, Mikkola & Lönnberg (2002), Nucleic Acids Res.
+30:468-474**, the primary measurement behind the anchor. **Not read here.**
+Europe PMC's fullTextXML returned HTTP 500 and the PMC PDF is behind a
+JavaScript gate. A subagent read the PMC HTML page under a 125-character
+quotation cap and relayed: ">100- and up to 35-fold reactivity differences"
+between linkages by flanking base; half-lives of "5, 270 and 160 days" for
+three named bonds and a dodecamer range of "2 to >400 days" at pH 8.5 and
+35 °C; isomerization "insignificant under these conditions" (that is, at
+pH 8.5, where cleavage dominates — consistent with the 2018 review, not
+against it). **Table 1 is an embedded image and its rate constants were never
+seen.** These figures are therefore marked [summary] and used in `decay.py`
+only as a range to check a prediction against, never as an input.
+
+**Li and Breaker 1999** remains unfetched (ACS, subscription). It is no longer
+load-bearing: the anchor now comes from a source that was read.
+
+**Not found: any measured Arrhenius activation energy** for cleavage of an
+oligoribonucleotide linkage. Two searches returned activation free energies
+from QM/MM simulation, which is a different quantity. Temperature is therefore
+not modelled in `decay.py`, and the one calculation that needed another
+temperature states the factor it would require instead of guessing it.
+
+### What the numbers do
+
+Put together — tenfold per pH unit above pH 5, a pH-independent isomerization
+channel about as fast at neutrality, and a ten-year anchor — they give a
+length past which a growing chain expects to have lost a linkage before it is
+finished. At pH 10-11, the condition Caimi et al. used, and their own implied
+rate of about a letter a day, that ceiling is near four letters; reaching 45
+would need a letter every eight minutes, 188 times faster than they achieved.
+At pH 7 the ceiling clears 45, and no experiment in
+`data/rna_polymerization.csv` grows chains at pH 7.
+
+This answers the question thread 5c asked, in one direction and not the other.
+It does **not** show the twofold fall per letter cannot continue to 45: a
+ceiling of four letters with a measured 0.1%-by-mass tail at ten letters shows
+the tail runs past the typical ceiling, which is what a geometric distribution
+does. What it shows is that the fall per letter is not a free parameter to be
+extrapolated — it is set by a ratio of two rates, both of which move with pH,
+and in opposite directions from the experimenter's point of view.
+
+### What is still open
+
+- The dry phase. Removing water must suppress hydrolysis by some factor, and
+  no measurement of that factor was found. Higgs 2016 argues cycling "can
+  never do better than" the equilibrium limit; that is an argument, not a
+  measurement. This is now the largest single gap in the loss term.
+- The anchor's own pH range. "pH 6-7" spans a factor of ten in a
+  hydroxide-catalyzed rate, so the anchor is uncertain tenfold.
+- Kaukinen et al. 2002 Table 1, still unseen.
+- Whether any measured ligation rate at neutral pH exists, which is the other
+  jaw of the vise and is currently inferred only from the absence of neutral-pH
+  entries in `data/rna_polymerization.csv`.

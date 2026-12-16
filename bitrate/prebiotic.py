@@ -76,6 +76,15 @@ the ribozyme does not allow for; and the four-letter products at pH 10 were
 not random but dominated by G. The model also assumes 1e25 fresh nucleotides
 every year for half a billion years.
 
+The loss term this module does not have. Every count here is cumulative: no
+chain is ever destroyed, and a 45-mer made in year one is still counted as a
+trial half a billion years later. Linkages are measured to be lost by two
+reactions at once, and faster the more alkaline the water, which is how the
+chains in these experiments were made. `decay.py` puts the loss term in and
+finds that at the pH where chains demonstrably grow, they come apart faster
+than the measured chemistry builds them. Read it alongside the figures above,
+which are upper bounds for that reason.
+
 Not used. Koonin (2007, Biology Direct) is reported to estimate 1.5e61 RNA
 trials per observable universe and a chance below 1e-1018 for a
 replication-translation system. Those numbers were seen only in a tool

@@ -112,6 +112,91 @@ one, and a path through working intermediates or a designer is required. If
 the others hold, it can. Each figure measures something different, and each is
 disputed; see threshold.py.
 
+## Result 6: the loss term (decay.py)
+
+`prebiotic.py` counts chains made and never asks how long one lasts. Totani's
+model has no loss term, and the measured extrapolation built on top of it has
+none either. This is the other half of the balance: a chain is built one bond
+at a time, and every bond already built is exposed for the whole time the rest
+is being built.
+
+Two measured reactions destroy a 3',5' linkage, not one. Lönnberg's 2018
+review (Beilstein J. Org. Chem. 14:1977, read here in full) states that at
+pH 6-8 the predominant buffer-independent reactions are "pH-independent
+isomerization to 2',5'-bonds" and "hydroxide-ion-catalyzed transesterification",
+and that under neutral conditions these are "approximately as fast". Only
+cleavage shortens the chain; isomerization leaves the length alone and
+converts the backbone to the linkage the ribozyme abundance was not measured
+for. The rate anchor is the same review's "The half-life at pH 6-7 and 25 °C
+is around 10 years", a round figure citing Kaukinen et al. 2002 and
+Linjalahti and Mikkola 2007.
+
+The pH law is what turns this into a vise. Cleavage "turns
+hydroxide-ion-catalyzed already at pH 5", so it rises tenfold per pH unit —
+and the experiments that make the longest chains are run alkaline. Caimi et
+al. used "KOH to pH 10-11".
+
+| pH | one linkage | 45-mer intact | length ceiling | to reach 45 |
+|----|-------------|---------------|----------------|-------------|
+| 6.0  | 3320 d | 75.5 d  | 98.4 | clears it |
+| 7.0  | 1826 d | 41.5 d  | 73.1 | clears it |
+| 8.0  | 332 d  | 7.5 d   | 31.5 | 2x short |
+| 8.5  | 112 d  | 2.5 d   | 18.5 | 6x short |
+| 9.0  | 36 d   | 0.82 d  | 10.7 | 19x short |
+| 10.0 | 3.6 d  | 0.083 d | 3.8  | 188x short |
+| 11.0 | 0.4 d  | 0.008 d | 1.6  | 1879x short |
+
+The ceiling is the length at which a growing chain expects to have lost one
+linkage, at the growth rate Caimi et al. imply (10-mers after ten days of
+daily wetting, so about a letter a day). It is a typical ceiling, not a wall:
+rarer chains run past it, which is why a 0.1%-by-mass tail can sit above it.
+
+**At the pH where chains demonstrably grow, the ceiling is about four letters
+and reaching 45 would need a letter every eight minutes, 188 times faster than
+was measured. At the pH where the ceiling clears 45, no experiment in
+data/rna_polymerization.csv grows chains at all.** The hydroxide that forms
+the bonds breaks them, by the same power of ten, and the two published numbers
+come from opposite ends of that trade.
+
+Going acidic does not escape it. Isomerization is pH-independent, so it floors
+the total loss rate at about half its neutral value however far the pH falls.
+Only one of the two channels can be turned down.
+
+One independent check: the model predicts a 112-day half-life for a single
+linkage at pH 8.5, inside the 2-to-400-day range Kaukinen et al. measured for
+individual linkages in dodecamers at pH 8.5 and 35 °C, and slow, as a
+ten-degree gap implies. Those figures were relayed under a quotation cap and
+that paper's rate table is an image never seen here, so it is a sanity check,
+not a validation.
+
+### What this result does not show
+
+- **The race against the measured ribozyme does not go the argument's way.**
+  Gianni et al.'s 45-mer needs 72 days to reach 0.2% yield at -7 °C; a 45-mer
+  at pH 7 and 25 °C stays intact about 42 days, so freezing need only slow
+  loss by 1.7-fold for the molecule to outlast its own reaction. Freezing
+  probably clears that. The calculation is printed rather than dropped.
+- **The standing-crop correction is large but conditional.** Counting
+  cumulatively over 0.5 billion years overstates the number of intact 45-mers
+  present at one moment by about 4e9. That bites only where two molecules must
+  coexist — a copier and its template. Where one chain arising at any time is
+  enough, the cumulative count is the right one.
+- **Temperature is not modelled.** No measured Arrhenius activation energy for
+  cleavage of an oligoribonucleotide linkage was found; what search returned
+  were activation free energies from simulation, a different quantity. Every
+  figure is at 25 °C, the temperature of the anchor.
+- **It is not a proof of impossibility.** The anchor carries a tenfold
+  uncertainty from its own quoted pH range and sequences spread another
+  hundredfold. Drying must suppress hydrolysis during the dry phase by some
+  factor nobody here has measured; Higgs 2016 argues cycling "can never do
+  better than" the equilibrium limit, which is an argument, not a measurement.
+
+What it does establish is that the loss term is not negligible at the
+conditions the experiments use, and that leaving it out — as every chain-supply
+figure in `prebiotic.py` does — is an assumption with a direction.
+
+Run: `python -m bitrate.decay`. Tests: `python -m unittest discover -s bitrate -t .`
+
 ## What this does and does not show
 
 - It does **not** support "the pipe is too narrow to have written a genome".
@@ -120,6 +205,11 @@ disputed; see threshold.py.
   generation, and mutation load caps what can be held.
 - It says **nothing** about whether a climbable path to any particular machine
   exists. Rate is necessary, not sufficient.
+- Before cells there is no rate to measure, and there `decay.py` finds the one
+  limit a larger universe cannot answer: at the alkaline pH where RNA chains
+  demonstrably grow, they come apart faster than the measured chemistry builds
+  them. That is a ratio of two rates, not a probability, so more time and more
+  planets do not move it.
 
 Full output: data/rate_and_budget.txt. Run: `python -m bitrate.experiment`,
 `python -m bitrate.budget`. Tests: `python -m unittest discover -s bitrate -t .`

@@ -199,11 +199,76 @@ such; results are reported whichever way they come out.
     Tour's specific criticisms in "Animadversions" (unread 60%); PNAS 2024
     and Sci Rep 2022 long-chain claims and the 2026 ChemSystemsChem paper
     disputing them.
-  - Hydrolysis: chain breakdown rate against build rate, measured. Decides
-    whether the twofold fall can continue to 45.
+  - ~~Hydrolysis: chain breakdown rate against build rate, measured. Decides
+    whether the twofold fall can continue to 45.~~ **Answered 2026-12-16; see
+    the update below and `bitrate/decay.py`.**
   - Where pure, concentrated, single-handed nucleotides come from; the
     Sutherland and Powner syntheses and their critics. Not read.
   - Fraction of 3'-5' links, and whether mixed-link chains can be ribozymes.
+
+- **Update (2026-12-16). The loss term, measured — `bitrate/decay.py`.**
+  The hydrolysis question above is answered as far as published measurement
+  reaches. `prebiotic.py` counts chains made and never asks how long one
+  lasts; Totani's model has no loss term and the Caimi extrapolation built on
+  it has none either. `decay.py` puts it in. 105 tests, pylint 10.00.
+  - **Read at source** (downloaded and read here in full, quotations
+    verbatim): Lönnberg 2018, Beilstein J. Org. Chem. 14:1977. Two reactions
+    destroy a 3',5' linkage, not one — "pH-independent isomerization to
+    2',5'-bonds" and "hydroxide-ion-catalyzed transesterification", and under
+    neutral conditions they are "approximately as fast". Anchor: "The
+    half-life at pH 6-7 and 25 °C is around 10 years". pH law: cleavage
+    "turns hydroxide-ion-catalyzed already at pH 5", so tenfold per pH unit.
+  - **Caught an error in a search summary.** It attributed the review's "no
+    reliable estimate for the half-life" sentence to RNA. That sentence is
+    about DNA. The RNA figure is stated plainly. Reading the download caught
+    it; the summary alone would have put a false claim in the repo.
+  - **Finding, and it is the strongest form of the argument so far.** The
+    ceiling — the length at which a growing chain expects to have lost a
+    linkage before it is finished — is a ratio of two rates, not a
+    probability, so more time and more planets do not move it. At pH 10-11,
+    the condition Caimi et al. used, and their own implied rate of a letter a
+    day, the ceiling is **3.8 letters**, and reaching 45 would need a letter
+    every eight minutes, **188 times faster than they measured**. At pH 7 the
+    ceiling clears 45 — and no experiment in `data/rna_polymerization.csv`
+    grows chains at pH 7. The hydroxide that forms the bonds breaks them, by
+    the same power of ten. Going acidic does not escape it: isomerization is
+    pH-independent and floors the loss rate at about half its neutral value.
+  - **Reported against the argument.** The race with the measured ribozyme
+    does not go my way: Gianni et al.'s 45-mer needs 72 days at -7 °C, a
+    45-mer at pH 7 and 25 °C lasts about 42 days, so freezing need only slow
+    loss 1.7-fold for the molecule to outlast its own reaction. Freezing
+    probably clears that. Printed, not dropped.
+  - **Conditional, not banked.** Counting cumulatively over 0.5 Gyr
+    overstates the number of intact 45-mers present at one moment by ~4e9.
+    That bites only where two molecules must coexist (a copier and its
+    template); where one chain arising at any time suffices, the cumulative
+    count is right.
+  - **Does not show** the twofold fall cannot continue to 45. A ceiling of
+    3.8 with a measured 0.1%-by-mass tail at 10 shows the tail runs past the
+    typical ceiling, which is what a geometric distribution does. What it
+    shows is that the fall per letter is not a free parameter: it is set by
+    two rates that both move with pH, in opposite directions from the
+    experimenter's point of view.
+- **Open (added 2026-12-16).**
+  - **The dry phase, now the largest gap in the loss term.** Removing water
+    must suppress hydrolysis by some factor; no measurement of that factor
+    was found. Higgs 2016's "can never do better than this limit" is an
+    argument, not a measurement.
+  - **A measured ligation rate at neutral pH**, the other jaw of the vise.
+    Currently inferred only from the absence of neutral-pH entries in
+    `data/rna_polymerization.csv`. If one exists and is fast, the vise opens.
+  - Kaukinen et al. 2002 (Nucleic Acids Res. 30:468): the primary measurement
+    behind the anchor. Not read — Europe PMC fullTextXML 500, PMC PDF behind
+    a JavaScript gate. Its figures reached me only through a subagent under a
+    125-character quotation cap, and **Table 1 is an image never seen**. Used
+    only as a range to check a prediction against, never as an input.
+  - No measured Arrhenius activation energy for cleavage of an
+    oligoribonucleotide linkage was found (searches returned activation free
+    energies from simulation, a different quantity). Temperature is therefore
+    not modelled; the -7 °C of the ribozyme experiment is handled by stating
+    the slowdown it would have to supply.
+  - Li and Breaker 1999 still unfetched (ACS, subscription), but no longer
+    load-bearing: the anchor now comes from a source that was read.
 
 ## 6. De novo genes and "junk" DNA
 
