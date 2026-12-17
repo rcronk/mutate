@@ -112,7 +112,16 @@ one, and a path through working intermediates or a designer is required. If
 the others hold, it can. Each figure measures something different, and each is
 disputed; see threshold.py.
 
-## Result 6: the loss term (decay.py)
+## Result 6: the loss term (decay.py) — **partly retracted, see Result 10**
+
+> **Retraction (2026-12-16).** The headline claim below — that at the alkaline
+> pH where chains grow they come apart faster than they are built — assumed the
+> chain is in water for the whole of its construction. Caimi et al. rehydrate
+> for ten minutes per twenty-four-hour cycle. Charged correctly, their results
+> are *consistent* with the rates in `decay.py` rather than contradicted by
+> them, and growth is **not** blocked. The arithmetic below is unchanged and
+> still correct for a chain in solution; its scope was wrong. `dryphase.py`
+> works the correction and Result 10 states what survives.
 
 `prebiotic.py` counts chains made and never asks how long one lasts. Totani's
 model has no loss term, and the measured extrapolation built on top of it has
@@ -449,6 +458,82 @@ realistic. It changes units.**
 
 Run: `python -m bitrate.patches`. 40 tests in `test_patches.py`.
 
+## Result 10: the dry-phase suppression factor, and the retraction (dryphase.py)
+
+This slice set out to put a number on how much the drying phase suppresses
+hydrolysis, by inverting Caimi's own length-versus-pH data against `decay.py`.
+It found the number, and on the way it overturned Result 6.
+
+**What `decay.py` got wrong.** Every rate in it is a rate in water, and
+`length_ceiling` charges the chain for the whole elapsed growth time. Caimi
+state their water exposure exactly: "Samples were rehydrated every 24 h by
+adding 20 µL of deionized water ... and allowed to equilibrate for 10 min". That
+is **0.69% of the cycle**, not 100%. `decay.py` was billing the chains for
+twenty-four hours of hydrolysis per cycle and they were paying for ten minutes.
+
+**Corrected, the contradiction disappears.** With the real exposure, a Poisson
+loss model gives an 8-mer at pH 11 a 2.5% chance of coming through ten cycles
+intact, against the 0.06% at which Caimi detect 8-mers. It fits, with room to
+spare, and so does every observation up to their optimum:
+
+| pH | length | survival | detected | verdict |
+|---|---|---|---|---|
+| 8.0 | 10 | 9.9e-01 | 1e-03 | fits the model |
+| 9.0 | 10 | 9.4e-01 | 1e-03 | fits the model |
+| 10.0 | 10 | 5.5e-01 | 1e-03 | fits the model |
+| 11.0 | 8 | 2.5e-02 | 6e-04 | fits the model |
+| 12.0 | 8 | 9.4e-17 | 6e-04 | short by 13 orders |
+
+**The allowance.** Inverting it gives something useful: how much water per cycle
+the reported lengths permit. At pH 8, none needed — a 10-mer survives a cycle of
+pure water. At pH 10, 116 minutes. At pH 11, **20 minutes**, against a
+rehydration step of 10. The protocol sits just inside its own allowance, which
+is a consistency check on the paper and the rate law together, and it passes.
+
+**The part that does not fit, and the number.** The drying phase is water too,
+until it is dry, and Caimi identify it as load-bearing: 8 to 10 hours of slow
+evaporation. Against an allowance of 20 minutes that **overruns by 24 to 30
+times**. So either the hydrolysis stops well before the film looks dry — falling
+water activity being the obvious candidate — or the rate law over-predicts at
+high pH. That ratio is the dry-phase suppression factor, derived from the
+experiment's own protocol rather than guessed, and it is a **lower** bound.
+
+It has not been measured; no study of oligoribonucleotide cleavage against water
+activity was found. But note the size: **thirty, not a billion.** It is the
+smallest unmeasured factor anywhere in this slice and the only one that works in
+the scenario's favour.
+
+**What is left of Result 6.** Two tested assertions, both against the argument:
+
+| question | answer |
+|---|---|
+| does the loss term stop a 45-mer being built? | **False** |
+| is there a pH that both builds and keeps it a day? | **True**, pH 8 |
+
+If the hydroxide channel is idle while the film is dry, only the pH-independent
+isomerization remains, giving a linkage half-life of ten years and a ceiling
+around **103 letters** — the 45-mer target clears it twice over. And at pH 8
+Caimi got their *longest* products at similar yield, where a 45-mer has a
+half-life of 7.5 days. The claim that no water both builds a chain and keeps it
+is simply false.
+
+**What survives is a trade-off, not a wall:**
+
+| pH | 45-mer half-life | where that pH comes from |
+|---|---|---|
+| 11.0 | 12 minutes | their best yield |
+| 10.0 | 119 minutes | other end of the optimum |
+| 8.0 | 7.5 days | their longest products |
+| 6.6 | 59 days | reconstructed 4.0 Ga ocean |
+| 6.0 | 75 days | negligible oligomerization |
+
+Yield rises with alkalinity and product lifetime collapses with it, so the two
+optima do not coincide — but a workable middle exists around pH 8 to 9. That is
+a real finding against the argument this slice was built to make, and it stands.
+
+Run: `python -m bitrate.dryphase`. 32 tests in `test_dryphase.py`, including
+ones that pin both retracted claims so they cannot quietly return.
+
 ## What this does and does not show
 
 - It does **not** support "the pipe is too narrow to have written a genome".
@@ -457,11 +542,13 @@ Run: `python -m bitrate.patches`. 40 tests in `test_patches.py`.
   generation, and mutation load caps what can be held.
 - It says **nothing** about whether a climbable path to any particular machine
   exists. Rate is necessary, not sufficient.
-- Before cells there is no rate to measure, and there `decay.py` finds the one
-  limit a larger universe cannot answer: at the alkaline pH where RNA chains
-  demonstrably grow, they come apart faster than the measured chemistry builds
-  them. That is a ratio of two rates, not a probability, so more time and more
-  planets do not move it.
+- Before cells there is no rate to measure. `decay.py` measured how fast RNA
+  linkages come apart and once concluded that chains cannot outlast their own
+  construction. **That conclusion is withdrawn** (Result 10): it charged the
+  chain for water it was not in. Corrected, growth is not blocked and the loss
+  term leaves a workable window around pH 8-9. What the loss term does bound is
+  the finished chain's working life in water, which at the pH of best yield is
+  about twelve minutes.
 - `reactive.py` adds the other half of that: the venue these trials are counted
   in is correctly restricted, but the material in it sits about a billion times
   below the concentration the chemistry needs, and four of the six factors in

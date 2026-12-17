@@ -420,6 +420,76 @@ saturation" as the load-bearing unknown:
   regime a short day forces. They report it is worse; they publish the
   distribution only for the slow case.
 
+### 5c update: RESULT 6 RETRACTED, and the suppression factor derived (2026-12-16)
+
+Asked for the dry-phase suppression factor to be derived from Caimi's own
+length-versus-pH data, on the grounds that it was the honest stress test and a
+large factor would soften Result 6. Built as `bitrate/dryphase.py`, 32 tests.
+It did more than soften it.
+
+**The error in `decay.py`.** Every rate in it is a rate in water, and
+`length_ceiling` charges the chain for the whole growth time - i.e. assumes
+continuous immersion. Caimi's Methods state otherwise, verbatim: "Samples were
+rehydrated every 24 h ... and allowed to equilibrate for 10 min". Ten minutes
+in twenty-four hours is **0.69% of the cycle**. Result 6 billed the chains for
+the other 99.31%.
+
+**Corrected, Caimi agree with `decay.py` rather than contradicting it.** An
+8-mer at pH 11 has a 2.5% chance of surviving ten cycles intact against the
+0.06% at which they detect 8-mers. Every observation up to their optimum fits.
+pH 12 still falls short by 13 orders; recorded, not hidden, and nothing leans
+on it since their band statement is "pH 11-12" and their optimum is pH 11.
+
+**Withdrawn, and pinned by tests so it cannot creep back:**
+
+1. "At the alkaline pH where RNA chains demonstrably grow, they come apart
+   faster than the measured chemistry builds them." **False** for growth. With
+   the hydroxide channel idle in a dry film, only pH-independent isomerization
+   remains: linkage half-life ten years, ceiling ~103 letters against a 45-mer
+   target. `test_growth_is_not_the_barrier`.
+2. The **"vise"** framing - that the pH building the chain destroys it and the
+   pH preserving it builds nothing. **Also false.** At pH 8 Caimi report their
+   *longest* products at similar yield, and a 45-mer lasts 7.5 days there.
+   `test_some_ph_both_builds_and_keeps_the_chain`.
+
+**What was derived - the thing actually asked for.** Inverting the reported
+lengths and detection fractions gives the water budget each pH permits: no
+constraint at pH 8, 116 min/cycle at pH 10, **20 min/cycle at pH 11**. Caimi's
+own evaporation phase is 8-10 h of liquid film, which overruns that by **24 to
+30 times**. That ratio is the dry-phase suppression factor, from the protocol
+rather than a guess, and it is a lower bound. **Unmeasured** - no study of
+oligoribonucleotide cleavage against water activity found. Note the size:
+**thirty, not a billion**. Smallest unmeasured factor in the slice and the only
+one favouring the scenario.
+
+**A dead end, recorded.** The first version inferred from the tenfold-per-pH
+scaling of the required suppression that the hydroxide channel must be absent
+rather than slowed. Not sound - the duty cycle explains the same scaling and is
+simpler because the protocol states it. Module rewritten; framing not used.
+
+**Early-Earth pH folded into `decay.py`** as planned: `OCEAN_PH_4GA = 6.6`
+(6.2-7.2) from Krissansen-Totton et al. 2018, marked as a **reconstruction, not
+a measurement**, with their caveat that "Empirical constraints are scant and
+conflicting". Caimi's optimum is ~25,000x more alkaline. `decay.py` now names
+the natural case instead of only sweeping pH, and states that Caimi answer it
+by pointing at alkaline lakes, which do exist, and that the alkaline-pond
+fraction is open here rather than settled.
+
+**Unaffected:** `reactive.py` and `patches.py` (concentration and geometry,
+billion-fold not thirty-fold). `clock.py` is sharpened rather than touched -
+the 8-10 h evaporation that overruns the early-Earth day is the same window
+that overruns the hydrolysis allowance, so a shorter day cuts water exposure
+*and* yield. Opposite directions, neither measured.
+
+**Where this leaves the prebiotic thread.** The supply argument now rests on
+`reactive.py` and `patches.py`, not on `decay.py`. Judgement recorded: further
+pond-parameter slices are diminishing returns, since the pattern (these models
+are products with most factors set to one) is established and a fifth instance
+teaches nothing new. The remaining real unknown there - sheet-flow collection
+efficiency - needs a flume, not a reading. Next effort belongs on thread 5, the
+machine/assembly question, where the user's actual thesis lives and where the
+measured protein-interaction data has not been used.
+
 ## 6. De novo genes and "junk" DNA
 
 - **Done.** Cod antifreeze found contested and withdrawn; BSC4 holds up

@@ -873,3 +873,102 @@ test pins it against a tenfold error.
 - The length distribution Caimi's chemistry gives under fast drying, which is
   the regime a short day forces. They report that fast drying is worse but
   publish the distribution only for the slow case.
+
+## RETRACTION: Result 6 overstated its scope (2026-12-16)
+
+The user asked for the dry-phase suppression factor to be derived from Caimi's
+own length-versus-pH data, on the grounds that it was the honest stress test
+and that a large factor would soften Result 6. It did more than soften it.
+
+### The error
+
+`decay.py` measures a rate of hydrolysis in water. `length_ceiling` multiplies
+it by the whole elapsed growth time. That silently assumes continuous
+immersion, which is not what the source does. Caimi et al., Methods, verbatim
+(PMC12464751, read at source):
+
+> "Samples were rehydrated every 24 h by adding 20 uL of deionized water and
+> without any pH adjustment and allowed to equilibrate for 10 min before
+> withdrawing any material for analysis."
+
+Ten minutes in twenty-four hours: 0.69% of the cycle. Result 6 charged the
+chains for the other 99.31%.
+
+### What the correction does
+
+With the real exposure, a Poisson loss model gives an 8-mer at pH 11 a 2.5%
+chance of surviving ten cycles intact, against 0.06% at which 8-mers are
+detected. Caimi's results are **consistent with** `decay.py` rather than a
+counterexample to it. pH 12 still falls short by 13 orders, and that is
+recorded rather than hidden; their band statement is "pH 11-12" and their
+stated optimum is pH 11, so nothing here leans on 12.
+
+### What is withdrawn
+
+Two claims, both of which were in the README and in `decay.py`'s docstring:
+
+1. **"At the alkaline pH where RNA chains demonstrably grow, they come apart
+   faster than the measured chemistry builds them."** False as applied to
+   growth. If the hydroxide channel is idle in a dry film, only the
+   pH-independent isomerization remains: a linkage half-life of ten years and
+   a ceiling near 103 letters, against a 45-mer target.
+2. **The "vise" framing** - that the pH which builds the chain destroys it and
+   the pH which preserves it builds nothing. Also false. At **pH 8** Caimi
+   report their longest products at similar yield ("the polymerization of G at
+   pH 8 generated longer products than at pH 12 despite similar Y"), and at
+   pH 8 a 45-mer has a half-life of 7.5 days. A workable middle exists.
+
+Both are now pinned by assertions in `test_dryphase.py`
+(`test_growth_is_not_the_barrier`, `test_some_ph_both_builds_and_keeps_the_chain`)
+so that a later change cannot quietly restore a withdrawn conclusion.
+
+### What was derived, and it is the thing that was asked for
+
+The drying phase is also water, until it is dry. Inverting the reported lengths
+and detection fractions gives the water budget each pH permits: no constraint at
+pH 8, 116 min/cycle at pH 10, **20 min/cycle at pH 11**. Against that, Caimi's
+own evaporation phase is 8 to 10 hours of liquid film:
+
+> "slow evaporation without any gas flow (8 to 10 h, see Methods)
+> significantly improved the yield and length distribution of the oligomers."
+
+That overruns the allowance by **24 to 30 times**, and that ratio is the
+dry-phase suppression factor, derived from the protocol rather than assumed. It
+is a lower bound, since it only requires the chain to survive the window.
+
+**It has not been measured.** No study of oligoribonucleotide cleavage against
+water activity was found. The size is what the inversion establishes, not the
+value - and the size is small: thirty, not a billion. It is the smallest
+unmeasured factor found in this slice and the only one that favours the
+scenario.
+
+### A dead end, recorded
+
+The first version of this analysis concluded that the required suppression
+tracks the hydroxide concentration tenfold per pH unit, and inferred from that
+scaling that the hydroxide channel must be absent rather than slowed. That
+inference is **not sound**: the duty-cycle correction above accounts for the
+same scaling without needing the channel to be off, and is the simpler
+explanation because the protocol states it. The module was rewritten; the
+earlier framing is not used.
+
+### What this does not touch
+
+`reactive.py` and `patches.py` are about concentration and geometry, and their
+shortfall is a billion-fold, not thirty-fold. `clock.py` is untouched except to
+sharpen it: the 8-to-10-hour evaporation that overruns the early-Earth day is
+the same window that overruns the hydrolysis allowance, so a shorter day cuts
+the water exposure as well as the yield. Those pull in opposite directions and
+neither has been measured.
+
+### Early-Earth pH, now folded into decay.py
+
+`OCEAN_PH_4GA = 6.6` with bounds 6.2-7.2, from Krissansen-Totton, Arney and
+Catling 2018 (PNAS 115:4105, arXiv 1804.00763, read at source). Marked in the
+module as a **reconstruction, not a measurement**, with their own caveat that
+"Empirical constraints are scant and conflicting". Against Caimi's "only
+negligible oligomerization at pH 6" and their pH 10-11 optimum, that is about
+25,000-fold more alkaline than the reconstructed ocean. `decay.py` now names
+that case instead of only sweeping pH - and states that Caimi answer it by
+pointing at alkaline lakes, which do exist, and that what fraction of ponds
+were alkaline remains open here rather than settled.

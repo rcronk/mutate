@@ -1,5 +1,16 @@
 """ decay.py - the chain has to outlast its own construction.
 
+SCOPE CORRECTION (2026-12-16). Every rate in this module is a rate in water.
+`length_ceiling` multiplies it by the whole elapsed growth time, which assumes
+the chain is immersed for all of that time. In a wet-dry cycling experiment it
+is not: Caimi et al. rehydrate for ten minutes in every twenty-four hours.
+Charged correctly, their observed chain lengths are consistent with the rates
+below rather than contradicted by them, and the conclusion once drawn from this
+module - that chains come apart faster than they are built - IS WITHDRAWN.
+`dryphase.py` does that correction and states what is left. Read it before
+using `length_ceiling` for anything.
+
+
 prebiotic.py counts chains made. It never asks how long one lasts. Every
 figure in that module is a cumulative count: 1e25 activated nucleotides a
 cycle for 0.5e9 cycles, 5e33 nucleotide-cycles in all, every chain ever
@@ -165,6 +176,23 @@ CAIMI_PH = 10.0
 CAIMI_DAYS = 10.0
 CAIMI_LENGTH = 10
 
+# The pH of the water that was actually there. Krissansen-Totton, Arney and
+# Catling 2018 (PNAS 115:4105, arXiv 1804.00763, read at source), verbatim:
+# "the pH of Earth's ocean has evolved monotonically from 6.6 +0.6 -0.4 at
+# 4.0 Ga (2 sigma) to 7.0 +0.7 -0.5 at 2.5 Ga (2 sigma), and 8.2 in the modern
+# ocean." Their Archean range at 95% confidence is 6.3-7.7, and they note
+# "Empirical constraints are scant and conflicting."
+OCEAN_PH_4GA = 6.6
+OCEAN_PH_4GA_BOUNDS = (6.2, 7.2)
+
+# And the pH at which the chemistry does anything. Caimi et al. 2025, verbatim:
+# "All nucleotides and mixtures exhibited only negligible oligomerization at
+# pH 6, while the reaction efficiency increased at alkaline pH values." Their
+# optimum: "an optimal condition for oligomerization, which appeared to be
+# around pH 10-11", and "We found that pH 11 provided an optimal trade-off".
+NEGLIGIBLE_PH = 6.0
+CAIMI_OPTIMUM_PH = 11.0
+
 # Gianni et al. 2026, as recorded in prebiotic.py.
 TARGET_LENGTH = 45
 RIBOZYME_DAYS = 72.0
@@ -256,6 +284,56 @@ def band(length=TARGET_LENGTH, ph=REFERENCE_PH, **kwargs):
     middle = chain_half_life(length, ph, **kwargs)
     slow = chain_half_life(length, ph - ANCHOR_UNCERTAINTY_PH, **kwargs)
     return (middle, middle, slow)
+
+
+def ocean_band(length=TARGET_LENGTH, **kwargs):
+    """ :return: Chain half-life in days across the 4.0 Ga ocean pH bounds.
+
+    The water that was there, rather than the water the experiments use.
+    """
+    low, high = OCEAN_PH_4GA_BOUNDS
+    return (chain_half_life(length, high, **kwargs),
+            chain_half_life(length, low, **kwargs))
+
+
+def vise(length=TARGET_LENGTH, **kwargs):
+    """ :return: (half-life where it grows, half-life where the water was).
+
+    The two jaws. At CAIMI_OPTIMUM_PH the chemistry works and the chain does
+    not last; at OCEAN_PH_4GA the chain lasts and the chemistry does nothing.
+    """
+    return (chain_half_life(length, CAIMI_OPTIMUM_PH, **kwargs),
+            chain_half_life(length, OCEAN_PH_4GA, **kwargs))
+
+
+def _print_earth():
+    """ Names the natural case, instead of only sweeping pH. """
+    print('THE pH THE WATER ACTUALLY HAD')
+    print()
+    low, high = OCEAN_PH_4GA_BOUNDS
+    print(f'Ocean at 4.0 Ga: pH {OCEAN_PH_4GA} ({low} to {high}). Not a '
+          'measurement - a')
+    print('reconstruction by Krissansen-Totton et al. 2018 from carbon and')
+    print('calcium cycling, who say "Empirical constraints are scant and')
+    print('conflicting".')
+    print(f'Caimi et al. report "only negligible oligomerization at pH '
+          f'{NEGLIGIBLE_PH:.0f}" and put')
+    print(f'their optimum at pH {CAIMI_OPTIMUM_PH:.0f} - about '
+          f'{10.0 ** (CAIMI_OPTIMUM_PH - OCEAN_PH_4GA):,.0f} times more '
+          'alkaline than that ocean.')
+    print()
+    print('Caimi answer this by pointing at alkaline lakes, which do exist, and')
+    print('what fraction of ponds were alkaline is an open item here, not a')
+    print('settled one. The ocean figure is the background, not a refutation.')
+    print()
+    grows, lasts = vise()
+    print(f'A {TARGET_LENGTH}-mer half-life:')
+    print(f'  at pH {CAIMI_OPTIMUM_PH:.0f}, where it grows   '
+          f'{grows * 24.0 * 60.0:8.1f} minutes')
+    print(f'  at pH {OCEAN_PH_4GA}, where the water was  {lasts:8.1f} days')
+    print()
+    print('That is the vise: the pH that builds it fastest destroys it fastest,')
+    print('and the pH the planet had does neither.')
 
 
 def _print_rates():
@@ -369,6 +447,8 @@ def _print_races():
 
 def main():
     """ Prints the loss term prebiotic.py leaves out. """
+    _print_earth()
+    print()
     _print_rates()
     print()
     _print_check()
