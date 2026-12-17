@@ -82,7 +82,21 @@ justification for unity is conditional in two ways he does not carry forward:
   cycles around warm little ponds."
 
 Saturated, on clay, at some points during a cycle. The model then applies it to
-every monomer in every pond at all times. He is explicit that the number can
+every monomer in every pond at all times.
+
+THE PHASE THIS MODULE COMPARED, AND WHY IT TURNS OUT TO BE THE RIGHT ONE
+
+"Clay-phase" means the ADSORBED phase, and the shortfall computed below is in
+the AQUEOUS phase. That was an open hole in this argument until `clayphase.py`
+checked it. The answer is that the two phases give the same number, and the
+reason is measured rather than assumed: Hashizume, van der Gaast and Theng 2010
+report that adenine, cytosine and uracil on montmorillonite give C-type
+isotherms, "the amount adsorbed increasing linearly with the equilibrium solute
+concentration". Constant partition means the coefficient cancels in a ratio, so
+the adsorbed loading in a pond falls short of the adsorbed loading in the
+laboratory by exactly the factor the solutions do. The clay collects and it
+catalyses; it does not concentrate. See `clayphase.py` for the arithmetic and
+for what that argument still does not settle. He is explicit that the number can
 fall - "If activated monomers are lost earlier by some other processes (e.g.
 hydrolysis), p_r would be smaller than unity" - and does not estimate it.
 
@@ -184,7 +198,7 @@ FILTERS = (
     Filter('in the productive part of the cycle', 1.0, None,
            '"may be achieved at some points during a cycle"'),
     Filter('at a saturated patch', 1.0, None,
-           '"At the saturated clay-phase monomer concentration"'),
+           'clay-phase checked in clayphase.py: same shortfall, C-type isotherm'),
     Filter('chain survives being built', 1.0, None,
            'no polymer hydrolysis; see decay.py'),
 )

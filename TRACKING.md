@@ -490,6 +490,36 @@ efficiency - needs a flume, not a reading. Next effort belongs on thread 5, the
 machine/assembly question, where the user's actual thesis lives and where the
 measured protein-interaction data has not been used.
 
+### 5c update: the clay phase audited (2026-12-16)
+
+- **Why.** Our own argument, not an objection. Totani's `p_r ~ 1` is justified
+  "at the saturated **clay-phase** monomer concentration" — the adsorbed phase —
+  while `reactive.py` computes the shortfall in the aqueous phase, and
+  `patches.py`'s invariant assumes solute stays in the water and so has no term
+  for binding energy.
+- **Finding (`bitrate/clayphase.py`).** Hashizume, van der Gaast and Theng 2010
+  report C-type (constant-partition, linear, no plateau) isotherms for adenine,
+  cytosine and uracil on Mg-montmorillonite — their own abstract, read at the
+  publisher's record. A constant of proportionality cancels in a ratio, so the
+  adsorbed-phase shortfall equals the aqueous one exactly: 1.536e9 for every
+  measured K_d (0.0017 to 0.9 L/g) and every hypothetical one (1e-6 to 1e9).
+  **Result 7 survives, now for a measured reason rather than by luck.** The only
+  plateau measured is phosphate's, L-type, needing >1.2 mM, which a pond misses
+  by 3.7e7. The clay collects (67% of monomer onto 100 g/L) and catalyses; it
+  does not concentrate.
+- **Open, and now the live question.** Equilibrium isotherms say nothing about a
+  drying film, where the solution concentrates as water leaves and the adsorbed
+  layer tracks it. That is the same unmeasured route `patches.py` prices in
+  sweep and time, and it is where the concentration argument now rests.
+- **Also open.** Clay surface area and solid-to-solution ratio in these studies
+  (neither reported); any adsorption measurement below 50 µM; the isotherm of an
+  **activated** nucleotide, which is the species that polymerises; Hashizume 2010
+  Results section (Cambridge paywall, not read — paired loadings are `[review]`
+  from Hashizume 2015, *Life* 5:637).
+- **Blocked this slice:** cambridge.org full text (purchase), sciencedirect,
+  pubs.acs.org. **Newly working:** `link.springer.com/content/pdf/...` with
+  `curl -L` serves PDFs although article pages 403.
+
 ## 6. De novo genes and "junk" DNA
 
 - **Done.** Cod antifreeze found contested and withdrawn; BSC4 holds up

@@ -534,6 +534,80 @@ a real finding against the argument this slice was built to make, and it stands.
 Run: `python -m bitrate.dryphase`. 32 tests in `test_dryphase.py`, including
 ones that pin both retracted claims so they cannot quietly return.
 
+## Result 11: the clay phase (clayphase.py)
+
+Result 7 compares the nucleotide concentration in a Totani pond, about 33
+picomolar, against the 50 mM at which Caimi et al. ran their experiment. That
+comparison had a hole in it, and it was found by auditing our own argument
+rather than by anyone objecting: Totani's justification for setting the reaction
+probability to unity is not about pond water. His words are "at the **saturated
+clay-phase** monomer concentration", and the clay phase is the *adsorbed* phase.
+Result 7 measured the shortfall in the *aqueous* phase. Worse, the invariant in
+Result 9 assumes solute stays in the water, so it prices every mechanism in
+sweep — and a mineral surface that binds nucleotides and holds them while the
+water leaves buys its sweep with binding energy, for which that invariant has
+no term.
+
+The question is empirical, and it is answered. Hashizume, van der Gaast and
+Theng (2010, *Clay Minerals* 45:469), in their own abstract:
+
+> "The isotherms for adenine, cytosine and uracil were of the C-type, the amount
+> adsorbed increasing linearly with the equilibrium solute concentration."
+
+A C-type isotherm is constant partition, `q = K_d · C`, with no plateau in the
+measured range. Two things follow, and the second decides it.
+
+First, there is no saturation to speak of: the phrase "saturated clay-phase
+monomer concentration" names a state these measurements never reach for any of
+the three bases. The only plateau measured anywhere in the paper is phosphate's,
+an L-type isotherm at 0.012 mmol/g, and it sits above 1.2 mM — a concentration a
+Totani pond misses by 3.7 × 10⁷.
+
+Second, **a constant of proportionality cancels in a ratio**:
+
+    q_pond / q_lab = (K_d · C_pond) / (K_d · C_lab) = C_pond / C_lab
+
+So the clay-phase shortfall is the *same number* as the aqueous one, 1.536 × 10⁹,
+for every measured partition coefficient and for every unmeasured one too. The
+module checks this rather than asserting it, across K_d from 0.0017 to 0.9 L/g
+as measured and from 10⁻⁶ to 10⁹ as hypothetical.
+
+| K_d (L/g) | pond, mol/g | lab, mol/g | shortfall |
+| --- | --- | --- | --- |
+| 0.0017 | 5.4e-14 | 8.3e-05 | 1.536e9 |
+| 0.0200 | 6.5e-13 | 1.0e-03 | 1.536e9 |
+| 0.9000 | 2.9e-11 | 4.5e-02 | 1.536e9 |
+
+**Result 7's number therefore survives the audit — and now it survives for a
+stated, measured reason rather than by luck.**
+
+### What the clay does buy, stated because it is the strong counter-argument
+
+Adsorption *collects*. At K_d ≈ 0.02 L/g, 100 g of clay per litre takes 67% of
+the dissolved nucleotide out of the water and lays it on a catalytic surface
+where neighbours are nearer than in free solution. That is Ferris's whole point
+and none of it is disputed here. But collection is not concentration: tipping
+every nucleotide from a litre of 33 pM water onto one gram of clay gives
+3.3 × 10⁻¹¹ mol/g, against the 1.8 × 10⁻⁴ mol/g at which the adsorption was
+actually measured — still short by 5.5 million even in that generous case. The
+surface ends up as empty, in proportion, as the water was dilute, and for the
+same reason.
+
+### What it does not settle
+
+The isotherms were measured near equilibrium in stirred suspension, which is
+the only condition in which a partition coefficient means anything. A drying
+film is not that condition: water leaves, the solution above the surface
+concentrates as it goes, and the adsorbed layer tracks it upward. That route is
+real, and Result 9 prices it in sweep and in time rather than dismissing it.
+Also unmeasured: the clay surface area and solid-to-solution ratio in any of
+these studies (neither is reported), any adsorption below 50 µM let alone
+picomolar, and the isotherm of an *activated* nucleotide — which is the thing
+that actually polymerises. The paired loadings used here are quoted from a later
+open-access review by one of the same authors, because the 2010 article is
+paywalled and its Results section was **not** read; the isotherm *types*, which
+are what the conclusion rests on, are the authors' own words.
+
 ## What this does and does not show
 
 - It does **not** support "the pipe is too narrow to have written a genome".
@@ -562,6 +636,14 @@ ones that pin both retracted claims so they cannot quietly return.
   and finds that it does not help: subdividing the pond and re-wetting a dry
   deposit both leave the concentration exactly unchanged, and what remains is
   a transport factor of the same size with a clock attached to it.
+- `clayphase.py` settles the one phase question Result 7 left open, and
+  settles it in Result 7's favour for a reason that is measured rather than
+  assumed: nucleic acid bases adsorb on montmorillonite with a C-type
+  isotherm, so the partition coefficient cancels in a ratio and the
+  adsorbed-phase shortfall equals the aqueous one exactly. It does NOT show
+  that the clay is irrelevant. The clay collects and it catalyses; the one
+  thing it does not do is concentrate. Equilibrium isotherms also say nothing
+  about a drying film, which is where the open question now sits.
 
 Full output: data/rate_and_budget.txt. Run: `python -m bitrate.experiment`,
 `python -m bitrate.budget`. Tests: `python -m unittest discover -s bitrate -t .`

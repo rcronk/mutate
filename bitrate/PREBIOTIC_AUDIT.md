@@ -972,3 +972,73 @@ negligible oligomerization at pH 6" and their pH 10-11 optimum, that is about
 that case instead of only sweeping pH - and states that Caimi answer it by
 pointing at alkaline lakes, which do exist, and that what fraction of ponds
 were alkaline remains open here rather than settled.
+
+## Update: the clay phase, audited against our own argument (2026-12-16)
+
+Not prompted by an objection. The question came from re-reading what
+`reactive.py` quotes against what it computes.
+
+**The hole.** Totani justifies `p_r ~ 1` with "at the saturated **clay-phase**
+monomer concentration". The clay phase is the adsorbed phase. `reactive.py`
+computes a concentration in pond water and compares it to Caimi's 50 mM in
+solution. Those are different phases, and the invariant in `patches.py`
+(`concentration × depth = areal density × sweep`) assumes solute stays in the
+water, so it has no term for a surface that binds nucleotides and holds them
+while the water leaves. Adsorption buys sweep with binding energy. On the face
+of it, the strongest published answer to the dilution problem was sitting
+outside the model and inside Totani's own sentence.
+
+**What was checked, and where.** Springer article pages return 403 to this
+setup, but `link.springer.com/content/pdf/...` served a PDF when followed with
+`-L`; that route got Franchi, Ferris and Gallori 2003 (cation-mediated
+adsorption of nucleic acid *polymers*), which turned out not to carry isotherms
+and is not used. The isotherm types come from the authors' own abstract of
+Hashizume, van der Gaast and Theng 2010, *Clay Minerals* 45:469, read at the
+publisher's record. The paired loadings come from Hashizume 2015, *Life* 5:637
+(open access, PMC4390872), a later review by one of the same authors. **The
+2010 Results section was not read: Cambridge requires purchase.** Every paired
+loading is therefore marked `[review]` in `clayphase.MEASURED`, and no
+conclusion rests on their values.
+
+**[read, authors' abstract]** "The isotherms for adenine, cytosine and uracil
+were of the C-type, the amount adsorbed increasing linearly with the
+equilibrium solute concentration."
+
+**[read, authors' abstract]** "The isotherm for phosphate was of the L-type.
+The plateau value of about 0.012 mmol g-1 indicated that phosphate adsorbed on
+the edge surface of montmorillonite."
+
+**The finding, which goes against the rescue.** A C-type isotherm is constant
+partition, `q = K_d·C`, with no plateau in the measured range. So:
+
+1. "Saturated clay-phase monomer concentration" names a state the measurements
+   never reach for any of the three bases. The only measured plateau is
+   phosphate's, and it needs more than 1.2 mM — which a Totani pond misses by
+   3.7e7.
+2. A constant of proportionality **cancels in a ratio**. The adsorbed loading
+   in a pond falls short of the adsorbed loading in the laboratory by exactly
+   the factor the two solutions differ by. `clayphase.py` checks this over the
+   measured K_d span (0.0017 to 0.9 L/g) and over hypothetical values from
+   1e-6 to 1e9: the shortfall is 1.536e9 in every case, the same number
+   `reactive.py` reports.
+
+So the phase mismatch was real and it does not matter. Result 7 survives, and
+now it survives for a stated, measured reason instead of by luck.
+
+**The counter-argument, stated at its strongest.** Adsorption collects. At
+K_d ≈ 0.02 L/g, 100 g of clay per litre pulls 67% of the dissolved nucleotide
+onto a catalytic surface where neighbours are closer than in free solution.
+That is Ferris's point and it is not disputed here. But collection is not
+concentration: every nucleotide from a litre of 33 pM water, laid on one gram
+of clay, gives 3.3e-11 mol/g against the 1.8e-4 mol/g at which the adsorption
+was measured — short by 5.5e6 even in that generous case.
+
+**What it does not settle.** The isotherms are equilibrium measurements in
+stirred suspension, which is the only condition where a partition coefficient
+is a meaningful number. A drying film is not that condition: the solution above
+the surface concentrates as water leaves and the adsorbed layer tracks it up.
+That route is real and `patches.py` prices it in sweep and in time. Also
+unmeasured and now recorded: the surface area of the clay in any of these
+studies and the solid-to-solution ratio (neither is reported), any adsorption
+measurement below 50 µM let alone picomolar, and the isotherm of an *activated*
+nucleotide, which is the species that actually polymerises.
