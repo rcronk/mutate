@@ -1,5 +1,29 @@
 # Data sources
 
+## What may and may not be redistributed
+
+Checked at source on 2026-12-16, because this repository is public and pushing
+it is the act of publishing. Two of these tables are **not** in the repository
+and are listed in `.gitignore`; `python3 -m ridge.fetch_restricted` rebuilds
+them from their sources and checks the result against the digest of the file
+the published analysis ran on.
+
+| File | Grant | In this repository |
+| --- | --- | --- |
+| `weinreich2006_betalactamase_mic.csv` | recomputed third-party dataset | yes |
+| `gb1_wu2016_landscape.csv` | eLife, CC BY 4.0 | yes |
+| `herrera2025_ancSR1_RH.csv.gz` | authors' repository | yes |
+| `johnston2024_trpb_landscape.csv` | Zenodo deposit | yes |
+| `phillips2021_cr9114.csv.gz` | eLife, CC BY 4.0 | yes |
+| `phillips2021_cr6261.csv.gz` | eLife, CC BY 4.0 | yes |
+| `moulana2022_omicron.csv.gz` | repository licence MIT | yes |
+| `poelwijk2019_fp.csv.gz` | Nature Communications, CC BY 4.0 | yes |
+| `sarkisyan2016_gfp.tsv.gz` | **use and text-mining only** | **no, fetch it** |
+| `somermeyer2022_gfps.tsv.gz` | **GPL-3.0 on the file taken** | **no, fetch it** |
+
+The two refusals are recorded under their own entries below. Nothing here is
+legal advice; it is a record of what each publisher's own statement says.
+
 ## weinreich2006_betalactamase_mic.csv
 
 Minimum inhibitory concentration (MIC, ug/mL) of cefotaxime for all 32
@@ -133,8 +157,16 @@ carrying 1 to 15 random amino-acid changes.
 - Source: figshare, doi:10.6084/m9.figshare.3102154.v1, file
   `amino_acid_genotypes_to_brightness.tsv`
   (https://ndownloader.figshare.com/files/4820647).
-- Licence: none is stated in the figshare record (the API returns an empty
-  licence field). Check before redistributing.
+- Licence: **no redistribution grant; this file is not in the repository.**
+  The figshare record carries no licence at all: the API returns
+  `"license": {"value": null, "name": null, "url": null}`, so nothing is
+  granted there. The publisher's terms, as they appear on the PubMed Central
+  copy (PMC4968632), read: "Users may view, print, copy, and download text and
+  data-mine the content in such documents, for the purposes of academic
+  research, subject always to the full Conditions of use." That covers
+  downloading and analysing it, which is what this repository's code does. It
+  does not cover republishing the table, so the table is gitignored and
+  `ridge/fetch_restricted.py` downloads it instead.
 - Changes: the `std` column dropped, brightness rounded to four decimals,
   header renamed to `mutations`, `barcodes`, `brightness`, gzipped.
 - Mutation notation is the authors': `SA108D` is a substitution of A by D at
@@ -173,8 +205,15 @@ linking genotype and phenotype in a protein", Nature Communications 10:4213.
 All 2^13 combinations of 13 mutations between mTagBFP2 (blue) and mKate2 (red).
 
 - Source: Supplementary Data 3 of the article
-  (`41467_2019_12130_MOESM7_ESM.xlsx`). The article is open access; the
-  licence of the supplementary file was not checked separately.
+  (`41467_2019_12130_MOESM7_ESM.xlsx`).
+- Licence: **CC BY 4.0, redistributable with credit.** Crossref records CC BY
+  4.0 for the version of record, and the article's own statement (read on the
+  PubMed Central copy, PMC6746860) extends it to the article's material: "The
+  images or other third party material in this article are included in the
+  article's Creative Commons license, unless indicated otherwise in a credit
+  line to the material." The supplementary file carries no separate credit
+  line, so it travels under the article's licence. Credit: Poelwijk,
+  Socolich and Ranganathan 2019, Nature Communications 10:4213, CC BY 4.0.
 - Changes: kept the binary genotype and the red and blue "brightness" columns,
   rounded to five decimals, gzipped.
 - "Brightness" is a normalised sorting enrichment, not a direct measurement.
@@ -188,8 +227,27 @@ amacGFP, cgreGFP and ppluGFP2.
 
 - Source: https://github.com/aequorea238/Orthologous_GFP_Fitness_Peaks, file
   `analysis/ML/_02_RawData/amac_cgre_pplu_aa_genotype_indexed_clean_CDF_april2020.txt`.
-  Repository licence: GPL-3.0. Check what that implies before redistributing
-  this file with code under another licence.
+  Repository licence: GPL-3.0. **This file is not in the repository.**
+
+  The article itself is CC BY 4.0 (eLife 11:e75842, whose statement permits
+  "unrestricted use and redistribution provided that the original author and
+  source are credited"), so the obvious move is to take the table from the
+  article instead and be free of the GPL question. That does not work: the
+  article's own deposit, Source Data 3
+  (`https://cdn.elifesciences.org/articles/75842/elife-75842-data3-v3.xlsx`,
+  sheet `aminoacid_genotypes`), is a **different table**. Compared on
+  (gene, mutations) on 2026-12-16: 90,783 genotypes appear in both, 1,605 only
+  in the repository file used here, 3,142 only in the CC BY deposit, and of the
+  genotypes in both, **23,926 carry a different brightness**. The repository
+  file is named `..._clean_CDF_april2020`, so it is a later reprocessing. The
+  CC BY grant therefore cannot be borrowed for it, and the file is gitignored
+  and fetched by `ridge/fetch_restricted.py`.
+
+  That difference is a provenance question in its own right, independent of the
+  licence: `extrapolation_multimutant.py` calls a variant functional by
+  comparing brightness against a fraction of the wild type, and a quarter of
+  the shared genotypes carry a different brightness in the published deposit
+  than in the file used. Whether the calls move is **not yet checked**.
 - Changes: kept `gene`, `aa_genotype_native` (as `mutations`, empty for the
   wild type), `n_replicates` (as `replicates`), `replicates_mean_brightness`
   (as `brightness`, linear, one decimal), gzipped. 92,388 rows.

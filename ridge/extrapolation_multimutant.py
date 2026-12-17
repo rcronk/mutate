@@ -30,7 +30,7 @@ import os
 import random
 import sys
 
-from ridge import extrapolation_gfp
+from ridge import extrapolation_gfp, fetch_restricted
 
 SOMERMEYER = os.path.join(os.path.dirname(__file__), 'data', 'somermeyer2022_gfps.tsv.gz')
 BARS = ((0.2, 'at least one fifth of wild type'),
@@ -49,7 +49,7 @@ def load_somermeyer(path=SOMERMEYER):
     Brightness is linear. Variants touching a stop codon are left out.
     """
     proteins = collections.defaultdict(dict)
-    with gzip.open(path, 'rt', encoding='utf-8') as handle:
+    with gzip.open(fetch_restricted.require(path), 'rt', encoding='utf-8') as handle:
         next(handle)
         for line in handle:
             gene, mutations, replicates, brightness = line.rstrip('\n').split('\t')

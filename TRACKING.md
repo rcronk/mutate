@@ -515,9 +515,26 @@ measured protein-interaction data has not been used.
   `kaxis/biology.py`, `kaxis/README.md`, `ridge/data/SOURCE.md`.
 - **Preregistration timestamp:** `ridge/PREREGISTRATION_extrapolation.md` has
   no provable date until it is committed.
-- **Licences to check before publishing data:** `somermeyer2022_gfps.tsv.gz`
-  (GPL-3.0 source), `sarkisyan2016_gfp.tsv.gz` (none stated),
-  `poelwijk2019_fp.csv.gz` (supplementary file, not checked).
+- **Licences: RESOLVED 2026-12-16.** All three checked at source, and the
+  repository is public, so pushing it publishes the data.
+  - `poelwijk2019_fp.csv.gz`: CC BY 4.0, stays in the repository with credit.
+  - `sarkisyan2016_gfp.tsv.gz`: figshare record carries a null licence; the
+    publisher grants use and text-mining, not redistribution. Removed from the
+    repository and from this branch's history.
+  - `somermeyer2022_gfps.tsv.gz`: GPL-3.0 on the file actually taken. The
+    article is CC BY 4.0, but its deposit is a different table, so the grant
+    cannot be borrowed. Removed from the repository and from history.
+  - Both are gitignored and rebuilt by `python3 -m ridge.fetch_restricted`,
+    which reproduces each byte-for-byte and checks it against the digest the
+    published analysis ran on. Their tests skip when the tables are absent.
+- **NEW, open: the Somermeyer table used is not the published one.** The
+  authors' GitHub file (`..._clean_CDF_april2020`) differs from the article's
+  CC BY deposit, eLife Source Data 3: 1,605 genotypes only in the former, 3,142
+  only in the latter, and of the 90,783 in both, **23,926 carry a different
+  brightness**. `extrapolation_multimutant.py` calls variants functional
+  against a fraction of wild-type brightness, so its calls could move. Whether
+  they do is not checked. Found while resolving the licence, not by looking
+  for it.
 - **Tools:** pylint is installed as a uv tool at `~/.local/bin/pylint`.
 
 ### 5c update: shape of the supply curve

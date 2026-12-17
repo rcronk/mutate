@@ -2,7 +2,7 @@
 
 import unittest
 
-from ridge import extrapolation_gfp
+from ridge import extrapolation_gfp, fetch_restricted
 
 
 def _variant(*mutations):
@@ -55,6 +55,8 @@ class TestFromDoubles(unittest.TestCase):
         self.assertEqual(extrapolation_gfp.from_doubles(data, 3.0), (1, 0.0, 1.0))
 
 
+@unittest.skipUnless(fetch_restricted.present(fetch_restricted.SARKISYAN),
+                     fetch_restricted.SKIP_REASON)
 class TestRealData(unittest.TestCase):
 
     @classmethod

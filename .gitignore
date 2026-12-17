@@ -12,3 +12,10 @@ legacy/ReadMe.txt
 # Experiment output (see issue #17 for the results directory design).
 # The committed legacy/mutated_*.py files are historical artifacts and ARE tracked.
 results/
+
+# Measurement tables that may NOT be redistributed from this public repository.
+# The licences were checked on 2026-12-16 and came back negative; see
+# ridge/data/SOURCE.md for what each publisher grants, and run
+# `python3 -m ridge.fetch_restricted` to download them for local use.
+ridge/data/sarkisyan2016_gfp.tsv.gz
+ridge/data/somermeyer2022_gfps.tsv.gz

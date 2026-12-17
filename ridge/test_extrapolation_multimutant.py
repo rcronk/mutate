@@ -3,6 +3,7 @@
 import unittest
 
 from ridge import extrapolation_multimutant as multi
+from ridge import fetch_restricted
 
 
 def _variant(*mutations):
@@ -30,6 +31,7 @@ class TestBootstrap(unittest.TestCase):
         self.assertEqual({2, 3}, set(intervals))
         self.assertIsNone(intervals[2].over)   # one predicted, none observed
 
+    @unittest.skipUnless(fetch_restricted.all_present(), fetch_restricted.SKIP_REASON)
     def test_interval_brackets_the_estimate_on_real_data(self):
         data = multi.load_all()['cgreGFP']
         interval = multi.bootstrap(data, 0.2 * data[frozenset()][1], resamples=50)[4]
@@ -46,6 +48,7 @@ class TestBootstrap(unittest.TestCase):
                          multi.verdict({3: three, 6: multi.Interval(2.5, 0.9, 5.0)}))
 
 
+@unittest.skipUnless(fetch_restricted.all_present(), fetch_restricted.SKIP_REASON)
 class TestRealData(unittest.TestCase):
 
     @classmethod

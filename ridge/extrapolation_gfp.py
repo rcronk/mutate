@@ -37,6 +37,8 @@ import gzip
 import os
 import sys
 
+from ridge import fetch_restricted
+
 DATA = os.path.join(os.path.dirname(__file__), 'data', 'sarkisyan2016_gfp.tsv.gz')
 # Log10 brightness. The wild type is 3.72 and dead variants sit near 1.3; the
 # distribution is bimodal with almost nothing between 2.0 and 3.0.
@@ -52,7 +54,7 @@ Row = collections.namedtuple('Row', 'count observed predicted broken rescued')
 def load(path=DATA):
     """ :return: Dict from frozenset of mutations to (barcodes, brightness). """
     data = {}
-    with gzip.open(path, 'rt', encoding='utf-8') as handle:
+    with gzip.open(fetch_restricted.require(path), 'rt', encoding='utf-8') as handle:
         next(handle)
         for line in handle:
             mutations, barcodes, brightness = line.rstrip('\n').split('\t')
