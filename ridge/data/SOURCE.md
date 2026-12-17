@@ -247,7 +247,24 @@ amacGFP, cgreGFP and ppluGFP2.
   licence: `extrapolation_multimutant.py` calls a variant functional by
   comparing brightness against a fraction of the wild type, and a quarter of
   the shared genotypes carry a different brightness in the published deposit
-  than in the file used. Whether the calls move is **not yet checked**.
+  than in the file used.
+
+  **Checked on 2026-12-17, and the preregistered result does not depend on which
+  table is used.** The CC BY deposit was rebuilt into the same four columns and
+  the whole preregistered test re-run on it. All three registered verdicts are
+  unchanged at both bars:
+
+  | protein | over at six, GitHub | over at six, eLife | verdict, both |
+  | --- | --- | --- | --- |
+  | amacGFP | 1.12 (1.08-1.16) | 1.13 (1.09-1.18) | does not replicate |
+  | cgreGFP | 2.77 (2.21-3.61) | 3.08 (2.46-3.97) | replicates |
+  | ppluGFP | 1.34 (1.23-1.46) | 1.33 (1.23-1.46) | does not replicate |
+
+  Wild-type brightness, which sets every threshold, agrees to within 1.2%; the
+  tolerated single-mutant fraction to within one point. cgreGFP's `over` moves
+  most, from 2.77 to 3.08, in the direction that strengthens the published
+  claim rather than weakening it. So the 23,926 differing brightness values are
+  real but do not reach any call the test depends on.
 - Changes: kept `gene`, `aa_genotype_native` (as `mutations`, empty for the
   wild type), `n_replicates` (as `replicates`), `replicates_mean_brightness`
   (as `brightness`, linear, one decimal), gzipped. 92,388 rows.

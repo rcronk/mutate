@@ -557,14 +557,21 @@ measured protein-interaction data has not been used.
   - Both are gitignored and rebuilt by `python3 -m ridge.fetch_restricted`,
     which reproduces each byte-for-byte and checks it against the digest the
     published analysis ran on. Their tests skip when the tables are absent.
-- **NEW, open: the Somermeyer table used is not the published one.** The
-  authors' GitHub file (`..._clean_CDF_april2020`) differs from the article's
-  CC BY deposit, eLife Source Data 3: 1,605 genotypes only in the former, 3,142
-  only in the latter, and of the 90,783 in both, **23,926 carry a different
-  brightness**. `extrapolation_multimutant.py` calls variants functional
-  against a fraction of wild-type brightness, so its calls could move. Whether
-  they do is not checked. Found while resolving the licence, not by looking
-  for it.
+- **The Somermeyer table used is not the published one: CHECKED 2026-12-17,
+  the result holds.** The authors' GitHub file (`..._clean_CDF_april2020`)
+  differs from the article's CC BY deposit, eLife Source Data 3: 1,605
+  genotypes only in the former, 3,142 only in the latter, and of the 90,783 in
+  both, **23,926 carry a different brightness**. Found while resolving the
+  licence, not by looking for it. Because the preregistered test calls variants
+  functional against a fraction of wild-type brightness, the calls could have
+  moved. They do not. The deposit was rebuilt into the same columns and the
+  whole test re-run: all three registered verdicts are unchanged at both bars
+  (amacGFP 1.12 -> 1.13, does not replicate; cgreGFP 2.77 -> 3.08, replicates;
+  ppluGFP 1.34 -> 1.33, does not replicate). Wild-type brightness agrees to
+  1.2%. cgreGFP moves most, and in the direction that strengthens the claim.
+  Recorded in `ridge/data/SOURCE.md`. **Still true and worth knowing:** the
+  analysis runs on a reprocessed table rather than the published deposit, and
+  that is now a documented fact rather than an unexamined one.
 - **Tools:** pylint is installed as a uv tool at `~/.local/bin/pylint`.
 
 ### 5c update: shape of the supply curve
