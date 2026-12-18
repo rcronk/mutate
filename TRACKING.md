@@ -174,6 +174,46 @@ such; results are reported whichever way they come out.
   summary only), the 2026 Molecular Cell combinatorial DMS paper (summary
   only), and the 2022 Nature Ecology & Evolution item (not identified).
 
+### 5 update: the de novo interface search (2026-12-17)
+
+- **Search.** Three web searches (summaries only, marked `[summary]`), then the
+  best match read at source.
+- **Read at source:** Yang et al. 2026, Science, "Structural ontogeny of
+  protein-protein interactions" (doi 10.1126/science.adx6931, PMC12904254,
+  full text via NCBI efetch, 89,687 characters of body text). Two naive Z-domain
+  surfaces that were not binding sites were paired by library-on-library
+  selection in yeast display (the authors call them "naive" and "silent").
+- **What it measured.** Seven structural families of complexes; crystal
+  structures for six (1.43-2.85 A); cognate pairs bind with KD 0.3-1.7 uM by SPR
+  (on-yeast readout vs KD: Pearson r = 0.868). 862 enriched pair sequences out
+  of 416,872 unique round-5 sequences. None of the evolved docking poses
+  resembled the initial docked model; docking angles span about 91 degrees.
+- **What was handed to the experiment (the user's concern, quoted).** Docking of
+  random surface pairs was screened with Rosetta and PatchDock "to triage for
+  sterically incompatible surface contours, and identify complementary surfaces
+  that might support a new interaction"; a poly-Val docking model "served as the
+  basis for our library design"; five positions on one protein and six on the
+  other were randomized to only five hydrophobic residues (M, F, L, I, V);
+  theoretical diversity 3.6x10^8, "allowed complete sampling" within yeast
+  display's limit "about 10^9"; selection was a designed cleavage-capture assay
+  run for five rounds. The authors state "A limitation of our coevolution
+  experiment is that we used a biased library restricted to hydrophobic amino
+  acids."
+- **Verdict.** This is the first measured case found of a first interface
+  between two surfaces with no binding history. It does NOT price an unguided
+  arrival: sites, alphabet, geometry and readout were all chosen by the
+  experimenters, and the result is micromolar. 862 / 3.6x10^8 is about 2.4x10^-6
+  but is NOT a hit rate (read-count filtered, after five rounds). The authors'
+  reading of why the landscape is shallow ("likely due to evolutionary
+  counter-selection") is an interpretation, not a measurement.
+- **Not read, `[summary]` only:** PANCS-Binder preprint (bioRxiv
+  10.1101/2025.10.14.682342; the one most likely to give hit rates for random
+  libraries across 96 targets, and itself a designed selection system);
+  Karanicolas et al. 2011 de novo binding pair (computational design, then
+  directed evolution); Yang et al. 2023 Science, synthetic coevolution (read the
+  abstract only). Aakre 2015 is still unread.
+- **Next.** Read PANCS-Binder at source for per-target hit rates.
+
 ## 5b. The cell before the flagellum (`bitrate/minimal_cell.py`)
 
 - **Why.** A flagellum is only selectable in a cell that already divides
