@@ -236,6 +236,22 @@ such; results are reported whichever way they come out.
 - **Not done.** Peer-reviewed version not found; no critique of it read;
   Karanicolas 2011 and Aakre 2015 still unread.
 
+### 5 update: independence test on the ParD3 interface (2026-12-18)
+
+- **Preregistered first** (PREREGISTRATION_extrapolation.md Section 9, committed
+  as `329d68d` before the test was run), then run: `ridge/extrapolation_pard3.py`,
+  13 tests. Totals after: bitrate 296, ridge 166, kaxis 73, pylint 10.00.
+- **Result.** P3 does not replicate (expected). Primary bar 0.2: overcount 1.09x
+  at two substitutions, 1.68x at three (1.64-1.71); 56.8% of triples observed
+  vs 95.3% predicted. Secondary 0.6: 1.28x and 11.98x (7.5% vs 90.4%).
+- **Added after seeing it (flagged as such):** a product-of-singles prediction
+  gives the same overcount, so it is not small losses adding up. This is in tension
+  with the paper's "epistasis in our library is relatively limited"; unresolved.
+- **ParE2 (exploratory):** ParE2-functional variants (>= 0.5): 6 at one
+  substitution, 180 at two, 1,324 at three.
+- **Limits.** Three sites chosen by the authors; says nothing about six or more.
+  Does not price a first interface.
+
 ## 5b. The cell before the flagellum (`bitrate/minimal_cell.py`)
 
 - **Why.** A flagellum is only selectable in a cell that already divides

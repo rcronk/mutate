@@ -1,3 +1,4 @@
+""" Tests for respecify.py: the arithmetic on a toy table, and the real counts. """
 import contextlib
 import io
 import unittest

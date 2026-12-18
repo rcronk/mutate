@@ -202,3 +202,23 @@ of substitutions from wild type.
 coevolution analysis as the determinants of specificity; they are not a random subset
 of the protein. This tests one toxin-antitoxin interface at three sites, not a whole
 protein.
+
+### 9.1 Result of the ParD3 test (run 2026-12-18)
+
+- **P3 does not replicate**, as expected in advance, but not by much of a margin on
+  the interval: at the primary bar (0.2) over is 1.09x at two substitutions
+  (1.07-1.11) and 1.68x at three (1.64-1.71). It grows, and its interval excludes 1,
+  but it is under the registered 2.0. Observed 56.8% of triples functional against
+  95.3% predicted.
+- **Secondary bar (0.6):** over is 1.28x at two and 11.98x at three (11.01-13.04);
+  7.5% of triples observed against 90.4% predicted. This bar was registered as
+  secondary and does not enter the verdict.
+- **Added after seeing the above (exploratory):** the prediction by the product of
+  the singles' fitness instead of "every single functional". It gives 95.2% (bar 0.2)
+  and 90.4% (bar 0.6) at three substitutions, the same as the threshold rule, so the
+  overcount is not just small single losses adding up; the singles do not combine
+  even multiplicatively. This sits uneasily with the authors' remark that "epistasis
+  in our library is relatively limited". Not resolved here: wild type and many
+  singles may sit at a saturated ceiling, and the paper's statement may refer to a
+  different quantity.
+- Single substitutions: 57 of 57 possible are measured; 98.2% are tolerated at 0.2.
