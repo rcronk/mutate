@@ -130,6 +130,50 @@ such; results are reported whichever way they come out.
   - Assembly order and regulation ("irreducible complexity squared"): not
     examined.
 
+### 5 update: search for a measured interface-cost dataset (2026-12-17)
+
+- **Searched for** a combinatorially complete two-partner interface landscape
+  with a growth-based readout. **Best candidate found and read at source:**
+  Lite et al. 2020, eLife 9:e60924 (open access, PMC7669267; full text read via
+  NCBI efetch; data GEO GSE153897, `GSE153897_Variant_fitness.csv.gz`, 7,882 of
+  8,000 variants; now `ridge/respecify.py`, fetched on demand, not in the repo).
+- **What it is.** All 20^3 = 8,000 variants at three interface positions of the
+  antitoxin ParD3, scored for neutralising the cognate toxin ParE3 and the
+  non-cognate ParE2, by competitive growth in *E. coli* over 10 h. Replicates
+  R^2 = 0.96 / 0.95 (the paper's figures). ParE2 and ParE3 are sister taxa from
+  a recent duplication (the paper's trees).
+- **What it shows, from the data.** Wild type DKE: ParE3 W = 1.00, ParE2 0.22.
+  The paper's rewired ILK: ParE3 0.17, ParE2 1.00. Variants with W >= 0.5:
+  1,847 on ParE3 and 1,510 on ParE2 of 7,882. All six single-step paths DKE to
+  ILK keep W >= 0.70 on the better toxin at each step (computed by `respecify.py`;
+  an earlier figure of 0.58 in this file came from a different, unrecorded
+  definition and is superseded). The paper: "epistasis in our library is
+  relatively limited."
+- **Against the "dense and easy" reading, also from the data.** All 167
+  ParE2-specific variants (ParE2 >= 0.5, ParE3 < 0.2) are exactly three
+  substitutions from wild type; none is one or two away. Reaching the new
+  specificity needs all three sites changed, though every intermediate stays
+  functional on one toxin or the other. Both facts are in the module's output.
+- **What it does NOT show, and why it is not the missing number.** It measures
+  re-specifying an interface that already works, between paralogs that were one
+  system a short time ago. It does not measure the cost of a FIRST interface
+  between two parts that did not interact, so the thread-5 gap ("the cost of an
+  interface between parts") remains open. Dense, cheap re-specification is what
+  this dataset reports; reporting it plainly is the point.
+- **Other limits.** The toxin is induced by the experimenter (a designed
+  selection, not reproduction in a natural setting). The starting protein
+  already works. Positions were chosen by coevolution analysis. 118 variants
+  missing. LICENCE CHECKED 2026-12-17: NCBI places no restrictions itself and
+  does not accept restricted data, but notes submitters may claim rights; the
+  deposit has no licence of its own, so the CC BY paper licence is not assumed
+  to cover it. Treated like the GFP tables: gitignored, fetched by
+  `python3 -m ridge.fetch_restricted` (digest 00bfe0b8...), tests skip without it.
+- **Built:** `ridge/respecify.py`, `ridge/test_respecify.py` (15 tests, 7 skip
+  without the table). Totals after: bitrate 285, ridge 153, kaxis 73, pylint 10.00.
+- **Unread:** Aakre et al. 2015, Cell 163:594 (library of ~10^4 ParD variants;
+  summary only), the 2026 Molecular Cell combinatorial DMS paper (summary
+  only), and the 2022 Nature Ecology & Evolution item (not identified).
+
 ## 5b. The cell before the flagellum (`bitrate/minimal_cell.py`)
 
 - **Why.** A flagellum is only selectable in a cell that already divides

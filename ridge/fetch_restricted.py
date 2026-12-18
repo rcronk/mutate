@@ -1,4 +1,4 @@
-"""Download the two measurement tables this repository may not redistribute.
+"""Download the measurement tables this repository may not redistribute.
 
 Every other table under `ridge/data` ships with the repository. These two do
 not, because their publishers grant use but not redistribution. The licences
@@ -19,7 +19,16 @@ were checked at source on 2026-12-16:
   brightness, 1,605 appear only in the repository file and 3,142 only in the
   deposit. So the CC BY grant cannot be borrowed for it; see SOURCE.md.
 
-Both files are listed in `.gitignore`. Run this module to put them in place:
+- `lite2020_pard3.csv.gz`. GEO series GSE153897 (Lite et al. 2020, eLife
+  9:e60924). NCBI's own policy says it "places no restrictions on the use or
+  distribution of the data" and does not accept data with requested
+  restrictions, but adds that submitters "may claim patent, copyright, or other
+  intellectual property rights" and that NCBI has no rights to transfer. The
+  deposit carries no licence of its own, and, as with the Somermeyer table, the
+  article's CC BY licence is not assumed to cover it. Kept out of the repository
+  until the authors' terms are confirmed.
+
+All three files are listed in `.gitignore`. Run this module to put them in place:
 
     python3 -m ridge.fetch_restricted
 
@@ -59,7 +68,16 @@ SOMERMEYER = Restricted(
     92388,
     '49191bd63fb326703ef2a3a3f93421d6')
 
-RESTRICTED = (SARKISYAN, SOMERMEYER)
+LITE = Restricted(
+    'Lite 2020 ParD3 interface library',
+    'https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153897/suppl/'
+    'GSE153897_Variant_fitness.csv.gz',
+    'lite2020_pard3.csv.gz',
+    7882,
+    '00bfe0b8a7ab183ab7560c430960bb43')
+
+GFP_TABLES = (SARKISYAN, SOMERMEYER)
+RESTRICTED = GFP_TABLES + (LITE,)
 SKIP_REASON = ('needs a table this repository may not redistribute; run '
                'python3 -m ridge.fetch_restricted')
 
@@ -74,15 +92,18 @@ def present(item):
     return os.path.exists(path_of(item))
 
 
-def all_present():
-    """ :return: True if every restricted table is on disk. """
-    return all(present(item) for item in RESTRICTED)
+def all_present(items=GFP_TABLES):
+    """ :return: True if every given table (default: the two GFP tables) is on disk. """
+    return all(present(item) for item in items)
 
 
 def download(url):
     """ :return: The source file as text, fetched over the network. """
     with urllib.request.urlopen(url, timeout=TIMEOUT) as handle:
-        return handle.read().decode('utf-8')
+        raw = handle.read()
+    if url.endswith('.gz'):
+        raw = gzip.decompress(raw)
+    return raw.decode('utf-8')
 
 
 def _columns(text):
@@ -137,8 +158,19 @@ def build_somermeyer(text):
     return out
 
 
+def build_lite(text):
+    """ :return: Lines of the Lite table: variant, fitness on ParE3, on ParE2.
+
+    The GEO supplementary file is kept as it is, apart from the line endings
+    (the source uses CRLF) and the missing final newline.
+    """
+    header, rows = _columns(text)
+    return ['\t'.join(header)] + ['\t'.join(row) for row in rows]
+
+
 BUILDERS = {SARKISYAN.filename: build_sarkisyan,
-            SOMERMEYER.filename: build_somermeyer}
+            SOMERMEYER.filename: build_somermeyer,
+            LITE.filename: build_lite}
 
 
 def digest_of(lines):

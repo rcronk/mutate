@@ -19,3 +19,4 @@ results/
 # `python3 -m ridge.fetch_restricted` to download them for local use.
 ridge/data/sarkisyan2016_gfp.tsv.gz
 ridge/data/somermeyer2022_gfps.tsv.gz
+ridge/data/lite2020_pard3.csv.gz

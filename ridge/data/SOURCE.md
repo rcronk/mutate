@@ -3,7 +3,7 @@
 ## What may and may not be redistributed
 
 Checked at source on 2026-12-16, because this repository is public and pushing
-it is the act of publishing. Two of these tables are **not** in the repository
+it is the act of publishing. Three of these tables are **not** in the repository
 and are listed in `.gitignore`; `python3 -m ridge.fetch_restricted` rebuilds
 them from their sources and checks the result against the digest of the file
 the published analysis ran on.
@@ -20,8 +20,11 @@ the published analysis ran on.
 | `poelwijk2019_fp.csv.gz` | Nature Communications, CC BY 4.0 | yes |
 | `sarkisyan2016_gfp.tsv.gz` | **use and text-mining only** | **no, fetch it** |
 | `somermeyer2022_gfps.tsv.gz` | **GPL-3.0 on the file taken** | **no, fetch it** |
+| `lite2020_pard3.csv.gz` | **GEO deposit, no licence stated; submitters may claim rights** | **no, fetch it** |
 
-The two refusals are recorded under their own entries below. Nothing here is
+The first two refusals are recorded under their own entries below; the third
+is recorded in the docstring of `ridge/fetch_restricted.py` (GEO GSE153897,
+Lite et al. 2020, eLife 9:e60924; checked 2026-12-17). Nothing here is
 legal advice; it is a record of what each publisher's own statement says.
 
 ## weinreich2006_betalactamase_mic.csv
