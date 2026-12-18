@@ -212,7 +212,29 @@ such; results are reported whichever way they come out.
   Karanicolas et al. 2011 de novo binding pair (computational design, then
   directed evolution); Yang et al. 2023 Science, synthetic coevolution (read the
   abstract only). Aakre 2015 is still unread.
-- **Next.** Read PANCS-Binder at source for per-target hit rates.
+- **PANCS-Binder read at source (2026-12-17).** Dickinson et al., bioRxiv
+  10.1101/2025.10.14.682342, v1, 2025-10-14, 34 pages, PDF text extracted
+  (106,906 characters). **Preprint, not certified by peer review; licence
+  `cc_no`, so only counts and short quotes are used.** 96 targets, affibody
+  scaffold (58 aa three-helix bundle, 10-15 chosen positions randomized),
+  phage-assisted split-RNA-polymerase selection in E. coli. Targets by binder
+  density: 22 high (hits at 10^6 variants), 27 moderate (10^8, not 10^6),
+  5 low (only at 10^10), **42 undetectable (no hits at 10^10)**. 49 of 96 gave
+  hits at 10^8. A fully random 30-mer with no scaffold, sampled at about 10^8
+  of "~2 x 10^35", gave three hits against the scaffold design's 49; the most
+  heavily mutated core designs "performed almost as poorly". Built as
+  `bitrate/binderdensity.py` (11 tests). Totals after: bitrate 296, ridge 153,
+  kaxis 73, pylint 10.00.
+- **Reading it both ways.** Against the unguided case: 42 of 96 targets had no
+  binder in 10^10 variants even with the fold supplied, and removing the
+  scaffold collapsed the hit count from 49 to 3. For it: about half the targets
+  have density above 1e-8 (under 27 bits) with a pre-folded scaffold, far
+  inside the 130-bit blind-jump limit. What it does not price: a first
+  interface from nothing. The fold, positions, targets and readout were all
+  chosen, and the authors note their easy targets "are generally known to bind
+  many proteins in nature".
+- **Not done.** Peer-reviewed version not found; no critique of it read;
+  Karanicolas 2011 and Aakre 2015 still unread.
 
 ## 5b. The cell before the flagellum (`bitrate/minimal_cell.py`)
 
