@@ -165,3 +165,40 @@ sample; all of it is local to an existing protein.
   random-mutagenesis library of an enzyme with about 12,000 higher-order variants. Its
   data location was not confirmed and nothing was downloaded or opened. P2 therefore
   remains untested outside fluorescent proteins.
+
+## 9. Addendum: ParD3 interface, three sites (written 2026-12-18, before the test below was run)
+
+**What had been looked at before this was written.** `ridge/respecify.py` was run:
+counts of variants above fixed fitness cut-offs, the six shortest paths between two
+variants, and the distances of the ParE2-specific variants. The independence
+comparison below had not been computed.
+
+**Data.** Lite et al. 2020 (GEO GSE153897), 7,882 of 8,000 variants at three sites of
+the antitoxin ParD3, fitness `W_ParE3` on the cognate toxin. Reference: wild type DKE,
+whose `W_ParE3` is 1.000. A mutation is named by wild-type residue, site (1 to 3) and
+new residue, so variant ILK is {D1I, K2L, E3K}.
+
+**Rules, same as Section 4.** Functional means `W_ParE3` at least 0.2 (primary) or at
+least 0.6 (secondary) times wild type. A variant with two or three substitutions is
+predicted functional when each of its substitutions is functional alone. Only variants
+whose singles were all measured are counted. over = predicted / observed functional
+fraction, by number of substitutions. Interval: 1,000 bootstrap draws of the multi-
+substitution variants, seed 0, the 2.5% and 97.5% points.
+
+**Prediction P3.** At three substitutions over is at least 2.0, its 95% interval
+excludes 1, and over at three exceeds over at two. This is P2 with "six" replaced by
+"three", because there are only three sites.
+
+**Expectation, stated in advance.** The three further GFPs gave 1.07 to 1.21 at three
+mutations, so P3 is expected NOT to replicate. If it does not, that is reported as
+the result. A miss here says little about six or more sites: three sites cannot show
+the growth with mutation count that P2 was about.
+
+**Exploratory, not preregistered.** The same table on ParE2, where wild type is
+nonfunctional, so singles cannot predict: reported only as observed counts by number
+of substitutions from wild type.
+
+**Limits stated in advance.** The three sites were picked by the authors through
+coevolution analysis as the determinants of specificity; they are not a random subset
+of the protein. This tests one toxin-antitoxin interface at three sites, not a whole
+protein.
