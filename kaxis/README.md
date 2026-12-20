@@ -303,3 +303,15 @@ random code; the instruction set was designed for evolvability; and in Standish'
 one measured run no archetype exceeded the ancestor's complexity (about 350 bits
 against the 130-bit blind-jump limit). That last figure is a floor under one
 phenotype definition and one run. Run it: `python -m kaxis.tierra`.
+
+## Slice 13: Computational Life audited (`computational_life.py`)
+
+The audit's third system, and the first with no ancestor and no reward: random
+programs, paired and run, from which replicators arise in about 40% of runs
+(arXiv 2406.19108, preprint). The module reads the authors' code for the
+arithmetic: 16k epochs is about 1e9 executions, 30 bits, against a printed
+replicator of 128 bits, so this is a ratchet and not a blind jump, and the
+project's blind-jump limit is the wrong bound for such a substrate. What supplies
+the ratchet is the language (a copy primitive, code and data on one tape), and
+the SUBLEQ variants, with 200-480 bit replicators, showed none. Run it:
+`python -m kaxis.computational_life`.

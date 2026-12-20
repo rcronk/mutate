@@ -1052,3 +1052,52 @@ were searched for their Tierra passages only, not read in full.
   2017 (Adami lab; one search summary gives six replicators of length 8 in a
   billion random Avida sequences). These bear on the project's origin question
   directly and could cut either way.
+
+**Thread 7 slice 13: Computational Life audited (2026-12-20).**
+`kaxis/computational_life.py`, 14 tests (kaxis now 103). Agüera y Arcas et al.,
+arXiv 2406.19108 v2 (2 Aug 2024), **PREPRINT; no journal version found.** Read
+in full at source, plus the authors' public code (`main.cc`,
+`common_language.h`, via the GitHub API). The only critiques found are two blog
+posts, one written with an AI assistant, seen in search summaries only
+`[summary]`; one says BFF was engineered to make replicators prevalent, which
+my own reading of the paper supports in the specific form below. Not used as
+evidence.
+- **What was measured.** Random 64-byte programs, 131,072 tapes; each epoch
+  pairs them, concatenates, runs, returns both halves. No ancestor, no fitness
+  function. About 40% of 1000 runs show a replicator takeover within 16k epochs;
+  about 60% do not. Without background mutation, about the same frequency. 3 of
+  1000 transitions in 128 epochs vs 22% when one replicator was seeded, so the
+  transitions are not initial luck.
+- **It is not a blind jump, and the 130-bit limit is the wrong bound here.**
+  The code runs `num_programs / 2` pairs per epoch: 16k epochs is about 1.07e9
+  executions, 30 bits of blind search. The replicator the authors print
+  (Figure 4) is 16 exact instructions, 128 bits, with about 2e-32 expected
+  copies in the initial soup. Chance cannot pay for it; the authors show a
+  staged cascade through self-modification. **This is a result against the
+  simple form of my own argument:** where heritable partial copying exists a
+  ratchet exists, and what has to be measured is what supplies it. I should not
+  apply the blind-jump limit to systems with a copy primitive.
+- **What supplies it: the language.** BFF was written by the authors from
+  Brainfuck "replacing input and output streams with operations to copy from one
+  head to another", code and data on one tape; 10 of 256 byte values are
+  instructions. Their Forth variant "admits a trivial one-byte
+  self-replicator" and they "didn't find an instruction set that works"
+  in both settings. A copy primitive is the analogue of a polymerase handed to
+  the experiment.
+- **Where the machinery was not handed in, nothing emerged.** SUBLEQ: smallest
+  hand-written replicator 60 bytes (480 bits); RSUBLEQ4: 25 bytes (200 bits);
+  neither emerged "even following billions of executions". Authors: length
+  "plays a critical role". Hand-written lengths are upper bounds, three
+  languages are too few for a law.
+- **Net for the origin question.** The first measured case in this audit of a
+  replicator arising from random code with no ancestor and no reward. It cannot
+  be priced by the blind-jump limit, and the cost it does have sits in the
+  language design. It does not show a replicator arising in chemistry, where
+  nobody supplied a copy instruction.
+- **Not done / next.** The Avida replicator-density result (Nitash et al. 2017,
+  Phil Trans R Soc A, PMC5686406; search summary only: six replicators of length
+  8 in a billion random sequences) is a measured rarity and should be read at
+  source; so should the 2026 digital-primordial-soup paper (arXiv 2607.09211,
+  summary only). Whether the BFF ratchet's first step can be identified (the
+  paper's "pre-replicator" loop) and its bit cost measured by re-running the
+  authors' code is open and would be a real experiment.
