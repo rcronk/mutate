@@ -325,3 +325,12 @@ replication instructions (6.1 bits) and arranging them (21.6 bits, a derivation 
 mine), and keeps density figures apart from the exact cost of one chosen replicator
 when comparing it with the other audited systems. Run it:
 `python -m kaxis.avida_origin`.
+
+## Slice 15: the digital primordial soup (Z80, 2026)
+
+`digital_soup.py` audits Cicala et al. (arXiv 2607.09211 v2, preprint). Replicators
+arise from random tapes in about 1e2 epochs, but through a designed store instruction
+aimed by a harness-set stack pointer, and later a designed block copy (LDIR). The
+control that removes LDIR lets LDD, the same family, appear. The task test is
+designed fitness and is not what produces replication. Bit figures are my floors, not
+the paper's. Run `python3 -m kaxis.digital_soup`.

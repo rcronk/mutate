@@ -1141,3 +1141,26 @@ unchecked. No critique found or read.
   system has a replicator arise where copying itself must be built from
   non-copying parts; the 2026 digital-primordial-soup paper (arXiv 2607.09211,
   summary only) is the unread candidate.
+
+### Thread 7 slice 15: digital primordial soup (Cicala et al., arXiv 2607.09211 v2) audited (2026-12-20)
+
+Preprint (Google, 2 Sep 2026); no journal version or critique found. Read in full
+(main text, Methods, start of supplement); Fig 2D read by eye. Code: `kaxis/digital_soup.py`.
+- Origin half = Computational Life again on a designed CPU (Z80): concatenate two
+  tapes, run, the other half survives (the designed reproduction channel).
+- First replicator ("Load-Push", constant-load + PUSH, takes over ~1e2 epochs) needs no
+  COPY instruction, but needs a designed store, and the harness sets the stack pointer
+  (0xFF, wraps into the partner half). Closest so far to copying built from
+  non-copying parts; still not a test of it.
+- Compact replicator = designed block copy (LDIR). The control removed LDIR/LDI/LDDR
+  and LDD (same family) appeared: substitution inside the supplied family only.
+- Task part = DESIGNED fitness (3-input polynomial test, p 0.3 -> 1.0). Origin does
+  not depend on it (removing tasks "slowed but did not prevent" the transition).
+  "Emergent curriculum" uses 32 experimenter-chosen nested tasks and tuned mixing
+  (0.05); whether stepping stones exist in an unchosen task family is untested (mine).
+- Hard-wired copying solves MORE tasks (quadratic >96% vs ~50-60%).
+- No price reported. My bounds (floors): <= 24.6 bits of interactions to Load-Push
+  takeover; exact LDIR string 32 bits, LDD 88, Load-Push motif 16.
+- Net, slices 12-15: five systems, all with the copying (or a store aimed at the
+  neighbour) in the instruction set or harness. Still open: any system pricing
+  copying built in chemistry; Pargellis Amoeba-II unread.
