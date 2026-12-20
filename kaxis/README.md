@@ -315,3 +315,13 @@ project's blind-jump limit is the wrong bound for such a substrate. What supplie
 the ratchet is the language (a copy primitive, code and data on one tape), and
 the SUBLEQ variants, with 200-480 bit replicators, showed none. Run it:
 `python -m kaxis.computational_life`.
+
+## Slice 14: Avida's replicator census (`avida_origin.py`)
+
+Nitash et al. 2017 ran every one of the 26^8 genomes of the minimum replicator
+length in Avida and found 914 that replicate: a measured price of 27.8 bits. The
+module recomputes the paper's own figures, splits the price into holding the three
+replication instructions (6.1 bits) and arranging them (21.6 bits, a derivation of
+mine), and keeps density figures apart from the exact cost of one chosen replicator
+when comparing it with the other audited systems. Run it:
+`python -m kaxis.avida_origin`.

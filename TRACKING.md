@@ -1101,3 +1101,43 @@ evidence.
   summary only). Whether the BFF ratchet's first step can be identified (the
   paper's "pre-replicator" loop) and its bit cost measured by re-running the
   authors' code is open and would be a real experiment.
+
+**Thread 7 slice 14: Nitash et al. 2017 audited (2026-12-20).**
+`kaxis/avida_origin.py`, 16 tests (kaxis now 119). "Origin of life in a digital
+microcosm", Phil Trans R Soc A 2017 (peer reviewed). **Read as the authors' arXiv
+v1 (1701.03993, 15 Jan 2017)**; the journal version's full text was not
+retrievable (PMC returned the abstract record only), so differences are
+unchecked. No critique found or read.
+- **Measured, exhaustive, not sampled:** all 26^8 = 208,827,064,576 genomes of
+  the minimum replicator length in Avida were run; **914 replicate** (none at
+  length 7). Density 4.4e-9 = 5.91 mers = **27.8 bits**; the earlier sampled
+  estimate (6 per 1e9) gives 27.3 bits. This is the only exhaustive replicator
+  count in the audit.
+- **The machinery was in the instruction set.** The paper: "every single
+  replicator contained at least the three instructions required for
+  replication" (h-alloc, h-copy, h-divide). My derivation by inclusion-exclusion
+  (flagged as mine): a random 8-genome holds all three with probability 1.43%
+  (6.1 bits); arranging them is the other 21.6 bits.
+- **The price depends on the substrate.** Density: Avida L=8 27.8 bits;
+  Tierra's ancestor about 350 (Standish, a floor). Exact cost of one chosen
+  replicator: Forth 8, BFF printed 128, RSUBLEQ4 200, SUBLEQ 480 bits. Two
+  kinds of number, kept apart in the module. "The price of a replicator" has no
+  value outside a stated substrate.
+- **Checked the paper's own numbers:** all recompute (5.9 and 5.81 mers; the
+  15-instruction search is 53,000 years at 1e9/s vs "about 50,000"). One
+  inconsistency: the Discussion prints "≈ 2.8 × 10^11" genomes where the
+  Methods and arithmetic give 2.09 × 10^11 (typo, no effect on results).
+- **The authors' own caveat:** "running the risk of ignoring a fundamental
+  aspect of biochemistry". They also find which replicator arises first
+  constrains later evolution in Avida.
+- **What it does not show:** a replicator's price in chemistry, where no one
+  supplied alloc, copy and divide. The usual 15-instruction ancestor is not
+  priced here; the paper cites earlier work.
+- **Net for the audit (slices 12-14, the three origin-from-code systems):**
+  Tierra hands in an ancestor (about 350 bits); Computational Life hands in a
+  copy primitive and gets a ratchet (not a blind jump); Avida hands in
+  alloc/copy/divide and the exhaustive price is 27.8 bits. In every one the
+  low price comes from machinery in the instruction set. Open: whether any
+  system has a replicator arise where copying itself must be built from
+  non-copying parts; the 2026 digital-primordial-soup paper (arXiv 2607.09211,
+  summary only) is the unread candidate.
