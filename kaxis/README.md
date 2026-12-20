@@ -291,3 +291,15 @@ left it, and where, for the arrival of a first working part, it remains open.
 - **The placement law.** Finding 2 shows placement governs cost and that no
   obvious summary captures it. Whether there is a clean law here, and whether it
   matches the Durrett–Schmidt treatment already in `analytic.py`, is unexamined.
+
+## Slice 12: Tierra audited (`tierra.py`)
+
+The second system in the gradient audit. Tierra has no reward table: Ray says
+the simulator imposed no explicit selection. The module reads what the designer
+still supplied, from quoted sentences and Standish's transcribed Table 1. Four
+findings: the reaper and slicer rules are set by the experimenter; the 80-instruction
+ancestor is hand-written and already replicates, and Ray 1991 has no run from
+random code; the instruction set was designed for evolvability; and in Standish's
+one measured run no archetype exceeded the ancestor's complexity (about 350 bits
+against the 130-bit blind-jump limit). That last figure is a floor under one
+phenotype definition and one run. Run it: `python -m kaxis.tierra`.

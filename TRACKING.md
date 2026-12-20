@@ -1001,3 +1001,54 @@ and the package now says so explicitly.
 Open: whether any combinatorially complete landscape measured on actual
 reproduction exists besides TrpB and beta-lactamase. If more appear the
 refuted hypothesis becomes testable properly.
+
+**Thread 7 slice 12: Tierra audited (2026-12-20).** `kaxis/tierra.py`, 16 tests.
+The second system in the gradient audit, and the one the standing objection
+treats as fair: Ray states "the simulator never imposed any explicit selection
+on the creatures", so reproduction and death are the only data path.
+**Read at source:** Ray 1991, "An approach to the synthesis of life" (Artificial
+Life II, pp. 371-408; author's PDF at tomray.me; OCR text, quotes checked
+against it). Standish 2002, "Open-ended artificial evolution" (arXiv
+nlin/0210027, IJCIA; read in full). Taylor 2014 (Oxford Handbook of Virtuality
+ch. 32, author preprint, arXiv 1710.06055) and Rennard 2004 (arXiv cs/0502060)
+were searched for their Tierra passages only, not read in full.
+- **No reward table, but the selection rules are still set.** The reaper moves
+  creatures that generate errors toward death; the slicer power decides whether
+  selection favours large, small or neither ("A constant slice size selects for
+  small creatures"). So the "tester leads the test" objection is moved, not
+  answered, by the absence of a reward table. Whether the setting changes the
+  outcome is not measured here.
+- **The ancestor is hand-written and already replicates.** Ray: the approach
+  "starts with hand-crafted organisms already capable of replication"; the run
+  begins with one 80-instruction creature (5-bit instructions, 400 bits raw,
+  48 of 80 are no-op templates). Standish gives the density of a 60-instruction
+  organism as 300 bits, "many more samples than there are nanoseconds in the
+  history of the universe". **Ray 1991 contains no run from random code.**
+- **The language is designed for evolvability** (Ray: "special features
+  incorporated to enhance its evolvability"; real machine codes "brittle").
+- **Nothing measured exceeded the ancestor.** Standish's Table 1 (26 archetypes,
+  one 6e9-instruction size-neutral run): ancestor 0080aaa has the highest C2,
+  69.96 instructions = 350 bits, about 220 bits past the 130-bit blind-jump
+  limit. Best archetype first seen after 100 M instructions: 63.84 (319 bits).
+  His words: "no increase in organismal complexity was observed, although
+  organism size did increase". **Limits:** C2 is "clearly an underestimate";
+  results depend on his phenotype definition (pairwise ecological interaction);
+  one run, "not an especially lengthy" one, and he allows that complexity may
+  take longer to accumulate. A floor under one definition, not a law.
+- **What emerged, and what it was.** Parasites, immunity, hyper-parasites,
+  sociality and cheaters did evolve (Ray). The first parasite came from one
+  bit-flip that made a creature compute its size as 45 and so lose its copy
+  procedure, i.e. loss and re-use of existing code, not a new function.
+- **Critics' limits on Tierra as a model** (Taylor, Rennard; secondary, they
+  agree with each other and with Standish): runs reach stasis; organisms copy
+  themselves "out of thin air" with no conserved matter; the interactions
+  possible are those the language enables. They are criticisms of Tierra as a
+  model of life, not tests of the project's argument.
+- **Not examined, and the natural next item:** systems that DO start from random
+  programs. Seen only in search summaries `[summary]`, none opened: Aguera y
+  Arcas et al. 2024, "Computational Life" (arXiv 2406.19108); a 2026 arXiv paper
+  on a digital primordial soup (2607.09211); Pargellis's Amoeba-II (named by
+  Rennard as built to test spontaneous emergence of replicators); Nitash et al.
+  2017 (Adami lab; one search summary gives six replicators of length 8 in a
+  billion random Avida sequences). These bear on the project's origin question
+  directly and could cut either way.
