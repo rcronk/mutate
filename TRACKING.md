@@ -1,8 +1,9 @@
 # Tracking: open threads and where each one stands
 
 One page listing every line of inquiry in the biology-facing work, what has
-been established, and what is still open. Updated as work proceeds. Nothing
-listed under "uncommitted" is in git yet.
+been established, and what is still open. Updated as work proceeds. As of
+2026-12-20 everything described here is committed and pushed (branch
+`bitrate-and-indirect-paths`).
 
 Standing rules: every biological example is checked against its source and its
 critics before it is used; anything seen only in a search summary is marked as
@@ -251,6 +252,19 @@ such; results are reported whichever way they come out.
   substitution, 180 at two, 1,324 at three.
 - **Limits.** Three sites chosen by the authors; says nothing about six or more.
   Does not price a first interface.
+
+### 5 summary: interface evidence, one table (2026-12-20)
+
+| Item | Source status | What it measured | What it leaves out |
+| --- | --- | --- | --- |
+| ParD3/ParE re-specification (`ridge/respecify.py`) | Lite 2020, eLife, peer reviewed; data fetched on demand | 8,000 variants at 3 sites; all 167 ParE2-specific variants are 3 substitutions away | Existing interface, recent paralogs; sites chosen by coevolution; induced toxin |
+| ParD3 independence (`ridge/extrapolation_pard3.py`) | Our test, preregistered in `329d68d` | Overcount 1.68x at 3 substitutions (0.2 bar), 11.98x (0.6 bar); P3 not replicated | Three sites only; tension with the paper's "limited epistasis" unresolved |
+| Yang 2026 de novo pairs | Science, peer reviewed, read at source | Seven structural families, micromolar, from naive surfaces | Docking triage, library design, alphabet and readout all chosen |
+| PANCS-Binder (`bitrate/binderdensity.py`) | bioRxiv preprint, NOT peer reviewed | 49 of 96 targets hit at 10^8; 42 none at 10^10; random 30-mer 3 hits | Fold, positions, targets and readout chosen |
+
+**Net:** no measured cost of a FIRST interface arising unguided. Every item
+supplies design. Two of four are re-specification of something that already
+worked. The gap stays open.
 
 ## 5b. The cell before the flagellum (`bitrate/minimal_cell.py`)
 
@@ -661,12 +675,13 @@ measured protein-interaction data has not been used.
 
 ## Housekeeping
 
-- **Uncommitted:** all of `bitrate/`, the `ridge/extrapolation*` and
-  `ridge/indirect*` files, the new data files, `ridge/EXTRAPOLATION.md`,
-  `ridge/PREREGISTRATION_extrapolation.md`, this file, and edits to
-  `kaxis/biology.py`, `kaxis/README.md`, `ridge/data/SOURCE.md`.
-- **Preregistration timestamp:** `ridge/PREREGISTRATION_extrapolation.md` has
-  no provable date until it is committed.
+- **Committed:** everything. The earlier "uncommitted" note is obsolete;
+  the working tree was clean at `12ae050`. Each finished step is now committed
+  and pushed as it is done.
+- **Preregistration timestamps:** `ridge/PREREGISTRATION_extrapolation.md` was
+  first committed in `2aece72` (2026-12-15). Its Section 9 (ParD3, P3) was
+  committed as `329d68d` before the test was run; the result section came
+  after, in `12ae050`.
 - **Licences: RESOLVED 2026-12-16.** All three checked at source, and the
   repository is public, so pushing it publishes the data.
   - `poelwijk2019_fp.csv.gz`: CC BY 4.0, stays in the repository with credit.
