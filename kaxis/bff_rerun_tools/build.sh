@@ -40,4 +40,17 @@ $ZIG -c $FLRO ../../src_ro/common.cc -o common.o
 $ZIG -c $FLRO ../../src_ro/main.cc -o main.o
 $ZIG -c $FLRO -xc++ ../../src_ro/bff.cu -o bff.o
 $ZIG main.o common.o bff.o -o ../main_ro
-echo "built $W/build/main, $W/build/main_ro and $W/build/an"
+# slice 18: writes into the partner kept only for its first N bytes
+mkdir -p "$W/src_pw"
+cp "$W"/src/*.cc "$W"/src/*.h "$W"/src/bff.cu "$W/src_pw/"
+patch -d "$W/src_pw" common_language.h < "$HERE/partial_write.patch"
+for N in 16 32 48; do
+  mkdir -p "$W/build/pw$N"
+  cd "$W/build/pw$N"
+  FLPW="-std=c++17 -O3 -fPIC -DPARTNER_WRITE_BYTES=$N -I $W/stub -I $W/src_pw"
+  $ZIG -c $FLPW ../../src_pw/common.cc -o common.o
+  $ZIG -c $FLPW ../../src_pw/main.cc -o main.o
+  $ZIG -c $FLPW -xc++ ../../src_pw/bff.cu -o bff.o
+  $ZIG main.o common.o bff.o -o "../main_pw$N"
+done
+echo "built $W/build/main, main_ro, main_pw{16,32,48} and an"

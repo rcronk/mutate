@@ -24,6 +24,12 @@ full rule. Reproduce a run: `main_ro --lang bff --seed 1 --max_epochs 10000 --ev
 --print_interval 16 --disable_output --log log.csv`. A rebuild from scratch reproduces the
 control log of the recorded run exactly (checked for seed 1 over 1,400 epochs).
 
+## Slice 18 variant (`partial_write.patch`, `build/main_pw16`, `main_pw32`, `main_pw48`)
+
+Writes into the partner's tape persist only for its first N bytes. N = 64 reproduced the
+normal rule's seed 3 log exactly. Runs: the slice 17 command with `--max_epochs 10000
+--stopping_selfrep_count 2000`, seeds 1-5.
+
 ## Reproducing what the module records
 
 ```

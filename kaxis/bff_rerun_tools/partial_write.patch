@@ -1,0 +1,22 @@
+--- common_language.h	2026-12-20 21:33:20.796683837 -0500
++++ common_language.h	2026-12-21 10:30:18.787187835 -0500
+@@ -192,11 +192,19 @@
+   }
+   bool debug = false;
+   size_t ops;
++#ifdef PARTNER_WRITE_BYTES
++  uint8_t partner[kSingleTapeSize];
++  for (size_t i = 0; i < kSingleTapeSize; i++) partner[i] = tape[i + kSingleTapeSize];
++#endif
+   if (index < num_indices) {
+     ops = Language::Evaluate(tape, 8 * 1024, debug);
+   } else {
+     ops = 0;
+   }
++#ifdef PARTNER_WRITE_BYTES
++  for (size_t i = PARTNER_WRITE_BYTES; i < kSingleTapeSize; i++)
++    tape[i + kSingleTapeSize] = partner[i];
++#endif
+   for (size_t i = 0; i < kSingleTapeSize; i++) {
+     programs[p1 * kSingleTapeSize + i] = tape[i];
+     programs[p2 * kSingleTapeSize + i] = tape[i + kSingleTapeSize];

@@ -1286,3 +1286,22 @@ the authors' CheckSelfRep still applies the FULL rule, so it counts latent repli
 - Open: an arm where programs cannot even read the partner is trivial (no interaction);
   a half-write variant (writes persist only up to N bytes); longer runs for seeds 1 and 4;
   more seeds; which commands do the spreading.
+
+### Thread 7 slice 18: partial writes into the partner (2026-12-21)
+
+`kaxis/bff_partial.py` (7 tests), `bff_rerun_tools/partial_write.patch`, `build.sh`.
+Writes into the partner persist for its first N bytes only (N = 64 reproduced the normal
+log exactly). Takeoff = 1,000+ latent replicators by the authors' test.
+
+| N | takeoffs of 5 | epochs exposed | rate per epoch (95% interval) |
+| --- | --- | --- | --- |
+| 0 | 0 | 95,397 | below 3.9e-05 |
+| 16 | 0 | 50,005 | below 7.4e-05 |
+| 32 | 2 | 38,149 | 5.2e-05 (6.3e-06 to 1.9e-04) |
+| 48 | 5 | 11,493 | 4.4e-04 (1.4e-04 to 1.0e-03) |
+| 64 | 4 | 29,877 | 1.3e-04 (3.6e-05 to 3.4e-04) |
+
+- Exact one-sided trend p = 7.6e-05. 48 vs 64 cannot be separated with 5 seeds.
+- Limits: one language, 5 seeds per arm, constant-rate model, N fixes where writes land
+  as well as how many. No chemistry.
+- Next: the interface-cost question, as arithmetic on the already recorded counts.

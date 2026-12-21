@@ -359,3 +359,9 @@ replicators by epoch 5137. Control: 0 of 5 reach 1,000 in 17,153 to 19,713 epoch
 drifted past 100 at epoch 14,609 and peaked at 154); p = 0.024, not a pure 2x slowdown. Tandem
 repeats still form in the control. One language, five seeds each. Run
 `python3 -m kaxis.bff_readonly`.
+
+## Slice 18: how much of the partner's tape must be writable
+
+`bff_partial.py` keeps writes into the partner's first N bytes only. Takeoffs of 5 seeds for
+N = 0, 16, 32, 48, 64: 0, 0, 2, 5, 4 (exact trend p = 7.6e-05). Rates per epoch carry exact
+intervals; a zero is an upper bound. Run `python3 -m kaxis.bff_partial`.
