@@ -1229,3 +1229,32 @@ Our own landscapes are 6 of 8 proxies (slice 11).
 non-copying parts under chemistry-like rules; Pargellis's Amoeba-II (unread); the
 first step of the BFF ratchet, measurable by re-running the authors' code; a journal
 version or critique of Computational Life and of the 2026 soup paper.
+
+### Thread 7 slice 16: Computational Life re-run with the authors' code (2026-12-20)
+
+`kaxis/bff_rerun.py` (17 tests) and `kaxis/bff_rerun_tools/` (build script, two disclosed
+changes to the authors' code: std::thread for OpenMP, brotli stubbed; analysis tool).
+BFF with heads, their defaults, 5 seeds, plus two traced first replicators. Small samples.
+- 4 of 5 seeds took off by epoch 5089 (513, 4817, 4865, 5089 = 2^25.0 to 2^28.3 pair
+  executions); seed 5 had none through 13,000 epochs. The paper reports 40% within 16k
+  epochs; P(>=4 of 5 | 40%) = 0.087, a tension, not a refutation. Criteria and step
+  limit differ (theirs: compressed size; mine: their replicator count; code default
+  run_steps 32768, my pair evaluations 8192).
+- The authors' own "self-replicator" threshold is a score of 5 of 64 (kSelfrepThreshold).
+- No graded series: in seed 3 no tape scored above 1 in 10 checkpoints up to epoch 481,
+  then two scored 43; in seed 1 none above 1 until one scored 61.
+- Both first replicators were completed by ANOTHER PROGRAM EXECUTING. Seed 3: 46-byte
+  body written in one interaction by two tapes that each score 0. Seed 1: the slot
+  gathered critical bytes over ~50 epochs (3, 4, 5 of 6), the last one by a single
+  partner's execution.
+- Exact specification (every byte x 255, approximate): seed 3 56.4 bits, seed 1 49.5,
+  above the executions that found them (2^25.0, 2^28.2). Implied blind-sampling
+  multiplicity 2^21 to 2^31 (the Avida-census identity); the cheaper reading is that
+  execution writes structure.
+- 3e8 random pairs: random initial soup 0 replicators; seed-3 soup at epoch 494: 1 weak
+  (score 11). The evolved soup is NOT shown to beat random draws; both are ~1 in 3e8.
+- Net for slice 13: the 130-bit limit is the wrong bound here (confirmed), and the
+  "ratchet" is not partial copying: it is programs that write into each other's tapes,
+  which the harness (join two tapes, execute) provides. Seed 3 is a one-step assembly,
+  seed 1 a staged one. Open: which precursor commands do the writing; more seeds; the
+  paper-vs-here frequency; whether a different executor (no cross-tape writes) removes it.

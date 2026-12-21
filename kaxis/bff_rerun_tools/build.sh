@@ -1,0 +1,31 @@
+#!/bin/bash
+# Rebuilds the authors' CuBFF (github.com/paradigms-of-intelligence/cubff, Apache 2.0) on CPU
+# without g++/OpenMP/brotli, and the analysis tool in this directory.
+# Usage: build.sh <empty-work-dir>
+# Changes to the authors' code, both disclosed in kaxis/README.md:
+#   1. the OpenMP `omp parallel for` in the CPU RUN macro is replaced by std::thread
+#      (common_language.h.patch). The per-program work is unchanged.
+#   2. brotli is stubbed (brotli_encode_stub.h): the soup's compressed-size metric is
+#      therefore meaningless in this build; replicators are counted by the authors' own
+#      CheckSelfRep test, not by it.
+# Needs: uv (for the `ziglang` wheel, used as the C++ compiler) and curl.
+set -euo pipefail
+W="$1"; HERE="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p "$W/src" "$W/stub/brotli" "$W/build"
+for f in common.cc common.h common_language.h main.cc bff.cu bff.inc.h; do
+  curl -s -H 'Accept: application/vnd.github.raw' \
+    "https://api.github.com/repos/paradigms-of-intelligence/cubff/contents/$f" -o "$W/src/$f"
+done
+patch -d "$W/src" common_language.h < "$HERE/common_language.h.patch"
+cp "$HERE/brotli_encode_stub.h" "$W/stub/brotli/encode.h"
+cp "$HERE/an.cc" "$W/src/an.cc"
+ZIG="uv run -q --no-project --with ziglang python -m ziglang c++"
+FL="-std=c++17 -O3 -fPIC -I $W/stub -I $W/src"
+cd "$W/build"
+$ZIG -c $FL ../src/common.cc -o common.o
+$ZIG -c $FL ../src/main.cc -o main.o
+$ZIG -c $FL -xc++ ../src/bff.cu -o bff.o
+$ZIG main.o common.o bff.o -o main
+$ZIG -c $FL -xc++ ../src/an.cc -o an.o
+$ZIG an.o common.o -o an
+echo "built $W/build/main and $W/build/an"

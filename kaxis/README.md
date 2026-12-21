@@ -340,3 +340,12 @@ the paper's. Run `python3 -m kaxis.digital_soup`.
 Slices 9 to 15 are summarised, system by system, in the "Gradient audit, one table"
 section of `TRACKING.md`: what each measures, what is designed, what it prices and what
 it does not show, with the points that count against the project's position stated.
+
+## Slice 16: Computational Life re-run with the authors' code
+
+`bff_rerun.py` records runs of the authors' CuBFF (BFF with heads, their defaults), built
+on this machine without OpenMP or brotli (`bff_rerun_tools/`, two disclosed changes). Four
+of five seeds took off by epoch 5089 (2^25.0 to 2^28.3 pair executions). The first
+replicator appeared fully formed, completed by another program's execution, and its exact
+specification (56.4 and 49.5 bits) exceeds the executions that found it. Run
+`python3 -m kaxis.bff_rerun`.
