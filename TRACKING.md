@@ -1258,3 +1258,31 @@ BFF with heads, their defaults, 5 seeds, plus two traced first replicators. Smal
   which the harness (join two tapes, execute) provides. Seed 3 is a one-step assembly,
   seed 1 a staged one. Open: which precursor commands do the writing; more seeds; the
   paper-vs-here frequency; whether a different executor (no cross-tape writes) removes it.
+
+### Thread 7 slice 17: control, partner tape read-only (2026-12-21)
+
+`kaxis/bff_readonly.py` (18 tests), `kaxis/bff_rerun_tools/readonly_partner.patch` and
+`build.sh` (builds `main_ro`; a rebuild reproduced the control log exactly). One block
+added to the authors' MutateAndRunPrograms: after the first tape runs, the second half
+is restored. Reads of the partner, writes to its own half and mutation are unchanged;
+the authors' CheckSelfRep still applies the FULL rule, so it counts latent replicators.
+- Normal rule: 4 of 5 seeds reached 1,000 replicators (epochs 529-5137, peaks 2,109 to
+  9,545). Control: 0 of 5 in 17,153 to 19,713 epochs (2^30.1 to 2^30.3 executions),
+  peaks 11 to 154. One-sided exact p = 5/210 = 0.024.
+- Control seed 1 drifted from ~30 to 154 and crossed 100 at epoch 14,609: gradual, not
+  the normal rule's 35 to 411 in 16 epochs. Not a clean null.
+- Not a pure 2x slowdown (control updates half the tapes per pair): seeds 2-5 ran 1.9x
+  past where a 2x slowdown puts the latest normal takeoff (10,178). 4x not excluded for
+  seeds 1 and 4.
+- Tandem-repeat tapes (shift 8/16/32 match >90%, my crude measure): 2 in the random soup,
+  73 to 766 per 131,072 in the control at epoch 4096, 57-81 in normal seed 1 before
+  takeoff. Within-tape copying loops form without any partner write; what the control
+  removes is the spread.
+- Reading: in BFF the takeoff depends on the harness letting a running program leave its
+  write in another tape (the join-run-split rule), not on the language alone. Limits: one
+  language, 5 seeds per arm, trajectories not paired with slice 16, the first program can
+  still copy the partner INTO itself (so some spread remains possible), full-rule test on
+  evolved tapes. It says nothing about chemistry.
+- Open: an arm where programs cannot even read the partner is trivial (no interaction);
+  a half-write variant (writes persist only up to N bytes); longer runs for seeds 1 and 4;
+  more seeds; which commands do the spreading.

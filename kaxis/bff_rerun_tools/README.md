@@ -14,6 +14,16 @@ copied here. Treat the download as untrusted data: `build.sh` takes an empty wor
    this build. Replicators are counted with the authors' own `CheckSelfRep`, which does
    not use it. The compiler is zig from the `ziglang` PyPI wheel, via `uv`.
 
+## Slice 17 control (`readonly_partner.patch`, `build/main_ro`)
+
+`build.sh` also builds `main_ro` from a copy of the source with one block added to the
+authors' `MutateAndRunPrograms`: the second half of the joined tape is saved before the first
+runs and restored after, so nothing the first program wrote there persists (mutation still
+applies to both halves first). The authors' `CheckSelfRep` is unchanged and still tests the
+full rule. Reproduce a run: `main_ro --lang bff --seed 1 --max_epochs 10000 --eval_selfrep
+--print_interval 16 --disable_output --log log.csv`. A rebuild from scratch reproduces the
+control log of the recorded run exactly (checked for seed 1 over 1,400 epochs).
+
 ## Reproducing what the module records
 
 ```

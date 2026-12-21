@@ -349,3 +349,13 @@ of five seeds took off by epoch 5089 (2^25.0 to 2^28.3 pair executions). The fir
 replicator appeared fully formed, completed by another program's execution, and its exact
 specification (56.4 and 49.5 bits) exceeds the executions that found it. Run
 `python3 -m kaxis.bff_rerun`.
+
+## Slice 17: a control that removes the write into the partner's tape
+
+`bff_readonly.py` records a control on the authors' CuBFF: after the first program runs, the
+partner's half is restored (`bff_rerun_tools/readonly_partner.patch`), so a running program
+can read the partner but leaves nothing in it. Normal rule: 4 of 5 seeds reach 1,000
+replicators by epoch 5137. Control: 0 of 5 reach 1,000 in 17,153 to 19,713 epochs (one seed
+drifted past 100 at epoch 14,609 and peaked at 154); p = 0.024, not a pure 2x slowdown. Tandem
+repeats still form in the control. One language, five seeds each. Run
+`python3 -m kaxis.bff_readonly`.

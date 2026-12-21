@@ -5,6 +5,8 @@
 # Changes to the authors' code, both disclosed in kaxis/README.md:
 #   1. the OpenMP `omp parallel for` in the CPU RUN macro is replaced by std::thread
 #      (common_language.h.patch). The per-program work is unchanged.
+#   (slice 17 only) readonly_partner.patch is applied to a COPY of the source and built as
+#      build/main_ro with -DREADONLY_PARTNER; `main` is the unmodified-rule build.
 #   2. brotli is stubbed (brotli_encode_stub.h): the soup's compressed-size metric is
 #      therefore meaningless in this build; replicators are counted by the authors' own
 #      CheckSelfRep test, not by it.
@@ -28,4 +30,14 @@ $ZIG -c $FL -xc++ ../src/bff.cu -o bff.o
 $ZIG main.o common.o bff.o -o main
 $ZIG -c $FL -xc++ ../src/an.cc -o an.o
 $ZIG an.o common.o -o an
-echo "built $W/build/main and $W/build/an"
+# slice 17 control: partner tape restored after each execution
+mkdir -p "$W/src_ro" "$W/build/ro"
+cp "$W"/src/*.cc "$W"/src/*.h "$W"/src/bff.cu "$W/src_ro/"
+patch -d "$W/src_ro" common_language.h < "$HERE/readonly_partner.patch"
+FLRO="-std=c++17 -O3 -fPIC -DREADONLY_PARTNER -I $W/stub -I $W/src_ro"
+cd "$W/build/ro"
+$ZIG -c $FLRO ../../src_ro/common.cc -o common.o
+$ZIG -c $FLRO ../../src_ro/main.cc -o main.o
+$ZIG -c $FLRO -xc++ ../../src_ro/bff.cu -o bff.o
+$ZIG main.o common.o bff.o -o ../main_ro
+echo "built $W/build/main, $W/build/main_ro and $W/build/an"
