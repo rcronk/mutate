@@ -1167,6 +1167,21 @@ Preprint (Google, 2 Sep 2026); no journal version or critique found. Read in ful
 
 ### Gradient audit, one table (slices 9-15, 2026-12-20)
 
+**Limits statement (read before the table).** None of these systems represents
+biology, and their authors say so (Nitash 2017: the approach runs "the risk of
+ignoring a fundamental aspect of biochemistry"). Their replicators are 8 to 80
+instructions or 16 to 32 bytes; copying, or a store aimed at the neighbour, is
+supplied by the instruction set or harness; there is no chemistry, concentration,
+degradation, boundary or dividing cell; copying fidelity is a rule, not something
+priced; fitness tests are designed. They are existence proofs of one narrow point:
+IF copying and a replicate-into-the-neighbour rule are supplied, replicators can arise
+from random code by staged accumulation. They say nothing about whether chemistry
+supplies those pieces, and reading "replicators emerged from noise" as a result about
+life overreaches. The same test applies to our own work (6 of 8 landscapes are
+proxies; the 130-bit blind-jump limit is a model). The unmeasured gap is whether the
+first steps in chemistry get this help for free. I have not put biological sizes
+beside these numbers because none has been checked against a source here.
+
 "Designed" means supplied by the experimenter or the instruction set. "Measured"
 means counted or run, not assumed. Every number is from the slice named; none is new.
 
