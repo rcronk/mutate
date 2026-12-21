@@ -647,3 +647,11 @@ are what the conclusion rests on, are the authors' own words.
 
 Full output: data/rate_and_budget.txt. Run: `python -m bitrate.experiment`,
 `python -m bitrate.budget`. Tests: `python -m unittest discover -s bitrate -t .`
+
+## Several bindings at once (`interfacecount.py`)
+
+The counts from `binderdensity.py` applied to k bindings. If none is useful until all are
+present, at most 6, 4 or 3 fit inside 130 bits (bindings found at 10^6, 10^8, 10^10
+variants). Chance all k independently drawn targets were hit at 10^10: 0.56 for one, 1.0e-06
+for 24. Preprint counts; fold, positions, targets and readout supplied. Run
+`python3 -m bitrate.interfacecount`.

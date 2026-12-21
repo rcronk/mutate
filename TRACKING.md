@@ -1305,3 +1305,16 @@ log exactly). Takeoff = 1,000+ latent replicators by the authors' test.
 - Limits: one language, 5 seeds per arm, constant-rate model, N fixes where writes land
   as well as how many. No chemistry.
 - Next: the interface-cost question, as arithmetic on the already recorded counts.
+
+### 5 update: several bindings at once, as arithmetic (2026-12-21)
+
+`bitrate/interfacecount.py` (6 tests), on the recorded PANCS-Binder counts (preprint).
+- Joint cost: if nothing is useful until all are present, at most 6 / 4 / 3 bindings fit
+  in 130 bits (19.9, 26.6, 33.2 bits each).
+- Coverage: chance all k targets are among those hit at 1e10 variants: k=1 0.56, k=6 0.032
+  (0.0098-0.081), k=24 1.0e-6 (9.3e-9 to 4.3e-5).
+- Counts against our position: any ONE binding here is far inside the limit; the small
+  numbers come only from requiring many together.
+- Not a probability that a machine evolves: independence assumed, targets are not machine
+  parts, "no hit" is for this scaffold and budget, fold and readout supplied. Whether
+  useful intermediates exist is still the open question.
