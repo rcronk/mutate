@@ -1318,3 +1318,23 @@ log exactly). Takeoff = 1,000+ latent replicators by the authors' test.
 - Not a probability that a machine evolves: independence assumed, targets are not machine
   parts, "no hit" is for this scaffold and budget, fold and readout supplied. Whether
   useful intermediates exist is still the open question.
+
+### 5 update: fits at a real cell's scale (2026-12-21)
+
+User's point: parts must fit a specific partner, at a realistic scale, not toys.
+`bitrate/scale.py` (7 tests).
+- Scale, read in the paper's text: Kuehner 2009 (Science 326:1235), M. pneumoniae, 62
+  homomultimeric + 116 heteromultimeric soluble complexes; "some 200 molecular machines".
+  Floor of 178 specific fits. No reanalysis of the screen found (one web search).
+  Membrane proteins not screened; modern reduced parasite.
+- No useful intermediates: 3,542 / 4,735 / 5,910 bits (19.9 / 26.6 / 33.2 per fit), against
+  130.
+- With intermediates: at most 6 / 4 / 3 fits may have to appear together, and going from
+  23 to 178 fits adds only ~3 bits. Scale alone does not make it impossible; the absence of
+  intermediates would. That absence is what has to be shown.
+- "Fit perfectly" is not yet measured: the densities are for binding a chosen target with
+  fold supplied; ParD3 data show many variants satisfy one fit; the cost of NOT binding
+  wrong partners and of exact geometry is unmeasured.
+- Next candidate: per complex, how many fits one part needs at once (hubs), from measured
+  structures; that is a direct lower estimate of the required group size, subject to
+  whether partial complexes work.

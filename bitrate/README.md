@@ -655,3 +655,11 @@ present, at most 6, 4 or 3 fit inside 130 bits (bindings found at 10^6, 10^8, 10
 variants). Chance all k independently drawn targets were hit at 10^10: 0.56 for one, 1.0e-06
 for 24. Preprint counts; fold, positions, targets and readout supplied. Run
 `python3 -m bitrate.interfacecount`.
+
+## Fits at the scale of a small cell (`scale.py`)
+
+Mycoplasma pneumoniae has 62 homomultimeric and 116 heteromultimeric soluble complexes
+(Kuehner 2009, Science), so at least 178 specific fits. With no useful intermediates that is
+3,542 to 5,910 bits against 130 available. If intermediates exist, the largest group that
+may have to appear together is 6, 4 or 3 fits (at 19.9, 26.6, 33.2 bits per fit), for 23
+fits or 178 alike. Run `python3 -m bitrate.scale`.
