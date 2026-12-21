@@ -1164,3 +1164,53 @@ Preprint (Google, 2 Sep 2026); no journal version or critique found. Read in ful
 - Net, slices 12-15: five systems, all with the copying (or a store aimed at the
   neighbour) in the instruction set or harness. Still open: any system pricing
   copying built in chemistry; Pargellis Amoeba-II unread.
+
+### Gradient audit, one table (slices 9-15, 2026-12-20)
+
+"Designed" means supplied by the experimenter or the instruction set. "Measured"
+means counted or run, not assumed. Every number is from the slice named; none is new.
+
+| Slice | System | What is measured | What is designed | What it prices | What it does not show |
+|---|---|---|---|---|---|
+| 9 | Avida, Lenski 2003 (Nature) | 23 of 50 reward-all runs evolved EQU; 0 of 50 reward-only-EQU (more genotypes tested, 2.15e7 vs 1.22e7) | The reward table pays at all five NAND levels | The schedule holds 103 of 165 bits (63%); EQU's own problem is 61 bits | 0/50 is a floor (rule of three: p < 0.058); at large budgets the no-gradient arm builds too |
+| 10 | Avida, our sweep | All 16 reward schedules; flatness 0% to 200% | The schedule space | One omitted reward ~3x cost; 1% advantage per stage already 4.5x; sparsest 40x+ | Kills "rewards too generous". The gradient's value rests on its existence, not its steepness |
+| 11 | Our 8 landscapes | Provenance of each fitness source | Avida table (DESIGNED, 1 of 8) | 2 of 8 REPRODUCTIVE, 6 of 8 PROXY | Counts against our slice 7: "binds tighter" to "more offspring" is the reader's step. No class applies before reproduction exists |
+| 12 | Tierra, Ray 1991; Standish 2002 | One 6e9-instruction size-neutral run: no archetype exceeded the ancestor | 80-instruction ancestor hand-written; reaper and slicer rules; instruction set built for evolvability | Ancestor ~350 bits (floor, density type), ~220 bits past the 130-bit limit | Ray 1991 has no random-start run. A single run, one phenotype definition |
+| 13 | Computational Life, 2024 (preprint) | Replicators from random tapes in ~40% of 16k-epoch runs | Copy primitive, code and data on one tape, pair-execute rule | BFF printed replicator 128 bits exact; Forth 8; RSUBLEQ4 200 and SUBLEQ 480 did not emerge | AGAINST the simple blind-jump framing: 128 bits in 1.07e9 executions (30 bits) is a ratchet, so the 130-bit limit is the wrong bound where partial copying is heritable |
+| 14 | Avida census, Nitash 2017 (peer reviewed; arXiv v1 read) | ALL 26^8 genomes: 914 replicate | allocate, copy, divide are single instructions; every replicator held all three | Density 27.8 bits (naming one: 37.6) = 6.1 holding the three + 21.6 arranging (my split) | No chemistry. The journal version's differences unchecked |
+| 15 | Z80 soup, Cicala 2026 (preprint) | Replicators from random tapes in ~1e2 epochs; 100-seed means | Store instruction, stack pointer set into the partner half, later LDIR block copy; the polynomial task test (DESIGNED) | Floors: <= 24.6 bits of interactions; exact LDIR 32 bits, LDD 88 | Control removed LDIR/LDI/LDDR, LDD (same family) appeared. Tasks not needed for the origin. Fig 2D read by eye |
+
+**What the table supports.**
+1. In every system, the low price of a replicator comes from machinery in the
+   instruction set or the harness: an ancestor (Tierra), a copy primitive
+   (Computational Life), alloc/copy/divide (Avida), a store aimed at the partner and a
+   block copy (Z80). None shows copying built from non-copying parts, and none prices
+   chemistry.
+2. The price of "a replicator" has no value outside a stated substrate: 8 bits to
+   480 bits exact, 27.8 to ~350 bits density, across languages. The two kinds of
+   number are not interchangeable.
+3. Designed reward structure carries most of the information in the one place it was
+   measured (103 of 165 bits, slice 9), and that result is robust to how steep or
+   how complete the schedule is (slice 10).
+
+**What the table counts AGAINST our position, stated plainly.**
+1. Where a copy primitive exists, replicators arise from random code by staged
+   accumulation in about 1e2 to 1e4 epochs, far below the 130-bit limit. The
+   blind-jump bound must not be applied to such systems (slice 13, confirmed by
+   slice 15).
+2. A 1% advantage per stage already cuts the cost 4.5x (slice 10), so a gradient need
+   not be steep or dense to matter.
+3. Slice 15 shows a first replicator built from a constant-load and a store, neither
+   of which is a copy instruction. It rests on a designed store and a harness-set
+   stack pointer, but a copying behaviour was assembled from parts that do not
+   copy by name. Whether chemistry offers an analogue is untested.
+
+**Cross-cutting limits.** Digital systems are not biology and their authors say so
+(Nitash: "running the risk of ignoring a fundamental aspect of biochemistry").
+Slices 13 and 15 are preprints; slices 12 and 14 critiques are not found or not read.
+Our own landscapes are 6 of 8 proxies (slice 11).
+
+**Still open from this audit.** Any system where copying must be built from
+non-copying parts under chemistry-like rules; Pargellis's Amoeba-II (unread); the
+first step of the BFF ratchet, measurable by re-running the authors' code; a journal
+version or critique of Computational Life and of the 2026 soup paper.

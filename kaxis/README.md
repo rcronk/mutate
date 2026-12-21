@@ -334,3 +334,9 @@ aimed by a harness-set stack pointer, and later a designed block copy (LDIR). Th
 control that removes LDIR lets LDD, the same family, appear. The task test is
 designed fitness and is not what produces replication. Bit figures are my floors, not
 the paper's. Run `python3 -m kaxis.digital_soup`.
+
+## The gradient audit in one table
+
+Slices 9 to 15 are summarised, system by system, in the "Gradient audit, one table"
+section of `TRACKING.md`: what each measures, what is designed, what it prices and what
+it does not show, with the points that count against the project's position stated.
