@@ -1439,3 +1439,25 @@ Wochner 2011 Science 332:209 is abstract only (up to 95 nt; no fidelity figure u
   selection by the experimenters: provenance DESIGNED/PROXY). Authors: "formidable challenges
   ahead in the development of an RNA replicase".
 - Open: critics of that line of work (Comment in Nat Chem 5:987, not read); Wochner 2011 full text.
+
+### 5 update 4: fraction of random templates tC9Y can copy: NOT obtainable (2026-12-22)
+
+Asked for: fraction of random 50-nt templates that tC9Y copies. Result: not measured in
+Attwater 2013 main text, and I could not get its supplement.
+- The 4 of 5 (A50, B50, D50, E50 extended to full length, C50 not) is of templates drawn from
+  a pool already put through FOUR ROUNDS of in-ice selection for being copyable by this
+  polymerase (selection used the ss C19 tag). It says nothing about random sequences. The
+  paper itself refers to "the many RNA sequences that are poor templates".
+- Only qualitative rules are in the text: low stable secondary structure (mfold), G reduced and
+  C increased, dinucleotides lacking C (except UU) under-represented, 95 selected sequences
+  analysed. No pre-selection hit rate, no enrichment factor in the main text.
+- Supplement (NIHMS56273-supplement-supdata.pdf: Table S2 fidelities, Table S3 sequences, Fig. S8)
+  sits behind a proof-of-work download gate on PMC; Europe PMC says the article is not open
+  access. NOT circumvented. Could be obtained by the user in a browser (PMC3920166) or from the
+  journal page.
+- Nothing from memory used for a hit rate; no estimate made (any would rest on invented
+  parameters).
+- Open: user fetches the supplement (Table S3: the 95 sequences) -> compute composition and
+  dinucleotide information vs random as a lower bound on the constraint, labelled as mine and as
+  post-selection (not a hit rate); or find a paper that measures template copyability on
+  unselected random sequences.
