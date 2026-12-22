@@ -1461,3 +1461,31 @@ Attwater 2013 main text, and I could not get its supplement.
   dinucleotide information vs random as a lower bound on the constraint, labelled as mine and as
   post-selection (not a hit rate); or find a paper that measures template copyability on
   unselected random sequences.
+
+### 5 update 5: search for template copyability on random sequences (2026-12-22)
+
+Two web searches, then text read of the candidates (PMC XML). RESULT: no paper found that
+measures what fraction of random templates a polymerase ribozyme can copy.
+- QT45 (Gianni 2026, read again): templates tested were a 24-nt mixed (8 of 16 triplet
+  junctions), stem-loops (4/6/8 bp), a 33-nt hammerhead (yield 1.88% with 11 defined triplets,
+  0.39% with all 64 random triplets, 65 days) and its own complement. A designed handful, not a
+  random survey.
+- COUNTS AGAINST US (in the paper I had already read, missed earlier): authors estimate the
+  abundance of QT folds in random pools as 9.5e-17 = 53.2 bits (Supplementary Text with the
+  calculation NOT read; an estimate from their fitness landscape, theirs not mine), and isolated
+  three polymerase motifs from ~1.2e13 sequences, i.e. an abundance of any such motif of at
+  least ~2.5e-13 = at most 41.9 bits (my arithmetic, assumes all three were in the starting pool;
+  the clones were then mutagenised 24% per base and re-selected). Both far below the 130-bit
+  limit. What it is the abundance OF: a ribozyme doing triplet ligation under the lab's chosen
+  conditions (eutectic ice, supplied triphosphorylated triplets), selected by the experimenters.
+- Duzdevich et al. 2024 NAR (Szostak lab, PMC11662926, text read): the closest measurement of
+  copying random templates, but NONENZYMATIC and with a designed mixture. Without the random
+  oligo mix 11 of 64 trimers are not represented in products and the spread is 854x; with
+  oligo mix and methyl isocyanide activation all 64 appear, spread 19x, incorrect incorporations
+  0.063, 20-23% of primers extended per round (>69% after 6 cycles). Authors: the sequencing
+  hairpin "is not in itself a realistic template". Made with synthesised, purified, activated
+  reagents and methyl isocyanide that the authors synthesised (the paper calls the activation chemistry prebiotically plausible; not assessed here).
+- Not read: Attwater 2025 Nat Chem triplet substrates (random pools under open-ended
+  replication; UCL PDF listed in search); Supplementary Text of QT45; Lawrence and Bartel 2005
+  (PMC1370801, abstract-size only in PMC); eLife 71557.
+- Open: Supplementary Text of QT45 on the 9.5e-17 calculation; Attwater 2025.

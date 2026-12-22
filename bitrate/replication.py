@@ -57,6 +57,19 @@ Arithmetic (mine, labelled):
     structure and G, with dinucleotide bias; 200 mM Mg2+; 'formidable challenges ahead'. Not a
     self-replicator. Wochner 2011 Science 332:209 (abstract only): up to 95 nt, 'accurate
     synthesis' of a hammerhead; no fidelity figure used.
+  - Gianni 2026 (same paper as QT45; text read again): QT45 was tested on a 24-nt mixed
+    template (8 of 16 triplet junctions), stem-loop templates (4, 6, 8 bp stems), a 33-nt
+    hammerhead (seq0-HH; yield 1.88% with 11 defined triplets, 0.39% with all 64 random
+    triplets, after 65 days) and its own complement; no survey of random templates. The authors
+    estimate the abundance of QT ribozyme folds in random pools as 9.5e-17 (Supplementary Text,
+    NOT read) and say three polymerase motifs were isolated from a pool of ~1.2e13 sequences.
+  - Duzdevich et al. 2024, Nucleic Acids Res 52:13515 (PMC11662926, text read): nonenzymatic
+    copying of random-sequence templates, deep sequenced (NERPE-Seq). With an oligo mix and
+    methyl isocyanide activation: incorrect incorporations 0.063; 20-23% of primers extended
+    in one round, over 69% after six cycles; trimer products spread 19x (UUU 0.003 to GGG 0.057)
+    against 854x without the oligo mix, where 11 of the 64 trimers are not represented at all.
+    Made with synthesised, purified, activated reagents and a hairpin construct the authors say
+    is 'not in itself a realistic template'.
   - Hubai and Kun 2016, J Theor Biol (accepted manuscript read): genes copied one at a time
     inside compartments ('stochastic corrector'). Their model EXCLUDES mutation ('not
     investigated here'), assumes a replicase with near-equal affinity for every gene (within
@@ -75,6 +88,8 @@ Run: python3 -m bitrate.replication
 import math
 import sys
 
+from bitrate import threshold
+
 GENOME_BP = 531_000
 GENES = 473
 HELICAL_REPEAT = 10.4
@@ -83,6 +98,7 @@ PRESERVATION = {'DNA replication': 16, 'DNA topology': 5, 'DNA repair': 6,
 PRESERVATION_TEXT = (34, 36)          # the paper's two statements of the same group
 EXPRESSION_GENES = 195
 COPIERS = {'nonenzymatic, random templates (2021)': 0.11,
+           'nonenzymatic, designed oligo mix, random templates (2024)': 0.063,
            'QT45 ribozyme, complementary strand (2026)': 0.059,
            'tC9Y ribozyme, favourable templates (2013)': 0.026,
            'Kun 2005 target fidelity 0.999': 0.001}
@@ -90,6 +106,9 @@ KUN_THRESHOLD_NT = (7000, 8000)  # their L at fidelity 0.999, from equation 2
 KUN_FIDELITY = 0.999
 KUN_ADVANTAGE = 351              # s used for their Fig. 4 (318 and 386 for the two ribozymes)
 KUN_NEUTRAL = (0.22, 0.26)       # fraction of neutral single substitutions (hairpin, VS)
+QT_FOLD_ABUNDANCE = 9.5e-17     # authors' estimate for QT folds in random pools
+QT_POOL = 1.2e13                # sequences in the starting pool
+QT_MOTIFS = 3                   # polymerase motifs isolated from that pool
 TC9Y = {'length': 202, 'fidelity': 0.974, 'product_nt': 206, 'hours': 60}
 QT45 = {'length': 45, 'fidelity': 0.941, 'yield': 0.0024, 'days': 72}
 ADVANTAGES = (2.0, 10.0)
@@ -146,6 +165,17 @@ def relaxed_gap(length, fidelity, neutral=KUN_NEUTRAL[0], advantage=KUN_ADVANTAG
     return (1.0 - fidelity) / kun_allowed_error(length, neutral, advantage)
 
 
+def abundance_bits(fraction):
+    """ Functional information, in bits, of a sequence class that is `fraction` of a pool. """
+    return -math.log2(fraction)
+
+
+def pool_bound_bits(pool=QT_POOL, found=QT_MOTIFS):
+    """ Bits for the abundance implied by finding `found` motifs in a pool (a lower bound
+    on abundance, so an upper bound on bits, if all were in the starting pool). """
+    return abundance_bits(found / pool)
+
+
 def perfect_copy_log10(length, fidelity):
     """ log10 of the chance a copy of `length` bases has no error. """
     return length * math.log10(fidelity)
@@ -191,6 +221,10 @@ def main():
               f'one {gene:,}-bp gene {relaxed_gap(gene, t9):.1f}x; 34 genes as one string '
               f'{relaxed_gap(genes34, t9):,.0f}x; plain bound (s=2) on itself '
               f'{fidelity_gap(TC9Y["length"], t9, 2.0):.1f}x\n')
+    out.write(f'QT fold abundance {QT_FOLD_ABUNDANCE:.1e} = {abundance_bits(QT_FOLD_ABUNDANCE):.1f}'
+              f' bits; {QT_MOTIFS} motifs found in {QT_POOL:.1e} = at most '
+              f'{pool_bound_bits():.1f} bits for any such motif (limit '
+              f'{threshold.jump_limit(threshold.CELLS_EVER[0]):.0f} bits)\n')
     out.write('Textbook bound, modern minimal cell, no first-copier measurement.\n')
 
 

@@ -82,6 +82,13 @@ class TestReplication(unittest.TestCase):
         gene = int(round(rp.mean_gene_bp()))
         self.assertGreater(rp.relaxed_gap(gene, rp.TC9Y['fidelity']), 1)
 
+    def test_ribozyme_abundance_bits_are_far_below_the_blind_jump_limit(self):
+        from bitrate import threshold
+        limit = threshold.jump_limit(threshold.CELLS_EVER[0])
+        self.assertAlmostEqual(53.2, rp.abundance_bits(rp.QT_FOLD_ABUNDANCE), places=1)
+        self.assertAlmostEqual(41.9, rp.pool_bound_bits(), places=1)
+        self.assertLess(rp.abundance_bits(rp.QT_FOLD_ABUNDANCE), limit / 2)
+
     def test_copier_errors_are_ordered(self):
         values = list(rp.COPIERS.values())
         self.assertEqual(sorted(values, reverse=True), values)

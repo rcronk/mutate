@@ -696,3 +696,12 @@ equation it is inside the limit for its own length (0.71x), against the plain bo
 outside. One average gene is 3.9x too inaccurate for it, 34 genes as one string 132x. It is not
 a self-replicator, needs templates low in secondary structure and G, and was selected by the
 experimenters from a starting ribozyme.
+
+Template copyability on random sequences: no paper found that measures the fraction a
+polymerase ribozyme can copy. QT45's tested templates were a designed handful. Two numbers read
+count against the argument: the QT45 authors estimate QT folds at 9.5e-17 of random pools
+(53 bits), and found three polymerase motifs in a pool of 1.2e13 (at most 42 bits each), both far
+below the 130-bit limit; but that is the abundance of a ribozyme that does triplet ligation in
+eutectic ice under the lab's conditions, selected by the experimenters. The nearest measurement
+of random-template copying is nonenzymatic with a designed oligo mix (Duzdevich 2024): all 64
+trimers appear, 19x spread, 0.063 incorrect incorporations.
