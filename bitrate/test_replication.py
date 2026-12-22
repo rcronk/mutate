@@ -39,6 +39,18 @@ class TestReplication(unittest.TestCase):
         long = rp.fidelity_gap(38000, 0.941, 2.0)
         self.assertGreater(long, 100 * short)
 
+    def test_kun_relaxation_is_about_ten(self):
+        self.assertAlmostEqual(10.1, rp.relaxation_factor(), places=1)
+
+    def test_relaxed_gap_is_the_plain_gap_over_the_factor(self):
+        plain = rp.fidelity_gap(38000, 0.941, 2.0)
+        self.assertAlmostEqual(plain / rp.relaxation_factor(), rp.relaxed_gap(38000, 0.941))
+        self.assertGreater(rp.relaxed_gap(38000, 0.941), 100)
+
+    def test_copier_errors_are_ordered(self):
+        values = list(rp.COPIERS.values())
+        self.assertEqual(sorted(values, reverse=True), values)
+
     def test_main(self):
         buf = io.StringIO()
         with redirect_stdout(buf):

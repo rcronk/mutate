@@ -17,6 +17,18 @@ Sources, and how each was read.
     non-homologous between bacteria and archaea/eukaryotes. Forterre and Gadelle 2009
     (abstract only): different topoisomerases in the ancestors of each domain.
 
+Simpler copiers, measured (read in the papers' text):
+  - Nonenzymatic copying of random templates with all four activated nucleotides, deep
+    sequenced (Nucleic Acids Res 2021, PMC8053118): overall mismatch frequency 11%
+    under the conditions the paper uses for that figure.
+  - Leu et al. 2012, JACS (PMC3557965): after a mismatch the next incorporation is another
+    error 54-75% of the time, and extension is 10-100 times slower. Its introduction quotes
+    7-26% error per base from earlier work (a citation, not their measurement).
+  - Kun, Santos, Szathmary 2005, Nat Genet 37:1008 (abstract only): with 0.999 per digit,
+    the PHENOTYPIC error threshold of two mutagenized ribozymes rises 'well above 7,000
+    nucleotides'; they say this needs 'an order of magnitude of improvement' in the accuracy of
+    laboratory polymerase ribozymes. A relaxed threshold, which counts against the plain bound.
+
 Arithmetic (mine, labelled):
   1. Turns to untangle. A circular chromosome of n bp has a linking number of about
      n / 10.4, all of which a copy must resolve. For 531 kbp, about 51,000.
@@ -47,6 +59,11 @@ PRESERVATION = {'DNA replication': 16, 'DNA topology': 5, 'DNA repair': 6,
                 'DNA metabolism': 3, 'chromosome segregation': 3, 'cell division': 1}
 PRESERVATION_TEXT = (34, 36)          # the paper's two statements of the same group
 EXPRESSION_GENES = 195
+COPIERS = {'nonenzymatic, random templates (2021)': 0.11,
+           'QT45 ribozyme, complementary strand (2026)': 0.059,
+           'Kun 2005 target fidelity 0.999': 0.001}
+KUN_THRESHOLD_NT = 7000         # 'well above': a lower bound
+KUN_FIDELITY = 0.999
 QT45 = {'length': 45, 'fidelity': 0.941, 'yield': 0.0024, 'days': 72}
 ADVANTAGES = (2.0, 10.0)
 
@@ -82,6 +99,16 @@ def fidelity_gap(length, fidelity, advantage):
     return (1.0 - fidelity) / max_error_rate(length, advantage)
 
 
+def relaxation_factor(advantage=2.0):
+    """ Kun et al.'s phenotypic threshold over the plain bound at their fidelity (lower bound). """
+    return KUN_THRESHOLD_NT / (math.log(advantage) / (1.0 - KUN_FIDELITY))
+
+
+def relaxed_gap(length, fidelity, advantage=2.0):
+    """ Measured error over the allowed error if the bound is relaxed as Kun et al. found. """
+    return fidelity_gap(length, fidelity, advantage) / relaxation_factor(advantage)
+
+
 def perfect_copy_log10(length, fidelity):
     """ log10 of the chance a copy of `length` bases has no error. """
     return length * math.log10(fidelity)
@@ -108,6 +135,11 @@ def main():
             out.write(f'  advantage {advantage:g}, {name}: allowed error '
                       f'{max_error_rate(length, advantage):.1e}, measured is '
                       f'{fidelity_gap(length, q, advantage):,.0f}x too high\n')
+    out.write('Measured per-nucleotide error of copiers:\n')
+    for name, error in COPIERS.items():
+        out.write(f'  {name}: {error:.3f}\n')
+    out.write(f'Kun 2005 relaxation at their fidelity: at least {relaxation_factor():.0f}x; '
+              f'34 genes at QT45 accuracy still {relaxed_gap(genes34, q):,.0f}x too high\n')
     out.write('Textbook bound, modern minimal cell, no first-copier measurement.\n')
 
 

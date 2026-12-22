@@ -1380,3 +1380,22 @@ the DNA they copy, and are needed for division and more. `bitrate/replication.py
   is within 1-4x; a first copier need not be 38 kb.
 - Open: what the smallest copier plus a smallest genome it can copy looks like (the
   stepwise route from a 45-nt copier); measured error rates of simpler copiers.
+
+### 5 update: simpler copiers, measured, and the relaxed threshold (2026-12-21)
+
+Added to `bitrate/replication.py` (11 tests). Read in the papers' text: NAR 2021 (PMC8053118,
+deep-sequenced random templates, overall mismatch 11%); Leu 2012 JACS (PMC3557965: after a
+mismatch the next incorporation is another error 54-75% of the time, extension 10-100x slower;
+its "7-26% per base" is a citation of earlier work). Abstract only: Kun, Santos, Szathmary
+2005 Nat Genet 37:1008 (fidelity 0.999 per digit gives a phenotypic threshold "well above 7,000
+nucleotides"; "an order of magnitude of improvement" needed in polymerase ribozymes).
+- Error per nucleotide: nonenzymatic 0.11, QT45 0.059, Kun's target 0.001.
+- COUNTS AGAINST US: Kun's relaxed threshold is at least ~10x the plain bound; applying it,
+  34 average genes at QT45 accuracy is still ~320x too high (was ~3,200x), and a 45-nt copier
+  is already inside the relaxed limit.
+- `[summary]` only, NOT used: Szilagyi 2014 threshold values (0.033/0.053, 0.042/0.144), Wilke
+  2005 (lethal mutations), Paczko 2024 (parabolic growth). Their critiques of Kun not read.
+- Search found no measured error rate for any DNA-genome copier simpler than a modern
+  polymerase with proofreading; no self-sustaining ribozyme replicator reported.
+- Open: Kun full paper and its critics; Szilagyi 2014 values from the paper; what a stepwise
+  route from 0.059 to ~0.001 looks like (pyrophosphate repair paper 2026 blocked).
