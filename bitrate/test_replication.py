@@ -72,6 +72,16 @@ class TestReplication(unittest.TestCase):
         self.assertGreater(whole / single, 20)
         self.assertGreater(single, 1)
 
+    def test_best_directed_copier_is_inside_the_relaxed_limit_on_itself(self):
+        self.assertLess(rp.relaxed_gap(rp.TC9Y['length'], rp.TC9Y['fidelity']), 1)
+        self.assertGreater(rp.fidelity_gap(rp.TC9Y['length'], rp.TC9Y['fidelity'], 2.0), 5)
+
+    def test_best_directed_copier_still_misses_the_gene_set(self):
+        length = int(round(34 * rp.mean_gene_bp()))
+        self.assertGreater(rp.relaxed_gap(length, rp.TC9Y['fidelity']), 100)
+        gene = int(round(rp.mean_gene_bp()))
+        self.assertGreater(rp.relaxed_gap(gene, rp.TC9Y['fidelity']), 1)
+
     def test_copier_errors_are_ordered(self):
         values = list(rp.COPIERS.values())
         self.assertEqual(sorted(values, reverse=True), values)

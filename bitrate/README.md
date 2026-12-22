@@ -689,3 +689,10 @@ is looser for ribozymes: their equation 2, L = -ln(s) / ln(q + l - q*l), gives 7
 (s = 351, calibrated on their own simulated landscape) and only x1.28 is neutral mutations
 (l = 0.22). With their equation, 34 average genes at QT45 accuracy are still about 300 times too
 inaccurate, and a 45-nt copier is inside the limit.
+
+The best laboratory-evolved copier read, tC9Y (Attwater 2013): 202 nt, 97.4% accurate (error
+0.026 per nucleotide) on favourable repeat templates, 206 nt copied in 60 hours. Against Kun's
+equation it is inside the limit for its own length (0.71x), against the plain bound 7.6x
+outside. One average gene is 3.9x too inaccurate for it, 34 genes as one string 132x. It is not
+a self-replicator, needs templates low in secondary structure and G, and was selected by the
+experimenters from a starting ribozyme.

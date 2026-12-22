@@ -1422,3 +1422,20 @@ equation (reproduces 7,000-8,000 nt at 0.999 and their ~250 nt at 0.97) and spli
   not read: Hubai and Kun 2016 J Theor Biol (PDF obtained, see below), PNAS 2024 ribozyme paper.
 - Open: Hubai-Kun 2016 text; the critics via the 55 PubMed papers citing Kun 2005; whether s
   stays ~350 as L grows to 38 kb.
+
+### 5 update 3: the best directed-evolution copier, read (2026-12-22)
+
+Attwater, Wochner, Holliger 2013 Nat Chem 5:1011 (author manuscript PMC3920166, read in text).
+Wochner 2011 Science 332:209 is abstract only (up to 95 nt; no fidelity figure used).
+- tC9Y: 202 nt; copies up to 206 nt (60 h at 17 C; 63 nt in 16 h); fidelity 97.4% (Illumina,
+  1.17e5 positions), error 0.026 per nt. Added to `replication.py` (334 bitrate tests OK).
+- Against Kun's equation it is inside the limit for its own length (0.71x); against the plain
+  bound (s=2) 7.6x outside. One average gene (1,123 bp) 3.9x too inaccurate; 34 genes as one string
+  132x. It still would need a copy of itself to be made: not shown (not a self-replicator).
+- Conditions that carry the number: "favourable" repeat template with a tethering sequence;
+  templates must be low in secondary structure and G with dinucleotide bias ("strong sequence
+  dependence ... remains an obstacle to self-replication"); 200 mM Mg2+; ribozyme derived by
+  in-vitro selection from an R18 polymerase that came from a ligase ribozyme (starting point and
+  selection by the experimenters: provenance DESIGNED/PROXY). Authors: "formidable challenges
+  ahead in the development of an RNA replicase".
+- Open: critics of that line of work (Comment in Nat Chem 5:987, not read); Wochner 2011 full text.

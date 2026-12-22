@@ -48,6 +48,15 @@ Arithmetic (mine, labelled):
      94.1%. The gap is shown for a 45-nt string and for 34 average genes. The average gene
      length (genome / genes) includes non-coding DNA and is not the length of these genes.
 
+  - Attwater, Wochner, Holliger 2013, Nat Chem 5:1011 (author manuscript, PMC3920166, read):
+    ribozyme tC9Y, 202 nt, made by in-vitro selection from the R18 polymerase (itself derived
+    from a ligase ribozyme), synthesises up to 206 nt at 17 C (60 h; 63 nt in 16 h) with 97.4%
+    fidelity (Illumina, 1.17e5 positions; 97.7% full-length), 98.3% by Sanger. This is on
+    'favourable' repeat templates with a tethering sequence; they say sequence dependence
+    'remains an obstacle to self-replication'; efficient templates are low in secondary
+    structure and G, with dinucleotide bias; 200 mM Mg2+; 'formidable challenges ahead'. Not a
+    self-replicator. Wochner 2011 Science 332:209 (abstract only): up to 95 nt, 'accurate
+    synthesis' of a hammerhead; no fidelity figure used.
   - Hubai and Kun 2016, J Theor Biol (accepted manuscript read): genes copied one at a time
     inside compartments ('stochastic corrector'). Their model EXCLUDES mutation ('not
     investigated here'), assumes a replicase with near-equal affinity for every gene (within
@@ -75,11 +84,13 @@ PRESERVATION_TEXT = (34, 36)          # the paper's two statements of the same g
 EXPRESSION_GENES = 195
 COPIERS = {'nonenzymatic, random templates (2021)': 0.11,
            'QT45 ribozyme, complementary strand (2026)': 0.059,
+           'tC9Y ribozyme, favourable templates (2013)': 0.026,
            'Kun 2005 target fidelity 0.999': 0.001}
 KUN_THRESHOLD_NT = (7000, 8000)  # their L at fidelity 0.999, from equation 2
 KUN_FIDELITY = 0.999
 KUN_ADVANTAGE = 351              # s used for their Fig. 4 (318 and 386 for the two ribozymes)
 KUN_NEUTRAL = (0.22, 0.26)       # fraction of neutral single substitutions (hairpin, VS)
+TC9Y = {'length': 202, 'fidelity': 0.974, 'product_nt': 206, 'hours': 60}
 QT45 = {'length': 45, 'fidelity': 0.941, 'yield': 0.0024, 'days': 72}
 ADVANTAGES = (2.0, 10.0)
 
@@ -174,6 +185,12 @@ def main():
     gene = int(round(mean_gene_bp()))
     out.write(f'Copied one gene at a time ({gene:,} bp, Hubai and Kun 2016 route): '
               f'{relaxed_gap(gene, q):.1f}x too high at QT45 accuracy\n')
+    t9 = TC9Y['fidelity']
+    out.write(f'tC9Y ({TC9Y["length"]} nt, fidelity {t9:.1%}, favourable templates): '
+              f'against their equation {relaxed_gap(TC9Y["length"], t9):.2f}x; '
+              f'one {gene:,}-bp gene {relaxed_gap(gene, t9):.1f}x; 34 genes as one string '
+              f'{relaxed_gap(genes34, t9):,.0f}x; plain bound (s=2) on itself '
+              f'{fidelity_gap(TC9Y["length"], t9, 2.0):.1f}x\n')
     out.write('Textbook bound, modern minimal cell, no first-copier measurement.\n')
 
 
