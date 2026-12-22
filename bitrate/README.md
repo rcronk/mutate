@@ -671,3 +671,12 @@ ribosomal protein touches more than 6 partner molecules (median 2); the two larg
 touch 22 and 29 proteins. 22 of the 54 protein genes can be deleted one at a time (Shoji
 2011), leaving 32. Contacts are not proven fits and deletion is not assembly. Run
 `python3 -m bitrate.ribosome`.
+
+## The copier written in what it copies (`replication.py`)
+
+The smallest built cell keeps 34 genome-preservation genes and 195 gene-expression genes
+(229 of 473, Hutchison 2016). A 531 kbp circular chromosome has about 51,000 helical turns
+(10.4 bp per turn, Wang 1979). The best ribozyme copier read (QT45, Gianni 2026) is 94.1%
+accurate with 0.24% yield in 72 days; the textbook Eigen bound puts 34 average genes about
+3,000 times beyond it. Modern minimal cell, textbook bound, no first-copier measurement.
+Run `python3 -m bitrate.replication`.

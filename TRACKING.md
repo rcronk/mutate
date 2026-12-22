@@ -1356,3 +1356,27 @@ User's point: parts must fit a specific partner, at a realistic scale, not toys.
   and their critics (not read); 30S reconstitution omission experiments (not read);
   L1, L10, L7/12, L11, S1 missing from the structure; the flagellar motor.
 - Next candidate: what it would take to specify the rRNA, from measured tolerance data.
+
+### 5 update: the copier is written in what it copies (2026-12-21)
+
+User's point: the DNA replication machine and the topology enzyme must both be encoded in
+the DNA they copy, and are needed for division and more. `bitrate/replication.py` (8 tests).
+- Read: Hutchison 2016 text and Table 1 (genes kept: DNA replication 16, topology 5, repair
+  6, metabolism 3, segregation 3, cell division 1 = 34; gene expression 195; the paper also
+  says 36 elsewhere, its own inconsistency). Gianni 2026 QT45 (author manuscript, via a
+  saved PDF; PNAS 2026 fidelity paper blocked, NOT read). Wang 1979 and Leipe 1999 and
+  Forterre 2009: abstracts only.
+- 229 of 473 genes (48%) are the two groups that each need the other.
+- Linking number of 531 kbp: ~51,058 turns (10.4 bp/turn).
+- Fidelity: QT45 94.1%; textbook Eigen bound for 34 average genes (~38 kbp, average gene
+  length includes non-coding DNA) needs error below 1.8e-5 (advantage 2), so measured is
+  ~3,200x too high (~1,000x at advantage 10); error-free copy chance 10^-1,008. For 45 nt
+  the gap is only 1-4x.
+- Leipe 1999 (abstract): replicative polymerases and primases are non-homologous between
+  bacteria and archaea/eukaryotes; Forterre 2009 (abstract): topoisomerases differ among
+  the domains' ancestors. Both say there was no single ancestral machine in the modern form;
+  neither measures a first one. Not read beyond abstracts; critics not read.
+- Counts against our position: the bound is a textbook approximation; the 45-nt copier
+  is within 1-4x; a first copier need not be 38 kb.
+- Open: what the smallest copier plus a smallest genome it can copy looks like (the
+  stepwise route from a 45-nt copier); measured error rates of simpler copiers.
