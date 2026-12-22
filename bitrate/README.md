@@ -663,3 +663,11 @@ Mycoplasma pneumoniae has 62 homomultimeric and 116 heteromultimeric soluble com
 3,542 to 5,910 bits against 130 available. If intermediates exist, the largest group that
 may have to appear together is 6, 4 or 3 fits (at 19.9, 26.6, 33.2 bits per fit), for 23
 fits or 178 alike. Run `python3 -m bitrate.scale`.
+
+## Ribosome: partners per part, and what can be removed (`ribosome.py`)
+
+Contacts counted on the E. coli ribosome structure 7K00 (`ribosome_tools/contacts.py`). No
+ribosomal protein touches more than 6 partner molecules (median 2); the two large rRNAs
+touch 22 and 29 proteins. 22 of the 54 protein genes can be deleted one at a time (Shoji
+2011), leaving 32. Contacts are not proven fits and deletion is not assembly. Run
+`python3 -m bitrate.ribosome`.

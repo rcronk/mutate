@@ -1338,3 +1338,21 @@ User's point: parts must fit a specific partner, at a realistic scale, not toys.
 - Next candidate: per complex, how many fits one part needs at once (hubs), from measured
   structures; that is a direct lower estimate of the required group size, subject to
   whether partial complexes work.
+
+### 5 update: the rotor test on the ribosome (2026-12-21)
+
+`bitrate/ribosome.py` (7 tests), `bitrate/ribosome_tools/contacts.py`,
+`bitrate/data/ribosome_7k00_contacts.json` (derived from PDB 7K00).
+- Partners per ribosomal protein (4 A, >=10 atom pairs): median 2, max 6; max 6 at every
+  threshold tried (4 at >=30 pairs). NOT a barrier by neighbour count against the 3-6 group
+  limit. This came out against the hypothesis.
+- 16S touches 22 proteins, 23S touches 29: the RNAs are the hubs. Their own sequence and
+  shape are not priced by any of this.
+- Removal: 22 of 54 protein genes individually deletable in E. coli (Shoji 2011, J Mol Biol
+  413:751, read in full); 22 nonessential in B. subtilis (Akanuma 2012, abstract only);
+  L28 and S13 deletions reported elsewhere, per Shoji, not reproduced by them. 32 remain.
+- Deletable proteins have fewer partners (2.25 vs 2.86, one-sided p = 0.056, not below 0.05).
+- Open: stacked multiple deletions (none found in one search); rRNA-only activity claims
+  and their critics (not read); 30S reconstitution omission experiments (not read);
+  L1, L10, L7/12, L11, S1 missing from the structure; the flagellar motor.
+- Next candidate: what it would take to specify the rRNA, from measured tolerance data.
