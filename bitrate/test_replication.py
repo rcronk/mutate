@@ -39,13 +39,38 @@ class TestReplication(unittest.TestCase):
         long = rp.fidelity_gap(38000, 0.941, 2.0)
         self.assertGreater(long, 100 * short)
 
-    def test_kun_relaxation_is_about_ten(self):
-        self.assertAlmostEqual(10.1, rp.relaxation_factor(), places=1)
+    def test_equation_2_reproduces_the_papers_lengths(self):
+        low, high = rp.KUN_THRESHOLD_NT
+        for neutral in rp.KUN_NEUTRAL:
+            length = rp.kun_length(rp.KUN_FIDELITY, neutral)
+            self.assertGreaterEqual(length, low * 0.99)
+            self.assertLessEqual(length, high * 1.01)
 
-    def test_relaxed_gap_is_the_plain_gap_over_the_factor(self):
-        plain = rp.fidelity_gap(38000, 0.941, 2.0)
-        self.assertAlmostEqual(plain / rp.relaxation_factor(), rp.relaxed_gap(38000, 0.941))
-        self.assertGreater(rp.relaxed_gap(38000, 0.941), 100)
+    def test_equation_2_reproduces_the_papers_250_for_the_polymerase_ribozyme(self):
+        self.assertAlmostEqual(250, rp.kun_length(0.97), delta=15)
+
+    def test_allowed_error_inverts_the_length(self):
+        length = rp.kun_length(0.999)
+        self.assertAlmostEqual(0.001, rp.kun_allowed_error(length), places=6)
+
+    def test_most_of_the_gain_is_the_advantage_not_neutrality(self):
+        advantage_gain, neutral_gain = rp.relaxation_parts()
+        self.assertGreater(advantage_gain, 8)
+        self.assertLess(neutral_gain, 1.4)
+
+    def test_relaxed_gap_for_34_genes_is_still_hundreds(self):
+        length = int(round(34 * rp.mean_gene_bp()))
+        self.assertGreater(rp.relaxed_gap(length, 0.941), 100)
+
+    def test_a_45_nt_copier_is_inside_the_relaxed_limit(self):
+        self.assertLess(rp.relaxed_gap(45, 0.941), 1)
+
+    def test_copying_one_gene_at_a_time_cuts_the_gap_but_leaves_it_above_one(self):
+        gene = int(round(rp.mean_gene_bp()))
+        whole = rp.relaxed_gap(34 * gene, 0.941)
+        single = rp.relaxed_gap(gene, 0.941)
+        self.assertGreater(whole / single, 20)
+        self.assertGreater(single, 1)
 
     def test_copier_errors_are_ordered(self):
         values = list(rp.COPIERS.values())

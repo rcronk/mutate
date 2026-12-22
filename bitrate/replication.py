@@ -24,10 +24,17 @@ Simpler copiers, measured (read in the papers' text):
   - Leu et al. 2012, JACS (PMC3557965): after a mismatch the next incorporation is another
     error 54-75% of the time, and extension is 10-100 times slower. Its introduction quotes
     7-26% error per base from earlier work (a citation, not their measurement).
-  - Kun, Santos, Szathmary 2005, Nat Genet 37:1008 (abstract only): with 0.999 per digit,
-    the PHENOTYPIC error threshold of two mutagenized ribozymes rises 'well above 7,000
-    nucleotides'; they say this needs 'an order of magnitude of improvement' in the accuracy of
-    laboratory polymerase ribozymes. A relaxed threshold, which counts against the plain bound.
+  - Kun, Santos, Szathmary 2005, Nat Genet 37:1008 (full text read, four pages; the critics
+    are not read): with 0.999 per digit the PHENOTYPIC error threshold of two mutagenized
+    ribozymes (Neurospora VS, 144 nt, 183 mutants; hairpin, 50 nt, 142 mutants) is L = 7,000-8,000
+    nt by their equation 2, L = -ln(s) / ln(q + l - q*l), with l the fraction of neutral single
+    substitutions (0.22-0.26, measured on those two ribozymes) and s = 318-386 the master's
+    advantage over the average mutant. They say this needs 'an order of magnitude of
+    improvement' in laboratory polymerase ribozymes. The ~10x over the plain bound is mostly
+    s (ln 351 = 5.9 against ln 2 = 0.69, 8.5x), not neutrality (1/(1-l) = 1.3x). They calibrate
+    s by inverting equation 2 at the thresholds of their own simulated landscape, which is
+    multiplicative, built from the mutagenesis data plus assumptions; ribozyme activity is a
+    proxy for fitness; applying it to other ribozymes is, in their words, 'an admitted leap'.
 
 Arithmetic (mine, labelled):
   1. Turns to untangle. A circular chromosome of n bp has a linking number of about
@@ -40,6 +47,13 @@ Arithmetic (mine, labelled):
      L bases, per-nucleotide error below ln(s) / L. The best fidelity read here is
      94.1%. The gap is shown for a 45-nt string and for 34 average genes. The average gene
      length (genome / genes) includes non-coding DNA and is not the length of these genes.
+
+  - Hubai and Kun 2016, J Theor Biol (accepted manuscript read): genes copied one at a time
+    inside compartments ('stochastic corrector'). Their model EXCLUDES mutation ('not
+    investigated here'), assumes a replicase with near-equal affinity for every gene (within
+    1%), and a fitness function in which a uniform gene mix is the best, so a designed fitness.
+    It addresses how many genes coexist, not how accurate the copier must be. It does make
+    copying 34 genes as one 38 kb string too pessimistic; per gene the gap is far smaller.
 
 What this is not. No one has measured the minimum for a first copier. The minimal cell is
 a modern, rich-broth-fed parasite. The bound is a textbook approximation, not a result of
@@ -62,8 +76,10 @@ EXPRESSION_GENES = 195
 COPIERS = {'nonenzymatic, random templates (2021)': 0.11,
            'QT45 ribozyme, complementary strand (2026)': 0.059,
            'Kun 2005 target fidelity 0.999': 0.001}
-KUN_THRESHOLD_NT = 7000         # 'well above': a lower bound
+KUN_THRESHOLD_NT = (7000, 8000)  # their L at fidelity 0.999, from equation 2
 KUN_FIDELITY = 0.999
+KUN_ADVANTAGE = 351              # s used for their Fig. 4 (318 and 386 for the two ribozymes)
+KUN_NEUTRAL = (0.22, 0.26)       # fraction of neutral single substitutions (hairpin, VS)
 QT45 = {'length': 45, 'fidelity': 0.941, 'yield': 0.0024, 'days': 72}
 ADVANTAGES = (2.0, 10.0)
 
@@ -99,14 +115,24 @@ def fidelity_gap(length, fidelity, advantage):
     return (1.0 - fidelity) / max_error_rate(length, advantage)
 
 
-def relaxation_factor(advantage=2.0):
-    """ Kun et al.'s phenotypic threshold over the plain bound at their fidelity (lower bound). """
-    return KUN_THRESHOLD_NT / (math.log(advantage) / (1.0 - KUN_FIDELITY))
+def kun_length(fidelity, neutral=KUN_NEUTRAL[0], advantage=KUN_ADVANTAGE):
+    """ Kun et al. equation 2: longest string held at `fidelity`; fraction `neutral` harmless. """
+    return -math.log(advantage) / math.log(fidelity + neutral - fidelity * neutral)
 
 
-def relaxed_gap(length, fidelity, advantage=2.0):
-    """ Measured error over the allowed error if the bound is relaxed as Kun et al. found. """
-    return fidelity_gap(length, fidelity, advantage) / relaxation_factor(advantage)
+def kun_allowed_error(length, neutral=KUN_NEUTRAL[0], advantage=KUN_ADVANTAGE):
+    """ Per-nucleotide error their equation 2 allows for a string of `length` (inverted). """
+    return (1.0 - math.exp(-math.log(advantage) / length)) / (1.0 - neutral)
+
+
+def relaxation_parts(neutral=KUN_NEUTRAL[0], advantage=KUN_ADVANTAGE, plain_advantage=2.0):
+    """ (gain from the larger advantage, gain from neutral mutations) over the plain bound. """
+    return math.log(advantage) / math.log(plain_advantage), 1.0 / (1.0 - neutral)
+
+
+def relaxed_gap(length, fidelity, neutral=KUN_NEUTRAL[0], advantage=KUN_ADVANTAGE):
+    """ Measured error over the error their equation 2 allows for `length`. """
+    return (1.0 - fidelity) / kun_allowed_error(length, neutral, advantage)
 
 
 def perfect_copy_log10(length, fidelity):
@@ -138,8 +164,16 @@ def main():
     out.write('Measured per-nucleotide error of copiers:\n')
     for name, error in COPIERS.items():
         out.write(f'  {name}: {error:.3f}\n')
-    out.write(f'Kun 2005 relaxation at their fidelity: at least {relaxation_factor():.0f}x; '
-              f'34 genes at QT45 accuracy still {relaxed_gap(genes34, q):,.0f}x too high\n')
+    advantage_gain, neutral_gain = relaxation_parts()
+    out.write(f'Kun 2005 equation 2 at fidelity {KUN_FIDELITY}: {kun_length(KUN_FIDELITY):,.0f} nt '
+              f'(paper: 7,000-8,000); over the plain bound x{advantage_gain * neutral_gain:.1f} = '
+              f'x{advantage_gain:.1f} from s={KUN_ADVANTAGE} times x{neutral_gain:.2f} from '
+              f'neutral mutations\n')
+    out.write(f'34 genes at QT45 accuracy against their equation: {relaxed_gap(genes34, q):,.0f}x '
+              f'too high; QT45 itself: {relaxed_gap(QT45["length"], q):.2f}x\n')
+    gene = int(round(mean_gene_bp()))
+    out.write(f'Copied one gene at a time ({gene:,} bp, Hubai and Kun 2016 route): '
+              f'{relaxed_gap(gene, q):.1f}x too high at QT45 accuracy\n')
     out.write('Textbook bound, modern minimal cell, no first-copier measurement.\n')
 
 

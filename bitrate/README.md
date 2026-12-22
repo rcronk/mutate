@@ -680,3 +680,12 @@ The smallest built cell keeps 34 genome-preservation genes and 195 gene-expressi
 accurate with 0.24% yield in 72 days; the textbook Eigen bound puts 34 average genes about
 3,000 times beyond it. Modern minimal cell, textbook bound, no first-copier measurement.
 Run `python3 -m bitrate.replication`.
+
+Measured copier errors per nucleotide (read in the papers' text): nonenzymatic copying of random
+templates 0.11; QT45 0.059. After a mismatch the next incorporation is also an error 54-75% of the
+time (Leu 2012). Kun, Santos and Szathmary 2005 (full text read, critics not read) argue the bound
+is looser for ribozymes: their equation 2, L = -ln(s) / ln(q + l - q*l), gives 7,000-8,000 nt at
+0.999. Against the plain bound that is x10.8, of which x8.5 is their master-to-mutant advantage
+(s = 351, calibrated on their own simulated landscape) and only x1.28 is neutral mutations
+(l = 0.22). With their equation, 34 average genes at QT45 accuracy are still about 300 times too
+inaccurate, and a 45-nt copier is inside the limit.

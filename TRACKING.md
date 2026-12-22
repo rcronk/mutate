@@ -1399,3 +1399,26 @@ nucleotides"; "an order of magnitude of improvement" needed in polymerase ribozy
   polymerase with proofreading; no self-sustaining ribozyme replicator reported.
 - Open: Kun full paper and its critics; Szilagyi 2014 values from the paper; what a stepwise
   route from 0.059 to ~0.001 looks like (pyrophosphate repair paper 2026 blocked).
+
+### 5 update 2: Kun 2005 read in full; a correction to the entry above (2026-12-22)
+
+Full text of Kun, Santos, Szathmary 2005 read (4 pp; author-site PDF copy). CORRECTION: the
+entry above and my message said the ~10x came from RNA tolerating neutral mutations. It does
+not. Their equation 2, L = -ln(s)/ln(q + l - q*l), has x1.28 from neutrality (l = 0.22, 0.26)
+and x8.5 from s = 351 (ln 351 = 5.9 vs ln 2 = 0.69). `replication.py` now implements their
+equation (reproduces 7,000-8,000 nt at 0.999 and their ~250 nt at 0.97) and splits the gain.
+34 average genes at QT45 accuracy: ~300x too high by their equation; 45-nt QT45 inside (0.38x).
+- What their s and l rest on: 183 mutants (83 of 144 sites, Neurospora VS) and 142 mutants (39 of
+  50 sites, hairpin), landscape assumed multiplicative, built by an algorithm plus assumed values
+  where data were missing; s back-calculated from their own simulated thresholds (5.76, 5.96);
+  ribozyme activity used as a PROXY for organism fitness; both are natural ribozymes (starting
+  point taken for granted); "nobody has yet seen or constructed a functional riboorganism";
+  applying to the polymerase ribozyme is "an admitted leap"; they say their estimates "slightly
+  conservative" (epistasis ignored). Sets s fixed as length grows: not tested.
+- The numbers in the earlier `[summary]` note for "Szilagyi 2014" (0.033/0.053, 0.042/0.144)
+  are Kun's own Fig. 2 values (VS 0.0533, hairpin 0.144, Mount Fuji 0.033-0.038, Fisher 0.014/
+  0.042): the search summary mis-attributed them. Still not used from any other source.
+- Search found no direct critique or reply to Kun 2005 (none in Matters Arising found). Related,
+  not read: Hubai and Kun 2016 J Theor Biol (PDF obtained, see below), PNAS 2024 ribozyme paper.
+- Open: Hubai-Kun 2016 text; the critics via the 55 PubMed papers citing Kun 2005; whether s
+  stays ~350 as L grows to 38 kb.
