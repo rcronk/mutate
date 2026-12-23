@@ -70,6 +70,18 @@ Arithmetic (mine, labelled):
     against 854x without the oligo mix, where 11 of the 64 trimers are not represented at all.
     Made with synthesised, purified, activated reagents and a hairpin construct the authors say
     is 'not in itself a realistic template'.
+  - Attwater et al. 2025, Nat Chem (doi 10.1038/s41557-025-01830-y; accepted manuscript read):
+    a replication CYCLE was closed, for the first time among the sources read here, by the
+    experimenters' pH / temperature / freeze-thaw cycling: acidify with HCl, 80 C, neutralise with
+    KOH, add ribozyme and triplets, flash-freeze, 24-48 h at -7 C, serial dilution into fresh
+    ribozyme and substrate mix every fourth cycle. The catalyst is the in-vitro-evolved 5TU/t1
+    heterodimer; all 64 triplets supplied. Exponential growth 1.2-1.38 per cycle for short
+    duplexes (a 14-nt one plateaued at 3.5x and 7x); a 30-nt model duplex 9x and 31x over 21
+    cycles after correcting for dilution. The ribozyme copied only a 29-nt fragment of
+    its own catalytic subunit (at least 140 nt long; positions up to 140 are cited), so at most
+    about a fifth of one subunit ('fragmentary and distributive'), with recombinant and partly
+    homologous products as well. No per-nucleotide error rate in the main text. It does not close a self-replication
+    cycle of the whole ribozyme, and the cycling is imposed from outside.
   - Hubai and Kun 2016, J Theor Biol (accepted manuscript read): genes copied one at a time
     inside compartments ('stochastic corrector'). Their model EXCLUDES mutation ('not
     investigated here'), assumes a replicase with near-equal affinity for every gene (within
@@ -109,6 +121,7 @@ KUN_NEUTRAL = (0.22, 0.26)       # fraction of neutral single substitutions (hai
 QT_FOLD_ABUNDANCE = 9.5e-17     # authors' estimate for QT folds in random pools
 QT_POOL = 1.2e13                # sequences in the starting pool
 QT_MOTIFS = 3                   # polymerase motifs isolated from that pool
+ATT25 = {'fragment_nt': 29, 'subunit_nt_min': 140, 'per_cycle': (1.2, 1.38)}
 TC9Y = {'length': 202, 'fidelity': 0.974, 'product_nt': 206, 'hours': 60}
 QT45 = {'length': 45, 'fidelity': 0.941, 'yield': 0.0024, 'days': 72}
 ADVANTAGES = (2.0, 10.0)
@@ -176,6 +189,11 @@ def pool_bound_bits(pool=QT_POOL, found=QT_MOTIFS):
     return abundance_bits(found / pool)
 
 
+def self_copied_fraction_max():
+    """ Upper bound on the part of one ribozyme subunit the ribozyme has been shown to copy. """
+    return ATT25['fragment_nt'] / ATT25['subunit_nt_min']
+
+
 def perfect_copy_log10(length, fidelity):
     """ log10 of the chance a copy of `length` bases has no error. """
     return length * math.log10(fidelity)
@@ -225,6 +243,8 @@ def main():
               f' bits; {QT_MOTIFS} motifs found in {QT_POOL:.1e} = at most '
               f'{pool_bound_bits():.1f} bits for any such motif (limit '
               f'{threshold.jump_limit(threshold.CELLS_EVER[0]):.0f} bits)\n')
+    out.write(f'Attwater 2025: copied {ATT25["fragment_nt"]} nt of its own subunit, at most '
+              f'{self_copied_fraction_max():.0%} of it\n')
     out.write('Textbook bound, modern minimal cell, no first-copier measurement.\n')
 
 

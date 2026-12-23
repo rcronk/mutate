@@ -1489,3 +1489,33 @@ measures what fraction of random templates a polymerase ribozyme can copy.
   replication; UCL PDF listed in search); Supplementary Text of QT45; Lawrence and Bartel 2005
   (PMC1370801, abstract-size only in PMC); eLife 71557.
 - Open: Supplementary Text of QT45 on the 9.5e-17 calculation; Attwater 2025.
+
+### 5 update 6: Attwater 2025 read (2026-12-23); QT45 supplement download pending
+
+Attwater et al. 2025 Nat Chem (doi 10.1038/s41557-025-01830-y), accepted manuscript read in
+text (UCL repository PDF). CORRECTS the picture "no closed copy cycle": a replication cycle WAS
+closed, by the experimenters.
+- What it did: HCl acidification, 80 C, KOH neutralisation, addition of ribozyme and triplets,
+  flash-freeze, 24-48 h at -7 C, repeat; serial dilution into fresh ribozyme + substrate mix
+  every 4th cycle (K+ and Cl- build up). Catalyst: in-vitro-evolved 5TU/t1 heterodimer
+  (triplet polymerase ribozyme), all 64 triplets supplied, GC-rich templates (AU-rich ones fail:
+  triplets cannot beat reannealing at 40% GC; 50% GC mixed).
+- Numbers: per-cycle growth 1.2-1.38 on short duplexes; a 14-nt duplex plateaued at 3.5x and 7x;
+  30-nt AD duplex 9x and 31x over 21 cycles after correcting for dilution; random N17 library:
+  emergent short products (+8, +11, +14 nt) amplified up to 60,000x (with dilution) at
+  1.27-1.37 per cycle; unseeded N20 pool run 73 cycles gave products 6-60 nt, 25-75% with
+  homology to the ribozyme, 5-20% with none, ~95% unique.
+- Self-copying: the ribozyme copied a 29-nt fragment (gamma) of its own catalytic subunit
+  (subunit at least ~140 nt by figure positions; so at most ~21% of one subunit; t1 subunit
+  also needed), 'fragmentary and distributive', with recombinant and partly homologous products.
+  Degraded ribozyme fragments served as templates; unseeded reactions also made gamma strands
+  (the ribozyme itself templated). No per-nucleotide error rate in the main text.
+- Provenance (user's standing concerns): DESIGNED -- imposed pH/temperature/dilution schedule
+  run by the experimenters (the user's rejection of environmental gradients as an information
+  path applies; here the cycling is hand-run); catalyst engineered in vitro; triphosphorylated
+  triplets supplied; fresh catalyst supplied at each dilution. Authors call the primer-free pool
+  work 'unguided exploration' of sequence space by the ribozyme; their own words.
+- COUNTS AGAINST US: a ribozyme-driven exponential copy cycle exists, including partial copying of
+  itself, at 1.2-1.38 per cycle; products with no designed relation to the primer sites persist.
+- Not read: Supplementary Methods/Figures of this paper; QT45 Supplementary Text (download from
+  Europe PMC is slow and was cut off at 310 KB twice; third attempt running in background).

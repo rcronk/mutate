@@ -89,6 +89,9 @@ class TestReplication(unittest.TestCase):
         self.assertAlmostEqual(41.9, rp.pool_bound_bits(), places=1)
         self.assertLess(rp.abundance_bits(rp.QT_FOLD_ABUNDANCE), limit / 2)
 
+    def test_self_copied_fraction_is_at_most_a_fifth(self):
+        self.assertAlmostEqual(0.207, rp.self_copied_fraction_max(), places=3)
+
     def test_copier_errors_are_ordered(self):
         values = list(rp.COPIERS.values())
         self.assertEqual(sorted(values, reverse=True), values)
