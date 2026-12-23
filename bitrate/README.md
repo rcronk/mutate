@@ -705,3 +705,11 @@ below the 130-bit limit; but that is the abundance of a ribozyme that does tripl
 eutectic ice under the lab's conditions, selected by the experimenters. The nearest measurement
 of random-template copying is nonenzymatic with a designed oligo mix (Duzdevich 2024): all 64
 trimers appear, 19x spread, 0.063 incorrect incorporations.
+
+QT45 supplement (read): the 9.5e-17 abundance is a product, assuming independence, of single-
+substitution tolerances (>= 80% activity) over its 45 positions, 16.4 bits from 7 base pairs
+and 36.8 bits from 30 single positions; it is the matured QT45 fold. Counting both strands (84
+nt), the authors' Eigen calculation needs a master advantage above 166 for QT45 at 94.1%,
+11,000 for tC9Y at 97.7% and 2.6 million for the 568-nt polymerase at 97.4%; they say the
+advantage a self-replicator would actually have is unknown, and that their fitness values are
+proxies for replication rates.

@@ -6,9 +6,10 @@ import unittest
 from contextlib import redirect_stdout
 
 from bitrate import replication as rp
+from bitrate import threshold
 
 
-class TestReplication(unittest.TestCase):
+class TestReplication(unittest.TestCase):  # pylint: disable=too-many-public-methods
 
     def test_table_rows_sum_to_the_papers_34(self):
         self.assertEqual(34, rp.preservation_total())
@@ -83,7 +84,6 @@ class TestReplication(unittest.TestCase):
         self.assertGreater(rp.relaxed_gap(gene, rp.TC9Y['fidelity']), 1)
 
     def test_ribozyme_abundance_bits_are_far_below_the_blind_jump_limit(self):
-        from bitrate import threshold
         limit = threshold.jump_limit(threshold.CELLS_EVER[0])
         self.assertAlmostEqual(53.2, rp.abundance_bits(rp.QT_FOLD_ABUNDANCE), places=1)
         self.assertAlmostEqual(41.9, rp.pool_bound_bits(), places=1)
@@ -91,6 +91,21 @@ class TestReplication(unittest.TestCase):
 
     def test_self_copied_fraction_is_at_most_a_fifth(self):
         self.assertAlmostEqual(0.207, rp.self_copied_fraction_max(), places=3)
+
+    def test_qt45_abundance_reproduces_the_supplement(self):
+        self.assertAlmostEqual(9.5e-17, rp.qt45_abundance(), delta=0.05e-17)
+        self.assertEqual(30, len(rp.QT45_SINGLES))
+
+    def test_required_advantage_matches_the_papers_fig_s32(self):
+        qt = rp.required_advantage(*rp.BOTH_STRANDS['QT45'])
+        self.assertAlmostEqual(166, qt, delta=3)
+        self.assertLess(abs(math.log(rp.required_advantage(*rp.BOTH_STRANDS['tC9Y']) / 1.1e4)), 0.1)
+        t5 = rp.required_advantage(*rp.BOTH_STRANDS['t5+1'])
+        self.assertLess(abs(math.log(t5 / 2.6e6)), 0.25)
+
+    def test_longer_copiers_need_far_larger_advantages(self):
+        values = [rp.required_advantage(*v) for v in rp.BOTH_STRANDS.values()]
+        self.assertEqual(sorted(values), values)
 
     def test_copier_errors_are_ordered(self):
         values = list(rp.COPIERS.values())

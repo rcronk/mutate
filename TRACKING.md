@@ -1519,3 +1519,29 @@ closed, by the experimenters.
   itself, at 1.2-1.38 per cycle; products with no designed relation to the primer sites persist.
 - Not read: Supplementary Methods/Figures of this paper; QT45 Supplementary Text (download from
   Europe PMC is slow and was cut off at 310 KB twice; third attempt running in background).
+
+### 5 update 7: QT45 Supplementary Text read (2026-12-23)
+
+Supplement (Europe PMC supplementary-files API, 16 MB, third attempt completed) read in text.
+- 9.5e-17 CHECKED: product, assuming independence, over 7 critical base pairs and 30 other
+  positions of the fraction of single substitutions keeping >= 80% of wild-type activity
+  (table now in `replication.py` as QT45_PAIRS / QT45_SINGLES; recomputed 9.51e-17 = 53.2 bits:
+  16.4 bits from the pairs, 36.8 from the 30 single positions; 21 of the 30 constrained to 1-3 of
+  4 bases). It is the abundance of the MATURED QT45 fold, not of any polymerase. The clones were
+  mutagenised (24% per base) and re-selected on the way. Independence and single-substitution
+  tolerance are the authors' assumptions. At 1.2e13 sequences the expected number of QT45 folds
+  would be 1e-3, which the authors read as polymerase motifs being more abundant than this one fold.
+- Authors' own caveats in the supplement: fitness values 'are proxies for replication rates ...
+  not direct measures of self-replication fitness'; the selective superiority in a
+  self-replication context is unknown.
+- Their Fig. S32A (Eigen, both strands counted: 84 nt QT45, 402 nt tC9Y, 568 nt t5+1): needed
+  master advantage s above 166 (QT45 at 94.1%), 1.1e4 (tC9Y at 97.7%), 2.6e6 (t5+1 at 97.4%);
+  recomputed here 165, 11,545, 3.2e6 (the last differs 20% from theirs; their fidelity digits
+  not given). Their model: <0.5% of a QT45 population is active variants at 92.6-94.1%
+  fidelity, ~12% at 97.4%.
+- REFINES my earlier numbers: a self-replicating QT45 must copy both strands (84 nt), not 45;
+  at s=2 that is a 7x gap, not 4x; the authors' own requirement is s > 166 and they do not
+  know whether such an advantage exists. Larger, more accurate copiers need far larger s
+  (1e4 and 1e6), which is the trade-off the paper itself shows.
+- Not read: the rest of the supplement (methods, Fig. S30 background full-length product with
+  no triplets). 

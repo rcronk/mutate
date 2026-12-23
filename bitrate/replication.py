@@ -70,6 +70,18 @@ Arithmetic (mine, labelled):
     against 854x without the oligo mix, where 11 of the 64 trimers are not represented at all.
     Made with synthesised, purified, activated reagents and a hairpin construct the authors say
     is 'not in itself a realistic template'.
+  - Gianni 2026 Supplementary Text (read from the Europe PMC supplement file): the 9.5e-17
+    is the product, assuming independence, of the fraction of single substitutions that keep
+    >= 80% of wild-type activity at each of QT45's 45 positions and 7 critical base pairs
+    (table in QT45_TOLERANCE; recomputed here, it gives 9.51e-17 = 53.2 bits). It is the
+    abundance of the matured QT45 fold, not of any polymerase; the isolated clones were
+    mutagenised (24% per base) and re-selected on the way to QT45. The authors state their
+    fitness values 'are proxies for replication rates ... not direct measures of
+    self-replication fitness', and that the selective superiority needed in a self-replication
+    context is unknown. Their Fig. S32A: counting both strands (84 nt for QT45, 402 for tC9Y,
+    568 for t5+1), QT45 at 94.1% needs s above 166, tC9Y at 97.7% above 1.1e4, t5+1 at 97.4%
+    above 2.6e6; their model puts <0.5% of a QT45 population in active variants at 92.6-94.1%
+    fidelity and ~12% at 97.4%.
   - Attwater et al. 2025, Nat Chem (doi 10.1038/s41557-025-01830-y; accepted manuscript read):
     a replication CYCLE was closed, for the first time among the sources read here, by the
     experimenters' pH / temperature / freeze-thaw cycling: acidify with HCl, 80 C, neutralise with
@@ -80,8 +92,9 @@ Arithmetic (mine, labelled):
     cycles after correcting for dilution. The ribozyme copied only a 29-nt fragment of
     its own catalytic subunit (at least 140 nt long; positions up to 140 are cited), so at most
     about a fifth of one subunit ('fragmentary and distributive'), with recombinant and partly
-    homologous products as well. No per-nucleotide error rate in the main text. It does not close a self-replication
-    cycle of the whole ribozyme, and the cycling is imposed from outside.
+    homologous products as well. No per-nucleotide error rate in the main text. It does not
+    close a self-replication cycle of the whole ribozyme, and the cycling is imposed from
+    outside.
   - Hubai and Kun 2016, J Theor Biol (accepted manuscript read): genes copied one at a time
     inside compartments ('stochastic corrector'). Their model EXCLUDES mutation ('not
     investigated here'), assumes a replicase with near-equal affinity for every gene (within
@@ -121,6 +134,12 @@ KUN_NEUTRAL = (0.22, 0.26)       # fraction of neutral single substitutions (hai
 QT_FOLD_ABUNDANCE = 9.5e-17     # authors' estimate for QT folds in random pools
 QT_POOL = 1.2e13                # sequences in the starting pool
 QT_MOTIFS = 3                   # polymerase motifs isolated from that pool
+# Fraction of single substitutions keeping >= 80% activity, QT45 (Gianni 2026, Supp. Text).
+QT45_PAIRS = ((13, 16), (5, 16), (6, 16), (1, 16), (2, 16), (2, 16), (2, 16))
+QT45_SINGLES = {2: 4, 3: 4, 4: 4, 5: 3, 9: 1, 12: 1, 13: 4, 14: 1, 15: 2, 17: 1, 19: 1, 20: 1,
+                21: 4, 22: 1, 23: 1, 24: 4, 25: 1, 26: 1, 27: 1, 28: 1, 29: 1, 31: 1, 32: 1,
+                33: 1, 37: 1, 38: 2, 42: 3, 43: 4, 44: 4, 45: 4}   # tolerated of 4 per position
+BOTH_STRANDS = {'QT45': (84, 0.941), 'tC9Y': (402, 0.977), 't5+1': (568, 0.974)}
 ATT25 = {'fragment_nt': 29, 'subunit_nt_min': 140, 'per_cycle': (1.2, 1.38)}
 TC9Y = {'length': 202, 'fidelity': 0.974, 'product_nt': 206, 'hours': 60}
 QT45 = {'length': 45, 'fidelity': 0.941, 'yield': 0.0024, 'days': 72}
@@ -194,9 +213,33 @@ def self_copied_fraction_max():
     return ATT25['fragment_nt'] / ATT25['subunit_nt_min']
 
 
+def qt45_abundance():
+    """ Product of the tolerated fractions, assuming independence (the authors' method). """
+    out = 1.0
+    for tolerated, total in QT45_PAIRS:
+        out *= tolerated / total
+    for tolerated in QT45_SINGLES.values():
+        out *= tolerated / 4.0
+    return out
+
+
+def required_advantage(length, fidelity):
+    """ Smallest master-over-mutant advantage s that holds a string of `length` at `fidelity`,
+    from L = -ln(s) / ln(q) as in Gianni 2026 Fig. S32A (length counts both strands). """
+    return math.exp(-length * math.log(fidelity))
+
+
 def perfect_copy_log10(length, fidelity):
     """ log10 of the chance a copy of `length` bases has no error. """
     return length * math.log10(fidelity)
+
+
+def write_supplement_numbers(out):
+    """ Print the numbers recomputed from the QT45 supplement. """
+    for name, (both, fid) in BOTH_STRANDS.items():
+        out.write(f'  {name}: both strands {both} nt at {fid:.1%} needs master advantage '
+                  f'{required_advantage(both, fid):,.0f}\n')
+    out.write(f'QT45 abundance recomputed from the supplement table: {qt45_abundance():.2e}\n')
 
 
 def main():
@@ -245,6 +288,7 @@ def main():
               f'{threshold.jump_limit(threshold.CELLS_EVER[0]):.0f} bits)\n')
     out.write(f'Attwater 2025: copied {ATT25["fragment_nt"]} nt of its own subunit, at most '
               f'{self_copied_fraction_max():.0%} of it\n')
+    write_supplement_numbers(out)
     out.write('Textbook bound, modern minimal cell, no first-copier measurement.\n')
 
 
