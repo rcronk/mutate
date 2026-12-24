@@ -788,3 +788,54 @@ step gets partial credit. That is a claim about the structure of the landscape,
 not about the size of the budget. Stated the first way it is refuted by
 arithmetic already in this repository; stated the second way it is the open
 question that `experiment.py`, `ridge/` and `kaxis/` exist to test.
+
+## Levels of organisation, and where counting stops (`levels.py`)
+
+Prompted by a sharpening of the Scrabble analogy: a book is not merely a long
+word. It has character arcs, plots, correspondence to reality. The levels are
+not the same kind of thing as the letters.
+
+For some levels a frequency has actually been counted. This is every one of
+them, in order:
+
+| Level | Bits | How it was measured |
+|---|---|---|
+| Turning transcription on | **3.3** | Yona 2018, read at source: 4 of 40 random 103-base sequences were already active promoters |
+| A random ORF with a selectable phenotype | ~16 | MazF rescue, ~2,000 hits in ~1e8 random genes `[summary]` |
+| An interface to a given target | 20-33 | `binderdensity.py`, 96 targets - but only the 54 where a binder was found at all |
+| Binding a small molecule | 37 | Keefe and Szostak 2001, four families in 6e12 |
+| A catalytic motif | 42 | Gianni 2026, three motifs in 1.2e13 |
+| **Parts that must fit together** | — | **no assay exists** |
+| **Coordinated regulation of many genes** | — | **no assay exists** |
+| **A system that matches its environment** | — | **no assay exists** |
+
+### Two findings, pointing opposite ways
+
+**Against the argument this repository tests:** every measured level is cheap,
+and the cheapest of all is the one that most resembles a plot. Turning
+transcription on costs about three bits - 4 of 40 random sequences did it with
+no mutation at all, most of the rest needed one, and Yona et al. report that the
+stepwise mutations "show no signs of epistasis, as their contribution to the
+expression level is largely additive". That is a graded path, measured by
+growth rather than by a proxy, at the level where one was said not to exist.
+
+**For it:** nothing above about 42 bits has ever been counted at any level,
+because the largest libraries hold about 1e14 sequences (47 bits - see
+`scaling.py`). So the three levels the analogy is actually about have **no
+measured value at all**. Not a high one. None. The levels are ordered by what an
+assay can reach, not by difficulty.
+
+### Why, and it is structural
+
+Every assay in that table selects for a function that produces a selectable
+phenotype in one step, inside a cell that already works. There is no assay for
+"a system of coordinated parts", because such a system yields no phenotype until
+it is assembled - which is the flagellum objection restated in experimental
+terms. Neither side can measure there, so the mainstream cannot extend the
+cheapness of promoters upward, and this repository cannot put a number on the
+levels above. An unfalsified claim is not a confirmed one.
+
+One piece of evidence that what gets measured is selected for measurability: in
+`binderdensity.py`'s 96-target survey, **no binder was found for 42 of the 96**
+within 1e10 variants. Nearly half the targets were already past the measurable
+range, and those are the ones that never become published density figures.

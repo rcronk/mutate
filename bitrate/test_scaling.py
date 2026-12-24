@@ -30,7 +30,8 @@ class TestScaling(unittest.TestCase):
         limit = threshold.jump_limit(threshold.CELLS_EVER[1])
         soft = (scaling.EXTRAPOLATED, scaling.COMPUTED, scaling.SECONDARY)
         for name, (value, kind, _) in scaling.TARGETS.items():
-            if kind in scaling.DIRECT + (scaling.ALIGNMENT, scaling.LANDSCAPE):
+            if kind in scaling.DIRECT + (scaling.ALIGNMENT, scaling.LANDSCAPE,
+                                         scaling.PATTERNED):
                 self.assertLess(value, limit, name)
             else:
                 self.assertIn(kind, soft, name)
@@ -67,6 +68,24 @@ class TestScaling(unittest.TestCase):
         self.assertEqual(len(counted), 2)
         self.assertLess(scaling.bits_of(counted[0]), scaling.bits_of(counted[1]))
         self.assertEqual(scaling.of_kind('nonesuch'), ())
+
+    def test_taylor_is_no_longer_counted_as_a_random_frequency(self):
+        """Checked at source 2026-12-24: the libraries were binary-patterned, not random."""
+        _, kind, note = scaling.TARGETS['Taylor 2001, chorismate mutase']
+        self.assertEqual(kind, scaling.PATTERNED)
+        self.assertIn('binary-patterned', note)
+        self.assertNotIn('Taylor 2001, chorismate mutase', scaling.of_kind(*scaling.DIRECT))
+
+    def test_the_hole_begins_at_the_measurement_ceiling(self):
+        """The gap is unreachable, not neglected: no library is big enough to probe it."""
+        self.assertTrue(scaling.hole_is_unreachable())
+        self.assertGreater(scaling.measurement_ceiling(), scaling.largest_counted()[1])
+        self.assertLess(scaling.measurement_ceiling(),
+                        threshold.jump_limit(threshold.CELLS_EVER[0]))
+
+    def test_the_ceiling_follows_the_largest_library(self):
+        self.assertAlmostEqual(scaling.measurement_ceiling(1e14), 46.5, delta=0.1)
+        self.assertAlmostEqual(scaling.measurement_ceiling(1e13), 43.2, delta=0.1)
 
     def test_main_runs(self):
         self.assertEqual(scaling.main(), 0)

@@ -57,6 +57,7 @@ import sys
 from bitrate import threshold
 
 COUNTED = 'counted'            # a frequency counted in a pool of random sequences
+PATTERNED = 'patterned'        # counted, but in a library already constrained to a design
 LANDSCAPE = 'landscape'        # from measured substitution tolerance, assuming independence
 ALIGNMENT = 'alignment'        # read off a multiple sequence alignment
 EXTRAPOLATED = 'extrapolated'  # tolerance measured at some positions, raised to full length
@@ -64,7 +65,13 @@ COMPUTED = 'computed'          # from simulation
 SECONDARY = 'secondary'        # reported by a third party; the paper was not read here
 
 DIRECT = (COUNTED,)
-KINDS = (COUNTED, LANDSCAPE, ALIGNMENT, EXTRAPOLATED, COMPUTED, SECONDARY)
+KINDS = (COUNTED, PATTERNED, LANDSCAPE, ALIGNMENT, EXTRAPOLATED, COMPUTED, SECONDARY)
+
+# The largest libraries anyone builds, from the reviews surveyed 2026-12-24 [summary]:
+# about 1e13 protein variants, about 1e14 DNA sequences. A frequency rarer than the library
+# cannot be counted, so this is a ceiling on measurement, not a fact about biology.
+LARGEST_PROTEIN_LIBRARY = 1e13
+LARGEST_DNA_LIBRARY = 1e14
 
 # name: (bits, kind, what the number is of)
 TARGETS = {
@@ -84,9 +91,15 @@ TARGETS = {
         'product over 7 critical base pairs and 30 other positions of the fraction of single '
         'substitutions keeping 80% of activity; independence is the authors\' assumption'),
     'Taylor 2001, chorismate mutase': (
-        threshold.bits(1e-23), SECONDARY,
-        'not read here; as Axe describes it the figure is a fraction of sequences that already '
-        'keep the natural pattern and active site, so it is not a fraction of random sequences'),
+        threshold.bits(1e-23), PATTERNED,
+        'RECLASSIFIED 2026-12-24 after reading the abstract at source (PMC58511; PNAS returns 403 '
+        'and PMC holds no full text). The libraries were not random: "all secondary structure '
+        'units" of a helical-bundle chorismate mutase were replaced by "simple binary-patterned '
+        'modules based on a limited set of four polar and four nonpolar residues", leaving ">90% '
+        'of the protein" built from eight amino acids. The authors call it "a quantitative '
+        'assessment of the number of sequences compatible with a given fold". Axe\'s description '
+        'of this figure is therefore right, and the figure does not belong on the same axis as '
+        'the counted ones'),
     'Tian and Best 2017, commonest': (
         threshold.bits(1e-24), COMPUTED,
         'commonest of ten domains, via Miller and Luskin; range not confirmed at source'),
@@ -146,6 +159,22 @@ def empirical_hole():
     return largest_counted()[1], smallest_above_limit()[1]
 
 
+def measurement_ceiling(library=None):
+    """ :return: The rarest frequency a library that size can count, in bits. """
+    return threshold.bits(1.0 / (library or LARGEST_DNA_LIBRARY))
+
+
+def hole_is_unreachable():
+    """ :return: True if the empirical hole starts at or above the measurement ceiling.
+
+    This is the point of the module. Nothing has been counted above about 42 bits
+    because the largest library ever built holds about 1e14 sequences, which is
+    47 bits. The gap in the evidence is not neglect by either side; no experiment
+    anyone can currently run reaches into it.
+    """
+    return largest_counted()[1] <= measurement_ceiling() + 5.0
+
+
 def selection_budget(generations, bits_per_generation=1.0):
     """ :return: Total bits cumulative selection can deliver at that rate. """
     return generations * bits_per_generation
@@ -177,6 +206,9 @@ def main():
     print(f'Smallest figure above the limit: {value:.0f} bits ({name}), and it is not counted')
     low, high = empirical_hole()
     print(f'No measurement of any kind exists between {low:.0f} and {high:.0f} bits')
+    print(f'Measurement ceiling: the largest libraries hold {LARGEST_PROTEIN_LIBRARY:.0e} proteins '
+          f'and {LARGEST_DNA_LIBRARY:.0e} DNA sequences, so nothing rarer than '
+          f'{measurement_ceiling():.0f} bits can be counted at all')
     print()
     for name, value in UNMEASURED.items():
         print(f'  {name}: {value:.0f} bits at 2 bits a base, an upper bound, never measured')

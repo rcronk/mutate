@@ -1603,3 +1603,48 @@ was made.
   implies it is not a fraction of random sequences at all); Tian and Best 2017 at source (range taken
   from Miller and Luskin); the Durston alignment critique; whether anyone has counted a frequency
   between 42 and 176 bits that this ledger has missed.
+
+### 1 update 2: the 42-176 bit gap explained, Taylor 2001 corrected, and levels (2026-12-24)
+
+Three results. `bitrate/levels.py` is new (8 tests); `scaling.py` patched (14 tests); bitrate 372
+tests OK, pylint 10.00/10.
+
+**(a) The gap is unreachable, not neglected.** Largest libraries anyone builds: ~1e13 protein
+variants, ~1e14 DNA sequences [summary, from reviews]. That is a measurement ceiling of 47 bits.
+Our largest counted figure is 42 bits. So nothing above ~42-47 bits has ever been counted because
+NO EXPERIMENT CAN COUNT IT. Both Axe's extrapolations and the mainstream's "proteins are common"
+claims are unmeasurable in the 42-176 bit range. `scaling.hole_is_unreachable()` asserts this.
+
+**(b) Taylor 2001 CORRECTED in our own ledger.** PNAS returns 403; PMC58511 carries abstract only
+(pmc-prop-open-access no). The abstract settles it: libraries were made "by replacing all secondary
+structure units in a dimeric, helical bundle chorismate mutase with simple binary-patterned modules
+based on a limited set of four polar and four nonpolar residues", with ">90% of the protein" from
+eight amino acids, and the paper offers "a quantitative assessment of the number of sequences
+compatible with a given fold". So Axe's description was RIGHT and our row was wrong: reclassified
+from `secondary` to `patterned`, with a note. Authors' own premise, no number attached in the
+abstract: "Given the extremely low incidence of enzymes in completely unbiased libraries".
+
+**(c) Levels, prompted by the character-arc/plot sharpening.** Counted figures exist for five levels
+and stop: transcription on 3.3 bits, random ORF with a phenotype ~16, interface to a target 20-33,
+small-molecule binding 37, catalytic motif 42. Three levels have NO ASSAY: parts fitting together,
+coordinated regulation, a system matching its environment.
+- COUNTS AGAINST US, hard: Yona, Alm and Gore 2018 Nat Commun 9:1530 (PMC5906472) READ AT SOURCE.
+  40 random 103-bp sequences in place of the lac promoter, selected by growth on lactose
+  (REPRODUCTIVE provenance - rare in this repo). "10 +/- 5% were already active without any
+  mutation (4/40)"; 57.5 +/- 8% activated by a single mutation inside the random sequence; evolved
+  promoters reach WT expression; activating mutations increase similarity to -10 TATAAT / -35
+  TTGACA; and "these stepwise mutations show no signs of epistasis, as their contribution to the
+  expression level is largely additive". A measured, additive, graded path at the regulatory level.
+- FOR US: the three levels the analogy is about are unmeasured, not measured-and-cheap. The reason
+  is structural - every assay selects a one-step phenotype in an already-working cell, and a
+  coordinated multi-part system yields no phenotype until assembled (the flagellum objection in
+  experimental form). Neither side can measure there.
+- Selection bias evidence: binderdensity.py's 96 targets had NO binder found for 42 of 96 in 1e10
+  variants. Nearly half were already past the measurable range.
+- `[summary]`, NOT read at source, recorded not relied on: Fuqua and Wagner 2026 Sci Adv 12(22)
+  eaec2554 (17,129 random sequences, ~14.6% encode a promoter vs ~19.0% of 91,866 genomic; promoters
+  emerge ~3x more readily from random than genomic DNA); MazF rescue ~2,000/1e8; antiphage
+  ~4,500/1e8.
+- Open: Fuqua and Wagner 2026 at source; the two random-ORF screens at source; Taylor 2001 full text
+  (user could fetch the PDF; PNAS 403 here and PMC has no full text); whether any assay has ever
+  been built for a multi-part function.
