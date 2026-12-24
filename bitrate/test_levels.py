@@ -10,9 +10,10 @@ class TestLevels(unittest.TestCase):
 
     def test_every_level_is_recorded_with_a_status_and_a_source(self):
         for level, value, status, note in levels.LEVELS:
-            self.assertIn(status, (levels.MEASURED, levels.NO_ASSAY), level)
+            self.assertIn(status, (levels.MEASURED, levels.PARTS_GIVEN, levels.NO_ASSAY),
+                          level)
             self.assertGreater(len(note), 40, level)
-            if status == levels.MEASURED:
+            if status == levels.MEASURED:  # pylint: disable=consider-using-in
                 self.assertGreater(value, 0.0, level)
             else:
                 self.assertIsNone(value, level)
@@ -48,6 +49,29 @@ class TestLevels(unittest.TestCase):
         """Nearly half of 96 targets were already past the measurable range."""
         note = [row[3] for row in levels.LEVELS if row[0] == 'an interface to a given target'][0]
         self.assertIn('42', note)
+
+    def test_the_one_multipart_assay_presupposes_its_parts(self):
+        """Guet 2002, read at source: only the wiring varied."""
+        row = [r for r in levels.LEVELS if r[0] == 'rewiring parts that already work'][0]
+        self.assertEqual(row[2], levels.PARTS_GIVEN)
+        self.assertIsNone(row[1])
+        self.assertIn('well-characterized', row[3])
+        self.assertIn('transposition', row[3])
+
+    def test_two_interfaces_at_once_already_strain_the_library_ceiling(self):
+        """Why the origination assay does not exist: its library cannot be built."""
+        dear, cheap = levels.parts_beyond_measurement()
+        self.assertEqual((dear, cheap), (2, 3))
+        low, high = levels.simultaneous_interface_bits(2)
+        self.assertGreater(high, scaling.measurement_ceiling())
+        self.assertLess(low, scaling.measurement_ceiling())
+        self.assertGreater(min(levels.simultaneous_interface_bits(3)),
+                           scaling.measurement_ceiling())
+
+    def test_simultaneous_cost_scales_with_the_parts(self):
+        one = levels.simultaneous_interface_bits(1)
+        self.assertEqual(one, levels.INTERFACE_BITS)
+        self.assertAlmostEqual(levels.simultaneous_interface_bits(4)[0], 4 * one[0], places=6)
 
     def test_main_runs(self):
         self.assertEqual(levels.main(), 0)

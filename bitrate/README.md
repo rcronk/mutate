@@ -839,3 +839,36 @@ One piece of evidence that what gets measured is selected for measurability: in
 `binderdensity.py`'s 96-target survey, **no binder was found for 42 of the 96**
 within 1e10 variants. Nearly half the targets were already past the measurable
 range, and those are the ones that never become published density figures.
+
+### Has anyone built an assay for a multi-part function?
+
+Asked directly, after the levels table above. The answer is **one, and only for
+rewiring**.
+
+Guet et al. 2002 (read at source) built a combinatorial library of gene networks
+in *E. coli* and read off their logic behaviour. That is a genuine multi-part
+assay. But the parts were "well-characterized genetic elements" - LacI, TetR and
+lambda CI with their promoters - and only the **wiring** varied: 13 topologies
+among 30 sequenced networks, with the authors noting that "connectivity of a
+network does not uniquely determine its behavior". Their own evolutionary
+reading is rearrangement rather than origination, and they say so: such changes
+"may be achieved in evolution by natural combinatorial mechanisms like
+transposition, recombination, or gene duplication".
+
+So the one multi-part assay in existence presupposes the parts. Whether the
+parts themselves can be originated is the question it does not address.
+
+**Why no assay reaches the origination case** (arithmetic mine, from
+`binderdensity.py`'s measured 20-33 bits per interface, assuming independence -
+the same assumption `machine.py` makes, and not established):
+
+| Interfaces required at once | Bits | vs the 47-bit library ceiling |
+|---|---|---|
+| 1 | 20-33 | countable |
+| 2 | 40-66 | **at the edge** |
+| 3 | 60-100 | **past it** |
+
+A screen for two simultaneous interfaces is already at the limit of what can be
+built, and one for three is beyond it. **The assay does not exist because its
+library cannot be built** - not because nobody thought of it. That is a limit on
+what can be known, and it binds both sides equally.

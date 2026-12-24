@@ -39,6 +39,27 @@ is the user's own point about the flagellum restated in experimental terms. So:
     measured-and-found-expensive. An unfalsified claim is not a confirmed one,
     and nothing here licenses a number for them.
 
+HAS ANYONE BUILT AN ASSAY FOR A MULTI-PART FUNCTION? Asked directly, and the
+answer is: one, and only for rewiring. Guet et al. 2002 built a combinatorial
+library of gene networks in E. coli and read their logic behaviour, which is a
+genuine multi-part assay - but the parts were "well-characterized genetic
+elements", LacI, TetR and lambda CI with their promoters, and only the wiring
+varied. Thirteen topologies among thirty sequenced networks, with the authors
+noting that "connectivity of a network does not uniquely determine its
+behavior". Their own evolutionary reading is rearrangement rather than
+origination: such changes "may be achieved in evolution by natural combinatorial
+mechanisms like transposition, recombination, or gene duplication". So the one
+multi-part assay in existence presupposes the parts.
+
+WHY NO ASSAY REACHES THE ORIGINATION CASE, in one line of arithmetic (mine, from
+binderdensity.py's measured per-interface range of 20 to 33 bits, assuming the
+interfaces are independent, which is not established). Two interfaces that must
+appear together cost 40 to 66 bits; three cost 60 to 100. The largest library
+anyone can build counts 47 bits. So a screen for two simultaneous interfaces is
+already at the edge of possibility and one for three is past it. The assay does
+not exist because its library cannot be built. That is a limit on what can be
+known, and it is the same limit from both directions.
+
 ONE PIECE OF EVIDENCE FOR SELECTION BIAS IN WHAT GETS MEASURED. In the one
 systematic interface survey in this repository (binderdensity.py, 96 targets),
 no binder was found for 42 of the 96 within 1e10 variants. Nearly half the
@@ -59,6 +80,15 @@ Sources, and how each was read:
   - Taylor, Walter, Kast and Hilvert 2001, PNAS 98:10596, ABSTRACT ONLY at
     source (PMC58511 carries no full text; pnas.org returns 403). Enough to
     settle its classification: the libraries were binary-patterned, not random.
+  - Guet, Elowitz, Hsing and Leibler 2002, Science 296:1466, READ AT SOURCE
+    (publisher PDF via the authors' institute). Quoted above. Also recorded: the
+    construction method introduced up to three mutations in some plasmids and
+    "in at least three cases, this altered the behavior of the networks".
+  - Hurt et al. 2003, PNAS 100:12271, on the infeasibility of randomising every
+    contact of a three-finger protein at once: [summary] only. PMC carries the
+    abstract alone and the publisher refuses this setup, so the figure quoted in
+    search results is NOT used anywhere here. The arithmetic above is derived
+    from this repository's own measured interface range instead.
   - Fuqua and Wagner 2026, Sci Adv 12(22):eaec2554 [summary]: 17,129 random
     sequences assayed, about 14.6% encoding a promoter against about 19.0% of
     91,866 genomic sequences. NOT read at source; recorded, not relied on.
@@ -76,7 +106,11 @@ import sys
 from bitrate import scaling, threshold
 
 MEASURED = 'measured'
+PARTS_GIVEN = 'assayed, but the parts were given'
 NO_ASSAY = 'no assay exists'
+
+# Measured interface costs, from binderdensity.py's 96-target survey.
+INTERFACE_BITS = (19.9, 33.2)
 
 # level: (bits, status, source and what the number is of)
 LEVELS = (
@@ -93,6 +127,15 @@ LEVELS = (
      'Keefe and Szostak 2001: four ATP-binding families in 6e12 random 80-residue proteins'),
     ('a catalytic motif', 41.9, MEASURED,
      'Gianni 2026: three triplet-ligase motifs in a pool of 1.2e13'),
+    ('rewiring parts that already work', None, PARTS_GIVEN,
+     'Guet et al. 2002, read at source: a library of networks "composed of well-characterized '
+     'genetic elements" - LacI, TetR, lambda CI and their promoters - in which only the '
+     'connectivity varied. 13 topologies among 30 networks sequenced, with diverse logic '
+     'behaviours, and "connectivity of a network does not uniquely determine its behavior". The '
+     'closest thing to a multi-part assay that exists, and the parts are presupposed. The authors '
+     'own evolutionary framing is rearrangement, not origination: such changes "may be achieved '
+     'in evolution by natural combinatorial mechanisms like transposition, recombination, or '
+     'gene duplication"'),
     ('parts that must fit together as a machine', None, NO_ASSAY,
      'machine.py multiplies part cost by part count, which assumes independence and is arithmetic '
      'rather than measurement. No frequency has been counted for an assembled multi-part function'),
@@ -103,6 +146,31 @@ LEVELS = (
      "the level the analogy is actually about. No assay produces a selectable phenotype for it, "
      'so no frequency exists to count'),
 )
+
+
+def simultaneous_interface_bits(parts):
+    """ :return: (low, high) bits to specify that many interfaces at once.
+
+    Mine, from binderdensity.py's measured per-interface range. Assumes the
+    interfaces are independent, which is the same assumption machine.py makes and
+    is not established; if they are not independent the figure could go either
+    way.
+    """
+    return tuple(parts * each for each in INTERFACE_BITS)
+
+
+def parts_beyond_measurement():
+    """ :return: (at_high_cost, at_low_cost) parts whose joint interfaces pass the ceiling.
+
+    This is why no multi-part assay exists, in one line. At the dear end of the
+    measured interface range two simultaneous interfaces already exceed what the
+    largest library can count; at the cheap end three do. A screen for a
+    multi-part function cannot be built because its library cannot be built.
+    """
+    ceiling = scaling.measurement_ceiling()
+    dear = next(n for n in range(1, 50) if n * INTERFACE_BITS[1] > ceiling)
+    cheap = next(n for n in range(1, 50) if n * INTERFACE_BITS[0] > ceiling)
+    return dear, cheap
 
 
 def measured_levels():
@@ -150,6 +218,10 @@ def main():
     for level, value, status, _ in LEVELS:
         shown = f'{value:5.1f} bits' if value is not None else '    no number'
         print(f'  {level:44} {shown}   {status}')
+    print()
+    dear, cheap = parts_beyond_measurement()
+    print(f'Simultaneous interfaces past the {scaling.measurement_ceiling():.0f}-bit ceiling: '
+          f'{dear} at {INTERFACE_BITS[1]:.0f} bits each, {cheap} at {INTERFACE_BITS[0]:.0f} each')
     print()
     level, value = dearest_measured()
     print(f'Most expensive level ever counted: {value:.0f} bits ({level})')

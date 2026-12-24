@@ -1648,3 +1648,31 @@ coordinated regulation, a system matching its environment.
 - Open: Fuqua and Wagner 2026 at source; the two random-ORF screens at source; Taylor 2001 full text
   (user could fetch the PDF; PNAS 403 here and PMC has no full text); whether any assay has ever
   been built for a multi-part function.
+
+### 1 update 3: is there an assay for a multi-part function? (2026-12-24)
+
+Answering the question left open by update 2. `bitrate/levels.py` extended (11 tests; bitrate 375
+tests OK, pylint 10.00/10).
+- ANSWER: one, and only for rewiring. Guet, Elowitz, Hsing and Leibler 2002 Science 296:1466 READ
+  AT SOURCE (publisher PDF via the authors' institute; the web-fetch subagent could not extract the
+  text, so the saved PDF was extracted locally with pypdf). A combinatorial library of gene networks
+  in E. coli, logic behaviour read out. But: "composed of well-characterized genetic elements"
+  (LacI, TetR, lambda CI and their promoters); only connectivity varied; 13 topologies among 30
+  networks sequenced; "connectivity of a network does not uniquely determine its behavior";
+  construction introduced up to three mutations and "in at least three cases, this altered the
+  behavior of the networks". Authors' own evolutionary framing is REARRANGEMENT, not origination:
+  changes "may be achieved in evolution by natural combinatorial mechanisms like transposition,
+  recombination, or gene duplication". So the one multi-part assay presupposes its parts.
+- WHY NO ORIGINATION ASSAY EXISTS, as arithmetic (MINE, from binderdensity.py's measured 20-33 bits
+  per interface, assuming independence - not established): 2 simultaneous interfaces 40-66 bits,
+  3 interfaces 60-100 bits, against a 47-bit library ceiling. Two is at the edge, three is past it.
+  The assay cannot be built because its library cannot be built. `parts_beyond_measurement()`
+  returns (2, 3) and a test pins it. This binds both sides equally.
+- NOT USED: Hurt et al. 2003 PNAS 100:12271 is said in search results to state that randomising
+  every contact of three zinc fingers would mean ">10^24 possible combinations". PMC carries the
+  abstract only (PMC218748) and Europe PMC returned nothing; publisher refuses this setup. Marked
+  `[summary]` and NOT relied on anywhere - the arithmetic above was derived from our own measured
+  range instead, so no conclusion rests on it.
+- Open: Hurt 2003 full text (user could fetch from PNAS); Fuqua and Wagner 2026 at source; the two
+  random-ORF screens at source; whether any assay exists for coordinated regulation where the
+  regulators themselves are random rather than given.
