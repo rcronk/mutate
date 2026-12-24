@@ -746,3 +746,45 @@ separately: of four recorded for each, one was measured. Kun 2005's master
 advantage is back-calculated from their own simulated landscape and held fixed as
 length grows, untested; Hubai and Kun 2016 exclude mutation outright and write a
 fitness function that peaks at a uniform gene mix.
+
+## The scaling ledger: counted against estimated (`scaling.py`)
+
+Prompted by an analogy - you can throw Scrabble tiles and get a three-letter
+word, but not a book. The analogy is quantitative, and both its terms were
+already in the repository. This module sorts every published figure for
+functional information by **how it was obtained**, and puts the two limits
+beside them.
+
+| Figure | Bits | How | vs 133-bit limit |
+|---|---|---|---|
+| Keefe and Szostak 2001, ATP binding | 37 | counted in a pool | inside |
+| Gianni 2026, polymerase motif | 42 | counted in a pool | inside |
+| Durston 2007, ankyrin repeat | 46 | alignment | inside |
+| Gianni 2026, matured QT45 fold | 53 | landscape | inside |
+| Taylor 2001, chorismate mutase | 76 | secondary source | inside |
+| Tian and Best 2017, commonest domain | 80 | computed | inside |
+| Axe 2004, high end | 176 | extrapolated | **outside** |
+| Reidhaar-Olson and Sauer 1990 | 209 | extrapolated | **outside** |
+| Axe 2004, low end | 256 | extrapolated | **outside** |
+| Tian and Best 2017, rarest domain | 419 | computed | **outside** |
+
+**The method predicts the side of the line, with no exceptions either way.** Not
+one counted frequency falls above the blind-search limit; not one figure above
+the limit was obtained by counting. The largest frequency anybody has ever
+counted in a pool of random sequences is about 42 bits. The smallest claim above
+the line is 176 bits. **Between 42 and 176 bits there is no measurement of any
+kind, and the entire dispute lives in that gap.** A test asserts this split and
+will fail if a figure is ever added that breaks it.
+
+### The correction this module exists partly to carry
+
+The Scrabble argument cannot be about total information. `budget.py`'s own
+numbers say cumulative selection has about 1e12 bits to spend over microbial
+history against the 9.3e6 bits a bacterial genome needs - a surplus of about
+five orders of magnitude. There is no shortage of draws over deep time.
+
+So the argument has to be the other one: whether there is a route in which each
+step gets partial credit. That is a claim about the structure of the landscape,
+not about the size of the budget. Stated the first way it is refuted by
+arithmetic already in this repository; stated the second way it is the open
+question that `experiment.py`, `ridge/` and `kaxis/` exist to test.

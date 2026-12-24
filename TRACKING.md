@@ -1580,3 +1580,26 @@ bitrate 350 tests OK, pylint 10.00/10) plus a section in PREBIOTIC_AUDIT.md and 
   Hubai-Kun exclude mutation and write a fitness function peaking at a uniform gene mix.
 - Open, and each would change rows: Supplementary Methods of Attwater 2025; rest of the QT45
   supplement (Fig. S30, background full-length product with no triplets); Nat Chem 5:987 comment.
+
+### 1 update: the scaling ledger, counted against estimated (2026-12-24)
+
+Prompted by the Scrabble analogy (a three-letter word by chance, not a book). `bitrate/scaling.py`
+(11 tests; bitrate 361 tests OK, pylint 10.00/10) sorts every functional-information figure already
+in `threshold.py` and `replication.py` by HOW it was obtained. Nothing new was read; no new estimate
+was made.
+- THE FINDING: method predicts which side of the 130-133 bit blind-search limit a figure falls on,
+  with no exceptions either way. Counted-in-a-pool tops out at 42 bits (Gianni 2026's three
+  polymerase motifs in 1.2e13; Keefe and Szostak's 37). Alignment and landscape methods reach 46-53.
+  Everything above the line (176 Axe high, 209 Reidhaar-Olson/Sauer, 256 Axe low, 419 Tian and Best)
+  is extrapolated, computed or secondary. NO measurement of any kind exists between 42 and 176 bits,
+  and the whole dispute is inside that gap. A test asserts the split and fails if it is ever broken.
+- COUNTS AGAINST US, and it is the reason the module exists: the argument CANNOT be about total
+  information. budget.py's own numbers give cumulative selection ~1e12 bits over microbial history
+  against 9.3e6 bits for a bacterial genome - a surplus of ~1e5. There is no shortage of draws over
+  deep time. The claim has to be that no route gives partial credit at each step, which is a claim
+  about landscape structure (experiment.py, ridge/, kaxis/), not about budget size.
+- A chart of the ledger was drawn for the user (bars, bits, split by method).
+- Open, and each would move a row: Taylor 2001 at source (currently secondary, and Axe's description
+  implies it is not a fraction of random sequences at all); Tian and Best 2017 at source (range taken
+  from Miller and Luskin); the Durston alignment critique; whether anyone has counted a frequency
+  between 42 and 176 bits that this ledger has missed.
