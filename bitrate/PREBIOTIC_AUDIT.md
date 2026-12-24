@@ -1042,3 +1042,150 @@ unmeasured and now recorded: the surface area of the clay in any of these
 studies and the solid-to-solution ratio (neither is reported), any adsorption
 measurement below 50 µM let alone picomolar, and the isotherm of an *activated*
 nucleotide, which is the species that actually polymerises.
+
+## Update: the copier experiments, through the do-nothing test (2026-12-24)
+
+Seven papers on RNA copying were read between 2026-12-21 and 2026-12-23 (thread
+5 in `TRACKING.md`, updates 1 through 7). None of them had been put through the
+instrument this file is built on, even though that instrument asks exactly the
+question those papers raise. The ledger is now `bitrate/supplied.py`, with 11
+tests; the rows below are its contents, notes abridged.
+
+### The scale, and why it has three levels rather than two
+
+"A chemist set it up" is too blunt to be worth scoring. White and Rimmer's test
+is narrower: for each thing the experimenter did, is there a natural early-Earth
+process that would have done the same? Three answers are possible, and keeping
+them apart is what makes the count mean anything.
+
+- **shown** - the experiment used the natural process itself. Freezing is
+  freezing; sea ice and winter ponds freeze with nobody present. What gets
+  frozen is scored on its own row.
+- **cited** - the paper names a natural process that would do the same and
+  cites work on it, but the experiment used a laboratory stand-in. Bottled HCl
+  and KOH standing in for the pH swings of a geothermal field is this case.
+- **supplied** - the paper offers no natural process that would do the same.
+
+### The ledger
+
+| Experiment | Intervention | Verdict | What the paper offers |
+|---|---|---|---|
+| Attwater 2013 (tC9Y) | the catalyst | supplied | tC9Y from in-vitro selection on R18, itself from a ligase ribozyme |
+| | nucleoside triphosphates | supplied | 125 µM of each; activation not addressed |
+| | the primer | supplied | extension starts from a supplied primer |
+| | the template | supplied | "favourable" repeats with a tethering sequence; the 4-of-5 came from a pool already through four rounds of in-ice selection |
+| | 200 mM MgCl2 | supplied | no natural concentration cited; MgSO4 substituted "to enhance activity" in some reactions |
+| | 50 mM Tris-HCl pH 8.3 | supplied | a synthetic buffer |
+| | the ice phase | shown | ice called "one of a range of heterogeneous prebiotic media" **[read]** |
+| Gianni 2026 (QT45) | the catalyst | supplied | the matured fold, which the authors put at 9.5e-17 of random sequences (53 bits) |
+| | the starting pool | supplied | 1.2e13 random chains made by machine |
+| | selection and mutagenesis | supplied | 18 rounds; 24% per base; recovery via a biotinylated primer on streptavidin |
+| | triplet substrates | supplied | purified, 5'-triphosphorylated |
+| | CHES-KOH pH 9 | supplied | a synthetic buffer, and not the one 5TU was evolved in |
+| | the eutectic ice phase | shown | frozen 72 days for a 0.24% yield |
+| | the templates | supplied | a designed handful (24-nt mixed, stem-loops, a hammerhead, its own complement) |
+| | the two strands | supplied | made in separate reactions; cycle not closed |
+| Attwater 2025 (closed cycle) | the catalyst | supplied | the 5TU/t1 heterodimer, which the paper calls "an artificial heterodimeric ribozyme" **[read]** |
+| | fresh catalyst each dilution | supplied | resupplied every fourth cycle; the cycle closes for the template, not the catalyst |
+| | all 64 triplet substrates | supplied | 2.5 µM each; >12 µM per triplet to invade hairpins |
+| | acidification and neutralisation | cited | geothermal fields, evaporation-condensation cycles, thermophoretic pH gradients, Mariani 2018 **[read]** |
+| | heating to 80 C | cited | "present in modern geothermal fields" **[read]**; a heat block was used |
+| | flash-freezing and -7 C | shown | flash-freezing also cited as present in geothermal fields |
+| | serial dilution | supplied | clears accumulated K+ and Cl-; no flow regime modelled |
+| | 0.1 M MgCl2 and Tween-20 | supplied | a synthetic detergent at 0.001-0.05% |
+| | Tris-HCl and CHES-KOH | supplied | synthetic buffers under the imposed swing |
+| | GC-rich templates | supplied | AU-rich triplets fail at 40% GC; the composition that works was chosen |
+| Duzdevich 2024 (nonenzymatic) | no catalyst | shown | the one system here needing no evolved ribozyme |
+| | activation chemistry | cited | methyl isocyanide, synthesised by the authors, called prebiotically plausible |
+| | the random oligo mix | supplied | a designed helper mix; without it 11 of 64 trimers are absent and the spread is 854x |
+| | HEPES and imidazoles | supplied | bought from a supplier |
+| | the template construct | supplied | the authors state the hairpin "is not in itself a realistic template" **[read]** |
+
+30 interventions: 4 shown, 3 cited, 23 supplied. Per experiment, the share with
+no natural process offered runs 60% (Duzdevich), 70% (Attwater 2025), 86%
+(Attwater 2013), 88% (QT45).
+
+### What those percentages are not
+
+They depend on how the interventions were cut into rows, and the cutting was
+mine. Splitting "buffers" from "detergent" raises a paper's score; merging them
+lowers it. No argument here rests on the percentages, and the test file does not
+assert them.
+
+The split that does survive re-cutting is the one between the two halves of
+every one of these experiments:
+
+- **Catalyst and substrates: 9 of 11 rows supplied.** The two exceptions are
+  Duzdevich's absence of a catalyst and the activation chemistry they argue for.
+- **Physical cycling: 2 of 7 rows supplied.** Freezing, the eutectic phase,
+  heating and the pH swing all have natural candidates, several of them named by
+  the authors.
+
+That is the finding, and it narrows this repository's own objection rather than
+confirming it. The complaint about "intelligent designers and machinery" does
+not land on the ice, the heat or the pH cycling. Those are real processes, they
+occur without anyone present, and - the point that matters for an information
+argument - **they carry no sequence information**. A freeze-thaw cycle does not
+know what it is copying. Where the complaint lands is on the molecules: an
+evolved ribozyme that the experimenters selected over 18 rounds, and purified
+triphosphorylated substrates with no route to them in any of these papers.
+
+### Stated against the argument of this repository, and first
+
+**Attwater et al. 2025 say they were not attempting this.** "Although we had not
+set out to investigate prebiotic RNA replication scenarios, we note that our RNA
+replication strategy is general and robust over a range of temperature and pH
+values ... including flash-freezing, present in modern geothermal fields"
+**[read]**. Scoring that paper against the do-nothing test measures prebiotic
+relevance, which is not the question it set itself. A high supplied-count is
+therefore not a criticism of the work.
+
+**The field corrects itself by this very standard.** The same paper writes that
+"the availability of specific RNA primers is unlikely in a prebiotic context"
+**[read]** - a direct concession about the earlier experiments, including the
+primer row scored above for Attwater 2013 - and then removes the primer, running
+unseeded pools for 73 cycles. That is the do-nothing criterion being applied by
+the authors to their own line of work, without anyone outside pressing them.
+
+**One intervention is answered by data rather than by citation.** Duzdevich's
+oligo mix looks like a helper added to make the result come out. The authors
+report what happens without it: 11 of 64 trimers absent from the products and an
+854x spread, against all 64 present and a 19x spread with it. That is the
+missing-control experiment actually run, and published, by the people whose
+result it complicates.
+
+### The two theory papers: parameters, not reagents
+
+Kun, Santos and Szathmary 2005 and Hubai and Kun 2016 supply no chemicals, so
+the scale above does not apply. What a theory paper supplies is parameters, and
+`supplied.PARAMETERS` asks of each whether it was measured or chosen. Of four
+recorded for each paper, one was measured:
+
+- **Kun 2005.** Measured: the neutral fraction (0.22-0.26, from 183 and 142
+  mutants on two *natural* ribozymes). Chosen: the master advantage s = 318-386,
+  back-calculated by inverting their own equation at the thresholds of their own
+  simulated landscape; the constancy of s as length grows, untested and carrying
+  the whole 7,000-8,000 nt result; ribozyme activity standing for fitness, which
+  they concede with "nobody has yet seen or constructed a functional riboorganism"
+  and "an admitted leap" **[read]**.
+- **Hubai and Kun 2016.** Measured, in the sense of being the model's mechanism
+  rather than a free parameter: genes copied one at a time, which is the
+  assumption that most *helps* the mainstream case here (per gene the fidelity
+  gap is 8.8x, against 300x for 34 genes as one string). Chosen: mutation
+  excluded outright ("not investigated here"); replicase affinity assumed equal
+  within 1%; and a fitness function written to peak at a uniform gene mix, which
+  is DESIGNED in the sense of `kaxis/provenance.py`.
+
+### What this does not settle
+
+The test is "does the paper itself offer a natural process", not "does one
+exist". A **supplied** verdict is a statement about these papers, not a claim
+that no natural route can be found - and for the triplet substrates in
+particular, activation chemistry is an active field that these copier papers
+simply do not address, because it is not their subject.
+
+Three things remain unread and would change rows: the Supplementary Methods of
+Attwater 2025; the rest of the QT45 supplement, including its Fig. S30 report of
+background full-length product forming with no triplets at all; and the Nature
+Chemistry 5:987 comment on Attwater 2013. Nothing is scored from a search
+summary. Wochner et al. 2011 was read in abstract only and is not in the ledger.

@@ -713,3 +713,36 @@ nt), the authors' Eigen calculation needs a master advantage above 166 for QT45 
 11,000 for tC9Y at 97.7% and 2.6 million for the 568-nt polymerase at 97.4%; they say the
 advantage a self-replicator would actually have is unknown, and that their fitness values are
 proxies for replication rates.
+
+## What the experimenters supplied, scored (`supplied.py`)
+
+The seven copier papers read for `replication.py` had never been put through
+`PREBIOTIC_AUDIT.md`'s own instrument - White and Rimmer's (2024) "do-nothing
+prebiotic chemistry" test, which both sides accept. This module is that ledger:
+30 interventions across the four experimental papers, each marked **shown** (the
+experiment used the natural process itself), **cited** (the paper names a natural
+process but used a laboratory stand-in) or **supplied** (no natural process
+offered). The result is 4 shown, 3 cited, 23 supplied.
+
+The percentages per paper depend on how the interventions were cut into rows, so
+nothing rests on them. What survives re-cutting is the split between the two
+halves of every one of these experiments: **9 of 11 catalyst-and-substrate rows
+are supplied, against 2 of 7 physical-cycling rows**. Freezing, the eutectic
+phase, heating and the pH swing have real natural candidates, several named by
+the authors themselves, and they carry no sequence information. The evolved
+ribozyme and the purified triphosphorylated triplets have no natural route in any
+of these papers. The objection lands on the molecules, not on the cycling.
+
+Against the argument here, and recorded in the module's docstring: Attwater et
+al. 2025 state "we had not set out to investigate prebiotic RNA replication
+scenarios", so the test is not the one they set themselves; the same paper
+concedes that "the availability of specific RNA primers is unlikely in a
+prebiotic context" and then removes the primer, which is the field applying this
+criterion to itself; and Duzdevich et al. 2024 published the control that shows
+what their helper oligo mix is doing (11 of 64 trimers absent without it).
+
+The two theory papers supply parameters rather than reagents and are scored
+separately: of four recorded for each, one was measured. Kun 2005's master
+advantage is back-calculated from their own simulated landscape and held fixed as
+length grows, untested; Hubai and Kun 2016 exclude mutation outright and write a
+fitness function that peaks at a uniform gene mix.

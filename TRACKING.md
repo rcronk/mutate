@@ -1545,3 +1545,38 @@ Supplement (Europe PMC supplementary-files API, 16 MB, third attempt completed) 
   (1e4 and 1e6), which is the trade-off the paper itself shows.
 - Not read: the rest of the supplement (methods, Fig. S30 background full-length product with
   no triplets). 
+
+### 5 update 8: the copier papers through the do-nothing test (2026-12-24)
+
+The instrument was already here (`bitrate/PREBIOTIC_AUDIT.md`, White and Rimmer 2024) and none of
+the seven copier papers from updates 1-7 had been through it. Now `bitrate/supplied.py` (11 tests,
+bitrate 350 tests OK, pylint 10.00/10) plus a section in PREBIOTIC_AUDIT.md and bitrate/README.md.
+- 30 interventions over the four experimental papers, each scored shown / cited / supplied:
+  4 shown, 3 cited, 23 supplied. Per paper 60% (Duzdevich), 70% (Attwater 2025), 86% (Attwater
+  2013), 88% (QT45) supplied - NOT used for anything, because the percentages depend on how I cut
+  the rows. Not asserted in the tests either.
+- THE FINDING, which survives re-cutting: catalyst and substrates 9 of 11 rows supplied; physical
+  cycling 2 of 7. The ice, the freeze-thaw, the 80 C and the pH swing have natural candidates, most
+  of them cited by the authors, and they carry no sequence information. This NARROWS our own
+  objection: it does not land on the cycling, it lands on the evolved ribozyme and the purified
+  triphosphorylated triplets.
+- New facts read at source this slice (greps over the PDFs/XML already in the scratchpad): Attwater
+  2025 "Although we had not set out to investigate prebiotic RNA replication scenarios, we note
+  that our RNA replication strategy is general and robust over a range of temperature and pH values
+  ... including flash-freezing, present in modern geothermal fields"; "the availability of specific
+  RNA primers is unlikely in a prebiotic context"; reaction composition 0.1 M MgCl2, 50 mM Tris-HCl
+  pH 8.3, 0.05% Tween-20, 100 nM each primer, 2.5 uM each triplet, 0.5 uM ribozyme; >12 uM per
+  triplet for cooperative hairpin invasion. Attwater 2013: ice is "one of a range of heterogeneous
+  prebiotic media (including aerosols, lipidic membranes and porous rock)"; 200 mM MgCl2, 50 mM
+  Tris-HCl pH 8.3, MgSO4 substituted to enhance activity. Duzdevich 2024: HEPES and imidazoles from
+  Sigma-Aldrich.
+- COUNTS AGAINST US (three, all in the module docstring and the audit section): Attwater 2025 says
+  the do-nothing test is not the question they set themselves, so a high supplied count is not a
+  criticism of the work; the same paper concedes the primer point about the earlier experiments and
+  then removes the primer (the field applying this criterion to itself, unprompted); Duzdevich
+  published the missing control for their own helper mix.
+- The two theory papers scored on a different axis (parameters, not reagents): 1 of 4 measured for
+  each. Kun's s back-calculated from their own simulated landscape and held fixed as L grows;
+  Hubai-Kun exclude mutation and write a fitness function peaking at a uniform gene mix.
+- Open, and each would change rows: Supplementary Methods of Attwater 2025; rest of the QT45
+  supplement (Fig. S30, background full-length product with no triplets); Nat Chem 5:987 comment.
