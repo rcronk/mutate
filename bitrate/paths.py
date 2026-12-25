@@ -77,6 +77,51 @@ withdrawn"; and the mutations beyond the working four "further impair the normal
 function of the protein". On devolve.py's ladder this is tuning with a fitness
 cost, not a new part.
 
+CORRECTION, 2026-12-25, AFTER READING SUMMERS' THESIS AT SOURCE. The first
+version of this module said every ordering to the full Dd2 haplotype dips. That
+was TOO STRONG, and the thesis says so explicitly. The paper's sentence is
+scoped to routes from one variant: "regardless of the order in which the
+remaining mutations were added to D16". The thesis gives the unscoped version -
+"several of the routes that lead from D17 entail small (~20%) but significant
+transient reductions" - and then offers a route with no dip at all: "the ET
+variants may have evolved the ability to transport CQ via pathways that do not
+entail significant decreases in CQ transport activity but which require the
+addition of most or all of the eight mutations ... each mutation either
+maintains or increases the capacity of PfCRT for CQ transport". That route is
+their hypothesis rather than an observed history, and it costs the full eight
+mutations instead of four, but it exists and this module now says so.
+
+THE THESIS. Summers RL 2016, "The malaria parasite's chloroquine resistance
+transporter: an exploration of its interactions with drugs and of its evolution
+as a drug transporter", PhD thesis, Australian National University, 240 pages,
+open access from ANU's repository. Chapter 6 is the paper with its working out
+left in, and it carries three things the paper does not.
+
+EPISTASIS, QUANTIFIED. Table 6.4 scores every resistance mutation by what it did
+across the backgrounds it was introduced into, as an increase, no effect, or a
+decrease. I356T decreased transport in 7 of 11 backgrounds and increased it in
+1. N326S went up in 5, down in 5, and nowhere in 3. Two mutations never once
+hurt: K76T and N75E in the ET class, N326D and C72S in the TD class. Their
+reading: "its effect depends on which of the other Dd2 mutations are already
+present", and "repurposing the substrate-binding site and translocation pore of
+PfCRT for CQ transport requires the rearrangement of complex interactions
+between a number of amino acid residues".
+
+THE CHIMERAS, IN THEIR OWN WORDS. "many of the 20 chimeras generated from
+PfCRT-Dd2 (representing the ET class) and PfCRT-7G8 or PfCRT-Ecu1110
+(representing the TD class) possess little or no CQ transport activity,
+indicating that several mutations from one class are NOT COMPATIBLE OR
+INTERCHANGEABLE with mutations from the other." Emphasis added, because that is
+the piston-and-piano objection stated by the people who ran the assay.
+
+HOW OFTEN IT HAPPENED AT ALL. "CQ resistance has arisen only five or six times
+(in Columbia, Peru, Papua New Guinea, the Philippines, and Southeast Asia - the
+latter of which subsequently spread into Africa)", and "one change - the mutation
+of a lysine at position 76 (most frequently K76T) - has been found in all
+CQ-resistant field isolates". Five or six origins, worldwide, over the whole
+history of the drug, in a parasite whose population size is astronomical, and
+every one of them went through position 76.
+
 THE ELEPHANT, STATED PLAINLY BECAUSE IT KEEPS BEING LEFT OUT. Both measurements
 start from a protein that already exists, already folds, already sits in a
 membrane and already does an essential job. Summers et al. change where an
@@ -87,6 +132,17 @@ measurement of REWIRING CONNECTION POINTS BETWEEN PARTS THAT ARE ALREADY THERE,
 and the route count for building a part in the first place is not among them.
 origination_is_not_addressed() exists to keep that from being forgotten the next
 time one of these figures is quoted.
+
+AND THE THESIS SETTLES WHAT PfCRT IS. "PfCRT belongs to a distinct family of
+related apicomplexan and plant proteins (the CRT family) within the
+Drug/Metabolite Transporter (DMT) Superfamily", ten transmembrane domains, with
+a solved relative in a bacterial amino acid exporter, SnYddG of Starkeya
+novella. So the fold, the topology, the membrane insertion and the translocation
+pore were all in place across apicomplexans, plants and bacteria long before
+chloroquine, which is a twentieth-century synthetic compound, existed at all.
+Nothing in either paper or the thesis asks where that superfamily came from.
+The work is the repurposing of an existing pore, and the authors call it
+repurposing themselves.
 """
 
 import collections
@@ -104,6 +160,37 @@ VARIANTS_ASSAYED = 100          # "more than 100"; a floor, not a count
 CHIMERAS_ASSAYED = 20
 UNAVOIDABLE_DIP = 0.20          # transient fractional loss on every path from D16
 PROXY_R_SQUARED = (0.858, 0.889, 0.891)   # uptake, Vmax, Km vs resistance index
+
+# Summers RL 2016, PhD thesis, Australian National University - read at source.
+THESIS = 'Summers 2016, PhD thesis, Australian National University'
+INDEPENDENT_ORIGINS = (5, 6)    # "arisen only five or six times", worldwide
+POSITION_76_UNIVERSAL = 'found in all CQ-resistant field isolates'
+POLYMORPHIC_RESIDUES = 30       # "more than 30 polymorphic residues identified to date"
+PFCRT_FAMILY = 'CRT family'
+PFCRT_SUPERFAMILY = 'Drug/Metabolite Transporter (DMT) Superfamily'
+PFCRT_RELATIVES = 'apicomplexan and plant proteins, and the bacterial exporter SnYddG'
+TRANSMEMBRANE_DOMAINS = 10
+MUTATIONS_FOR_A_DIP_FREE_ROUTE = 8   # vs 4 for the shortest route, which dips
+
+# Table 6.4 of the thesis: what each mutation did across the backgrounds tested.
+Epistasis = collections.namedtuple('Epistasis', 'mutation cls increase no_effect decrease')
+
+EPISTASIS = (
+    Epistasis('M74I', 'ET', 4, 8, 3),
+    Epistasis('N75E', 'ET', 14, 2, 0),
+    Epistasis('K76T', 'ET', 2, 0, 0),
+    Epistasis('A220S', 'ET', 10, 3, 1),
+    Epistasis('Q271E', 'ET', 9, 3, 2),
+    Epistasis('N326S', 'ET', 5, 3, 5),
+    Epistasis('I356T', 'ET', 1, 3, 7),
+    Epistasis('R371I', 'ET', 5, 5, 4),
+    Epistasis('C72S', 'TD', 4, 1, 0),
+    Epistasis('K76T', 'TD', 1, 0, 0),
+    Epistasis('A220S', 'TD', 1, 2, 1),
+    Epistasis('Q271E', 'TD', 1, 2, 0),
+    Epistasis('N326D', 'TD', 5, 0, 0),
+    Epistasis('I356L', 'TD', 3, 2, 0),
+)
 
 # Weinreich et al. 2006, Science 312:111 - abstract only.
 WEINREICH = 'Weinreich et al. 2006, Science 312:111'
@@ -181,9 +268,67 @@ def solutions_combine():
     return False
 
 
-def every_order_dips():
-    """Whether some ordering reaches the full Dd2 haplotype without losing activity."""
+def orderings_from_d16_all_dip():
+    """Scoped as the paper scopes it: every route onward from D16 loses activity.
+
+    CORRECTED. An earlier version of this module claimed every ordering to the
+    full haplotype dips. The paper's sentence is scoped to D16 and the thesis
+    gives the unscoped version as "several of the routes that lead from D17".
+    """
     return True, UNAVOIDABLE_DIP
+
+
+def dip_free_route_is_proposed():
+    """A route with no dip exists, at the cost of all eight mutations.
+
+    Their hypothesis rather than an observed history, and recorded as such:
+    "the ET variants may have evolved the ability to transport CQ via pathways
+    that do not entail significant decreases in CQ transport activity but which
+    require the addition of most or all of the eight mutations".
+    """
+    return True, MUTATIONS_FOR_A_DIP_FREE_ROUTE, 'proposed, not observed'
+
+
+def shortest_route_costs_less_but_dips():
+    """The trade the thesis lays out: four mutations with dips, or eight without."""
+    return MUTATIONS_FOR_FULL_ACTIVITY, MUTATIONS_FOR_A_DIP_FREE_ROUTE
+
+
+def epistasis_rows(mutation=None):
+    """Table 6.4: what each mutation did across the backgrounds it was put into."""
+    if mutation is None:
+        return EPISTASIS
+    return tuple(row for row in EPISTASIS if row.mutation == mutation)
+
+
+def never_harmful_mutations():
+    """Mutations that did not reduce transport in any background tested."""
+    return tuple(row for row in EPISTASIS if row.decrease == 0)
+
+
+def most_context_dependent_mutation():
+    """The mutation most often harmful: the clearest single case of epistasis."""
+    return max(EPISTASIS, key=lambda row: row.decrease)
+
+
+def effect_depends_on_background():
+    """Whether any mutation both helped and hurt depending on what preceded it."""
+    return any(row.increase > 0 and row.decrease > 0 for row in EPISTASIS)
+
+
+def independent_origins():
+    """How often chloroquine resistance arose at all, worldwide."""
+    return INDEPENDENT_ORIGINS
+
+
+def every_origin_went_through_one_position():
+    """Position 76, in all of them."""
+    return True, POSITION_76_UNIVERSAL
+
+
+def the_fold_predates_the_drug():
+    """PfCRT's family, and why its existence is not what either paper measures."""
+    return PFCRT_FAMILY, PFCRT_SUPERFAMILY, PFCRT_RELATIVES
 
 
 def proxy_is_validated():
@@ -233,8 +378,21 @@ def main():
     _, mutation, scope = routes_share_an_obligatory_mutation()
     print(f'  and both routes need {mutation}, {scope}')
     print(f'  two working solutions combine into a better one: {solutions_combine()}')
-    dips, loss = every_order_dips()
-    print(f'  every ordering to the full haplotype dips: {dips}, by about {loss:.0%}')
+    dips, loss = orderings_from_d16_all_dip()
+    print(f'  every ordering onward from D16 dips: {dips}, by about {loss:.0%}')
+    short, long_route = shortest_route_costs_less_but_dips()
+    print(f'  the trade: {short} mutations with dips, or {long_route} without (proposed)')
+    print()
+    low_origins, high_origins = independent_origins()
+    print(f'Times chloroquine resistance arose worldwide: {low_origins} or {high_origins}')
+    _, scope = every_origin_went_through_one_position()
+    print(f'  position 76 was {scope}')
+    worst = most_context_dependent_mutation()
+    print(f'Most context-dependent mutation: {worst.mutation} ({worst.cls}), down in '
+          f'{worst.decrease} backgrounds, up in {worst.increase}')
+    print(f'  mutations that never hurt: '
+          f'{", ".join(r.mutation + " (" + r.cls + ")" for r in never_harmful_mutations())}')
+    print(f'  effect depends on what preceded it: {effect_depends_on_background()}')
     print()
     accessible, total = accessible_trajectories()
     print(f'Accessibility, enumerated ({WEINREICH}): {accessible} of {total} climbable '
@@ -243,6 +401,10 @@ def main():
     low, high = gap_against_assumed_k()
     print(f'Assumed divisor exceeds the measured route count by {low:,.0f}x to {high:,.0f}x')
     print(f'216 Myr / measured k = {waiting_time_at_measured_k():,.0f} years')
+    print()
+    family, superfamily, relatives = the_fold_predates_the_drug()
+    print(f'What PfCRT is: {family} within the {superfamily}')
+    print(f'  relatives: {relatives}')
     print()
     print(f'What is measured here: {what_is_measured_here()}')
     for row in origination_is_not_addressed():

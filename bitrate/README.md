@@ -1277,3 +1277,53 @@ So every figure in this module measures the rewiring of connection points
 between parts that are already there. The route count for building a part in
 the first place is not among them, and `origination_is_not_addressed()` exists
 so that stays attached to the numbers when they are quoted.
+
+### The thesis, and a correction to the above
+
+PNAS does not release the supplement to automated requests, but Summers'
+own PhD thesis is open access from the Australian National University
+(Summers RL 2016, 240 pages, read at source). Chapter 6 is the paper with the
+working out left in, and it corrects one claim made above.
+
+**Correction.** The claim that every ordering to the full Dd2 haplotype dips was
+too strong. The paper's sentence is scoped to one variant - "regardless of the
+order in which the remaining mutations were added to D16" - and the thesis gives
+the unscoped version as "several of the routes that lead from D17 entail small
+(~20%) but significant transient reductions". It then proposes a route with no
+dip at all: "the ET variants may have evolved the ability to transport CQ via
+pathways that do not entail significant decreases in CQ transport activity but
+which require the addition of most or all of the eight mutations ... each
+mutation either maintains or increases the capacity of PfCRT for CQ transport".
+That is their hypothesis rather than an observed history, and it costs eight
+mutations where the dipping route costs four, but it exists.
+`orderings_from_d16_all_dip()` is now scoped as the paper scopes it, and
+`dip_free_route_is_proposed()` carries the alternative.
+
+**Epistasis, quantified.** Table 6.4 scores each mutation by what it did across
+the backgrounds it was introduced into. I356T went down in 7 of 11 and up in 1.
+N326S went up in 5, down in 5, nowhere in 3. K76T, N75E, N326D, C72S and I356L
+never once reduced transport. Their reading: "its effect depends on which of the
+other Dd2 mutations are already present", and "repurposing the substrate-binding
+site and translocation pore of PfCRT for CQ transport requires the rearrangement
+of complex interactions between a number of amino acid residues".
+
+**The chimeras, in their own words.** "many of the 20 chimeras ... possess little
+or no CQ transport activity, indicating that several mutations from one class
+are **not compatible or interchangeable** with mutations from the other."
+
+**How often it happened at all.** "CQ resistance has arisen only five or six
+times (in Columbia, Peru, Papua New Guinea, the Philippines, and Southeast Asia
+- the latter of which subsequently spread into Africa)", and position 76 "has
+been found in all CQ-resistant field isolates". Five or six origins worldwide,
+over the whole history of the drug, in a parasite with an astronomical
+population, every one of them through the same residue.
+
+**And what PfCRT is.** "PfCRT belongs to a distinct family of related
+apicomplexan and plant proteins (the CRT family) within the Drug/Metabolite
+Transporter (DMT) Superfamily", ten transmembrane domains, with a solved
+relative in the bacterial amino acid exporter SnYddG. The fold, the topology,
+the membrane insertion and the translocation pore were in place across
+apicomplexans, plants and bacteria long before chloroquine - a twentieth-century
+synthetic compound - existed. Nothing in the paper or the thesis asks where that
+superfamily came from. The work measured is the repurposing of an existing pore,
+and the authors use that word themselves.

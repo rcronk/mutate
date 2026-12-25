@@ -2063,3 +2063,47 @@ OPEN from this step:
   threads of searching.
 - Summers' Fig. S7 (the complete Dd2 pathway summary) is in the supplement,
   not in the main PDF obtained.
+
+### 8 update 7: the supplement refused, the thesis obtained, one claim corrected
+
+Went after Summers' Fig. S7. PNAS supplements are not released to automated
+requests (the article is not open access; Europe PMC answers "Article with id
+PMC4035986 is not open access one", and the NCBI OA service does not list it).
+No gate circumvented.
+
+Found better instead. **Summers RL 2016, PhD thesis, Australian National
+University, 240 pages, OPEN ACCESS, READ AT SOURCE** via the ANU DSpace 7 REST
+API (same bundle/bitstream chain as the Albalat retrieval). Chapter 6 is the
+paper with the working out left in. The ANU record for the article itself holds
+only two copies of the main 9-page PDF, no supplement.
+
+**CORRECTION TO 3763bf3, made the same day.** That commit claimed every ordering
+to the full Dd2 haplotype dips. Too strong. The paper's sentence is scoped to
+D16; the thesis gives the unscoped form as "several of the routes that lead from
+D17", and proposes a dip-free route that "require[s] the addition of most or all
+of the eight mutations" where the dipping route needs four. Their hypothesis,
+not an observed history, and now recorded as such.
+`every_order_dips()` renamed to `orderings_from_d16_all_dip()`;
+`dip_free_route_is_proposed()` and `shortest_route_costs_less_but_dips()` added.
+
+New from the thesis:
+- **Table 6.4, epistasis quantified.** I356T down in 7 of 11 backgrounds, up in
+  1. N326S up in 5, down in 5, no effect in 3. K76T, N75E, N326D, C72S, I356L
+  never reduced transport. "its effect depends on which of the other Dd2
+  mutations are already present".
+- **Chimeras in their own words:** several mutations from one class "are not
+  compatible or interchangeable with mutations from the other".
+- **Independent origins: five or six, worldwide**, over the whole history of the
+  drug, every one through position 76 ("found in all CQ-resistant field
+  isolates"). More than 30 polymorphic residues known; haplotypes carry 4-10.
+- **PfCRT's family:** "the CRT family within the Drug/Metabolite Transporter
+  (DMT) Superfamily", 10 TMDs, relative SnYddG solved in Starkeya novella. The
+  fold predates chloroquine by an enormous margin. The authors describe the work
+  as "repurposing the substrate-binding site and translocation pore".
+
+503 tests, pylint 10.00/10.
+
+OPEN from this step:
+- Summers Fig. S7 itself: still not obtained, and the thesis prose supersedes
+  most of what it would show. Downgrading from open to closed-enough.
+- Weinreich 2006 body (Science paywall) - still the only unread item of the two.

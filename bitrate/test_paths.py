@@ -89,10 +89,24 @@ class AccessibilityTest(unittest.TestCase):
     def test_the_accessible_fraction_is_under_a_fifth(self):
         self.assertLess(paths.accessibility_fraction(), 0.2)
 
-    def test_every_ordering_to_the_full_haplotype_loses_activity(self):
-        dips, loss = paths.every_order_dips()
+    def test_every_ordering_onward_from_d16_loses_activity(self):
+        dips, loss = paths.orderings_from_d16_all_dip()
         self.assertTrue(dips)
         self.assertGreater(loss, 0.0)
+
+    def test_a_dip_free_route_exists_and_is_marked_as_unobserved(self):
+        exists, cost, standing = paths.dip_free_route_is_proposed()
+        self.assertTrue(exists)
+        self.assertEqual(cost, 8)
+        self.assertIn('not observed', standing)
+
+    def test_the_dip_free_route_costs_more_mutations(self):
+        short, long_route = paths.shortest_route_costs_less_but_dips()
+        self.assertLess(short, long_route)
+
+    def test_the_overclaim_is_corrected_in_the_docstring_not_quietly_dropped(self):
+        self.assertIn('CORRECTION', paths.__doc__)
+        self.assertIn('TOO STRONG', paths.__doc__)
 
 
 class AssayTest(unittest.TestCase):
@@ -162,3 +176,63 @@ class OriginationTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class EpistasisTest(unittest.TestCase):
+    """Table 6.4 of the thesis: context dependence, counted."""
+
+    def test_every_mutation_has_a_complete_tally(self):
+        for row in paths.epistasis_rows():
+            self.assertGreater(row.increase + row.no_effect + row.decrease, 0)
+
+    def test_both_classes_appear(self):
+        self.assertEqual({row.cls for row in paths.epistasis_rows()}, {'ET', 'TD'})
+
+    def test_filtering_by_mutation_returns_only_that_mutation(self):
+        for row in paths.epistasis_rows('K76T'):
+            self.assertEqual(row.mutation, 'K76T')
+
+    def test_the_obligatory_mutation_never_reduced_transport(self):
+        for row in paths.epistasis_rows('K76T'):
+            self.assertEqual(row.decrease, 0)
+
+    def test_the_most_context_dependent_mutation_is_i356t(self):
+        worst = paths.most_context_dependent_mutation()
+        self.assertEqual(worst.mutation, 'I356T')
+        self.assertGreater(worst.decrease, worst.increase)
+
+    def test_some_mutation_both_helped_and_hurt_depending_on_background(self):
+        self.assertTrue(paths.effect_depends_on_background())
+
+    def test_some_mutations_never_hurt_in_any_background(self):
+        self.assertGreater(len(paths.never_harmful_mutations()), 0)
+
+    def test_the_chimera_incompatibility_is_quoted_in_their_words(self):
+        self.assertIn('NOT COMPATIBLE OR', paths.__doc__)
+
+
+class OriginCountTest(unittest.TestCase):
+    """How often resistance arose at all, and through what."""
+
+    def test_resistance_arose_a_handful_of_times_worldwide(self):
+        low, high = paths.independent_origins()
+        self.assertLess(high, 10)
+        self.assertEqual(high - low, 1)
+
+    def test_every_origin_went_through_position_76(self):
+        universal, scope = paths.every_origin_went_through_one_position()
+        self.assertTrue(universal)
+        self.assertIn('all', scope)
+
+    def test_more_residues_are_polymorphic_than_any_haplotype_carries(self):
+        self.assertGreater(paths.POLYMORPHIC_RESIDUES, paths.FIELD_HAPLOTYPE_RANGE[1])
+
+    def test_the_fold_belongs_to_a_superfamily_that_predates_the_drug(self):
+        family, superfamily, relatives = paths.the_fold_predates_the_drug()
+        self.assertIn('CRT', family)
+        self.assertIn('Transporter', superfamily)
+        self.assertIn('bacterial', relatives)
+
+    def test_the_thesis_is_cited_as_a_source(self):
+        self.assertIn('thesis', paths.THESIS)
+        self.assertIn('repurposing', paths.__doc__)
