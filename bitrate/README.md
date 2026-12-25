@@ -987,3 +987,62 @@ LTEE, "having closed the door on nearly all opportunities for new functions to
 evolve". The denominator has never been established by any of them. That is the
 same hole `levels.py` and `scaling.py` found, reached from the mutation
 literature instead.
+
+## How much of a genome looks droppable (`dispensability.py`)
+
+Albalat & Cañestro, *Evolution by gene loss*, **Nature Reviews Genetics**
+17:379–391 (2016). Paywalled at Nature and absent from PMC, but the authors
+deposited the accepted manuscript in their own university repository (Universitat
+de Barcelona, handle 2445/194887) — green open access, read in full here.
+
+It is a **narrative review**, so `tally.py`'s inclusion rule excludes it and no
+tally row rests on it. A test pins that. It is used for what a review is good
+for: pointers to primary figures, and a mainstream statement of what deletion
+screens mean.
+
+| Figure | Scope |
+| --- | --- |
+| ~90% of bacterial genes dispensable | grown in rich or minimal medium |
+| ~80% of yeast protein-coding genes dispensable | systematic deletion screens |
+| ~20 homozygous / ~80 heterozygous LOF variants per healthy human | 185 genomes |
+| >200 bacterial gene losses tied to adaptation | review cites Hottes 2013 |
+| 729 chimpanzee gene losses against 86 in human | same period |
+
+All review-reported; the primaries were not read here.
+
+### The part that matters, and the mainstream is saying it
+
+The review calls these figures the **"gene knockout paradox"** and explains it
+with two factors: *"mutational robustness and environment-dependent conditional
+dispensability."*
+
+That second factor is the whole objection, in a Nature review. A gene counts as
+dispensable because deleting it costs nothing **in the laboratory**, and the
+laboratory does not present the conditions under which the gene earns its keep.
+The 90% figure is not a statement about the organism; it is a statement about the
+assay — "under laboratory conditions" is the review's own phrasing for how the
+quantity is obtained.
+
+Three consequences:
+
+1. **For the breakage result:** it holds, and it generalises — >200 bacterial
+   losses tied to adaptation, less-is-more mainstream since Olson 1999. But the
+   review ties its force to *"drastic shifts of environmental conditions"*. That
+   is now a **third** independent source confining the result to populations hit
+   with a novel condition.
+2. **For `minimal_cell.py`:** "90% dispensable" and a 473-gene minimal cell are
+   the same claim seen twice, and both describe a rich, constant, protected
+   laboratory environment. Neither prices a genome that has to survive anything.
+   This repository had been treating the minimal-cell number as a floor; the
+   review supplies the mainstream warning against that.
+3. **Against this repository's argument:** gene loss at phylogenetic scale is
+   real, large and routine — 10,792 to 16,188 losses after the vertebrate genome
+   duplications. Genomes demonstrably shed parts over deep time, and any account
+   treating a genome as a fixed parts list that can only grow is wrong.
+
+### And the same hole, from a fourth direction
+
+The review supplies no rate and no counted example of a **new** functional
+element arising. Its subject is loss, so that is no criticism of it — but the
+denominator `levels.py`, `scaling.py` and `tally.py` all went looking for is
+absent here too.

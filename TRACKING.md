@@ -1795,3 +1795,48 @@ pylint 10.00/10.
 - Open, unchanged: Lang et al. 2013 primary; Albalat and Canestro 2016 (Nat Rev Genet 17:379),
   cited by Klim and not read; the Science review (DOI 10.1126/science.aaw4056, paywalled);
   Monroe et al. review of classical adaptive loss-of-function events, cited by Klim.
+
+### 8 update 2: the gene-loss review read at source (2026-12-24)
+
+Albalat and Canestro, "Evolution by gene loss", Nat Rev Genet 17:379-391 (2016). New
+`bitrate/dispensability.py` (13 tests); bitrate 416 tests OK, pylint 10.00/10.
+- HOW IT WAS OBTAINED, since Nature paywalls it and PMC does not carry it: the AUTHORS' OWN
+  accepted manuscript, deposited in their university repository (Diposit Digital de la
+  Universitat de Barcelona, handle 2445/194887). Green open access, legitimate, read in full.
+  The old DSpace bitstream path 404s; reached it through the DSpace 7 REST API
+  (/server/api/core/items/<uuid>/bundles -> ORIGINAL bundle -> bitstream content). It is the
+  author proof, so typesetter queries are interleaved; quotes taken from body text only.
+- NOT ADMITTED TO THE TALLY. It is a narrative review and tally.py's inclusion rule excludes
+  those. `is_a_tally_source()` returns False and a test checks no tally row cites it. Used only
+  for pointers to primaries and for the mainstream statement of scope.
+- FIGURES, ALL REVIEW-REPORTED (primaries NOT read here, marked in every row):
+  ~90% of bacterial genes dispensable in rich or minimal medium; ~80% of yeast protein-coding
+  genes in deletion screens; ~20 homozygous and ~80 heterozygous LOF variants per healthy human
+  (185 genomes, MacArthur 2012); >200 bacterial gene losses tied to environmental adaptation
+  (cites Hottes 2013); 729 chimpanzee gene losses against only 86 in human over the same period;
+  10,792-16,188 losses after the vertebrate genome duplications.
+- THE KEY PASSAGE, and it is the mainstream making this repository's own objection. The review
+  names these values the "gene knockout paradox" and explains them by two factors: "mutational
+  robustness and environment-dependent conditional dispensability". So a gene counts as
+  dispensable because deleting it costs nothing UNDER LABORATORY CONDITIONS (the review's own
+  phrase for how the quantity is obtained), and the laboratory does not present the conditions
+  in which the gene earns its keep. The 90% figure describes the assay, not the organism.
+- THREE CONSEQUENCES:
+  1. Breakage result holds and generalises (>200 bacterial cases, less-is-more mainstream since
+     Olson 1999) BUT the review ties its force to "drastic shifts of environmental conditions".
+     That is now a THIRD independent confinement of the result to novel-condition populations,
+     after Klim's constant-environment control and Hottes' "early stages of adaption".
+  2. FOR minimal_cell.py, and this is a correction to how that number was being used: "90%
+     dispensable" and a 473-gene minimal cell are the same claim seen twice, and both describe
+     a rich, constant, protected laboratory environment. Neither prices a genome that has to
+     survive anything. The minimal-cell count had been treated here as a floor; it is a floor
+     for a pampered cell only. Not yet reflected in minimal_cell.py itself - OPEN.
+  3. AGAINST this repository's argument: gene loss at phylogenetic scale is real, large and
+     routine. Any account treating a genome as a fixed parts list that can only grow is wrong,
+     and nothing here supports one. Stated in the module docstring.
+- THE HOLE, fourth direction: the review gives no rate and no counted example of a NEW functional
+  element arising. `new_function_rate()` returns None, pinned by a test alongside tally.py's.
+  levels.py, scaling.py, tally.py and now this all reach the same missing denominator.
+- Open, carried: Albalat primaries (MacArthur 2012 Science 335:823; the E. coli and yeast
+  deletion-screen papers, refs 39/43/44 and 51-53); applying consequence 2 to minimal_cell.py;
+  Lang et al. 2013 primary; the Science review of Darwin Devolves (paywalled); Behe 2010 QRB.
