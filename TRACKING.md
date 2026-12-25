@@ -1676,3 +1676,70 @@ tests OK, pylint 10.00/10).
 - Open: Hurt 2003 full text (user could fetch from PNAS); Fuqua and Wagner 2026 at source; the two
   random-ORF screens at source; whether any assay exists for coordinated regulation where the
   regulators themselves are random rather than given.
+
+### 8. Does evolution build past adaptation? (`bitrate/devolve.py`, 2026-12-24)
+
+New thread, opened by the user's claim that evolution "doesn't build anything beyond
+noise/adaptation" (sharpening an earlier "it only tears down things"). 16 tests; bitrate 391
+tests OK, pylint 10.00/10.
+- THE TWO FORMS GET OPPOSITE VERDICTS, which is why the module exists.
+  - DIRECTION form ("only tears down"): DOES NOT SURVIVE. Yona, Alm and Gore 2018 (already read
+    at source for levels.py): 38 of 40 random 103-bp sequences evolved into working lac promoters
+    by single additive steps, 4 of 40 active with no mutation at all. Construction from sequence
+    that had no function. 3.3 bits, the only priced case of building in the ledger.
+  - CEILING form ("nothing beyond adaptation"): SURVIVES, and is untested. Highest rung reached is
+    a SINGLE new part. Zero cases of several new parts that only work together, and levels.py
+    already showed the assay cannot be built (2 interfaces 40-66 bits, 3 interfaces 60-100,
+    against a 47-bit ceiling). Unfalsified is not confirmed - stated in the module.
+- BREAKAGE DOMINANCE IS REAL AND IS AN ARTEFACT, by the measuring authors' own control. Klim,
+  Zielenkiewicz and Kaczanowski 2024, Sci Rep 14:7128, CC BY, READ AT SOURCE via PMC10965932.
+  Meta-analysis of 65 short-term evolution experiments: nonsense rate exceeded missense rate in
+  74% of cases; loss-of-function mutations "are almost exclusively adaptive in the majority of
+  experiments". Their own yeast runs: dNonsense/dS = 4.96 non-mutator, 1.14 mutator.
+  - THE CONTROL, and the most important number in this thread: yeast lab isolates in a relatively
+    constant environment show the nonsense rate about TEN TIMES LOWER than missense, and the
+    authors conclude "there are very strong selection constraints preserving gene content".
+  - So loss-of-function dominance is a property of populations thrown into a novel condition,
+    i.e. of the experiment itself. Against "evolution only tears down" this is fatal. FOR the
+    user's standing "these are toys" objection this is direct peer-reviewed support: the headline
+    result of the literature is a property of the assay, shown by the people who ran it.
+  - Note this source is mainstream, peer reviewed, and unconnected to the design debate. The
+    breakage claim does NOT need Behe and a test pins that his name is absent from those rows.
+- BEHE AND LENSKI, both READ AT SOURCE (Lenski's posts downloaded and grepped here; all quotes
+  verified verbatim in full context, not taken from the subagent's capped excerpts).
+  - Lenski concedes breakage: "there are indeed many examples of evolution in which genes and
+    their functions have been degraded"; "There are undoubtedly many functional losses that have
+    occurred during the LTEE"; "all 12 populations lost the ability to use another sugar, called
+    ribose, and they gained a small but measurable competitive advantage as a result"; "half of
+    the lines evolved defects in one or another of their DNA repair systems".
+  - The disagreement is SCORING, not frequency. Behe (Darwin Devolves p. 362, quoted by Lenski):
+    citrate "would be counted as modification-of-function - because no new functional coded
+    element was gained or lost, just copied". Lenski: Behe "won't count any newly evolved function
+    as a gain of function unless some entirely new gene or control region 'poofs' into existence".
+  - CONCEDED HERE, against this repository's argument: a scoring rule no observable event can
+    satisfy is not a measurement. devolve.py does not use Behe's rule, and Yona 2018 clears the
+    new-part rung under the rule it does use.
+  - Cit+ mechanism in Lenski's own words: "a physical rearrangement that brought together
+    regulatory and protein-coding sequences in a new way", segment duplicated; about 1 in 12
+    populations over 70,000 generations. Scored REDEPLOY, not NEW_PART: both the transporter and
+    the promoter already existed; what was new was which drove which.
+  - Lenski's own admission that disarms both sides on the LTEE fine-tuning rows: Behe "is overly
+    confident in asserting that the vast majority of beneficial mutations have degraded
+    functions, when the functional effects of most of these mutations have not been measured
+    under relevant conditions". Unmeasured, so neither side may count it. Row marked contested.
+  - Lenski also concedes the LTEE environment was "deliberated constructed to be as simple as
+    possible", "having closed the door on nearly all opportunities for new functions to evolve".
+    Relevant to thread 7 and to the toys objection.
+- NOT VERIFIED, marked and not relied on: lens crystallins as exaptation (cited by Lenski, primary
+  literature not read) is `[summary]`; BSC4 retained from thread 6 but not re-verified this
+  session. A test pins the crystallin row as marked.
+- COULD NOT BE OBTAINED: Behe 2010 QRB 85(4):419-445, his peer-reviewed statement of the First
+  Rule with the L/M tables. The Lehigh PDF path on his own site now redirects to a department
+  front page (site migrated to Drupal); discovery.org returns 403; ResearchGate and Academia are
+  gated. His tally of loss-of-FCT vs gain-of-FCT across the experiments he reviewed is therefore
+  NOT in this ledger, and his position is represented only through quotations Lenski makes of the
+  book. Gate NOT circumvented. The user could fetch the QRB PDF if he has access.
+- Open: Behe 2010 QRB full text and its L/M table counts; Lang et al. 2013 primary (the 69-of-141
+  figure is currently secondary via Klim 2024); the Science review by Lents, Swamidass and Lenski
+  (DOI 10.1126/science.aaw4056, paywalled); Albalat and Canestro 2016 "Evolution by gene loss"
+  (Nat Rev Genet 17:379), cited by Klim and not read here.

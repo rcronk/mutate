@@ -1,0 +1,98 @@
+"""Tests for devolve.py: the two forms of the claim get opposite verdicts."""
+
+import unittest
+
+from bitrate import devolve
+from bitrate import scaling
+
+
+class LadderTest(unittest.TestCase):
+    """The scale itself is well formed."""
+
+    def test_every_row_sits_on_a_rung_of_the_stated_ladder(self):
+        for row in devolve.LEDGER:
+            self.assertIn(row.rung, devolve.RUNGS, row.case)
+
+    def test_every_row_names_its_source_and_says_something_substantive(self):
+        for row in devolve.LEDGER:
+            self.assertGreater(len(row.source), 15, row.case)
+            self.assertGreater(len(row.note), 80, row.case)
+
+    def test_rungs_are_ordered_from_breakage_to_system(self):
+        self.assertEqual(devolve.RUNGS[0], devolve.LOSS)
+        self.assertEqual(devolve.RUNGS[-1], devolve.NEW_SYSTEM)
+
+    def test_tally_covers_every_rung_and_sums_to_the_ledger(self):
+        counts = devolve.tally()
+        self.assertEqual(tuple(counts), devolve.RUNGS)
+        self.assertEqual(sum(counts.values()), len(devolve.LEDGER))
+
+    def test_rows_filters_by_rung(self):
+        for row in devolve.rows(devolve.LOSS):
+            self.assertEqual(row.rung, devolve.LOSS)
+
+
+class VerdictTest(unittest.TestCase):
+    """The point of the module: the two claims come apart."""
+
+    def test_the_direction_form_does_not_survive(self):
+        self.assertFalse(devolve.direction_form_survives())
+
+    def test_the_ceiling_form_does_survive(self):
+        self.assertTrue(devolve.ceiling_form_survives())
+
+    def test_no_case_of_a_built_multi_part_system_exists(self):
+        system = devolve.rows(devolve.NEW_SYSTEM)
+        self.assertTrue(system)
+        for row in system:
+            self.assertIn('no case', row.source, row.case)
+
+    def test_the_highest_rung_reached_is_a_single_new_part(self):
+        self.assertEqual(devolve.highest_rung_reached(), devolve.NEW_PART)
+
+    def test_the_best_built_case_is_the_promoter_result(self):
+        best = devolve.best_built_case()
+        self.assertIsNotNone(best)
+        self.assertEqual(best.rung, devolve.NEW_PART)
+        self.assertAlmostEqual(best.bits, 3.3, places=1)
+
+
+class CeilingTest(unittest.TestCase):
+    """This ledger lands in the same place levels.py did."""
+
+    def test_everything_ever_observed_to_arise_is_under_the_library_ceiling(self):
+        self.assertTrue(devolve.everything_built_is_under_the_ceiling())
+
+    def test_the_best_built_case_is_far_under_the_ceiling(self):
+        best = devolve.best_built_case()
+        self.assertLess(best.bits, scaling.measurement_ceiling() / 10.0)
+
+    def test_breakage_dominance_is_recorded_as_an_artefact_with_its_control(self):
+        artefact, control = devolve.loss_dominance_is_an_artefact()
+        self.assertTrue(artefact)
+        self.assertIn('constant environment', control)
+
+
+class HonestyTest(unittest.TestCase):
+    """Rows that were not verified at source are marked and not leaned on."""
+
+    def test_unverified_rows_are_marked_as_summary_or_not_re_verified(self):
+        for row in devolve.LEDGER:
+            if 'crystallin' in row.case.lower():
+                self.assertIn('[summary]', row.source)
+
+    def test_the_mainstream_meta_analysis_is_the_source_for_breakage_not_behe(self):
+        losses = devolve.rows(devolve.LOSS)
+        sources = ' '.join(row.source for row in losses)
+        self.assertIn('Klim', sources)
+        self.assertNotIn('Behe', sources)
+
+    def test_the_contested_tuning_row_states_that_it_cuts_both_ways(self):
+        tuning = devolve.rows(devolve.TUNING)
+        self.assertTrue(tuning)
+        for row in tuning:
+            self.assertIn('contested', row.source)
+
+
+if __name__ == '__main__':
+    unittest.main()

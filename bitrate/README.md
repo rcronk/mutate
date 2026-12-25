@@ -872,3 +872,63 @@ A screen for two simultaneous interfaces is already at the limit of what can be
 built, and one for three is beyond it. **The assay does not exist because its
 library cannot be built** - not because nobody thought of it. That is a limit on
 what can be known, and it binds both sides equally.
+
+## Does anything build past adaptation? (`devolve.py`)
+
+The claim under test, in the user's words: evolution "doesn't build anything
+beyond noise/adaptation". An earlier form was "it only tears down things". The
+module exists because those are two different claims and they get opposite
+verdicts.
+
+| Rung | Cases | Dearest measured cost |
+| --- | --- | --- |
+| a functional element broken or blunted | 5 | none measured |
+| an existing function adjusted, not replaced | 1 | none measured |
+| an existing part copied or rerouted | 2 | none measured |
+| a new functional element from sequence that had none | 2 | **3.3 bits** |
+| several new parts that only work together | **0 cases, and no assay** | — |
+
+**"Only tears down" does not survive.** 38 of 40 random 103-bp sequences evolved
+into working *lac* promoters by single additive steps (Yona, Alm & Gore 2018,
+read at source). That is construction from sequence that had no function.
+
+**"Nothing beyond noise/adaptation" survives, untested.** The highest rung
+anything reaches is a *single* new part. No case exists of several new parts
+that only work together — and `levels.py` gives the reason it is not merely
+missing: two simultaneous interfaces cost 40–66 bits and three cost 60–100,
+against a 47-bit library ceiling.
+
+### Breakage dominance is real, and it is an artefact — by the measuring authors' own control
+
+This does not rest on Behe. Klim, Zielenkiewicz & Kaczanowski 2024 (*Scientific
+Reports* 14:7128, CC BY, read at source) meta-analysed 65 short-term evolution
+experiments: the nonsense mutation rate exceeded the missense rate in **74%** of
+them, and loss-of-function mutations are "almost exclusively adaptive in the
+majority of experiments".
+
+Their own control is the more important number. In yeast laboratory isolates
+evolving in a *relatively constant* environment, the nonsense rate runs about
+**ten times lower** than the missense rate, and they conclude "there are very
+strong selection constraints preserving gene content".
+
+So loss-of-function dominance is a property of populations thrown into a novel
+condition — which is what an evolution experiment *is*. It cuts both ways:
+
+- Against "evolution only tears down": the headline result is an artefact of the
+  setup, established by the people who ran it. It is not a general law.
+- For the standing objection that these experiments are toys: here that
+  objection is **correct**, and a peer-reviewed control establishes it.
+
+### What Behe and Lenski actually disagree about
+
+Not whether breakage is common. Lenski concedes it: "there are indeed many
+examples of evolution in which genes and their functions have been degraded".
+The disagreement is over *scoring*. Behe counts the LTEE citrate result as
+modification-of-function "because no new functional coded element was gained or
+lost, just copied"; Lenski answers that Behe "won't count any newly evolved
+function as a gain of function unless some entirely new gene or control region
+'poofs' into existence". Both quotations verified at source here.
+
+On that narrow point Lenski is right, and this repository concedes it: a scoring
+rule no observable event can satisfy is not a measurement. The rule used in
+`devolve.py` is not Behe's, and Yona 2018 clears the new-part rung under it.

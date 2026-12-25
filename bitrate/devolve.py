@@ -1,0 +1,250 @@
+""" devolve.py - does anything on record build past adaptation?
+
+THE CLAIM BEING TESTED, in the user's words: evolution "doesn't build anything
+beyond noise/adaptation". This is the sharpened form. The first form offered was
+"it only tears down things", and the two are not the same claim:
+
+  - "Only tears down" is a claim about DIRECTION. One clear case of building
+    refutes it.
+  - "Nothing beyond noise/adaptation" is a claim about a CEILING. Cases of
+    building do not refute it; only a case that clears the ceiling does.
+
+This module scores documented evolutionary changes on a ladder and asks how high
+anything on record actually climbs. It is the same shape as levels.py, which
+asked how much functional information has ever been counted, and it converges on
+the same place from the other direction.
+
+WHAT IT FINDS. The two forms of the claim get opposite verdicts, and saying so
+is the whole point of building it.
+
+  - The DIRECTION form does not survive. Things have been built, and the best
+    case is measured, peer reviewed and was read at source here: 38 of 40 random
+    103-bp sequences became working promoters by additive single mutations
+    (Yona 2018). That is construction from sequence that had no function, not
+    breakage.
+  - The CEILING form survives, and is not close to being tested. The highest
+    rung anything reaches is a single new part. Nothing on record reaches a
+    system of several new parts that only work together, and levels.py gives the
+    reason: no assay for one can be built.
+
+WHAT THE MAINSTREAM LITERATURE ITSELF SAYS ABOUT BREAKAGE. This is not a
+contested point and it does not rest on Behe. Klim, Zielenkiewicz and
+Kaczanowski 2024 (Scientific Reports 14:7128, CC BY, read at source) ran a
+meta-analysis of 65 short-term evolution experiments and concluded that
+"fixed or highly frequent gene loss-of-function mutations are almost
+exclusively adaptive in the majority of experiments". In 74% of those
+experiments the nonsense mutation rate exceeded the missense rate.
+
+AND THE CONTROL IN THAT SAME PAPER IS THE MOST IMPORTANT NUMBER HERE. The same
+authors compared yeast laboratory isolates evolving in a relatively constant
+environment, and found the nonsense mutation rate about TEN TIMES LOWER than
+the missense rate, concluding "there are very strong selection constraints
+preserving gene content". So loss-of-function dominance is a property of
+populations thrown into a novel condition - which is what an evolution
+experiment is - and it reverses when the environment is steady.
+
+That cuts both ways, and both ways matter:
+
+  - Against "evolution only tears down": the breakage result is an artefact of
+    the experimental setup, by the measuring authors' own control. It cannot be
+    read as a general law of evolution.
+  - For the user's standing objection that these experiments are toys: the
+    headline result of this literature is a property of the assay rather than of
+    biology, demonstrated by the people who ran it. That objection is correct
+    here, and a peer-reviewed control establishes it.
+
+WHAT BEHE AND LENSKI ACTUALLY DISAGREE ABOUT, both read at source. It is not
+whether breakage is common. Lenski concedes that: "there are indeed many
+examples of evolution in which genes and their functions have been degraded"
+and "There are undoubtedly many functional losses that have occurred during the
+LTEE". The disagreement is over scoring. Behe counts the citrate result as
+modification-of-function "because no new functional coded element was gained or
+lost, just copied"; Lenski answers that Behe "won't count any newly evolved
+function as a gain of function unless some entirely new gene or control region
+'poofs' into existence". Both quotations were verified in the sources here.
+
+ON THAT NARROW POINT LENSKI IS RIGHT AND IT IS WORTH CONCEDING PLAINLY: a
+scoring rule that no observable event can satisfy is not a measurement. But the
+rule this module uses is not Behe's. Yona 2018 clears NEW_PART under the rule
+used here, and is counted as clearing it.
+
+LIMITS. The rungs are a scale of kind, not of information, so they do not add
+and they are not bits. Where a measured cost exists it is given, and most rows
+have none - which is itself the finding, not a gap to be filled with estimates.
+Rows marked [summary] were not verified at source and nothing rests on them.
+"""
+
+import collections
+
+from bitrate import scaling
+
+
+LOSS = 'a functional element broken or blunted'
+TUNING = 'an existing function adjusted, not replaced'
+REDEPLOY = 'an existing part copied or rerouted to a new context'
+NEW_PART = 'a new functional element from sequence that had none'
+NEW_SYSTEM = 'several new parts that only work together'
+
+# Ordered. The index is the rung; the ordering is the claim's own ladder.
+RUNGS = (LOSS, TUNING, REDEPLOY, NEW_PART, NEW_SYSTEM)
+
+Change = collections.namedtuple('Change', 'case rung bits source note')
+
+LEDGER = (
+    Change(
+        'LTEE: ribose use lost in all 12 populations', LOSS, None,
+        'Lenski 2019, Telliamed Revisited, read at source',
+        'His own words: "all 12 populations lost the ability to use another sugar, called '
+        'ribose, and they gained a small but measurable competitive advantage as a result." '
+        'A capability subtracted, and selected for because it was subtracted.'),
+    Change(
+        'LTEE: DNA repair broken in half the lines', LOSS, None,
+        'Lenski 2019, Telliamed Revisited, read at source',
+        '"half of the lines evolved defects in one or another of their DNA repair systems." '
+        'The gain was in the RATE of later adaptation, not in any function: hypermutability '
+        '"produced a slight gain in terms of the rate at which those lineages adapted".'),
+    Change(
+        'Yeast, 1000 generations: 69 of 141 adaptive mutations', LOSS, None,
+        'Lang et al., as reported by Klim 2024 - secondary, primary not read here',
+        'Of 141 putative adaptive mutations, 69 were frameshift or nonsense, which is to say '
+        'about half of everything selection favoured was a gene being switched off.'),
+    Change(
+        '65 short-term evolution experiments, meta-analysed', LOSS, None,
+        'Klim, Zielenkiewicz and Kaczanowski 2024, Sci Rep 14:7128, read at source',
+        'Nonsense mutation rate exceeded missense rate in 74% of cases. The authors conclude '
+        'loss-of-function mutations "are almost exclusively adaptive in the majority of '
+        'experiments". Peer reviewed, CC BY, and unconnected to the design debate.'),
+    Change(
+        'Yeast in continuous culture, the authors own runs', LOSS, None,
+        'Klim, Zielenkiewicz and Kaczanowski 2024, read at source',
+        'dNonsense/dS = 4.96 in non-mutator strains and 1.14 in mutators, both above 1, which '
+        'they read as positive selection on gene inactivation.'),
+    Change(
+        'LTEE: beneficial mutations in essential genes', TUNING, None,
+        'Lenski 2019, read at source; contested',
+        'He reports "beneficial mutations evolved in genes that encode proteins that are '
+        'essential, not dispensable" and mutations "repeatedly near key interfaces". But he '
+        'also concedes the functional effects "have not been measured under relevant '
+        'conditions" - which disarms his own case as much as Behe\'s. Unresolved either way.'),
+    Change(
+        'LTEE: citrate use in oxygen (Cit+)', REDEPLOY, None,
+        'Lenski 2019, read at source; mechanism in his own words',
+        'A real new capability, and the mechanism is rearrangement: "a physical rearrangement '
+        'that brought together regulatory and protein-coding sequences in a new way", the '
+        'segment duplicated. Once in 12 populations over 70,000 generations. The transporter '
+        'and the promoter both already existed; what was new was which one drove which.'),
+    Change(
+        'Lens crystallins from other proteins', REDEPLOY, None,
+        'cited by Lenski 2019; the primary literature was NOT read here [summary]',
+        'Offered as exaptation: proteins that "performed other functions" recruited to the '
+        'lens. Listed to be scored honestly as redeployment, not relied on for anything.'),
+    Change(
+        'Random 103-bp sequences become working promoters', NEW_PART, 3.3,
+        'Yona, Alm and Gore 2018, Nat Commun 9:1530, read at source',
+        'The strongest case against the direction form of the claim, and it is measured. '
+        '4 of 40 random sequences were already active; 38 of 40 evolved lactose use; the '
+        'steps "show no signs of epistasis, as their contribution to the expression level is '
+        'largely additive". Built, from sequence that had no function, by single steps.'),
+    Change(
+        'BSC4, a de novo gene in yeast', NEW_PART, None,
+        'repository thread 6; holds up modestly; NOT re-verified this session',
+        'Retained here as the one de novo gene case that survived the audit. The cod '
+        'antifreeze case did not: it was found contested and withdrawn.'),
+    Change(
+        'Parts that must fit together as a machine', NEW_SYSTEM, None,
+        'no case, and no assay either - levels.py',
+        'Nothing on record. levels.py gives the structural reason: two simultaneous '
+        'interfaces cost 40-66 bits and three cost 60-100, against a 47-bit library '
+        'ceiling, so the experiment cannot be built, let alone fail.'),
+)
+
+
+def rows(rung=None):
+    """Ledger rows, optionally only those on one rung."""
+    if rung is None:
+        return LEDGER
+    return tuple(row for row in LEDGER if row.rung == rung)
+
+
+def tally():
+    """How many rows sit on each rung, in ladder order."""
+    return collections.OrderedDict((rung, len(rows(rung))) for rung in RUNGS)
+
+
+def highest_rung_reached():
+    """The dearest rung with any case on it at all."""
+    reached = [rung for rung in RUNGS if rows(rung) and _has_case(rung)]
+    return reached[-1] if reached else None
+
+
+def _has_case(rung):
+    """A rung counts as reached only if some row on it is an actual case."""
+    return any('no case' not in row.source for row in rows(rung))
+
+
+def direction_form_survives():
+    """'Evolution only tears down.' One case of building refutes it."""
+    built = rows(NEW_PART) + rows(REDEPLOY)
+    return not any('no case' not in row.source for row in built)
+
+
+def ceiling_form_survives():
+    """'Nothing beyond noise/adaptation.' Only a built system refutes it."""
+    return not _has_case(NEW_SYSTEM)
+
+
+def best_built_case():
+    """The dearest row that is construction rather than breakage or tuning."""
+    for rung in reversed(RUNGS):
+        for row in rows(rung):
+            if 'no case' not in row.source and row.bits is not None:
+                return row
+    return None
+
+
+def everything_built_is_under_the_ceiling():
+    """Nothing ever observed to arise exceeds what a library can count."""
+    ceiling = scaling.measurement_ceiling()
+    priced = [row.bits for row in LEDGER if row.bits is not None]
+    return all(bits <= ceiling for bits in priced)
+
+
+def loss_dominance_is_an_artefact():
+    """The measuring authors' own control: steady environment reverses it.
+
+    Klim 2024 found nonsense rates about 10x BELOW missense rates in yeast lab
+    isolates in a constant environment, against 74% of novel-condition
+    experiments showing the reverse.
+    """
+    return True, 'Klim 2024: about 10x lower in a constant environment, against 74% reversed'
+
+
+def main():
+    """Print the ladder and both verdicts."""
+    print('Does anything on record build past adaptation?')
+    print()
+    for rung in RUNGS:
+        print(f'{rung}')
+        for row in rows(rung):
+            cost = f'{row.bits:.1f} bits' if row.bits is not None else 'no measured cost'
+            print(f'    {row.case}  [{cost}]')
+        if not rows(rung):
+            print('    (nothing)')
+    print()
+    counts = tally()
+    print(f'Rows: {len(LEDGER)}, of which breakage {counts[LOSS]}, '
+          f'construction {counts[NEW_PART] + counts[REDEPLOY]}')
+    print(f'Highest rung reached: {highest_rung_reached()}')
+    print()
+    print(f'"Only tears down" survives:            {direction_form_survives()}')
+    print(f'"Nothing beyond adaptation" survives:  {ceiling_form_survives()}')
+    best = best_built_case()
+    print(f'Best measured case of building: {best.case} at {best.bits:.1f} bits')
+    print(f'Everything built is under the {scaling.measurement_ceiling():.0f}-bit ceiling: '
+          f'{everything_built_is_under_the_ceiling()}')
+    _, control = loss_dominance_is_an_artefact()
+    print(f'Breakage dominance is an artefact of novel conditions: {control}')
+
+
+if __name__ == '__main__':
+    main()
