@@ -932,3 +932,58 @@ function as a gain of function unless some entirely new gene or control region
 On that narrow point Lenski is right, and this repository concedes it: a scoring
 rule no observable event can satisfy is not a measurement. The rule used in
 `devolve.py` is not Behe's, and Yona 2018 clears the new-part rung under it.
+
+## Counting adaptive mutation classes, independently (`tally.py`)
+
+Behe's 2010 *Quarterly Review of Biology* review is the usual source for "adaptive
+mutations are overwhelmingly loss or modification of existing function". **That
+paper could not be obtained** — the PDF path his own site names now redirects to a
+Lehigh department page, discovery.org returns 403, ResearchGate and Academia are
+gated. No gate was circumvented.
+
+So this is **not** a reconstruction of his tally. His inclusion list cannot be
+known without the paper, and copying the shape of his table while guessing its
+contents would manufacture a number and attach his name to it.
+
+It is an independent tally, under a rule fixed before the rows were filled:
+peer-reviewed, readable at source, **systematic** (a screen or meta-analysis with
+its scope stated as a number, not a chosen set of anecdotes), classifying
+adaptive changes by mechanism, counted whichever way it falls. That rule excludes
+Behe's own paper as a narrative review — and would exclude it even if obtained.
+
+| Screen | Scope | Finding |
+| --- | --- | --- |
+| Hottes et al. 2013 | 144 conditions | beneficial null mutation in **139 of 144** |
+| Klim et al. 2024 | 65 experiments | nonsense rate above missense in **74%** |
+| Payen et al. 2016 | ~all genes, 3 conditions | ~500 losses or amplifications raised fitness |
+| Lang et al. *(second hand)* | 141 adaptive mutations | 69 frameshift or nonsense |
+
+**On frequency, the Behe-side claim is correct, and mainstream work that never
+mentions him confirms it.** This repository had no business doubting it, and
+`devolve.py` now rests on these sources instead of his.
+
+### The three counterweights, from the same screens
+
+1. **Scope.** Every result is adaptation to a *novel* condition over a *short*
+   run. Klim's own control: in a relatively constant environment the nonsense
+   rate runs about **ten times below** the missense rate, with "very strong
+   selection constraints preserving gene content". Hottes calls null mutations
+   important "in the early stages of adaption".
+2. **Loss is not the only route found.** Payen screened deletions *and*
+   amplifications genome-wide. Under sulfate limitation the dominant adaptive
+   mutation was an **amplification** of the high-affinity sulfate transporter —
+   one of three conditions won by gene copying.
+3. **The losses are recessive.** Payen measured 55 beneficial deletions in both
+   backgrounds: they "tended to be recessive, causing on average a 9.0% ± 4.6
+   greater fitness increase in haploids than in diploids". Haploid screens — most
+   of these — are the setup most flattering to adaptive breakage.
+
+### What no screen here establishes
+
+A rate for gain of a **new** functional element. `gain_of_function_denominator()`
+returns `None` deliberately. A deletion collection cannot produce one, and a short
+run in a simple medium gives it no opportunity — in Lenski's own words about the
+LTEE, "having closed the door on nearly all opportunities for new functions to
+evolve". The denominator has never been established by any of them. That is the
+same hole `levels.py` and `scaling.py` found, reached from the mutation
+literature instead.

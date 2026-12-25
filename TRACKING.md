@@ -1743,3 +1743,55 @@ tests OK, pylint 10.00/10.
   figure is currently secondary via Klim 2024); the Science review by Lents, Swamidass and Lenski
   (DOI 10.1126/science.aaw4056, paywalled); Albalat and Canestro 2016 "Evolution by gene loss"
   (Nat Rev Genet 17:379), cited by Klim and not read here.
+
+### 8 update: the tally rebuilt from systematic screens, not from Behe (2026-12-24)
+
+User asked for Behe's QRB tally to be reconstructed, and to be told whether we can get the paper.
+New `bitrate/tally.py` (12 tests) plus two rows added to `devolve.py`; bitrate 403 tests OK,
+pylint 10.00/10.
+- NOT A RECONSTRUCTION, and the module says so in its first paragraph. Behe's inclusion list
+  cannot be known without the paper, so imitating his table while guessing its contents would
+  manufacture a number and put his name on it. Built an INDEPENDENT tally instead.
+- INCLUSION RULE, fixed before the rows were filled: peer reviewed; readable at source;
+  SYSTEMATIC (screen or meta-analysis with scope stated as a number, not chosen anecdotes);
+  classifies by mechanism; counted whichever way it falls. This rule EXCLUDES Behe's own paper
+  as a narrative review, and would exclude it even if obtained. Stated in the docstring.
+- THE SCREENS, three read at source this session:
+  - Hottes, Freddolino, Khare, Donnell, Liu and Tavazoie 2013, PLoS Genet 9(7):e1003617,
+    PMC3708842, CC BY. 144 conditions; "at least one beneficial null mutation was identified in
+    all but five of the 144 conditions considered" (139/144); adaptive deletions of regulatory
+    proteins and enzymes "in over half of the experimental conditions assayed"; adaptation "can
+    be achieved solely through loss of function mutations, which rewire the metabolism of the
+    cell without gain of enzymatic or sensory function".
+  - Klim 2024 (already read, thread 8): 74% of 65 experiments.
+  - Payen, Sunshine, Ong, Pogachar, Zhao and Dunham 2016, PLoS Genet 12(10):e1006339,
+    PMC5065121, CC BY. Genome-wide deletions AND amplifications, 3 nutrient-limited conditions,
+    pooled competition with barcode sequencing; ~500 mutations raised fitness; 35% of mutations
+    previously found in evolution experiments shown advantageous.
+  - Lang et al. 69 of 141: SECOND HAND via Klim, marked in the row and pinned by a test.
+- VERDICT ON FREQUENCY, AGAINST THIS REPOSITORY'S INSTINCT: the Behe-side frequency claim is
+  CORRECT and is confirmed by mainstream work that never cites him. Recorded plainly in the
+  module and the README. A test pins that no row's source or note mentions Behe.
+- THE THREE COUNTERWEIGHTS, all from the same screens, all read at source:
+  1. SCOPE. Novel condition, short run, every time. Klim's own control reverses it (~10x the
+     other way in a constant environment); Hottes says "early stages of adaption".
+  2. AMPLIFICATION WINS SOMEWHERE. Payen: under sulfate limitation the dominant adaptive
+     mutation was amplification of the high-affinity sulfate transporter. 1 of 3 conditions won
+     by gene copying, not breakage. Added to devolve.py as a REDEPLOY row.
+  3. RECESSIVITY. Payen measured 55 beneficial deletions in both backgrounds: "tended to be
+     recessive, causing on average a 9.0% +/- 4.6 greater fitness increase in haploids than in
+     diploids". Most of these screens are haploid, i.e. the setup most flattering to breakage.
+- THE HOLE, reached from the mutation literature this time: no screen here establishes any rate
+  for gain of a NEW functional element. `gain_of_function_denominator()` returns None on purpose
+  and a test pins it. A deletion collection cannot produce one; a short run in simple medium
+  gives it no opportunity. Same hole as levels.py and scaling.py, third independent approach.
+- CAN WE GET BEHE 2010? No free legitimate route found. QRB is University of Chicago Press;
+  v85 (2010) is paywalled there, and the JSTOR holdings surfaced were older issues only. Routes
+  that exist, for the user: interlibrary loan through a public library (free in most of the US,
+  and the normal route for a single article scan); a university library login; pay-per-view from
+  UChicago Press; a reprint request to the author, whose Lehigh address is public; or the
+  author-mediated "request full text" button on ResearchGate. Piracy mirrors NOT used or
+  suggested. Until then his L/M table counts stay out of the repository.
+- Open, unchanged: Lang et al. 2013 primary; Albalat and Canestro 2016 (Nat Rev Genet 17:379),
+  cited by Klim and not read; the Science review (DOI 10.1126/science.aaw4056, paywalled);
+  Monroe et al. review of classical adaptive loss-of-function events, cited by Klim.

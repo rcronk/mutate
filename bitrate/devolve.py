@@ -151,6 +151,20 @@ LEDGER = (
         'Retained here as the one de novo gene case that survived the audit. The cod '
         'antifreeze case did not: it was found contested and withdrawn.'),
     Change(
+        '144 conditions: adaptive breakage in 139 of them', LOSS, None,
+        'Hottes et al. 2013, PLoS Genet 9(7):e1003617, read at source',
+        'A beneficial null mutation was found in all but five of 144 conditions. Their words: '
+        'adaptation "can be achieved solely through loss of function mutations, which rewire '
+        'the metabolism of the cell without gain of enzymatic or sensory function". See '
+        'tally.py: this is the systematic version of the breakage claim.'),
+    Change(
+        'Sulfate limitation won by gene amplification', REDEPLOY, None,
+        'Payen et al. 2016, PLoS Genet 12(10):e1006339, read at source',
+        'Of three nutrient-limited conditions screened genome-wide for both deletions and '
+        'amplifications, the dominant adaptive mutation under sulfate limitation was '
+        'amplification of the high-affinity sulfate transporter. More copies of a part that '
+        'already worked - which is why it scores here and not on the new-part rung.'),
+    Change(
         'Parts that must fit together as a machine', NEW_SYSTEM, None,
         'no case, and no assay either - levels.py',
         'Nothing on record. levels.py gives the structural reason: two simultaneous '
