@@ -1141,3 +1141,60 @@ pre-existing parts moved by horizontal transfer** — the same answer Guet et al
 gave at the network level, now from a second and entirely independent domain. The
 reviewers' point stands at the level of assembly and not at origination. The
 new-system rung stays empty of cases, and a test pins it.
+
+## Waiting for two mutations (`waiting.py`)
+
+The one place in the whole dispute where both sides compute the same quantity and
+disagree, with the reasons stated. Durrett & Schmidt 2008 (*Genetics* 180:1501),
+Behe's 2009 letter (181:819), and their reply (181:821) — the reply read in full,
+the other two abstract/front-matter only in PMC.
+
+**Their result**, for two mutations with the first neutral:
+
+    T = 1 / (2 N u₁ √u₂)
+
+The square root is the argument. It *"is an important insight from our calculation
+and is the main difference between our theory and Behe's naive calculations, which
+assume that the two mutations must occur almost simultaneously."* There are of
+order 1/√u₂ carriers of the first mutation before the second arrives.
+
+**Behe scored one hit and they granted it outright** — using a binding-site rate
+where any of 10 nucleotides could change, rather than a specific nucleotide of a
+specific codon, is a 30-fold underestimate: *"Behe is right on this point. This
+divides our previously computed overestimate of 5 million by 30."*
+
+They rejected his other three. The "a matching nucleotide could mutate away first"
+objection *"is simply wrong since it assumes that there is only one individual in
+the population with the first mutation"* — with the Evelyn Adams lottery case,
+quoted at 17.1 trillion to 1 against an actual ~1 in 200 per year. Mild
+deleteriousness buys only *"a factor of 2 or 3"* — though at a fitness loss of 0.1
+the formula becomes 1/(20 N u₁ u₂) and **the square root disappears**, the one
+regime where Behe's structure would hold.
+
+### The real disagreement is the divisor
+
+Behe cites their own *"prohibitively long waiting time"* of **216 million years**
+for one *prespecified* pair in one human gene. Their answer is to divide by k:
+*"there are at least 20,000 genes in the human genome and for each gene tens if not
+hundreds of pairs of mutations that can occur in each one"*, and the minimum of k
+independent exponentials has its mean divided by k.
+
+| k | 216 Myr ÷ k |
+| --- | --- |
+| 2×10⁵ | 1,080 years |
+| 2×10⁶ | 108 years |
+
+**The entire answer lives in k, not in any mutation rate.** That is the
+prespecified-target problem in its sharpest published form.
+
+**Mine, and flagged as mine:** their premise is that *any* of k pairs would do. For
+regulatory binding sites that is right and their argument stands — this repository
+accepts it. For a part that must *interface* with parts already present, it is the
+premise the piston-and-piano objection denies, and k is small by hypothesis.
+**Neither side measured k for such a target.** Durrett & Schmidt had no need to;
+Behe asserted a small k without measuring it either.
+
+So: the mathematics is settled and it is theirs. The biological input it requires —
+how many distinct double mutations would serve a given functional requirement — is
+unmeasured by everybody, and it is the fifth independent arrival at the same
+missing denominator.

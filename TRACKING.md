@@ -1944,3 +1944,60 @@ devolve.py +2 rows, fct.py extended; bitrate 438 tests OK, pylint 10.00/10.
   on bitrate); Summers et al. 2014 PNAS 111:E1759 (multi-step chloroquine paths); Boudry et al.
   2010 QRB 85:473 (in the SAME volume as Behe's paper); Xu and Doolittle 1990; Dulai 1999;
   Zhang 2003; Amores 1998; Copley 2000 TiBS 25:261.
+
+### 8 update 5: the Durrett-Schmidt / Behe waiting-time exchange, all three pieces (2026-12-24)
+
+THE USER BOUGHT the reply (the file was named behe_reply.pdf but it is Durrett and Schmidt
+replying TO Behe). The other two turned out to be free in PMC. New `bitrate/waiting.py`
+(15 tests); bitrate 453 tests OK, pylint 10.00/10.
+- THE THREE PIECES AND THEIR STATUS:
+  - Durrett and Schmidt 2008, Genetics 180:1501-1509, PMC2581952: ABSTRACT ONLY. Headline from
+    the abstract: a few million years suffices in Drosophila, but "for humans with a much smaller
+    effective population size, this type of change would take >100 million years", and they
+    "expose flaws in some of Michael Behe's arguments concerning mathematical limits".
+  - Behe 2009, "Waiting Longer for Two Mutations", Genetics 181:819-820, PMC2644969: FRONT
+    MATTER ONLY. His four arguments are available only as the verbatim passages the reply
+    reproduces in italics; used that way and attributed that way.
+  - Durrett and Schmidt 2009, "Reply to Michael Behe", Genetics 181:821-822: READ IN FULL from
+    the purchased copy. This is where the arithmetic lives.
+- WHY THIS MATTERS MORE THAN THE REST OF THE DISPUTE: it is the one place both sides compute the
+  same quantity and disagree, with the reasons stated. Not a quarrel about definitions.
+- THE RESULT, their formula: T = 1 / (2 N u1 sqrt(u2)) for two mutations with the first neutral.
+  The square root is the argument. Their words: it "is an important insight from our calculation
+  and is the main difference between our theory and Behe's naive calculations, which assume that
+  the two mutations must occur almost simultaneously", because there are of order 1/sqrt(u2)
+  carriers of the first mutation before the second arrives.
+- WHO CONCEDED WHAT. Behe scored ONE hit and they granted it outright: using a binding-site rate
+  where any of 10 nucleotides could change, instead of a specific nucleotide of a specific codon,
+  is a 30-fold underestimate. Their words: "Behe is right on this point. This divides our
+  previously computed overestimate of 5 million by 30." They rejected the other three:
+  - the "a matching nucleotide could mutate away first" point is "simply wrong since it assumes
+    that there is only one individual in the population with the first mutation", illustrated by
+    the Evelyn Adams lottery (quoted 17.1 trillion to 1; actual odds of someone winning twice in
+    one lottery in a year about 1 in 200);
+  - mild deleteriousness buys only "a factor of 2 or 3", though at a fitness loss of 0.1 the
+    formula becomes 1/(20 N u1 u2) and THE SQUARE ROOT IS GONE - the one regime where Behe's
+    structure would hold, and they say "We leave it to biologists to debate whether the first
+    PfCRT mutation is that strongly deleterious";
+  - they deny his 10^20 is empirical: "It is clearly impossible to know the number of times that
+    the double mutation has occurred."
+- THE REAL DISAGREEMENT IS THE DIVISOR k, and this is the finding. Behe cites their own
+  "prohibitively long waiting time" of 216 million years for ONE PRESPECIFIED pair in one human
+  gene. Their answer: "there are at least 20,000 genes in the human genome and for each gene tens
+  if not hundreds of pairs of mutations that can occur in each one", waiting times are
+  exponential, and the minimum of k independent exponentials has mean divided by k.
+- MINE, FLAGGED AS MINE IN THE MODULE AND PINNED BY A TEST. 216 Myr / k is 1,080 years at
+  k = 2e5 and 108 years at k = 2e6. The entire answer lives in k, not in any mutation rate -
+  `answer_lives_in_k()` returns True. Their premise is that ANY of k pairs would do, which is the
+  prespecified-target problem in its sharpest published form. For regulatory binding sites that
+  premise is right and their argument stands; this repository accepts it. For a part that must
+  INTERFACE with parts already present it is the premise the user's piston-and-piano objection
+  denies, and k is then small by hypothesis. NEITHER SIDE MEASURED k FOR SUCH A TARGET: Durrett
+  and Schmidt had no need to, Behe asserted a small k without measuring it.
+- NET: the mathematics is settled and it is THEIRS - recorded in the docstring and pinned by a
+  test. The biological input the mathematics needs (how many distinct double mutations would
+  serve a given functional requirement) is unmeasured by everybody. FIFTH independent arrival at
+  the same missing denominator, after levels.py, scaling.py, tally.py and dispensability.py.
+- Open: Durrett and Schmidt 2008 full text (abstract only in PMC; the 216 Myr figure and the
+  Drosophila case are taken from the exchange rather than from the paper's own body); Behe 2009
+  letter full text; Summers et al. 2014 PNAS 111:E1759 on multi-step chloroquine paths.
