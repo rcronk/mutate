@@ -368,6 +368,24 @@ def what_is_measured_here():
             'not the origination of any part')
 
 
+def _print_origins():
+    """How often it happened at all, kept out of main to hold its local count down."""
+    low_origins, high_origins = independent_origins()
+    print(f'Times chloroquine resistance arose worldwide: {low_origins} or {high_origins}')
+    _, scope = every_origin_went_through_one_position()
+    print(f'  position 76 was {scope}')
+
+
+def _print_epistasis():
+    """Table 6.4 in one block, kept out of main to hold its local count down."""
+    worst = most_context_dependent_mutation()
+    print(f'Most context-dependent mutation: {worst.mutation} ({worst.cls}), down in '
+          f'{worst.decrease} backgrounds, up in {worst.increase}')
+    print(f'  mutations that never hurt: '
+          f'{", ".join(r.mutation + " (" + r.cls + ")" for r in never_harmful_mutations())}')
+    print(f'  effect depends on what preceded it: {effect_depends_on_background()}')
+
+
 def main():
     """Print the two quantities and what neither of them covers."""
     print('Two quantities that get confused, and must not be:')
@@ -383,16 +401,8 @@ def main():
     short, long_route = shortest_route_costs_less_but_dips()
     print(f'  the trade: {short} mutations with dips, or {long_route} without (proposed)')
     print()
-    low_origins, high_origins = independent_origins()
-    print(f'Times chloroquine resistance arose worldwide: {low_origins} or {high_origins}')
-    _, scope = every_origin_went_through_one_position()
-    print(f'  position 76 was {scope}')
-    worst = most_context_dependent_mutation()
-    print(f'Most context-dependent mutation: {worst.mutation} ({worst.cls}), down in '
-          f'{worst.decrease} backgrounds, up in {worst.increase}')
-    print(f'  mutations that never hurt: '
-          f'{", ".join(r.mutation + " (" + r.cls + ")" for r in never_harmful_mutations())}')
-    print(f'  effect depends on what preceded it: {effect_depends_on_background()}')
+    _print_origins()
+    _print_epistasis()
     print()
     accessible, total = accessible_trajectories()
     print(f'Accessibility, enumerated ({WEINREICH}): {accessible} of {total} climbable '

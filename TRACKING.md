@@ -2107,3 +2107,47 @@ OPEN from this step:
 - Summers Fig. S7 itself: still not obtained, and the thesis prose supersedes
   most of what it would show. Downgrading from open to closed-enough.
 - Weinreich 2006 body (Science paywall) - still the only unread item of the two.
+
+### 8 update 8: the 473-gene floor corrected, and a second error found beneath it
+
+Our own error, logged as OPEN since 9800c0b when Albalat and Canestro was read,
+now fixed. `minimal_cell.py` treated 473 genes as a floor without carrying the
+condition it holds under.
+
+**The correction.** Essentiality is a property of a gene in an environment.
+Albalat and Canestro: "genes appear to be dispensable if they are involved in
+processes that are only required under specific untested environmental
+conditions". Hutchison et al., re-read at source for this step, scope it
+themselves - M. genitalium "contains many genes that are nonessential for growth
+in the laboratory", syn3.0 "depends on the rich medium to supply almost all" of
+its amino acids, lipids, nucleotides and vitamins, and 473 genes is "a working
+approximation of a minimal cellular genome, a compromise between small genome
+size and a workable growth rate for an experimental organism".
+
+What changed:
+- `data/minimal_cells.csv` gains an `environment` column; every row names what
+  its count was measured in, pinned by `every_count_carries_its_environment()`.
+- `smallest_measured_floor()` returns the count WITH its condition. Returning
+  the bare number is what had to be corrected.
+- `floor_for_a_cell_that_feeds_itself()` returns None, deliberately. No figure
+  exists for a cell making its own small molecules and none is invented.
+- `essentiality_is_environment_indexed()` returns False plus the Albalat quote.
+- `authors_own_description()` carries Hutchison's own hedge verbatim.
+
+**SECOND ERROR, found while fixing the first.** The census mixed built organisms,
+gene classes and inferences in one table, and `min(cell.proteins for cell in
+load())` picked the 384 essential-or-quasi-essential figure as the smallest
+cell. That is a gene class inside syn3A, not an organism; no cell carrying only
+those genes has been built. Rows now declare `built`, `gene class` or
+`inferred`; the smallest built cell is 438 proteins.
+`gene_classes_were_never_built_as_cells()` records it.
+
+517 tests, pylint 10.00/10. Also split two over-long main() bodies in paths.py
+into helpers to clear too-many-locals.
+
+OPEN from this step:
+- No count exists for a cell that synthesises its own small molecules. Worth a
+  search: has anyone reported a minimal gene set for a free-living, prototrophic
+  organism in a defined medium? If so it belongs in the census beside syn3.0.
+- The ~250-gene comparative core from the 1990s is recorded as a constant but
+  not yet sourced to its own paper; it reaches us through Hutchison's summary.

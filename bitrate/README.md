@@ -1327,3 +1327,48 @@ apicomplexans, plants and bacteria long before chloroquine - a twentieth-century
 synthetic compound - existed. Nothing in the paper or the thesis asks where that
 superfamily came from. The work measured is the repurposing of an existing pore,
 and the authors use that word themselves.
+
+## The 473-gene floor, corrected (`minimal_cell.py`)
+
+This module treated 473 genes as a floor, full stop. That was an error of our
+own, logged when the gene-loss review was read and fixed here.
+
+**Essentiality is not a property of a gene.** Albalat and Canestro 2016 name the
+"gene knockout paradox" and give environment-dependent conditional
+dispensability as one of its two explanations: "genes appear to be dispensable
+if they are involved in processes that are only required under specific untested
+environmental conditions". A gene is essential *in an environment*, and the
+environment used to score these counts is the most permissive one available.
+
+**Hutchison's own paper says so.** Their earlier work found that M. genitalium
+"contains many genes that are nonessential for growth **in the laboratory**" -
+their scoping, not ours. Of syn3.0: "Because our minimal cell is largely lacking
+in biosynthesis of amino acids, lipids, nucleotides, and vitamins, it depends on
+the rich medium to supply almost all of these required small molecules." And
+their own verdict on what 473 means: "JCVI-syn3.0 is a working approximation of
+a minimal cellular genome, a compromise between small genome size and a workable
+growth rate for an experimental organism."
+
+So 473 is a floor for a cell that is fed, warmed, protected from competitors and
+scored on whether it grows in a flask. Every biosynthetic pathway it does not
+carry is one the medium carries for it. For a cell that makes its own small
+molecules the floor is higher by an amount nothing read here measures, and
+`floor_for_a_cell_that_feeds_itself()` returns `None` rather than an invention.
+
+**What changed in the code.** The census now carries an `environment` column, and
+`every_count_carries_its_environment()` is pinned by a test, so no count can be
+reported without the condition it was measured under.
+`smallest_measured_floor()` returns the number *with* its condition, because
+returning the number alone is what had to be corrected.
+
+**A second latent error, found while fixing the first.** The census mixed three
+different kinds of thing, and `min()` across all of them picked the wrong one.
+The 384 essential-or-quasi-essential figure is a gene class inside syn3A, not an
+organism - no cell carrying only those genes has ever been made. Rows now declare
+`built`, `gene class` or `inferred`, and the smallest built cell is 438 proteins,
+not 384. `gene_classes_were_never_built_as_cells()` records why.
+
+The engineered floor sits a factor of 6.1 below the inferred universal ancestor
+(2,657 proteins). That is not a correction factor - one is a genome cut down by
+engineers and scored in a flask, the other a model estimate for a cell nobody has
+seen - but the smaller number is the one that gets quoted.

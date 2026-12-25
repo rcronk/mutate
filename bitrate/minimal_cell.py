@@ -31,6 +31,34 @@ machinery at all (see below). They are a floor for a cell built the modern
 way, not for the first cell. The universal ancestor is an inference from
 modern genomes, and its gene count is a model estimate.
 
+CORRECTION, 2026-12-25, AFTER READING THE GENE-LOSS REVIEW AT SOURCE. This
+module treated 473 genes as a floor, full stop. That understates what the number
+is conditional on, and the condition is now carried in the census itself rather
+than left in this prose.
+
+Albalat and Canestro 2016 name the "gene knockout paradox" and give
+environment-dependent conditional dispensability as one of its two explanations:
+"genes appear to be dispensable if they are involved in processes that are only
+required under specific untested environmental conditions". Essentiality is not
+a property of a gene. It is a property of a gene in an environment, and the
+environment used to score it was the most permissive one available.
+
+Hutchison's own paper says so. Their earlier work showed M. genitalium "contains
+many genes that are nonessential for growth IN THE LABORATORY" - their emphasis
+of scope, not mine. Of syn3.0 they write: "Because our minimal cell is largely
+lacking in biosynthesis of amino acids, lipids, nucleotides, and vitamins, it
+depends on the rich medium to supply almost all of these required small
+molecules." And their own summary of what 473 means: "JCVI-syn3.0 is a working
+approximation of a minimal cellular genome, a compromise between small genome
+size and a workable growth rate for an experimental organism."
+
+So 473 is a floor for a cell that is fed, warmed, protected from competitors and
+scored on whether it grows in a flask. Every biosynthetic pathway it does not
+carry is a pathway something else is carrying for it. For a cell that must make
+its own small molecules, the floor is higher by an amount nobody here has
+measured, and this module does not invent one. What it does instead is refuse to
+report any count without the environment it was measured in.
+
 The simpler-start view and its state. Fatty-acid vesicles can be made to grow
 and divide without proteins. The one such paper read in full here (Zambrano et
 al. 2024) states its own limits: "The division is not self-division but
@@ -61,7 +89,26 @@ DATA = os.path.join(os.path.dirname(__file__), 'data', 'minimal_cells.csv')
 DIVISION_GENES_REQUIRED_TOGETHER = 7
 DIVISION_GENES_OF_KNOWN_FUNCTION = 2
 
-Cell = collections.namedtuple('Cell', 'name what proteins unknown source read')
+Cell = collections.namedtuple('Cell', 'name what proteins unknown kind environment source read')
+
+# Hutchison et al. 2016, read in full.
+AUTHORS_OWN_HEDGE = ('a working approximation of a minimal cellular genome, a compromise '
+                     'between small genome size and a workable growth rate for an '
+                     'experimental organism')
+SUPPLIED_BY_THE_MEDIUM = ('amino acids', 'lipids', 'nucleotides', 'vitamins')
+SYN3_GENES = 473
+MEMBRANE_GENES = 84
+COMPARATIVE_CORE = 250   # "a conserved core of about 250 essential genes", 1990s estimate
+
+# Albalat and Canestro 2016, read at source; see dispensability.py.
+CONDITIONAL_DISPENSABILITY = ('genes appear to be dispensable if they are involved in '
+                              'processes that are only required under specific untested '
+                              'environmental conditions')
+LABORATORY_MARKERS = ('rich medium', 'laboratory')
+BUILT = 'built'
+GENE_CLASS = 'gene class'
+INFERRED = 'inferred'
+KINDS = (BUILT, GENE_CLASS, INFERRED)
 
 
 def load(path=DATA):
@@ -69,7 +116,99 @@ def load(path=DATA):
     with open(path, encoding='utf-8') as handle:
         return [Cell(row['cell'], row['what_it_is'], int(row['proteins']),
                      int(row['unknown_function']) if row['unknown_function'] else None,
-                     row['source'], row['read']) for row in csv.DictReader(handle)]
+                     row['kind'], row['environment'], row['source'], row['read'])
+                for row in csv.DictReader(handle)]
+
+
+def is_laboratory_scored(cell):
+    """Whether this count was measured in a fed, protected laboratory environment."""
+    return any(marker in cell.environment for marker in LABORATORY_MARKERS)
+
+
+def laboratory_scored():
+    """Census rows whose gene count is conditional on laboratory conditions."""
+    return tuple(cell for cell in load() if is_laboratory_scored(cell))
+
+
+def inferred_rather_than_measured():
+    """Census rows that come from inference, where no environment was reconstructed."""
+    return tuple(cell for cell in load() if cell.kind == INFERRED)
+
+
+def of_kind(kind):
+    """Census rows of one kind. A built organism and a gene class are not the same thing."""
+    if kind not in KINDS:
+        raise ValueError(f'unknown kind: {kind}')
+    return tuple(cell for cell in load() if cell.kind == kind)
+
+
+def built_organisms():
+    """Rows that are cells somebody actually built and grew."""
+    return of_kind(BUILT)
+
+
+def gene_classes_were_never_built_as_cells():
+    """A count of essential genes is not a cell.
+
+    The 384 essential-or-quasi-essential figure is a class within syn3A, not an
+    organism. No cell carrying only those genes has been made, so it must not be
+    used as the smallest cell. This module used to take the minimum across every
+    row, which picked exactly that number.
+    """
+    return tuple(cell.name for cell in of_kind(GENE_CLASS))
+
+
+def every_count_carries_its_environment():
+    """No row may report a gene count without naming what it was measured in."""
+    return all(cell.environment.strip() for cell in load())
+
+
+def smallest_measured_floor():
+    """The smallest engineered count, with the condition it holds under.
+
+    Returned as a pair on purpose. The number alone is the thing this module
+    used to report, and reporting it alone is what had to be corrected.
+    """
+    cell = min(built_organisms(), key=lambda row: row.proteins)
+    return cell.proteins, cell.environment
+
+
+def floor_for_a_cell_that_feeds_itself():
+    """No such figure. Stated as None rather than estimated.
+
+    Every biosynthetic pathway syn3.0 lacks is one the medium carries for it, so
+    a cell making its own small molecules needs more genes by an amount nothing
+    read here measures. This package does not invent the difference.
+    """
+    return None, ('the medium supplies ' + ', '.join(SUPPLIED_BY_THE_MEDIUM) +
+                  '; no count exists for a cell that makes them itself')
+
+
+def what_the_medium_supplies():
+    """The small molecules syn3.0 does not make for itself."""
+    return SUPPLIED_BY_THE_MEDIUM
+
+
+def authors_own_description():
+    """Hutchison et al. on what their own 473 figure is."""
+    return AUTHORS_OWN_HEDGE
+
+
+def essentiality_is_environment_indexed():
+    """Whether a gene can be called essential without naming an environment."""
+    return False, CONDITIONAL_DISPENSABILITY
+
+
+def engineered_floor_against_inferred_ancestor():
+    """The engineered compromise beside the model inference, as a ratio.
+
+    Not a correction factor. One is a genome cut down by engineers and scored in
+    a flask; the other is a model estimate for a cell nobody has seen. The ratio
+    is reported because the smaller number is the one that gets quoted.
+    """
+    engineered, _ = smallest_measured_floor()
+    inferred = max(cell.proteins for cell in inferred_rather_than_measured())
+    return inferred / engineered
 
 
 def stages(parts, per_step):
@@ -96,13 +235,22 @@ def main():
         unknown = '' if cell.unknown is None else str(cell.unknown)
         print(f'{cell.name:42} {cell.proteins:8d}  {unknown:>7}  '
               f'{stages(cell.proteins, per_step[0]):16d}  {stages(cell.proteins, per_step[1]):9d}')
+        print(f'{"":42} measured in: {cell.environment}')
     print()
     print(f'Normal division alone: {DIVISION_GENES_REQUIRED_TOGETHER} genes required together, '
           f'{DIVISION_GENES_OF_KNOWN_FUNCTION} of known function.')
     print(f'That is {math.ceil(DIVISION_GENES_REQUIRED_TOGETHER / per_step[0])} steps at '
           f'{per_step[0]} parts a step; the cell without them still divides, irregularly.')
     print()
-    smallest = min(cell.proteins for cell in load())
+    smallest, condition = smallest_measured_floor()
+    print(f'Smallest engineered count: {smallest} proteins, and it holds only under')
+    print(f'  {condition}.')
+    print(f'Its authors call 473 genes {authors_own_description()}.')
+    _, missing = floor_for_a_cell_that_feeds_itself()
+    print(f'Floor for a cell that feeds itself: none. {missing}.')
+    print(f'Engineered floor against the inferred ancestor: a factor of '
+          f'{engineered_floor_against_inferred_ancestor():.1f}, and the smaller one is quoted.')
+    print()
     print(f'Time before the universal ancestor: at most {span / 1e9:.2f} billion years.')
     print(f'For the smallest count here ({smallest}) at {per_step[0]} parts a step, one after '
           f'another: {years_per_stage(smallest, per_step[0], span) / 1e6:.1f} million years '

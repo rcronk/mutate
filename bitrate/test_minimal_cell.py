@@ -33,5 +33,73 @@ class TestMinimalCell(unittest.TestCase):
         self.assertEqual(0, minimal_cell.main())
 
 
+class TestEnvironmentConditioning(unittest.TestCase):
+    """The correction: no gene count is reported without what it was measured in."""
+
+    def test_every_row_names_its_environment(self):
+        self.assertTrue(minimal_cell.every_count_carries_its_environment())
+
+    def test_the_engineered_rows_were_scored_in_rich_medium(self):
+        for cell in minimal_cell.built_organisms():
+            self.assertTrue(minimal_cell.is_laboratory_scored(cell))
+
+    def test_the_inferred_rows_name_no_environment_at_all(self):
+        for cell in minimal_cell.inferred_rather_than_measured():
+            self.assertIn('not reconstructed', cell.environment)
+
+    def test_the_smallest_floor_is_returned_with_its_condition(self):
+        count, condition = minimal_cell.smallest_measured_floor()
+        self.assertEqual(count, 438)
+        self.assertIn('rich medium', condition)
+
+    def test_no_floor_is_offered_for_a_cell_that_feeds_itself(self):
+        figure, reason = minimal_cell.floor_for_a_cell_that_feeds_itself()
+        self.assertIsNone(figure)
+        self.assertIn('no count exists', reason)
+
+    def test_the_medium_supplies_four_classes_of_small_molecule(self):
+        self.assertEqual(len(minimal_cell.what_the_medium_supplies()), 4)
+
+    def test_essentiality_cannot_be_claimed_without_an_environment(self):
+        standalone, reason = minimal_cell.essentiality_is_environment_indexed()
+        self.assertFalse(standalone)
+        self.assertIn('untested environmental conditions', reason)
+
+    def test_the_authors_own_hedge_is_carried_verbatim(self):
+        said = minimal_cell.authors_own_description()
+        self.assertIn('working approximation', said)
+        self.assertIn('experimental organism', said)
+
+    def test_the_correction_is_recorded_rather_than_quietly_applied(self):
+        self.assertIn('CORRECTION', minimal_cell.__doc__)
+        self.assertIn('IN THE LABORATORY', minimal_cell.__doc__)
+
+
+class TestKinds(unittest.TestCase):
+    """A built organism, a gene class and an inference are three different things."""
+
+    def test_every_row_declares_one_of_the_three_kinds(self):
+        for cell in minimal_cell.load():
+            self.assertIn(cell.kind, minimal_cell.KINDS)
+
+    def test_an_unknown_kind_is_refused(self):
+        with self.assertRaises(ValueError):
+            minimal_cell.of_kind('hoped for')
+
+    def test_the_essential_gene_class_is_not_counted_as_a_cell(self):
+        names = minimal_cell.gene_classes_were_never_built_as_cells()
+        self.assertIn('JCVI-syn3A essential or quasi-essential', names)
+        for cell in minimal_cell.built_organisms():
+            self.assertNotIn('essential or quasi-essential', cell.name)
+
+    def test_the_smallest_built_cell_is_larger_than_the_essential_gene_class(self):
+        count, _ = minimal_cell.smallest_measured_floor()
+        gene_class = minimal_cell.of_kind(minimal_cell.GENE_CLASS)
+        self.assertGreater(count, min(c.proteins for c in gene_class))
+
+    def test_the_inferred_ancestor_dwarfs_the_engineered_floor(self):
+        self.assertGreater(minimal_cell.engineered_floor_against_inferred_ancestor(), 5.0)
+
+
 if __name__ == '__main__':
     unittest.main()
