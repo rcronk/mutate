@@ -131,8 +131,8 @@ def answer_lives_in_k():
     This is the point: given their formula, the conclusion is decided by how
     many distinct double mutations would serve, not by any mutation rate.
     """
-    low, high = divided_waiting_time()
-    return HUMAN_ONE_PAIR_YEARS / high > 1.0e5
+    fastest, _ = divided_waiting_time()
+    return HUMAN_ONE_PAIR_YEARS / fastest > 1.0e6
 
 
 def k_is_unmeasured_for_a_machine():

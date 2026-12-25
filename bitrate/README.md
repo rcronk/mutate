@@ -1198,3 +1198,82 @@ So: the mathematics is settled and it is theirs. The biological input it require
 how many distinct double mutations would serve a given functional requirement — is
 unmeasured by everybody, and it is the fifth independent arrival at the same
 missing denominator.
+
+## How many routes, and how many can be walked (`paths.py`)
+
+`waiting.py` ended on a divisor. Durrett and Schmidt divide 216 million years by
+k, the number of distinct double mutations any one of which would serve, and
+estimate k at 2e5 to 2e6 from "at least 20,000 genes ... and for each gene tens
+if not hundreds of pairs". Everything in that argument rides on k, and k was the
+one quantity nobody had measured.
+
+Somebody has measured it once. `paths.py` carries that measurement, and keeps it
+apart from a second quantity it is constantly confused with.
+
+| quantity | what it asks | measured |
+|---|---|---|
+| route count (k) | how many distinct solutions exist | 2 (Summers 2014) |
+| accessibility | what fraction of orderings to one solution can be climbed | 18 of 120 (Weinreich 2006) |
+
+They multiply. Dividing by a counted k assumes every counted route is walkable,
+and accessibility is the discount on that assumption. No paper reports both for
+the same target, so the product has never been measured at all.
+
+**The route count.** Summers et al. 2014 (*PNAS* 111:E1759-E1767, read in full)
+assayed more than 100 variants of the malaria parasite's chloroquine resistance
+transporter for chloroquine transport: about 60 reversion variants plus 20
+chimeras. Their count: "PfCRT acquires the ability to transport CQ via one of
+two main mutational routes, both of which entail the introduction of K76T plus
+the replacement of an asparagine (N75 or N326) with an acidic residue." Two, and
+not two independent ones, because both need K76T, "a mutation that has been
+detected in all CQR parasites characterized to date".
+
+**Neither mutation works alone**, which is the structure the whole waiting-time
+dispute concerns, here measured rather than assumed: K76T alone and N75E alone
+"did not result in significant uptake of CQ", while "the addition of both
+mutations to PfCRT-HB3 produced modest but significant CQ transport activity".
+
+**The two solutions do not combine.** Each half works; together they work worse.
+"the combination of N75E and N326D resulted in a decrease, rather than an
+increase, in CQ transport activity", and of the 20 chimeras "None of the ET-TD
+hybrids tested here possessed CQ transport activities intermediate between the
+two parent proteins". Route counts therefore do not add across solutions.
+
+**Order is forced, and the last stretch has no clean route.** The pathway
+"followed a constrained progression in which mutations had to be added in a
+particular order to avoid significant reductions in CQ transport activity", and
+then: "regardless of the order in which the remaining mutations were added to
+D16, all pathways resulted in a transient ~20% reduction in CQ transport
+activity". That is the regime in which `waiting.py`'s square root disappears.
+
+**Accessibility, enumerated.** Weinreich et al. 2006 (*Science* 312:111,
+ABSTRACT ONLY, body not obtained): five point mutations in a beta-lactamase,
+all 120 orderings, and "102 trajectories are inaccessible to Darwinian selection
+and ... many of the remaining trajectories have negligible probabilities of
+realization". Their own conclusion runs the other way from this repository's
+interest - they read it as evidence that "the protein tape of life may be
+largely reproducible and even predictable" - and that is recorded because it is
+their paper.
+
+**The assay is sound.** The oocyte measurement is not a loose proxy: plotted
+against the in vitro chloroquine resistance index of the matching parasite
+strain it gives R-squared of 0.858 (uptake), 0.889 (Vmax), 0.891 (Km).
+
+**The direction is downhill.** The transporter's normal job "is essential but as
+yet unknown", the core change is the loss of a positive charge, resistant strains
+"are out-competed by wild-type CQS parasites when CQ is withdrawn", and the
+mutations past the working four "further impair the normal function of the
+protein". On `devolve.py`'s ladder this is tuning with a fitness cost.
+
+### The elephant
+
+Both measurements start from a protein that already exists, already folds,
+already sits where it belongs and already does an essential job. Summers et al.
+move an existing transporter's charges around. Weinreich et al. make an existing
+enzyme about 100,000-fold better at a job it already did. **Neither paper
+measures, or claims to measure, how either protein came to exist.**
+
+So every figure in this module measures the rewiring of connection points
+between parts that are already there. The route count for building a part in
+the first place is not among them, and `origination_is_not_addressed()` exists
+so that stays attached to the numbers when they are quoted.

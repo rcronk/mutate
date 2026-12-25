@@ -2001,3 +2001,65 @@ replying TO Behe). The other two turned out to be free in PMC. New `bitrate/wait
 - Open: Durrett and Schmidt 2008 full text (abstract only in PMC; the 216 Myr figure and the
   Drosophila case are taken from the exchange rather than from the paper's own body); Behe 2009
   letter full text; Summers et al. 2014 PNAS 111:E1759 on multi-step chloroquine paths.
+
+### 8 update 6: the route count measured, and the elephant named
+
+`waiting.py` ended by showing the whole Durrett-Schmidt answer lives in the
+divisor k. This step went looking for a measurement of k and found one.
+
+**Summers et al. 2014, PNAS 111:E1759-E1767 - OBTAINED AND READ IN FULL.** PNAS
+returned 403 to every automated attempt (both direct curl and the fetch agent);
+the user downloaded it. Extracted with the pypdf script; 63 KB of joined text.
+
+What it gives:
+- **Route count = 2.** "PfCRT acquires the ability to transport CQ via one of
+  two main mutational routes, both of which entail the introduction of K76T plus
+  the replacement of an asparagine (N75 or N326) with an acidic residue."
+- Both routes require K76T, "detected in all CQR parasites characterized to
+  date", so the two are not independent.
+- Neither mutation alone gives activity; both together give ~19% of Dd2.
+- Two mutations for low activity, four of Dd2's eight for full activity; field
+  haplotypes carry 4-10.
+- **The solutions are mutually exclusive.** N75E + N326D *decreases* transport;
+  none of 20 ET-TD chimeras was intermediate between the parents.
+- **Every ordering dips.** "regardless of the order in which the remaining
+  mutations were added to D16, all pathways resulted in a transient ~20%
+  reduction in CQ transport activity".
+- The oocyte assay is validated against parasites: R-squared 0.858 / 0.889 /
+  0.891 against the in vitro resistance index. NOT a loose proxy; an earlier
+  hedge of mine on this point was wrong and has been corrected.
+- Direction is downhill: normal function "essential but as yet unknown",
+  resistant strains "out-competed by wild-type CQS parasites when CQ is
+  withdrawn", later mutations "further impair the normal function".
+
+Scope limit, recorded because it matters: they did NOT enumerate all 8! = 40,320
+orderings. "all pathways" means all the ones they walked from D16 onward.
+
+**Weinreich et al. 2006, Science 312:111 - ABSTRACT ONLY.** Found while chasing
+Summers. Complete enumeration of 120 orderings of five beta-lactamase mutations;
+"102 trajectories are inaccessible to Darwinian selection". Body behind
+Science's wall, not obtained, and no gate circumvented. Their own reading is the
+opposite of this repository's interest and is recorded as such.
+
+**New module `paths.py`** (24 tests) keeps route count and path accessibility as
+separate quantities, pinned by tests, so the two are never merged. 487 tests,
+pylint 10.00/10.
+
+**Defect fixed in our own code.** pylint caught an unused unpack in
+`waiting.py:answer_lives_in_k` committed in 380ca71, with a comparison written
+the long way round. Rewritten to compare the undivided figure against the
+fastest divided one directly. Behaviour unchanged, test still passes.
+
+**THE ELEPHANT, now explicit in code.** Both measurements modify a protein that
+already exists, folds, sits in place and does an essential job. Neither measures
+origination. Every figure here is about rewiring connection points between parts
+that are already there. `origination_is_not_addressed()` and
+`what_is_measured_here()` keep that attached to the numbers.
+
+OPEN from this step:
+- Weinreich 2006 body (Science paywall).
+- Whether any paper has ever reported a route count for a NEW part, as opposed
+  to a modification of an existing one. Current answer: none found in eight
+  threads of searching.
+- Summers' Fig. S7 (the complete Dd2 pathway summary) is in the supplement,
+  not in the main PDF obtained.
