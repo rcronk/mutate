@@ -1046,3 +1046,61 @@ The review supplies no rate and no counted example of a **new** functional
 element arising. Its subject is loss, so that is no criticism of it — but the
 denominator `levels.py`, `scaling.py` and `tally.py` all went looking for is
 absent here too.
+
+## Behe's own categories, read at source (`fct.py`)
+
+Behe 2010, *Quarterly Review of Biology* 85(4):419–445. Unobtainable through
+every route tried here — **the user bought the paper and supplied it**, and it was
+read in full. Until then the repository represented his position only through
+quotations Lenski makes of the later book, which was not good enough, and two
+things it led to were wrong.
+
+**His definition of gain-of-FCT**, verbatim: *"a mutation that produces a
+specific, new, functional coded element while adapting an organism to its
+environment. The construction by mutation of a new promoter, intron/exon splice
+site, or protein processing site are gain-of-FCT mutations. Also included in this
+category is the divergence by mutation of the activity of a previously duplicated
+coded element."*
+
+**His tally**, verbatim, and the number the repository could not state before:
+*"leaving out those experiments with viruses in which specific genetic elements
+were intentionally deleted and then restored by subsequent evolution, only two
+gain-of-FCT events have been reported"* — a fucose regulatory protein responding
+to d-arabinose (Lin & Wu 1984), and antibiotic gene capture by f1 (Sachs & Bull
+2005). The exclusion is defensible but is a choice, and it is recorded.
+
+### Correction to this repository
+
+`devolve.py` used to concede Lenski's point that Behe's bar is one no observable
+event can satisfy. **That was wrong**, and it was written while the paper was
+unobtainable. His definitions admit divergence after duplication, construction of
+a new promoter, and the gain of a new binding site — all ordinary observable
+events — and he records two cases that cleared the bar. A bar that two events
+clear is not unsatisfiable.
+
+What survives is narrower: his scoring of the citrate result follows consistently
+from his own categories, since duplication without divergence and rearrangement
+sit under modification-of-function by definition. One may think the line is drawn
+in the wrong place; it is still a drawn line.
+
+### And a point in his favour, which should be said plainly
+
+Writing in 2010, **before the citrate mechanism was known**, he named his own
+falsification conditions in advance: *"If the phenotype is due to one or more
+mutations that result in, for example, the addition of a novel genetic regulatory
+element, gene-duplication with sequence divergence, or the gain of a new binding
+site, then it will be a noteworthy gain-of-FCT mutation."*
+
+### The sharpest result
+
+By Behe's own 2010 definition, *"the construction by mutation of a new promoter"*
+is a gain-of-FCT. **Yona, Alm & Gore 2018 constructed working promoters from
+random sequence** — 4 of 40 active unmutated, 38 of 40 after single additive
+steps. That is a gain-of-FCT under his own rule, measured and peer reviewed,
+published eight years after the rule was stated. It is not in his count because it
+did not yet exist, and nothing in his definitions excludes it.
+
+He also states the rule more weakly than it travels in the debate: *"a rule of
+thumb … a heuristic, useful generalization, rather than a strict law."* And his
+rate argument — breakage has far more targets than construction — is sound as far
+as it goes, and `tally.py`'s systematic screens confirm the prediction it makes.

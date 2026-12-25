@@ -1840,3 +1840,50 @@ Albalat and Canestro, "Evolution by gene loss", Nat Rev Genet 17:379-391 (2016).
 - Open, carried: Albalat primaries (MacArthur 2012 Science 335:823; the E. coli and yeast
   deletion-screen papers, refs 39/43/44 and 51-53); applying consequence 2 to minimal_cell.py;
   Lang et al. 2013 primary; the Science review of Darwin Devolves (paywalled); Behe 2010 QRB.
+
+### 8 update 3: Behe 2010 QRB obtained and read at source (2026-12-24)
+
+THE USER BOUGHT THE PAPER and supplied the PDF after every fetch route failed. Read in full.
+New `bitrate/fct.py` (14 tests); `tally.py` and `devolve.py` corrected; bitrate 431 tests OK,
+pylint 10.00/10.
+- HIS TALLY, VERBATIM, the number that was missing: "leaving out those experiments with viruses
+  in which specific genetic elements were intentionally deleted and then restored by subsequent
+  evolution, only two gain-of-FCT events have been reported: the development of the ability of a
+  fucose regulatory protein to respond to d-arabinose (Lin and Wu 1984), and the antibiotic gene
+  capture by f1 (Sachs and Bull 2005)." `tally.BEHE_TALLY` now 2, was None. The exclusion is
+  recorded: it sets aside deliberate-deletion-then-restoration cases, defensible but a choice.
+- HIS DEFINITIONS, verbatim. FCT: "a discrete but not necessarily contiguous region of a gene
+  that, by means of its nucleotide sequence, influences the production, processing, or biological
+  activity of a particular nucleic acid or protein, or its specific binding to another molecule."
+  gain-of-FCT expressly includes "The construction by mutation of a new promoter, intron/exon
+  splice site, or protein processing site" and "the divergence by mutation of the activity of a
+  previously duplicated coded element". modification-of-function expressly includes "the simple
+  duplication of features, without divergence of activity" and "rearranging gene order, or
+  changing the distance or orientation between two interacting elements".
+- CORRECTION TO THIS REPOSITORY, recorded in devolve.py's docstring under a CORRECTION heading
+  and pinned by a test. devolve.py previously CONCEDED Lenski's "poofs into existence" point and
+  said Behe's bar is one no observable event can satisfy. THAT WAS WRONG and was written while
+  the paper was unobtainable. The definitions admit ordinary observable events and he names two
+  cases that cleared the bar. What survives is only that his scoring of Cit+ follows consistently
+  from his own categories (duplication without divergence and rearrangement are modification by
+  definition) - a line one may disagree with, but a drawn line.
+- IN HIS FAVOUR, said plainly: writing in 2010 BEFORE the Cit+ mechanism was known he named his
+  own falsification conditions in advance - "If the phenotype is due to one or more mutations
+  that result in, for example, the addition of a novel genetic regulatory element,
+  gene-duplication with sequence divergence, or the gain of a new binding site, then it will be
+  a noteworthy gain-of-FCT mutation."
+- THE SHARPEST RESULT. By his own definition "the construction by mutation of a new promoter" is
+  a gain-of-FCT. Yona 2018 constructed working promoters from random 103-bp sequence (4/40 active
+  unmutated, 38/40 after single additive steps). That is a gain-of-FCT UNDER HIS OWN RULE,
+  measured and peer reviewed, published eight years after the rule. Not in his count because it
+  did not exist yet, and nothing in his definitions excludes it.
+- HIS STATED STRENGTH OF CLAIM is weaker than how the rule travels: "a rule of thumb ... a
+  heuristic, useful generalization, rather than a strict law; other circumstances being equal".
+- HIS RATE ARGUMENT, ACCEPTED HERE: "the rate of appearance of loss-of-FCT mutations is much
+  greater than the rate of construction of new functional coded elements", because a
+  1000-nucleotide gene offers numerous breakage targets and few construction targets. tally.py's
+  screens confirm the prediction. Note he cites Reidhaar-Olson and Sauer and Axe for the
+  substitution claim - the same primaries threshold.py carries, so the two literatures are not
+  independent at that point.
+- The paper stays EXCLUDED from tally.py's screens by the inclusion rule (narrative review); it
+  informs fct.py instead. A test pins both that exclusion and the shared count.

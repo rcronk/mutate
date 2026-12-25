@@ -65,10 +65,15 @@ class CounterweightTest(unittest.TestCase):
 class AbsenceTest(unittest.TestCase):
     """What could not be obtained is recorded as absent, not estimated."""
 
-    def test_behe_tally_is_absent_rather_than_guessed(self):
-        self.assertIsNone(tally.BEHE_TALLY)
-        self.assertIn('not obtained', tally.BEHE_STATUS)
-        self.assertIn('no gate circumvented', tally.BEHE_STATUS)
+    def test_behe_tally_is_his_own_stated_count_not_a_guess(self):
+        self.assertEqual(tally.BEHE_TALLY, 2)
+        self.assertIn('obtained', tally.BEHE_STATUS)
+        self.assertIn('read at source', tally.BEHE_STATUS)
+
+    def test_the_obtained_review_is_still_excluded_from_the_screens(self):
+        self.assertIn('narrative review', tally.BEHE_STATUS)
+        for screen in tally.screens():
+            self.assertNotIn('Behe', screen.study)
 
     def test_no_gain_of_function_rate_is_offered(self):
         self.assertIsNone(tally.gain_of_function_denominator())

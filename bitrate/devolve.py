@@ -63,10 +63,24 @@ lost, just copied"; Lenski answers that Behe "won't count any newly evolved
 function as a gain of function unless some entirely new gene or control region
 'poofs' into existence". Both quotations were verified in the sources here.
 
-ON THAT NARROW POINT LENSKI IS RIGHT AND IT IS WORTH CONCEDING PLAINLY: a
-scoring rule that no observable event can satisfy is not a measurement. But the
-rule this module uses is not Behe's. Yona 2018 clears NEW_PART under the rule
-used here, and is counted as clearing it.
+CORRECTION, 2026-12-24, AFTER READING BEHE'S 2010 PAPER AT SOURCE. An earlier
+version of this docstring said Lenski was right on that narrow point and that
+Behe's bar is one no observable event can satisfy. That was WRONG, and it was
+written while his paper was still unobtainable. The user then bought it, and his
+own definitions refute the characterisation - see fct.py. Behe's gain-of-FCT
+category expressly admits "the divergence by mutation of the activity of a
+previously duplicated coded element", the construction of "a new promoter,
+intron/exon splice site, or protein processing site", and - written about the
+citrate result in advance of its mechanism being known - "the addition of a
+novel genetic regulatory element, gene-duplication with sequence divergence, or
+the gain of a new binding site". Those are observable events, he named two that
+he counts as having cleared the bar, and Yona 2018 clears it as well.
+
+What remains true is narrower: his scoring of the citrate result follows
+consistently from his own categories, because duplication without divergence
+and rearrangement are explicitly placed under modification-of-function. One may
+disagree with where he drew that line, but it is a drawn line, not an empty
+one.
 
 LIMITS. The rungs are a scale of kind, not of information, so they do not add
 and they are not bits. Where a measured cost exists it is given, and most rows

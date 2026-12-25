@@ -2,15 +2,15 @@
 
 WHY THIS EXISTS, AND WHAT IT IS NOT. Behe's 2010 review (Quarterly Review of
 Biology 85:419-445) is the usual source for the claim that adaptive mutations
-are overwhelmingly loss or modification of existing function. Its tables score
-each adaptation L or M. That paper COULD NOT BE OBTAINED here: the PDF path
-Behe's own site names now redirects to a Lehigh department page, discovery.org
-returns 403, and ResearchGate and Academia are gated. No gate was circumvented.
+are overwhelmingly loss or modification of existing function. It was built while
+that paper could not be obtained through any route tried here, so that the claim
+would rest on sources that could be read rather than on one that could not.
 
-This module is therefore NOT a reconstruction of Behe's tally, and it should not
-be read as one. His inclusion list cannot be known without the paper, so copying
-the shape of his table while guessing its contents would manufacture a number
-and attach his name to it.
+The paper has since been OBTAINED - the user bought it - and read in full. Its
+own tally is recorded in BEHE_TALLY below and its definitions in fct.py. This
+module was not rewritten around it, for the reason given in the inclusion rule:
+it is a narrative review, so it is not admitted to the screens counted here. The
+two things are complementary rather than competing, and they agree.
 
 Instead this is an INDEPENDENT tally, over sources that could be read in full.
 
@@ -128,11 +128,14 @@ COUNTERWEIGHTS = (
         'Payen 2016, read at source'),
 )
 
-# Behe 2010 QRB 85:419-445. Recorded so that its absence is explicit rather than quiet.
-BEHE_TALLY = None
-BEHE_STATUS = ('not obtained: Lehigh path dead, discovery.org 403, ResearchGate and Academia '
-               'gated; no gate circumvented. Excluded by the inclusion rule in any case, '
-               'being a narrative review rather than a systematic screen.')
+# Behe 2010 QRB 85:419-445. OBTAINED 2026-12-24: the user bought the paper and supplied it.
+# His own count, verbatim from the text. See fct.py for the definitions behind it.
+BEHE_TALLY = 2
+BEHE_STATUS = ('obtained - the user bought the paper; read at source. His tally: "only two '
+               'gain-of-FCT events have been reported", excluding virus experiments where '
+               'elements were deliberately deleted and then restored. Still excluded from the '
+               'screens above by the inclusion rule, being a narrative review, so it informs '
+               'fct.py rather than the tally.')
 
 
 def screens():
