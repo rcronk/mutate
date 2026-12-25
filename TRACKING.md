@@ -1887,3 +1887,60 @@ pylint 10.00/10.
   independent at that point.
 - The paper stays EXCLUDED from tally.py's screens by the inclusion rule (narrative review); it
   informs fct.py instead. A test pins both that exclusion and the shared count.
+
+### 8 update 4: the Science review bought and read; two of its references chased (2026-12-24)
+
+THE USER BOUGHT the Science review (one page, $30). Lents, Swamidass and Lenski, "The end of
+evolution?", Science 363(6427):590, 8 Feb 2019, DOI 10.1126/science.aaw4056. Read in full.
+devolve.py +2 rows, fct.py extended; bitrate 438 tests OK, pylint 10.00/10.
+- THE REVIEW ITSELF is one page of argument and eleven references. Its concessions, verbatim:
+  "There are indeed many examples of loss-of-function mutations that are advantageous", and
+  degradation is "an expected mode of adaptation to a simple laboratory environment, by the way".
+  That is the SCOPE point again from the critics' side - fourth independent source now.
+  Its substantive charges: Behe ignores exaptation; ignores Miller on clotting and the echinoderm
+  fibrinogen progenitor; his chloroquine calculation "already been refuted" (Durrett and Schmidt
+  2009 Genetics 181:821); and he "acknowledges none of" the duplication-innovation literature.
+- NASVALL, SUN, ROTH AND ANDERSSON 2012, Science 338:384 (ref 11), READ AT SOURCE via PMC4392837
+  (author manuscript). The innovation-amplification-divergence experiment and the cleanest
+  duplication-then-divergence case on record. A spontaneous hisA mutant kept histidine activity
+  and acquired weak TrpF activity ("representing the innovation of the IAD model"); amplified
+  copies specialised; complete in under 3000 generations.
+  - BY BEHE'S OWN 2010 DEFINITION THIS IS A GAIN-OF-FCT: "the divergence by mutation of the
+    activity of a previously duplicated coded element". Published two years after his rule and
+    absent from his count. Second such case after Yona 2018. Recorded in fct.LATER_CASES.
+  - BUT OUR OWN LADDER SCORES IT LOWER, and this is worth stating: REDEPLOY, not NEW_PART. The
+    activity preexisted weakly in the parent, and HisA and TrpF "both catalyse isomerization of
+    a phosphoribosyl compound" - same chemistry, different substrate, homologous fold. Streptomyces
+    and Mycobacteria naturally have one enzyme (PriA) doing both, so the endpoint is an
+    arrangement nature already has. ON THIS CASE OUR RULE IS STRICTER THAN BEHE'S, and a test
+    pins that asymmetry.
+  - SUPPLIED, in the provenance taxonomy: hisA and trpF both deleted, gene carried on an F-prime
+    plasmid, selection built so the weak activity is essential. The innovation step itself was a
+    spontaneous selected mutation, which is the honest point in its favour.
+- THE PENTACHLOROPHENOL PATHWAY (ref 7, offered against irreducible complexity: "Neither pathway
+  can do that job alone, yet there they are together"). Copley 2000 TiBS not in PMC, but the
+  authors' own genome paper IS open: Copley et al. 2012, Genome Biol Evol 4:184, PMC3318906,
+  READ AT SOURCE.
+  - THE PARTS WERE NOT NEW: "the genes encoding the first three enzymes in the PCP degradation
+    pathway were acquired via two different horizontal gene transfer events, and the genes
+    encoding the final two enzymes in the pathway were acquired from the most recent common
+    ancestor of these two bacteria."
+  - AND IT WORKS BADLY, their words: the bacterium "has patched together a poorly functioning
+    pathway", degradation "is slow", the first three enzymes are "unusually ineffective", PCP
+    hydroxylase has "a very low kcat of 0.02 s-1" with "substantial uncoupling".
+  - SCORED REDEPLOY. So the best multi-part case the mainstream reviewers offer is assembly from
+    pre-existing parts moved by HGT - the SAME answer Guet 2002 gave at the network level, now
+    from a second and entirely independent domain. The NEW_SYSTEM rung stays empty of cases and a
+    test pins it. The reviewers' point stands at the level of assembly and not at origination.
+- A READER COMMENT on the Science page (GS Hurd) cited Zhang et al. 2011, Science 333:1764,
+  "Acceleration of Emergence of Bacterial Antibiotic Resistance in Connected Microenvironments"
+  (four SNPs fixing within 10 hours). NOT in PMC; not read. Flagged for THREAD 7 rather than
+  here, because the device is an engineered drug GRADIENT across connected microenvironments,
+  which is exactly the construct the gradient audit exists to score. The quoted passage also says
+  the authors believe the SNPs were sequential, not simultaneous. Comment treated as a lead, not
+  as peer-reviewed content; its rhetoric is not carried into the repository.
+- Open from the review's reference list, none read: Durrett and Schmidt 2009 Genetics 181:821
+  (the chloroquine refutation - HIGH VALUE, it is a waiting-time calculation and bears directly
+  on bitrate); Summers et al. 2014 PNAS 111:E1759 (multi-step chloroquine paths); Boudry et al.
+  2010 QRB 85:473 (in the SAME volume as Behe's paper); Xu and Doolittle 1990; Dulai 1999;
+  Zhang 2003; Amores 1998; Copley 2000 TiBS 25:261.

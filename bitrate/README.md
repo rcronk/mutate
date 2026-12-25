@@ -1104,3 +1104,40 @@ He also states the rule more weakly than it travels in the debate: *"a rule of
 thumb … a heuristic, useful generalization, rather than a strict law."* And his
 rate argument — breakage has far more targets than construction — is sound as far
 as it goes, and `tally.py`'s systematic screens confirm the prediction it makes.
+
+## Two cases that clear Behe's own bar, and one that fills nobody's top rung
+
+The *Science* review of *Darwin Devolves* (Lents, Swamidass & Lenski 2019, 363:590)
+is one page and eleven references. Its own concessions are the scope point again:
+*"There are indeed many examples of loss-of-function mutations that are
+advantageous"*, and degradation is *"an expected mode of adaptation to a simple
+laboratory environment, by the way."* Two of its references were chased to source.
+
+**Näsvall et al. 2012** (*Science* 338:384) — the innovation-amplification-divergence
+experiment. A spontaneous *hisA* mutant kept histidine activity and gained weak
+TrpF activity; amplified copies then specialised, in under 3000 generations.
+
+By **Behe's own definition** this is a gain-of-FCT — *"the divergence by mutation of
+the activity of a previously duplicated coded element"* — published two years after
+his rule and absent from his count. It is the second such case after Yona 2018.
+
+**But our ladder scores it lower**, and that should be said: REDEPLOY, not NEW_PART.
+The activity preexisted weakly, and HisA and TrpF *"both catalyse isomerization of a
+phosphoribosyl compound"* — same chemistry, different substrate, homologous fold.
+*Streptomyces* and *Mycobacteria* naturally carry one enzyme doing both, so the
+endpoint is an arrangement nature already has. **On this case our rule is stricter
+than Behe's**, and a test pins the asymmetry.
+
+**The pentachlorophenol pathway**, offered against irreducible complexity: *"Neither
+pathway can do that job alone, yet there they are together."* At source (Copley et
+al. 2012, *Genome Biol Evol* 4:184) the parts were not new — *"the genes encoding the
+first three enzymes … were acquired via two different horizontal gene transfer
+events"* — and the result works badly: the bacterium *"has patched together a poorly
+functioning pathway"*, the first three enzymes are *"unusually ineffective"*, PCP
+hydroxylase has *"a very low kcat of 0.02 s⁻¹"*.
+
+So the best multi-part case the mainstream reviewers offer is **assembly from
+pre-existing parts moved by horizontal transfer** — the same answer Guet et al. 2002
+gave at the network level, now from a second and entirely independent domain. The
+reviewers' point stands at the level of assembly and not at origination. The
+new-system rung stays empty of cases, and a test pins it.

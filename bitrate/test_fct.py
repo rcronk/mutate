@@ -86,3 +86,24 @@ class StrengthTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LaterCaseTest(unittest.TestCase):
+    """Cases published after the rule that his own categories admit."""
+
+    def test_two_post_rule_cases_clear_his_bar(self):
+        his, _ = fct.cases_clearing_his_bar_after_the_rule()
+        self.assertEqual(his, 2)
+
+    def test_our_ladder_is_stricter_on_at_least_one_of_them(self):
+        his, ours = fct.cases_clearing_his_bar_after_the_rule()
+        self.assertLess(ours, his)
+
+    def test_every_later_case_is_dated_after_the_rule(self):
+        for later in fct.later_cases():
+            self.assertGreater(later.year, 2010, later.case)
+
+    def test_the_nasvall_case_records_that_our_rule_is_stricter(self):
+        nasvall = [c for c in fct.later_cases() if 'Nasvall' in c.case]
+        self.assertEqual(len(nasvall), 1)
+        self.assertIn('STRICTER', nasvall[0].note)

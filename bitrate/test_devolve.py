@@ -96,3 +96,22 @@ class HonestyTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class MultiPartAssemblyTest(unittest.TestCase):
+    """The best multi-part case anyone offers is assembly from existing parts."""
+
+    def test_the_pesticide_pathway_is_scored_as_redeployment(self):
+        pcp = [r for r in devolve.LEDGER if 'pesticide pathway' in r.case]
+        self.assertEqual(len(pcp), 1)
+        self.assertEqual(pcp[0].rung, devolve.REDEPLOY)
+        self.assertIn('horizontal gene transfer', pcp[0].note)
+
+    def test_the_top_rung_is_still_empty_of_cases(self):
+        self.assertTrue(devolve.ceiling_form_survives())
+
+    def test_nasvall_is_redeploy_here_though_it_clears_behes_bar(self):
+        nas = [r for r in devolve.LEDGER if 'bifunctional gene' in r.case]
+        self.assertEqual(len(nas), 1)
+        self.assertEqual(nas[0].rung, devolve.REDEPLOY)
+        self.assertIn('fct.py', nas[0].note)

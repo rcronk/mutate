@@ -179,6 +179,28 @@ LEDGER = (
         'amplification of the high-affinity sulfate transporter. More copies of a part that '
         'already worked - which is why it scores here and not on the new-part rung.'),
     Change(
+        'A bifunctional gene specialised after amplification', REDEPLOY, None,
+        'Nasvall, Sun, Roth and Andersson 2012, Science 338:384, read at source',
+        'The innovation-amplification-divergence experiment, and the cleanest case of '
+        'duplication-then-divergence on record. A spontaneous hisA mutant kept its histidine '
+        'activity and gained weak TrpF activity; amplified copies then specialised, in under '
+        '3000 generations. Scored REDEPLOY and not NEW_PART because the activity preexisted '
+        'weakly in the parent and HisA and TrpF "both catalyse isomerization of a '
+        'phosphoribosyl compound" - same chemistry, different substrate, homologous fold. The '
+        'selection was built for it: hisA and trpF both deleted, the gene on an F-prime '
+        'plasmid. See fct.py - this clears Behe own gain-of-FCT bar even though it does not '
+        'clear the bar used here.'),
+    Change(
+        'A five-enzyme pesticide pathway assembled in decades', REDEPLOY, None,
+        'Copley et al. 2012, Genome Biol Evol 4:184, read at source',
+        'Offered by Lents, Swamidass and Lenski against irreducible complexity: a pathway '
+        'degrading pentachlorophenol, where no contributing pathway could do the job alone. '
+        'At source the parts were not new - "the genes encoding the first three enzymes ... '
+        'were acquired via two different horizontal gene transfer events" - and the result '
+        'works badly: the bacterium "has patched together a poorly functioning pathway", the '
+        'first three enzymes are "unusually ineffective", PCP hydroxylase has a kcat of 0.02 '
+        'per second. Real multi-part assembly, from parts that already existed.'),
+    Change(
         'Parts that must fit together as a machine', NEW_SYSTEM, None,
         'no case, and no assay either - levels.py',
         'Nothing on record. levels.py gives the structural reason: two simultaneous '

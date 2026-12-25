@@ -140,9 +140,25 @@ RULE = 'Break or blunt any functional coded element whose loss would yield a net
 RULE_STRENGTH = ('"a rule of thumb ... a heuristic, useful generalization, rather than a strict '
                  'law; other circumstances being equal"')
 
-# Published after the rule, and a gain-of-FCT under the rule's own definition.
+# Published after the rule, and gain-of-FCT under the rule's own definition.
 LATER_GAIN = ('Yona, Alm and Gore 2018: working promoters constructed from random 103-bp '
               'sequences, 4 of 40 active unmutated and 38 of 40 after single additive steps')
+
+LaterCase = collections.namedtuple('LaterCase', 'case year clears_his_bar our_rung note')
+
+# Cases published after 2010 that his own categories admit. Read at source here.
+LATER_CASES = (
+    LaterCase(
+        'promoters built from random sequence (Yona 2018)', 2018, True, 'new part',
+        'He lists "the construction by mutation of a new promoter" as gain-of-FCT. This is '
+        'that, measured, and it clears our ladder too.'),
+    LaterCase(
+        'hisA specialised after amplification (Nasvall 2012)', 2012, True, 'redeploy',
+        'He lists "the divergence by mutation of the activity of a previously duplicated '
+        'coded element" as gain-of-FCT. This is exactly that. But OUR ladder scores it lower, '
+        'because the activity preexisted weakly in the parent and the two enzymes run the '
+        'same chemistry on different substrates. On this case our rule is STRICTER than his.'),
+)
 
 
 def placements(category=None):
@@ -177,6 +193,18 @@ def yona_is_a_gain_under_his_own_rule():
     return bool(promoter), LATER_GAIN
 
 
+def later_cases():
+    """Post-2010 cases his own categories admit, with how our ladder scores them."""
+    return LATER_CASES
+
+
+def cases_clearing_his_bar_after_the_rule():
+    """How many, and how many of those our own stricter ladder also promotes."""
+    clearing = [c for c in LATER_CASES if c.clears_his_bar]
+    ours = [c for c in clearing if c.our_rung == 'new part']
+    return len(clearing), len(ours)
+
+
 def rate_argument():
     """His mechanism, which this repository accepts and tally.py confirms."""
     return ('breakage has far more targets than construction: a 1000-nucleotide gene can be '
@@ -205,6 +233,10 @@ def main():
     clears, case = yona_is_a_gain_under_his_own_rule()
     print(f'Clears his own bar, published after it: {clears}')
     print(f'    {case}')
+    his, ours = cases_clearing_his_bar_after_the_rule()
+    print(f'Post-2010 cases clearing HIS bar: {his}; also clearing OURS: {ours}')
+    for later in later_cases():
+        print(f'    {later.year}  {later.case}  -> our rung: {later.our_rung}')
     print()
     print(f'His rate argument, accepted here: {rate_argument()}')
 
