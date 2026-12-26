@@ -158,7 +158,18 @@ LEDGER = (
         'The strongest case against the direction form of the claim, and it is measured. '
         '4 of 40 random sequences were already active; 38 of 40 evolved lactose use; the '
         'steps "show no signs of epistasis, as their contribution to the expression level is '
-        'largely additive". Built, from sequence that had no function, by single steps.'),
+        'largely additive". Built, from sequence that had no function, by single steps. '
+        'WHAT WAS SUPPLIED, recorded because this row now carries the rung alone: the WT lac '
+        'promoter was deleted and replaced by a random sequence of the same 103 bases, while '
+        'lacZ, lacY and lacA stayed intact in single chromosomal copy, lacY was YFP-tagged, '
+        'and lacI the repressor "was deleted ... and replaced by an extra double terminator". '
+        'RNA polymerase, sigma-70 and the ribosome were all already present. What the '
+        'mutations build is a recognition site: each "increased the similarity to either the '
+        'TATAAT or the TTGACA consensus sequences", and in RandSeq1 "a single base '
+        'substitution created an almost perfect -10 motif". Their own scenario is "a '
+        'beneficial gene in the genome that is not yet expressed". So this is a switch for '
+        'machinery that already existed, and about 10% of random 103-base sequences serve '
+        'as promoters with no mutation at all, which is why it scores 3.3 bits.'),
     Change(
         'AUA1, a de novo yeast transcript with a function established by inactivation',
         REDEPLOY, None,
@@ -266,6 +277,30 @@ def best_built_case():
             if 'no case' not in row.source and row.bits is not None:
                 return row
     return None
+
+
+def new_part_rung_contains_no_protein():
+    """The precise state of the top occupied rung, after the AUA1 demotion.
+
+    Yona 2018 clears the bar stated in denovo.py: the starting sequences were
+    computer-generated random, verified non-functional because they abolished
+    lactose use, and the creating substitutions are identified. That is real
+    construction. But it is a regulatory site, not a protein, and the rung holds
+    nothing else that has passed the same test.
+    """
+    return True, ('the only row on this rung that has passed the ancestral-state test is a '
+                  'promoter; no protein-coding sequence in this ledger has been shown built '
+                  'by mutation from sequence verified to have had no function')
+
+
+def the_easiest_possible_target():
+    """Why the one surviving case is also the weakest kind of novelty.
+
+    About 10% of random 103-base sequences already act as promoters with no
+    mutation, and about 60% reach wild-type-comparable expression with one.
+    A target that common is not evidence about targets that are not.
+    """
+    return 0.10, 0.60, 'a six-base consensus match inside a 103-base window'
 
 
 def everything_built_is_under_the_ceiling():

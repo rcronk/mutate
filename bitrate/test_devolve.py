@@ -115,3 +115,32 @@ class MultiPartAssemblyTest(unittest.TestCase):
         self.assertEqual(len(nas), 1)
         self.assertEqual(nas[0].rung, devolve.REDEPLOY)
         self.assertIn('fct.py', nas[0].note)
+
+
+class RungStateTest(unittest.TestCase):
+    """What the top occupied rung actually holds, after the AUA1 demotion."""
+
+    def test_the_new_part_rung_holds_no_protein(self):
+        no_protein, reason = devolve.new_part_rung_contains_no_protein()
+        self.assertTrue(no_protein)
+        self.assertIn('promoter', reason)
+
+    def test_no_protein_coding_case_has_passed_the_ancestral_test(self):
+        _, reason = devolve.new_part_rung_contains_no_protein()
+        self.assertIn('no protein-coding sequence', reason)
+
+    def test_the_surviving_case_has_a_common_target(self):
+        unmutated, one_step, what = devolve.the_easiest_possible_target()
+        self.assertGreater(unmutated, 0.05)
+        self.assertGreater(one_step, unmutated)
+        self.assertIn('consensus match', what)
+
+    def test_the_yona_row_records_what_was_supplied(self):
+        rows = [r for r in devolve.rows() if 'Random 103-bp' in r.case]
+        self.assertEqual(len(rows), 1)
+        self.assertIn('WHAT WAS SUPPLIED', rows[0].note)
+        self.assertIn('lacI', rows[0].note)
+
+    def test_the_yona_row_names_the_machinery_already_present(self):
+        rows = [r for r in devolve.rows() if 'Random 103-bp' in r.case]
+        self.assertIn('sigma-70', rows[0].note)

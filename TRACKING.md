@@ -2303,3 +2303,57 @@ OPEN from this step:
   reconstruction showing the ORF absent plus the substitutions that produced it?
   Worth a dedicated search. If none exists, that is the single most important
   negative result in this repository.
+
+
+### 8 update 12: what Yona 2018 actually supplied, now that it carries the rung alone
+
+Asked directly how long the Yona sequence was and whether it was created from
+nothing. Re-read at source rather than answered from the existing row.
+
+**Length: 103 bases.** "The random sequences that replaced the WT lac prompter
+were 103 bases long, which is the typical length for an intergenic region in
+E. coli (the median intergenic region in E. coli is 134 bases)", and "the exact
+same length as the deleted intergenic region that originally harboured the WT
+lac promoter".
+
+**Created from nothing: NO.** They "modified the chromosomal copy of the lac
+operon by replacing the intergenic region that harbors the WT lac promoter with
+a random sequence of the same length". Left intact and working: lacZ, lacY and
+lacA in single chromosomal copy, lacY YFP-tagged, and RNA polymerase, sigma-70
+and the ribosome. Additionally SUPPLIED as a simplification: "lacI was deleted
+... and replaced by an extra double terminator", removing the repressor.
+
+**What the mutations build is a recognition site.** The sigma-70 promoter is
+recognised by "the -10 element TATAAT and the -35 element TTGACA, which are
+separated by a spacer with an optimal length of 17 bases". Each evolved mutation
+"increased the similarity to either the TATAAT or the TTGACA consensus
+sequences"; in RandSeq1 "a single base substitution created an almost perfect
+-10 motif". Their own scenario: "a beneficial gene in the genome that is not yet
+expressed, similarly to what might occur when a gene is inactive or transferred
+horizontally without a functional promoter".
+
+**The target is nearly free.** "~10% of random sequences can serve as active
+promoters even without evolution" (4 of 40: RandSeq7, 12, 30, 34, which already
+contained "regions with high similarity to the canonical promoter consensus
+sequences"), and "~60% of random sequences can evolve expression comparable to
+the wild-type with only one mutation". That is why the row scores 3.3 bits.
+
+**VERDICT.** Yona still clears the bar stated in denovo.py - the starting
+sequences were computer-generated random, verified non-functional because they
+abolished lactose use, and the creating substitutions are identified. That is
+real construction and the row stays at NEW_PART. But it is a REGULATORY SITE,
+not a protein, and it is a switch for machinery that already existed.
+
+Changes:
+- devolve.py: the Yona row gains a WHAT WAS SUPPLIED paragraph with the lacI
+  deletion, the intact operon, the pre-existing polymerase, and the 10% figure.
+- devolve.py: new_part_rung_contains_no_protein() returns True with the reason;
+  the_easiest_possible_target() carries 10%, 60% and what the target is.
+
+565 tests, pylint 10.00/10.
+
+STATE OF THE LADDER after updates 11 and 12: the NEW_PART rung is held by one
+verified case, a promoter, whose target about 10% of random sequences already
+hit. No protein-coding sequence in the ledger has been shown built by mutation
+from sequence verified to have had no function. BSC4 remains untested; AUA1 was
+demoted. The NEW_SYSTEM rung is still empty.
