@@ -4,3 +4,7 @@ JCVI-syn3A,syn3.0 plus 19 genes; divides normally; 493 genes,452,91,built,rich m
 JCVI-syn3A essential or quasi-essential,genes whose loss kills or cripples the cell,384,62,gene class,rich medium; essentiality scored by laboratory growth,Breuer et al. 2019 eLife Table 1,first 80000 characters
 Universal ancestor (conservative),gene families present with probability 0.75 or more in both domains,399,,inferred,inferred; environment not reconstructed,Moody et al. 2024 Nat Ecol Evol,first 80000 characters
 Universal ancestor (model estimate),"proteins encoded, interval 2451 to 2855",2657,,inferred,inferred; environment not reconstructed,Moody et al. 2024 Nat Ecol Evol,first 80000 characters
+B. cenocepacia H111 essential (rich medium),essential genes by Tn-Seq in LB,398,,gene class,LB rich medium; aerobic,Gislason et al. 2017 J Bacteriol,full text
+B. cenocepacia H111 essential (minimal medium),essential genes by Tn-Seq with citrate as sole carbon source,522,,gene class,AB minimal medium; 0.2% citrate sole carbon source,Gislason et al. 2017 J Bacteriol,full text
+B. cenocepacia H111 essential (microoxic),essential genes by Tn-Seq at 0.5% oxygen,434,,gene class,LB rich medium; 0.5% oxygen,Gislason et al. 2017 J Bacteriol,full text
+B. cenocepacia H111 core essential,"genes essential in all three conditions; a cell carrying only these would grow in none",339,,gene class,intersection of three conditions; not an environment,Gislason et al. 2017 J Bacteriol,full text

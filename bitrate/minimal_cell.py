@@ -105,6 +105,19 @@ CONDITIONAL_DISPENSABILITY = ('genes appear to be dispensable if they are involv
                               'processes that are only required under specific untested '
                               'environmental conditions')
 LABORATORY_MARKERS = ('rich medium', 'laboratory')
+
+# Gislason et al. 2017, J Bacteriol 199:e00260-17, read in full from the PMC page.
+# The same organism, the same method, three environments. This is the measurement
+# that floor_for_a_cell_that_feeds_itself() said did not exist for syn3.0, made in
+# an organism that does feed itself.
+BURKHOLDERIA = 'Gislason et al. 2017, J Bacteriol 199:e00260-17'
+ESSENTIAL_IN_RICH = 398
+ESSENTIAL_IN_MINIMAL = 522        # the body's figure; the abstract says 526
+ESSENTIAL_IN_MINIMAL_ABSTRACT = 526
+ESSENTIAL_IN_MICROOXIC = 434
+CORE_ESSENTIAL_ALL_CONDITIONS = 339
+MINIMAL_MEDIUM_SPECIFIC = 156     # "specific for autonomous growth in minimal medium"
+ANABOLIC_CATEGORIES = ('amino acid', 'fatty acid', 'purine', 'pyrimidine')
 BUILT = 'built'
 GENE_CLASS = 'gene class'
 INFERRED = 'inferred'
@@ -173,6 +186,44 @@ def smallest_measured_floor():
     return cell.proteins, cell.environment
 
 
+def environment_effect_measured():
+    """How much the gene requirement rises in a defined medium, same organism.
+
+    Rich medium, minimal medium, and the genes that only the latter needs.
+    """
+    return ESSENTIAL_IN_RICH, ESSENTIAL_IN_MINIMAL, MINIMAL_MEDIUM_SPECIFIC
+
+
+def environment_effect_ratio():
+    """The requirement in minimal medium as a multiple of the requirement in broth."""
+    return ESSENTIAL_IN_MINIMAL / ESSENTIAL_IN_RICH
+
+
+def what_the_extra_genes_do():
+    """The 156 are not miscellaneous: they are biosynthesis."""
+    return ANABOLIC_CATEGORIES
+
+
+def counts_disagree_between_abstract_and_body():
+    """Recorded rather than smoothed over: the paper gives two figures."""
+    return ESSENTIAL_IN_MINIMAL, ESSENTIAL_IN_MINIMAL_ABSTRACT
+
+
+def the_intersection_is_not_a_viable_genome():
+    """MINE, not theirs. The core essential set describes no organism that lives.
+
+    Their 339 is the intersection of three condition-specific sets. Rich medium
+    alone needs 398, so a cell carrying only the 339 lacks 59 genes it needs to
+    grow in broth, and more than that to grow in minimal medium. The intersection
+    is smaller than every one of the environments it was taken across, so nothing
+    can live on it. They do not claim otherwise; they offer it as a drug-target
+    list. It is recorded here because the smallest number in a table is the one
+    that gets quoted, which is the same error this module already had to fix.
+    """
+    shortfall = ESSENTIAL_IN_RICH - CORE_ESSENTIAL_ALL_CONDITIONS
+    return CORE_ESSENTIAL_ALL_CONDITIONS, shortfall
+
+
 def floor_for_a_cell_that_feeds_itself():
     """No such figure. Stated as None rather than estimated.
 
@@ -181,7 +232,10 @@ def floor_for_a_cell_that_feeds_itself():
     read here measures. This package does not invent the difference.
     """
     return None, ('the medium supplies ' + ', '.join(SUPPLIED_BY_THE_MEDIUM) +
-                  '; no count exists for a cell that makes them itself')
+                  '; no count exists for a Mycoplasma that makes them itself. In the one '
+                  'organism where the comparison was run, B. cenocepacia, a defined medium '
+                  f'needed {MINIMAL_MEDIUM_SPECIFIC} genes more than broth, but that figure '
+                  'belongs to that organism and is not transferable to this one')
 
 
 def what_the_medium_supplies():
@@ -222,6 +276,19 @@ def years_per_stage(parts, per_step, window_years):
     return None if count is None else window_years / count
 
 
+def _print_environment_effect():
+    """The Burkholderia comparison, kept out of main to hold its local count down."""
+    rich, minimal, extra = environment_effect_measured()
+    print('Measured in B. cenocepacia, one organism, one method, two media:')
+    print(f'  {rich} genes in broth, {minimal} in a defined medium, a factor of '
+          f'{environment_effect_ratio():.2f}')
+    print(f'  {extra} of them needed only in the defined medium, mostly '
+          f'{", ".join(what_the_extra_genes_do())} biosynthesis')
+    core, shortfall = the_intersection_is_not_a_viable_genome()
+    print(f'  their core essential set is {core}, which is {shortfall} short of broth alone')
+    print('  so the intersection describes no organism that lives (MINE, not theirs)')
+
+
 def main():
     """ Prints the census and the conditional stage count. """
     limit = threshold.jump_limit(threshold.CELLS_EVER[1])
@@ -248,6 +315,7 @@ def main():
     print(f'Its authors call 473 genes {authors_own_description()}.')
     _, missing = floor_for_a_cell_that_feeds_itself()
     print(f'Floor for a cell that feeds itself: none. {missing}.')
+    _print_environment_effect()
     print(f'Engineered floor against the inferred ancestor: a factor of '
           f'{engineered_floor_against_inferred_ancestor():.1f}, and the smaller one is quoted.')
     print()

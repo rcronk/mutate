@@ -101,5 +101,55 @@ class TestKinds(unittest.TestCase):
         self.assertGreater(minimal_cell.engineered_floor_against_inferred_ancestor(), 5.0)
 
 
+class TestEnvironmentEffect(unittest.TestCase):
+    """Gislason et al. 2017: the same organism, the same method, three environments."""
+
+    def test_a_defined_medium_needs_more_genes_than_broth(self):
+        rich, minimal, _ = minimal_cell.environment_effect_measured()
+        self.assertGreater(minimal, rich)
+
+    def test_the_extra_requirement_is_a_third_again(self):
+        self.assertGreater(minimal_cell.environment_effect_ratio(), 1.25)
+
+    def test_the_extra_genes_are_biosynthesis_not_miscellany(self):
+        categories = minimal_cell.what_the_extra_genes_do()
+        self.assertIn('amino acid', categories)
+        self.assertIn('purine', categories)
+
+    def test_the_minimal_medium_specific_count_matches_the_difference_roughly(self):
+        rich, minimal, extra = minimal_cell.environment_effect_measured()
+        self.assertGreaterEqual(extra, minimal - rich)
+
+    def test_the_two_published_counts_are_both_recorded(self):
+        body, abstract = minimal_cell.counts_disagree_between_abstract_and_body()
+        self.assertNotEqual(body, abstract)
+        self.assertLess(abs(body - abstract), 10)
+
+    def test_the_core_essential_set_is_smaller_than_every_condition(self):
+        core, _ = minimal_cell.the_intersection_is_not_a_viable_genome()
+        for count in (minimal_cell.ESSENTIAL_IN_RICH,
+                      minimal_cell.ESSENTIAL_IN_MINIMAL,
+                      minimal_cell.ESSENTIAL_IN_MICROOXIC):
+            self.assertLess(core, count)
+
+    def test_a_cell_with_only_the_core_set_could_not_grow_in_broth(self):
+        _, shortfall = minimal_cell.the_intersection_is_not_a_viable_genome()
+        self.assertGreater(shortfall, 0)
+
+    def test_the_inference_is_marked_as_ours_not_theirs(self):
+        self.assertIn('MINE, not theirs',
+                      minimal_cell.the_intersection_is_not_a_viable_genome.__doc__)
+
+    def test_the_burkholderia_rows_are_gene_classes_not_built_cells(self):
+        for cell in minimal_cell.load():
+            if 'cenocepacia' in cell.name:
+                self.assertEqual(cell.kind, minimal_cell.GENE_CLASS)
+
+    def test_the_syn3_figure_is_still_refused_rather_than_borrowed(self):
+        figure, reason = minimal_cell.floor_for_a_cell_that_feeds_itself()
+        self.assertIsNone(figure)
+        self.assertIn('not transferable', reason)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -2151,3 +2151,52 @@ OPEN from this step:
   organism in a defined medium? If so it belongs in the census beside syn3.0.
 - The ~250-gene comparative core from the 1990s is recorded as a constant but
   not yet sourced to its own paper; it reaches us through Hutchison's summary.
+
+### 8 update 9: the environment effect measured, and the intersection problem
+
+The open item from update 8 - has anyone reported a minimal gene set for a
+free-living organism in a defined medium - is answered, and the answer went
+straight into the census.
+
+**Gislason et al. 2017, J Bacteriol 199:e00260-17 - READ IN FULL** from the PMC
+article page (not open access, so neither efetch nor Europe PMC serves the body;
+the rendered page does). Tn-Seq on Burkholderia cenocepacia H111 in three
+environments:
+- LB rich medium, aerobic: **398** essential
+- LB rich medium, 0.5% O2: **434**
+- AB minimal medium, 0.2% citrate sole carbon: **522** in the body, **526** in
+  the abstract. Both recorded; the discrepancy is not smoothed over.
+- essential in all three: **339**
+
+The number that matters: "Of the 522 genes identified, **156 genes were specific
+for autonomous growth in minimal medium compared with LB**. Most of these
+essential genes are involved in anabolic processes such as amino acid, fatty
+acid, purine, pyrimidine" biosynthesis. A factor of 1.31, and the extra genes
+are the biosynthesis syn3.0 does without.
+
+Their own framing supports the correction made in update 8: "Members of the
+genus Burkholderia are typically isolated from soil or the plant rhizosphere,
+where nutrients are limited."
+
+**MINE, NOT THEIRS - the intersection problem.** Their 339 "core essential
+genome" is the intersection of three condition-specific sets. Rich medium alone
+needs 398, so a cell carrying only the 339 is 59 genes short of growing in
+broth. The intersection is smaller than every environment it was taken across,
+so no organism can live on it. They make no such claim - they offer it as a
+drug-target list. Recorded because it is the same failure mode as the 384
+gene-class figure fixed in 4d642bc, now confirmed as a general pattern rather
+than a one-off slip of ours.
+
+Four rows added to data/minimal_cells.csv, all kind=gene class. The syn3.0
+figure is still refused rather than patched with the Burkholderia number:
+floor_for_a_cell_that_feeds_itself() returns None and says the figure is not
+transferable between organisms.
+
+527 tests, pylint 10.00/10.
+
+OPEN from this step:
+- Gislason's Table S7 (the 339-gene list) not retrieved; not needed for any
+  claim made here.
+- Other organisms they cite for comparison, none read: 336 essential in
+  Pseudomonas aeruginosa, 406 in Burkholderia thailandensis, plus a
+  B. pseudomallei figure. Worth adding if the environment is stated in each.

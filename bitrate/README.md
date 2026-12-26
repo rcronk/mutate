@@ -1372,3 +1372,44 @@ The engineered floor sits a factor of 6.1 below the inferred universal ancestor
 (2,657 proteins). That is not a correction factor - one is a genome cut down by
 engineers and scored in a flask, the other a model estimate for a cell nobody has
 seen - but the smaller number is the one that gets quoted.
+
+### The environment effect, measured
+
+Two commits ago this module said no figure existed for how many more genes a
+cell needs when it has to make its own small molecules. There is one, in an
+organism that does.
+
+Gislason et al. 2017 (*J Bacteriol* 199:e00260-17, read in full) ran Tn-Seq on
+*Burkholderia cenocepacia* H111 in three environments. Same organism, same
+method, and the counts move:
+
+| condition | genes essential |
+|---|---|
+| LB rich medium, aerobic | 398 |
+| LB rich medium, 0.5% oxygen | 434 |
+| AB minimal medium, citrate sole carbon source | 522 (abstract says 526) |
+| essential in all three | 339 |
+
+A defined medium costs **156 genes** that broth does not: "Of the 522 genes
+identified, 156 genes were specific for autonomous growth in minimal medium
+compared with LB. Most of these essential genes are involved in anabolic
+processes such as amino acid, fatty acid, purine, pyrimidine" biosynthesis.
+A factor of 1.31 on the gene requirement, and the extra genes are exactly the
+biosynthesis that syn3.0 does without.
+
+Their framing, worth keeping: "Members of the genus *Burkholderia* are typically
+isolated from soil or the plant rhizosphere, where nutrients are limited." The
+defined medium is the realistic condition for this organism; the broth is not.
+
+**MINE, not theirs: the core essential set describes no organism that lives.**
+Their 339 is the intersection of three condition-specific sets. Rich medium
+alone needs 398, so a cell carrying only the 339 is 59 genes short of growing in
+broth, and further short of growing in a defined medium. The intersection is
+smaller than every environment it was taken across, so nothing can live on it.
+They do not claim otherwise - they offer it as a drug-target list. It is
+recorded because the smallest number in a table is the one that gets quoted,
+which is the error this module had already had to fix once.
+
+The syn3.0 figure is still refused rather than patched with this one:
+`floor_for_a_cell_that_feeds_itself()` still returns `None`, now naming the
+*Burkholderia* result and saying plainly that it belongs to that organism.
