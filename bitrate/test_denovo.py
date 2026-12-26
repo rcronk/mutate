@@ -1,0 +1,125 @@
+"""Tests for denovo.py: the birth funnel, and outcomes versus routes."""
+
+import unittest
+
+from bitrate import denovo
+
+
+class FunnelTest(unittest.TestCase):
+    """Transcribed, translated, characterised, and the attrition between them."""
+
+    def test_the_funnel_narrows_at_every_stage(self):
+        counts = [stage.count for stage in denovo.funnel()]
+        self.assertEqual(counts, sorted(counts, reverse=True))
+
+    def test_every_stage_names_the_evidence_it_rests_on(self):
+        for stage in denovo.funnel():
+            self.assertGreater(len(stage.evidence), 20)
+
+    def test_fewer_than_half_of_transcripts_show_translation(self):
+        self.assertLess(denovo.attrition(), 0.5)
+
+    def test_only_one_case_carries_an_experiment(self):
+        characterised = [s for s in denovo.funnel() if s.stage == 'characterised']
+        self.assertEqual(len(characterised), 1)
+        self.assertEqual(characterised[0].count, 1)
+
+    def test_the_quoted_number_is_the_widest_stage(self):
+        self.assertEqual(denovo.funnel()[0].count, denovo.TRANSCRIBED)
+
+    def test_more_proteins_than_translated_transcripts(self):
+        self.assertGreater(denovo.PROTEINS, denovo.TRANSLATED)
+
+
+class ShareTest(unittest.TestCase):
+    """Their two published fractions, both carried."""
+
+    def test_the_strict_fraction_is_about_four_percent(self):
+        self.assertAlmostEqual(denovo.fraction_of_expressed_genes(), 0.044, places=3)
+
+    def test_dropping_the_cutoff_raises_the_fraction(self):
+        self.assertGreater(denovo.fraction_of_expressed_genes(strict=False),
+                           denovo.fraction_of_expressed_genes())
+
+    def test_the_loose_fraction_is_about_six_percent(self):
+        self.assertAlmostEqual(denovo.fraction_of_expressed_genes(strict=False), 0.062,
+                               places=3)
+
+    def test_the_rate_is_about_ten_transcripts_a_million_years(self):
+        self.assertAlmostEqual(denovo.birth_rate_per_million_years(), 10.65, places=2)
+
+
+class RawMaterialTest(unittest.TestCase):
+    """Their finding: the sequence was already there, on the other strand."""
+
+    def test_the_raw_material_was_not_unused_sequence(self):
+        constrained, reason = denovo.raw_material_was_not_free_sequence()
+        self.assertTrue(constrained)
+        self.assertIn('antisense', reason)
+
+    def test_their_co_evolution_conclusion_is_carried(self):
+        _, reason = denovo.raw_material_was_not_free_sequence()
+        self.assertIn('co-evolve', reason)
+
+    def test_the_finding_is_attributed_to_them_not_to_us(self):
+        self.assertIn('it is theirs, not mine', denovo.__doc__)
+
+
+class NewPartTest(unittest.TestCase):
+    """AUA1 clears the new-part rung, and the repository says so plainly."""
+
+    def test_construction_is_conceded_rather_than_explained_away(self):
+        self.assertTrue(denovo.construction_is_real_here())
+
+    def test_the_one_experiment_is_an_inactivation(self):
+        _, experiment, _ = denovo.a_new_part_with_an_experiment()
+        self.assertIn('inactivation', experiment)
+
+    def test_the_new_protein_is_short(self):
+        length, _, _ = denovo.a_new_part_with_an_experiment()
+        self.assertLess(length, 100)
+
+    def test_it_overlaps_an_existing_gene(self):
+        _, _, overlap = denovo.a_new_part_with_an_experiment()
+        self.assertIn('opposite strand', overlap)
+
+    def test_the_smallest_named_protein_is_smaller_still(self):
+        self.assertLess(denovo.MIN3_LENGTH_AA, denovo.AUA1_LENGTH_AA)
+
+    def test_the_unknown_function_range_is_recorded_in_amino_acids(self):
+        low, high = denovo.UNKNOWN_FUNCTION_RANGE_AA
+        self.assertLess(low, high)
+        self.assertLess(high, denovo.AUA1_LENGTH_AA)
+
+
+class OutcomesVersusRoutesTest(unittest.TestCase):
+    """The distinction that leaves the original question open."""
+
+    def test_outcomes_and_routes_are_different_quantities(self):
+        outcomes, routes, _ = denovo.outcomes_are_not_routes()
+        self.assertNotEqual(outcomes, routes)
+
+    def test_both_quantities_are_declared(self):
+        self.assertEqual(len(denovo.QUANTITIES), 2)
+
+    def test_the_route_count_is_reported_as_still_missing(self):
+        _, _, standing = denovo.outcomes_are_not_routes()
+        self.assertIn('no paper read here', standing)
+
+    def test_the_inference_is_marked_as_ours(self):
+        self.assertIn('MINE', denovo.outcomes_are_not_routes.__doc__)
+
+    def test_the_ceiling_claim_is_untouched_by_this_study(self):
+        untouched, reason = denovo.interfaces_are_untouched()
+        self.assertTrue(untouched)
+        self.assertIn('top rung stays empty', reason)
+
+    def test_the_docstring_concedes_construction_before_qualifying_it(self):
+        said = denovo.__doc__
+        self.assertIn('this is real construction', said)
+        self.assertLess(said.index('this is real construction'),
+                        said.index('count of OUTCOMES'))
+
+
+if __name__ == '__main__':
+    unittest.main()

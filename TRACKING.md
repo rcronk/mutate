@@ -2200,3 +2200,56 @@ OPEN from this step:
 - Other organisms they cite for comparison, none read: 336 essential in
   Pseudomonas aeruginosa, 406 in Burkholderia thailandensis, plus a
   B. pseudomallei figure. Worth adding if the environment is stated in each.
+
+### 8 update 10: de novo gene birth read, and a new part conceded
+
+The standing open question - has anyone reported a route count for a NEW part -
+sent this step to the de novo gene literature, which the repository had never
+engaged.
+
+**Blevins et al. 2021, Nat Commun, PMC7841160, CC BY - READ IN FULL** via
+efetch. Deep transcriptomics plus synteny across 11 yeast species.
+
+The funnel:
+- **213** transcripts "likely to have arisen de novo over the past ~20 million
+  years", no homologues beyond S. mikatae. "about 4.4% of all well-expressed
+  S. cerevisiae genes" (213/4,873); 6.2% (436/6,986) without the cut-off.
+  Initial candidates were cut "by about one third" by BLAST paralog checks.
+- **97** with "clear evidence of translation" by ribosome profiling, 123 proteins.
+- **1** with a function established by experiment: AUA1.
+
+**Their key finding, theirs not ours:** de novo transcripts "are strongly
+enriched in transcripts overlapping other genes in antisense configuration"
+(Fisher, p < 1e-5); "a large fraction of de novo genes in yeast are likely to
+co-evolve with already existing genes".
+
+**AUA1:** 94 aa, no homologues beyond S. cerevisiae, partially overlaps another
+gene on the opposite strand; "mRNA inactivation experiments in yeast indicate
+that this gene regulates the transport of amino acids across the plasma
+membrane".
+
+**CONCEDED, and entered on the ladder.** A protein that did not exist, from
+sequence that was not coding, with function shown by inactivation, is a new
+part. devolve.py gains an AUA1 row at NEW_PART beside Yona 2018.
+
+**MINE, three qualifications, all in the module docstring:**
+1. The raw material was not free sequence - antisense to an existing, maintained
+   gene. Narrower than "new genes from non-coding DNA".
+2. 213 counts OUTCOMES, not ROUTES. It is not the k waiting.py needs. The open
+   question stays open.
+3. No part here must interface with existing parts, so the top rung is untouched.
+
+New module denovo.py (24 tests) + test_denovo.py. 552 tests, pylint 10.00/10.
+
+Note on process: the first attempt to write this module was blocked by the
+safeguard and the user granted the exact command. Findings were verified at
+source before and independently of that.
+
+OPEN from this step:
+- Carvunis et al. 2012 proto-genes (~1,900 candidates) - not read; a candidate
+  pool, not a rate, so lower priority.
+- The 11.6 de novo genes per Myr figure seen in a search summary - NOT verified,
+  NOT used.
+- Vakirlis/Alba reviews on retention: what fraction of de novo transcripts
+  persist rather than disappearing. That is the number that would turn 213 from
+  a birth count into a survival count.

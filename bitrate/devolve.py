@@ -160,6 +160,17 @@ LEDGER = (
         'steps "show no signs of epistasis, as their contribution to the expression level is '
         'largely additive". Built, from sequence that had no function, by single steps.'),
     Change(
+        'AUA1, a de novo yeast gene with a function established by inactivation',
+        NEW_PART, None,
+        'Blevins et al. 2021, Nat Commun, PMC7841160, read at source',
+        'A 94-amino-acid protein with no homologues beyond S. cerevisiae, from sequence '
+        'that was not coding. Entered as a new part because the function was shown by '
+        'inactivating it: the experiments "indicate that this gene regulates the transport '
+        'of amino acids across the plasma membrane". But the raw material was not free '
+        'sequence - it "partially overlaps another gene on the opposite strand", and de novo '
+        'transcripts in general are "strongly enriched" in that configuration. See denovo.py '
+        'for the funnel: 213 transcribed, 97 translated, this one characterised.'),
+    Change(
         'BSC4, a de novo gene in yeast', NEW_PART, None,
         'repository thread 6; holds up modestly; NOT re-verified this session',
         'Retained here as the one de novo gene case that survived the audit. The cod '

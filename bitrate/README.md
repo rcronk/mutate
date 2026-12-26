@@ -1413,3 +1413,60 @@ which is the error this module had already had to fix once.
 The syn3.0 figure is still refused rather than patched with this one:
 `floor_for_a_cell_that_feeds_itself()` still returns `None`, now naming the
 *Burkholderia* result and saying plainly that it belongs to that organism.
+
+## New genes from sequence that was not a gene (`denovo.py`)
+
+`paths.py` answers the route-count question for *modification*: Summers et al.
+counted two. For *origination* nothing had been checked here, so this module
+goes to the literature that exists.
+
+Blevins et al. 2021 (*Nature Communications*, PMC7841160, CC BY, read in full):
+deep transcriptomics plus synteny across eleven yeast species, rather than the
+usual survey of annotated open reading frames.
+
+**The funnel is the result.** After BLAST checks against paralogs cut the
+candidates "by about one third":
+
+| stage | count | evidence |
+|---|---|---|
+| transcribed | 213 | no homologues beyond *S. mikatae*, past ~20 Myr |
+| translated | 97 | ribosome profiling, three-nucleotide periodicity (123 proteins) |
+| characterised | 1 | AUA1, by mRNA inactivation |
+
+213 is "about 4.4% of all well-expressed *S. cerevisiae* genes" (213 of 4,873),
+or 6.2% (436 of 6,986) without their expression cut-off. **The widest stage is
+the number that gets quoted.**
+
+**Their most important finding, and it is theirs.** De novo transcripts "are
+strongly enriched in transcripts overlapping other genes in antisense
+configuration" (Fisher, p < 1e-5), and their conclusion is that these are
+"expressed from regions which already harbor other genes in the opposite
+orientation ... a large fraction of de novo genes in yeast are likely to
+co-evolve with already existing genes."
+
+**The one case with an experiment.** AUA1, 94 amino acids, no homologues beyond
+*S. cerevisiae*, partially overlapping another gene on the opposite strand.
+"AUA1 mRNA inactivation experiments in yeast indicate that this gene regulates
+the transport of amino acids across the plasma membrane."
+
+### What this repository concedes, and what it does not
+
+**Conceded plainly: this is construction.** A protein that did not exist, from
+sequence that was not coding, with its function shown by inactivating it, is a
+new part. It is entered on `devolve.py`'s ladder as one, beside Yona 2018.
+
+**But the raw material was not free sequence.** The commonest form found here
+sits on the opposite strand of a gene that already exists and is already
+maintained by selection for its own product. The protein is new; the DNA was
+already there and already held in place for another purpose. That is narrower
+than "new genes arise from non-coding DNA", and it is the authors' own emphasis.
+
+**And it does not answer the question this module went looking for.** 213 counts
+OUTCOMES - how many de novo transcripts a lineage ended up with. It does not
+count ROUTES - how many stretches of sequence could have produced a working one,
+which is the k `waiting.py`'s divisor needs. Counting what happened is not
+counting what could have happened, and no paper read here does the second for
+origination. `outcomes_are_not_routes()` pins the distinction.
+
+Nothing here is a part that must interface with existing parts to work, so the
+top rung stays empty.
