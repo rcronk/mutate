@@ -96,11 +96,22 @@ from bitrate import scaling
 LOSS = 'a functional element broken or blunted'
 TUNING = 'an existing function adjusted, not replaced'
 REDEPLOY = 'an existing part copied or rerouted to a new context'
-NEW_PART = 'a new functional element from sequence that had none'
+NEW_SITE = 'a new recognition site read by machinery already present'
+NEW_PART = 'a new element that must fit a specific existing partner'
 NEW_SYSTEM = 'several new parts that only work together'
 
 # Ordered. The index is the rung; the ordering is the claim's own ladder.
-RUNGS = (LOSS, TUNING, REDEPLOY, NEW_PART, NEW_SYSTEM)
+RUNGS = (LOSS, TUNING, REDEPLOY, NEW_SITE, NEW_PART, NEW_SYSTEM)
+
+# THE TEST THAT SEPARATES NEW_SITE FROM NEW_PART, fixed here before any row is
+# placed by it, so it cannot be bent to produce a wanted answer: does the new
+# element have to be COMPLEMENTARY TO A SPECIFIC PRE-EXISTING SURFACE that
+# cannot be redesigned to accommodate it? If instead it is read by
+# general-purpose machinery that recognises a consensus - a polymerase, a
+# ribosome, a restriction of that kind - it is a site, not a part. A promoter
+# does not fit anything; it is found. A subunit of a machine must dock.
+COMPLEMENTARITY_TEST = ('must the new element be complementary to a specific pre-existing '
+                        'surface that cannot be redesigned to accommodate it?')
 
 Change = collections.namedtuple('Change', 'case rung bits source note')
 
@@ -153,7 +164,7 @@ LEDGER = (
         'Offered as exaptation: proteins that "performed other functions" recruited to the '
         'lens. Listed to be scored honestly as redeployment, not relied on for anything.'),
     Change(
-        'Random 103-bp sequences become working promoters', NEW_PART, 3.3,
+        'Random 103-bp sequences become working promoters', NEW_SITE, 3.3,
         'Yona, Alm and Gore 2018, Nat Commun 9:1530, read at source',
         'The strongest case against the direction form of the claim, and it is measured. '
         '4 of 40 random sequences were already active; 38 of 40 evolved lactose use; the '
@@ -255,13 +266,24 @@ def highest_rung_reached():
 
 
 def _has_case(rung):
-    """A rung counts as reached only if some row on it is an actual case."""
-    return any('no case' not in row.source for row in rows(rung))
+    """A rung counts as reached only if some row on it is a VERIFIED case.
+
+    A row flagged as never having faced the ancestral-state test is a claim, not
+    a case. It stays in the ledger and is visible through flagged_rows(); it
+    does not raise the highest rung reached.
+    """
+    return any('no case' not in row.source and 'FLAGGED' not in row.note
+               for row in rows(rung))
+
+
+def flagged_rows():
+    """Rows kept in the ledger but not counted as verified cases."""
+    return tuple(row for row in LEDGER if 'FLAGGED' in row.note)
 
 
 def direction_form_survives():
     """'Evolution only tears down.' One case of building refutes it."""
-    built = rows(NEW_PART) + rows(REDEPLOY)
+    built = rows(NEW_SITE) + rows(NEW_PART) + rows(REDEPLOY)
     return not any('no case' not in row.source for row in built)
 
 
@@ -274,7 +296,8 @@ def best_built_case():
     """The dearest row that is construction rather than breakage or tuning."""
     for rung in reversed(RUNGS):
         for row in rows(rung):
-            if 'no case' not in row.source and row.bits is not None:
+            if ('no case' not in row.source and 'FLAGGED' not in row.note
+                    and row.bits is not None):
                 return row
     return None
 
@@ -285,12 +308,38 @@ def new_part_rung_contains_no_protein():
     Yona 2018 clears the bar stated in denovo.py: the starting sequences were
     computer-generated random, verified non-functional because they abolished
     lactose use, and the creating substitutions are identified. That is real
-    construction. But it is a regulatory site, not a protein, and the rung holds
-    nothing else that has passed the same test.
+    construction. But it is a regulatory site, not a protein, and nothing else
+    has passed the same test. It now sits on NEW_SITE rather than NEW_PART.
     """
-    return True, ('the only row on this rung that has passed the ancestral-state test is a '
-                  'promoter; no protein-coding sequence in this ledger has been shown built '
-                  'by mutation from sequence verified to have had no function')
+    return True, ('the only row that has passed the ancestral-state test is a promoter; no '
+                  'protein-coding sequence in this ledger has been shown built by mutation '
+                  'from sequence verified to have had no function')
+
+
+def complementarity_test():
+    """The criterion that splits a site from a part, stated before it was used."""
+    return COMPLEMENTARITY_TEST
+
+
+def rungs_requiring_complementarity():
+    """The rungs where the new element must fit something that already exists."""
+    return (NEW_PART, NEW_SYSTEM)
+
+
+def no_verified_case_requires_complementarity():
+    """Whether anything in the ledger is a new element that had to fit a partner.
+
+    This is the question the piston-and-piano objection actually asks, and
+    separating it from NEW_SITE is what the split exists for. BSC4 sits on
+    NEW_PART but is flagged as never having faced the ancestral-state test, so
+    it is not counted as verified here.
+    """
+    for rung in rungs_requiring_complementarity():
+        for row in rows(rung):
+            if 'no case' not in row.source and 'FLAGGED' not in row.note:
+                return False, row.case
+    return True, ('nothing in the ledger is a new element shown to have been built and to '
+                  'have required complementarity to a pre-existing surface')
 
 
 def the_easiest_possible_target():
@@ -334,7 +383,7 @@ def main():
     print()
     counts = tally()
     print(f'Rows: {len(LEDGER)}, of which breakage {counts[LOSS]}, '
-          f'construction {counts[NEW_PART] + counts[REDEPLOY]}')
+          f'construction {counts[NEW_SITE] + counts[NEW_PART] + counts[REDEPLOY]}')
     print(f'Highest rung reached: {highest_rung_reached()}')
     print()
     print(f'"Only tears down" survives:            {direction_form_survives()}')

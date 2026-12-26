@@ -47,13 +47,13 @@ class VerdictTest(unittest.TestCase):
         for row in system:
             self.assertIn('no case', row.source, row.case)
 
-    def test_the_highest_rung_reached_is_a_single_new_part(self):
-        self.assertEqual(devolve.highest_rung_reached(), devolve.NEW_PART)
+    def test_the_highest_rung_reached_is_a_site_not_a_part(self):
+        self.assertEqual(devolve.highest_rung_reached(), devolve.NEW_SITE)
 
     def test_the_best_built_case_is_the_promoter_result(self):
         best = devolve.best_built_case()
         self.assertIsNotNone(best)
-        self.assertEqual(best.rung, devolve.NEW_PART)
+        self.assertEqual(best.rung, devolve.NEW_SITE)
         self.assertAlmostEqual(best.bits, 3.3, places=1)
 
 
@@ -144,3 +144,42 @@ class RungStateTest(unittest.TestCase):
     def test_the_yona_row_names_the_machinery_already_present(self):
         rows = [r for r in devolve.rows() if 'Random 103-bp' in r.case]
         self.assertIn('sigma-70', rows[0].note)
+
+
+class ComplementarityTest(unittest.TestCase):
+    """The split between a site that is found and a part that must dock."""
+
+    def test_the_ladder_has_six_rungs_with_site_below_part(self):
+        self.assertEqual(len(devolve.RUNGS), 6)
+        self.assertLess(devolve.RUNGS.index(devolve.NEW_SITE),
+                        devolve.RUNGS.index(devolve.NEW_PART))
+
+    def test_the_criterion_is_stated_as_a_question_about_fitting(self):
+        said = devolve.complementarity_test()
+        self.assertIn('complementary', said)
+        self.assertIn('cannot be redesigned', said)
+
+    def test_the_promoter_case_sits_on_the_site_rung(self):
+        rows = [r for r in devolve.rows() if 'Random 103-bp' in r.case]
+        self.assertEqual(rows[0].rung, devolve.NEW_SITE)
+
+    def test_two_rungs_require_complementarity(self):
+        self.assertEqual(devolve.rungs_requiring_complementarity(),
+                         (devolve.NEW_PART, devolve.NEW_SYSTEM))
+
+    def test_no_verified_case_requires_complementarity(self):
+        empty, reason = devolve.no_verified_case_requires_complementarity()
+        self.assertTrue(empty)
+        self.assertIn('nothing in the ledger', reason)
+
+    def test_the_flagged_row_stays_visible_without_counting_as_a_case(self):
+        flagged = devolve.flagged_rows()
+        self.assertEqual(len(flagged), 1)
+        self.assertIn('BSC4', flagged[0].case)
+
+    def test_a_flagged_row_does_not_raise_the_highest_rung(self):
+        self.assertEqual(devolve.flagged_rows()[0].rung, devolve.NEW_PART)
+        self.assertEqual(devolve.highest_rung_reached(), devolve.NEW_SITE)
+
+    def test_the_direction_claim_still_dies_on_the_site_rung(self):
+        self.assertFalse(devolve.direction_form_survives())

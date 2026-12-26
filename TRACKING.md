@@ -2357,3 +2357,52 @@ verified case, a promoter, whose target about 10% of random sequences already
 hit. No protein-coding sequence in the ledger has been shown built by mutation
 from sequence verified to have had no function. BSC4 remains untested; AUA1 was
 demoted. The NEW_SYSTEM rung is still empty.
+
+
+### 8 update 13: the ladder split, because NEW_PART was holding a site
+
+The user's objection to update 12: calling the Yona result a new PART overstates
+it. A 6-base consensus match that about 10% of random sequences already contain
+is not a part in the sense this whole repository has been using - the piston and
+the piano - because it does not have to fit anything. It is found by machinery
+that was already looking.
+
+That is a modelling flaw, not a naming quibble, and the ladder now reflects it.
+
+**The ladder gains a rung**, between REDEPLOY and NEW_PART:
+
+  NEW_SITE = 'a new recognition site read by machinery already present'
+  NEW_PART = 'a new element that must fit a specific existing partner'
+
+**The criterion is fixed in code BEFORE any row was moved by it**, so it cannot
+be bent later: COMPLEMENTARITY_TEST asks "must the new element be complementary
+to a specific pre-existing surface that cannot be redesigned to accommodate
+it?" A promoter does not fit anything; it is found. A subunit of a machine must
+dock. Sigma-70 reads a consensus, so Yona 2018 is a site.
+
+**Yona 2018 moves from NEW_PART to NEW_SITE.** It remains a verified case of
+construction - random starting sequence, verified non-functional, creating
+substitutions identified - and it still refutes the direction form of the claim.
+It just is not a part.
+
+**_has_case() now excludes FLAGGED rows.** A row flagged as never having faced
+the ancestral-state test is a claim, not a case; it stays in the ledger and is
+visible through the new flagged_rows(), but it no longer raises the highest rung
+reached. BSC4 is the only such row.
+
+**Consequence:** highest_rung_reached() is now NEW_SITE, not NEW_PART, and
+no_verified_case_requires_complementarity() returns True. Two rungs at the top
+are empty of verified cases, not one.
+
+A pre-existing test caught the reclassification on the first run
+(test_the_best_built_case_is_the_promoter_result asserted NEW_PART). That is the
+pinning working as intended; it was updated, not weakened. best_built_case() and
+_has_case() were also hardened to skip flagged rows so a later row cannot slip
+through by carrying a bits figure.
+
+573 tests, pylint 10.00/10.
+
+STATE OF THE LADDER: verified construction reaches NEW_SITE. NEW_PART holds one
+flagged, untested claim (BSC4). NEW_SYSTEM is empty. The question the
+piston-and-piano objection actually asks - has anything been built that had to
+fit something already there - has no verified case in the ledger at all.
