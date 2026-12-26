@@ -1449,11 +1449,46 @@ co-evolve with already existing genes."
 "AUA1 mRNA inactivation experiments in yeast indicate that this gene regulates
 the transport of amino acids across the plasma membrane."
 
-### What this repository concedes, and what it does not
+### Correction: the concession was withdrawn the same day
 
-**Conceded plainly: this is construction.** A protein that did not exist, from
-sequence that was not coding, with its function shown by inactivating it, is a
-new part. It is entered on `devolve.py`'s ladder as one, beside Yona 2018.
+The first version of this section conceded AUA1 as a new part "from sequence
+that was not coding". That was wrong, and the paper's own methods say why.
+
+**Their de novo criterion is absence of detectable homology, not demonstrated
+origination.** BLAST the transcript against other yeast transcriptomes and keep
+it if there is no hit at E < 0.05, then confirm the genomic region is
+**syntenic** - which establishes that the DNA is present in the relatives. What
+is missing elsewhere is a detectable homologous *transcript*, which is their own
+unit throughout.
+
+**No mutation is identified for AUA1.** No ancestral reconstruction, nothing
+showing that substitutions built its start codon or cleared its stops.
+
+**And the sequence was not functionless.** AUA1 "partially overlaps the gene
+WWM1", whose product "interacts with a caspase-related protease that regulates
+oxidative stress induced apoptosis". Those nucleotides were held in place by
+selection for WWM1.
+
+**Their own coding metric agrees.** CIPHER scores codon usage bias against
+non-coding sequence. Conserved genes: median 0.23. De novo ORFs: median 0.06,
+lower quartile -0.01. By the standard measure of looking like coding DNA, these
+barely separate from non-coding sequence.
+
+**And detection is not separated from origination.** These were found because
+the authors used deep transcriptomics rather than surveying annotated ORFs, so
+an unknown share of the 213 is newly *detected* rather than newly *arisen*.
+
+So AUA1 is a switch, not a construction: DNA that was already present and
+already maintained for the gene on the other strand is now transcribed,
+translated, and does something. It sits at `REDEPLOY`, and the row says even
+that is generous.
+
+**The bar for the top rung, stated so it cannot be moved later:** an ancestral
+sequence reconstruction showing the reading frame absent in the ancestor,
+together with the substitutions that produced it. Yona 2018 still clears it -
+random starting sequences, tracked steps - so the direction form of the claim
+rests on that case and not on this one. The BSC4 row is now flagged as never
+having faced this test.
 
 **But the raw material was not free sequence.** The commonest form found here
 sits on the opposite strand of a gene that already exists and is already

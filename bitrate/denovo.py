@@ -50,28 +50,64 @@ gene regulates the transport of amino acids across the plasma membrane", and
 they suggest "the birth of the gene could have contributed to the adaptation of
 yeast to high concentrations of ammonia."
 
+CORRECTION, 2026-12-25, SAME DAY, AFTER THE USER CHALLENGED THE CONCESSION. The
+first version of this module conceded AUA1 as a new part "from sequence that was
+not coding". That was WRONG, and the paper's own methods say why. Their criterion
+for de novo status is ABSENCE OF DETECTABLE HOMOLOGY, not demonstrated
+origination: BLAST the transcript against other yeast transcriptomes and keep it
+if "a transcript had a significant BLAST hit (E-value < 0.05) in another species
+we considered that the two sequences were likely to share a common origin",
+then confirm the region is syntenic - which establishes that THE DNA IS PRESENT
+in the relatives. What is absent elsewhere is a detectable homologous
+TRANSCRIPT, which is their own unit throughout.
+
+No mutation is identified for AUA1. There is no ancestral reconstruction, and
+nothing showing that substitutions built its start codon or cleared its stops.
+And the sequence was not functionless: AUA1 "partially overlaps the gene WWM1",
+whose product "interacts with a caspase-related protease that regulates
+oxidative stress induced apoptosis". Those nucleotides were held in place by
+selection for WWM1.
+
+Their own coding metric points the same way. CIPHER scores codon usage bias of a
+putatively coding sequence against non-coding sequence. Conserved genes have a
+median of 0.23; de novo ORFs have a median of 0.06 with a lower quartile of
+-0.01. By the standard measure of looking like protein-coding DNA, these barely
+separate from non-coding sequence.
+
+There is also a detection problem the study does not separate out. These were
+found precisely because the authors used deep transcriptomics instead of
+surveying annotated open reading frames, so some unknown share of the 213 is
+newly DETECTED rather than newly ARISEN. Nothing here distinguishes the two.
+
+So AUA1 is a switch, not a construction: a stretch of DNA that was already
+present and already maintained for the gene on the other strand is now
+transcribed and translated and does something. It is entered on devolve.py at
+REDEPLOY, not NEW_PART, and the note there says that even REDEPLOY is generous.
+
+WHAT WOULD EARN THE NEW_PART RUNG, stated so the bar is not moved later: an
+ancestral sequence reconstruction showing the open reading frame absent in the
+ancestor, together with the substitutions that produced it. Yona 2018 still
+clears that bar, because there the starting sequences were random and the steps
+were tracked, so the direction form of the claim remains refuted by that case
+and not by this one.
+
 MINE, AND MARKED AS MINE, in three parts.
 
-First, this is real construction and the repository should say so plainly. A
-protein that did not exist, from sequence that was not coding, with a function
-established by inactivating it, is a new part on devolve.py's ladder. It is
-entered there as one.
-
-Second, the raw material was not free sequence. The commonest form of de novo
+First, the raw material was not free sequence. The commonest form of de novo
 birth found here is on the opposite strand of a gene that already exists and is
 already maintained by selection for its own product. The protein is new; the DNA
 was already there, already transcribed in the neighbourhood, and already held in
 place for another purpose. That is a narrower claim than "new genes arise from
 non-coding DNA", and it is the authors' own emphasis.
 
-Third, and this is the part that leaves the original question open: 213 is a
+Second, and this is the part that leaves the original question open: 213 is a
 count of OUTCOMES, not of ROUTES. It says how many de novo transcripts a lineage
 ended up with over 20 million years. It does not say how many distinct stretches
 of sequence could have produced a working transcript, which is the k that
 waiting.py's divisor needs. Counting what happened is not counting what could
 have happened, and no paper read here does the second for origination.
 
-AND THE CEILING IS UNTOUCHED. Nothing here is a part that must interface with
+Third, the ceiling is untouched. Nothing here is a part that must interface with
 existing parts to work. AUA1 regulates a transport process; it is not reported
 as a component of any multi-part machine, and no assembly of new parts into a
 new machine appears in this study or its references as read. devolve.py's top
@@ -94,6 +130,11 @@ TRANSCRIBED_NO_CUTOFF = 436
 CANDIDATES_CUT_BY_BLAST = 1.0 / 3.0
 
 AUA1_LENGTH_AA = 94
+AUA1_OVERLAPS = 'WWM1'
+CODING_SCORE_CONSERVED = 0.23
+CODING_SCORE_DE_NOVO = 0.06
+CODING_SCORE_DE_NOVO_LOWER_QUARTILE = -0.01
+HOMOLOGY_CUTOFF = 0.05
 MIN3_LENGTH_AA = 28
 UNKNOWN_FUNCTION_RANGE_AA = (35, 88)
 
@@ -151,8 +192,51 @@ def a_new_part_with_an_experiment():
 
 
 def construction_is_real_here():
-    """The repository's own verdict: this clears the new-part rung."""
+    """CORRECTED. It does not clear the new-part rung, and here is why.
+
+    Their de novo criterion is absence of detectable homology in a syntenic
+    region, so the DNA was present in the relatives. No mutation is identified
+    and no ancestral state is reconstructed.
+    """
+    return False
+
+
+def de_novo_status_rests_on_absent_homology():
+    """What their criterion actually establishes, and what it does not."""
+    return HOMOLOGY_CUTOFF, ('no BLAST hit against other yeast transcriptomes, in a region '
+                             'confirmed syntenic, so the DNA is present in the relatives and '
+                             'what is absent elsewhere is a detectable transcript')
+
+
+def no_mutation_was_identified():
+    """No ancestral reconstruction, no substitutions shown to build the ORF."""
     return True
+
+
+def the_sequence_was_already_under_selection():
+    """AUA1 overlaps a gene whose product has a characterised role."""
+    return AUA1_OVERLAPS, ('its product "interacts with a caspase-related protease that '
+                           'regulates oxidative stress induced apoptosis", so those '
+                           'nucleotides were maintained for that gene')
+
+
+def de_novo_orfs_barely_look_coding():
+    """Their own CIPHER codon-usage metric: conserved, de novo, de novo lower quartile."""
+    return (CODING_SCORE_CONSERVED, CODING_SCORE_DE_NOVO,
+            CODING_SCORE_DE_NOVO_LOWER_QUARTILE)
+
+
+def newly_detected_is_not_separated_from_newly_arisen():
+    """A detection problem the study does not resolve."""
+    return True, ('these were found by deep transcriptomics rather than by surveying '
+                  'annotated ORFs, so an unknown share of the 213 is newly detected '
+                  'rather than newly arisen')
+
+
+def what_would_earn_the_new_part_rung():
+    """The bar, stated so it cannot be moved later."""
+    return ('an ancestral sequence reconstruction showing the open reading frame absent '
+            'in the ancestor, together with the substitutions that produced it')
 
 
 def outcomes_are_not_routes():
@@ -168,6 +252,18 @@ def interfaces_are_untouched():
     """Nothing here is a part that must fit existing parts to work."""
     return True, ('AUA1 regulates a transport process and is not reported as a component '
                   'of any multi-part machine; devolve.py\'s top rung stays empty')
+
+
+def _print_why_the_rung_is_not_cleared():
+    """The correction, kept out of main to hold its local count down."""
+    print(f'Does this clear the new-part rung: {construction_is_real_here()}')
+    cutoff, basis = de_novo_status_rests_on_absent_homology()
+    print(f'  their criterion (E < {cutoff}): {basis}')
+    overlaps, why = the_sequence_was_already_under_selection()
+    print(f'  it overlaps {overlaps}, and {why}')
+    conserved, de_novo, lower = de_novo_orfs_barely_look_coding()
+    print(f'  coding score: conserved {conserved}, de novo {de_novo}, lower quartile {lower}')
+    print(f'  to earn the rung: {what_would_earn_the_new_part_rung()}')
 
 
 def main():
@@ -188,7 +284,7 @@ def main():
     length, experiment, overlap = a_new_part_with_an_experiment()
     print(f'AUA1, {length} aa: {experiment}')
     print(f'  and it {overlap}')
-    print(f'Does this clear the new-part rung: {construction_is_real_here()}')
+    _print_why_the_rung_is_not_cleared()
     print()
     outcomes, routes, standing = outcomes_are_not_routes()
     print('MINE, not theirs:')

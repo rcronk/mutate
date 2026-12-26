@@ -2253,3 +2253,53 @@ OPEN from this step:
 - Vakirlis/Alba reviews on retention: what fraction of de novo transcripts
   persist rather than disappearing. That is the number that would turn 213 from
   a birth count into a survival count.
+
+
+### 8 update 11: the AUA1 concession withdrawn, same day, after challenge
+
+The user challenged update 10's concession: not generation of a new protein by
+mutation, but something already there read the other way, and antisense/offset
+reading frames are being reported constantly - a switch, not a creation. The
+methods were checked rather than the row defended. The challenge is correct.
+
+**Their de novo criterion is absence of detectable homology in a SYNTENIC
+region.** BLAST the transcript against other yeast transcriptomes, keep it if no
+hit at E < 0.05, then confirm synteny - which establishes the DNA is PRESENT in
+the relatives. What is absent elsewhere is a detectable homologous TRANSCRIPT.
+Their unit throughout is "de novo transcripts", not de novo sequence.
+
+**No mutation identified for AUA1**; no ancestral reconstruction; no
+substitutions shown to build the start codon or clear the stops.
+
+**The sequence was not functionless.** AUA1 "partially overlaps the gene WWM1",
+whose product "interacts with a caspase-related protease that regulates
+oxidative stress induced apoptosis". Held in place by selection for WWM1.
+
+**Their own CIPHER coding score agrees:** conserved median 0.23, de novo median
+0.06, de novo lower quartile -0.01. De novo ORFs barely separate from non-coding
+sequence by codon usage.
+
+**Detection is not separated from origination.** Found by deep transcriptomics
+rather than annotated-ORF survey, so an unknown share of the 213 is newly
+detected rather than newly arisen. The study does not distinguish them.
+
+Changes:
+- devolve.py: AUA1 demoted NEW_PART -> REDEPLOY, with the demotion recorded in
+  the row itself, noting that even REDEPLOY is generous.
+- devolve.py: the BSC4 row FLAGGED as never having faced this test. The
+  NEW_PART rung now rests on Yona 2018 alone.
+- denovo.py: construction_is_real_here() returns False, with
+  de_novo_status_rests_on_absent_homology(), no_mutation_was_identified(),
+  the_sequence_was_already_under_selection(), de_novo_orfs_barely_look_coding(),
+  newly_detected_is_not_separated_from_newly_arisen(), and
+  what_would_earn_the_new_part_rung() - the bar stated so it cannot move.
+
+560 tests, pylint 10.00/10.
+
+OPEN from this step:
+- Put BSC4 to the same test. If it fails, the NEW_PART rung rests on Yona 2018
+  alone, which is a promoter rather than a protein.
+- Does ANY published case meet the stated bar for a protein: ancestral
+  reconstruction showing the ORF absent plus the substitutions that produced it?
+  Worth a dedicated search. If none exists, that is the single most important
+  negative result in this repository.

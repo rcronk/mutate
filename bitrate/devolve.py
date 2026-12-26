@@ -160,21 +160,26 @@ LEDGER = (
         'steps "show no signs of epistasis, as their contribution to the expression level is '
         'largely additive". Built, from sequence that had no function, by single steps.'),
     Change(
-        'AUA1, a de novo yeast gene with a function established by inactivation',
-        NEW_PART, None,
+        'AUA1, a de novo yeast transcript with a function established by inactivation',
+        REDEPLOY, None,
         'Blevins et al. 2021, Nat Commun, PMC7841160, read at source',
-        'A 94-amino-acid protein with no homologues beyond S. cerevisiae, from sequence '
-        'that was not coding. Entered as a new part because the function was shown by '
-        'inactivating it: the experiments "indicate that this gene regulates the transport '
-        'of amino acids across the plasma membrane". But the raw material was not free '
-        'sequence - it "partially overlaps another gene on the opposite strand", and de novo '
-        'transcripts in general are "strongly enriched" in that configuration. See denovo.py '
-        'for the funnel: 213 transcribed, 97 translated, this one characterised.'),
+        'DEMOTED FROM NEW_PART THE SAME DAY IT WAS ENTERED, after the claim was '
+        'challenged and the methods were checked. A 94-amino-acid protein whose function '
+        'was shown by inactivation, so the function is real. But their de novo criterion '
+        'is absence of a detectable homologous transcript in a region confirmed SYNTENIC, '
+        'so the DNA was present in the relatives; no mutation is identified and no '
+        'ancestral state reconstructed; and the sequence was not functionless, since it '
+        '"partially overlaps the gene WWM1". A switch, not a construction. Even REDEPLOY '
+        'is generous, since nothing was a part before. See denovo.py for the bar that '
+        'would earn NEW_PART.'),
     Change(
         'BSC4, a de novo gene in yeast', NEW_PART, None,
         'repository thread 6; holds up modestly; NOT re-verified this session',
         'Retained here as the one de novo gene case that survived the audit. The cod '
-        'antifreeze case did not: it was found contested and withdrawn.'),
+        'antifreeze case did not: it was found contested and withdrawn. FLAGGED: this row '
+        'has not been put to the test that demoted AUA1 - whether an ancestral '
+        'reconstruction shows the reading frame absent and names the substitutions that '
+        'produced it. Until it is, treat this rung as resting on Yona 2018 alone.'),
     Change(
         '144 conditions: adaptive breakage in 139 of them', LOSS, None,
         'Hottes et al. 2013, PLoS Genet 9(7):e1003617, read at source',

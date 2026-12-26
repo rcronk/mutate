@@ -68,8 +68,44 @@ class RawMaterialTest(unittest.TestCase):
 class NewPartTest(unittest.TestCase):
     """AUA1 clears the new-part rung, and the repository says so plainly."""
 
-    def test_construction_is_conceded_rather_than_explained_away(self):
-        self.assertTrue(denovo.construction_is_real_here())
+    def test_the_new_part_claim_was_withdrawn_after_checking_the_methods(self):
+        self.assertFalse(denovo.construction_is_real_here())
+
+    def test_their_criterion_is_absent_homology_not_demonstrated_origination(self):
+        cutoff, basis = denovo.de_novo_status_rests_on_absent_homology()
+        self.assertEqual(cutoff, 0.05)
+        self.assertIn('syntenic', basis)
+        self.assertIn('DNA is present', basis)
+
+    def test_no_mutation_was_identified(self):
+        self.assertTrue(denovo.no_mutation_was_identified())
+
+    def test_the_sequence_overlapped_a_gene_already_under_selection(self):
+        overlaps, why = denovo.the_sequence_was_already_under_selection()
+        self.assertEqual(overlaps, 'WWM1')
+        self.assertIn('maintained for that gene', why)
+
+    def test_de_novo_orfs_score_far_below_conserved_genes_as_coding(self):
+        conserved, de_novo, lower = denovo.de_novo_orfs_barely_look_coding()
+        self.assertGreater(conserved, de_novo)
+        self.assertLess(lower, 0.0)
+
+    def test_newly_detected_is_not_separated_from_newly_arisen(self):
+        unresolved, reason = denovo.newly_detected_is_not_separated_from_newly_arisen()
+        self.assertTrue(unresolved)
+        self.assertIn('newly detected', reason)
+
+    def test_the_bar_for_the_new_part_rung_is_stated_so_it_cannot_move(self):
+        requirement = denovo.what_would_earn_the_new_part_rung()
+        self.assertIn('ancestral sequence reconstruction', requirement)
+        self.assertIn('substitutions', requirement)
+
+    def test_the_correction_is_recorded_rather_than_quietly_applied(self):
+        self.assertIn('CORRECTION', denovo.__doc__)
+        self.assertIn('That was WRONG', denovo.__doc__)
+
+    def test_yona_is_named_as_the_case_that_still_clears_the_bar(self):
+        self.assertIn('Yona 2018 still', denovo.__doc__)
 
     def test_the_one_experiment_is_an_inactivation(self):
         _, experiment, _ = denovo.a_new_part_with_an_experiment()
@@ -114,11 +150,8 @@ class OutcomesVersusRoutesTest(unittest.TestCase):
         self.assertTrue(untouched)
         self.assertIn('top rung stays empty', reason)
 
-    def test_the_docstring_concedes_construction_before_qualifying_it(self):
-        said = denovo.__doc__
-        self.assertIn('this is real construction', said)
-        self.assertLess(said.index('this is real construction'),
-                        said.index('count of OUTCOMES'))
+    def test_the_switch_reading_is_stated_plainly(self):
+        self.assertIn('a switch, not a construction', denovo.__doc__)
 
 
 if __name__ == '__main__':
