@@ -135,6 +135,22 @@ CODING_SCORE_CONSERVED = 0.23
 CODING_SCORE_DE_NOVO = 0.06
 CODING_SCORE_DE_NOVO_LOWER_QUARTILE = -0.01
 HOMOLOGY_CUTOFF = 0.05
+
+# BSC4, put to the stated bar on 2026-12-26. Primary: Cai, Zhao, Jiang and Wang
+# 2008, "De novo origination of a new protein-coding gene in Saccharomyces
+# cerevisiae", Genetics 179:487-496, PMC2390625, read at source from the PMC
+# article page. Challenge: Bozorgmehr 2024, Mol Genet Genomics 299:6,
+# doi 10.1007/s00438-023-02090-6, preprint read in full; no published reply found.
+BSC4_PRIMARY = 'Cai et al. 2008, Genetics 179:487-496, PMC2390625'
+BSC4_CHALLENGE = 'Bozorgmehr 2024, Mol Genet Genomics 299:6'
+BSC4_LENGTH_AA = 132
+BSC4_SYNTHETIC_LETHAL_WITH = ('DUN1', 'RPN4')
+
+# The bar from what_would_earn_the_new_part_rung(), split into its two halves so
+# a candidate can be scored on each rather than waved through or dismissed whole.
+ORF_ABSENT = 'the open reading frame is absent in the ancestor'
+SUBSTITUTIONS_NAMED = 'the substitutions that produced it are identified'
+BAR = (ORF_ABSENT, SUBSTITUTIONS_NAMED)
 MIN3_LENGTH_AA = 28
 UNKNOWN_FUNCTION_RANGE_AA = (35, 88)
 
@@ -231,6 +247,68 @@ def newly_detected_is_not_separated_from_newly_arisen():
     return True, ('these were found by deep transcriptomics rather than by surveying '
                   'annotated ORFs, so an unknown share of the 213 is newly detected '
                   'rather than newly arisen')
+
+
+def bar_components():
+    """The two halves of the bar, so a candidate is scored on each."""
+    return BAR
+
+
+def bsc4_scorecard():
+    """BSC4 against each half of the bar, with what the primary actually shows."""
+    return collections.OrderedDict((
+        (ORF_ABSENT, (True,
+                      'established by genome comparison, not by a transcript search: '
+                      '"there is no homologous ORF in all the sequenced genomes of other '
+                      'fungal species, including its closely related species such as '
+                      'S. paradoxus and S. mikatae". Stronger evidence than AUA1 has.')),
+        (SUBSTITUTIONS_NAMED, (False,
+                               'the paper proposes a scenario and does not enumerate the '
+                               'changes. Its support is "population genetics, expression, '
+                               'proteomics, and synthetic lethal data", none of which is an '
+                               'ancestral reconstruction.')),
+    ))
+
+
+def bsc4_clears_the_bar():
+    """Half of it. Recorded as half rather than rounded either way."""
+    card = bsc4_scorecard()
+    met = sum(1 for passed, _ in card.values() if passed)
+    return met == len(card), met, len(card)
+
+
+def bsc4_ancestor_was_already_transcribed():
+    """The authors' own conclusion, which is why this is not construction from inert DNA."""
+    return True, ('"Because the corresponding noncoding sequences in S. paradoxus, '
+                  'S. mikatae, and S. bayanus also transcribe, we propose that a new de novo '
+                  'protein-coding gene may have evolved from a previously expressed '
+                  'noncoding sequence."')
+
+
+def bsc4_challenge_is_weak_on_this_gene():
+    """Fairness cuts both ways: the published challenge is poor on BSC4 specifically.
+
+    Bozorgmehr proposes Vps38 as an ancestor but concedes the BLAST hits were
+    "none ... better than the threshold for significance", that the alignment is
+    out of position since "the N-terminus of the former corresponds to most of
+    the latter's C-terminus", and that "By itself, this finding contradicts the
+    assumption made about align-ability", rescuing it by invoking gene fission.
+    He also grants that "The gene has no homolog in any fungal species,
+    supporting its de novo status". So BSC4 is contested, not refuted.
+    """
+    return True, 'contested, not refuted; no published reply to the challenge was found'
+
+
+def bsc4_rung_is_unresolved():
+    """Whether BSC4 would even be a part rather than a site, if it were verified.
+
+    Its only interaction evidence is synthetic lethality with DUN1 or RPN4
+    (Pan et al. 2006, second hand through the primary). That is a pathway
+    interaction, not a demonstrated complementarity to a specific surface, so
+    devolve.py's COMPLEMENTARITY_TEST cannot be applied to it either way.
+    """
+    return BSC4_SYNTHETIC_LETHAL_WITH, ('synthetic lethality is a pathway interaction and '
+                                        'does not establish that anything must dock')
 
 
 def what_would_earn_the_new_part_rung():

@@ -156,3 +156,48 @@ class OutcomesVersusRoutesTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Bsc4Test(unittest.TestCase):
+    """BSC4 put to the stated bar, scored on each half rather than waved through."""
+
+    def test_the_bar_has_two_halves(self):
+        self.assertEqual(len(denovo.bar_components()), 2)
+
+    def test_the_scorecard_covers_every_half_of_the_bar(self):
+        self.assertEqual(set(denovo.bsc4_scorecard()), set(denovo.bar_components()))
+
+    def test_orf_absence_is_established_by_genome_comparison(self):
+        passed, why = denovo.bsc4_scorecard()[denovo.ORF_ABSENT]
+        self.assertTrue(passed)
+        self.assertIn('sequenced genomes', why)
+
+    def test_the_creating_substitutions_are_not_identified(self):
+        passed, why = denovo.bsc4_scorecard()[denovo.SUBSTITUTIONS_NAMED]
+        self.assertFalse(passed)
+        self.assertIn('does not enumerate', why)
+
+    def test_bsc4_clears_exactly_half_the_bar(self):
+        cleared, met, total = denovo.bsc4_clears_the_bar()
+        self.assertFalse(cleared)
+        self.assertEqual((met, total), (1, 2))
+
+    def test_the_ancestral_sequence_was_already_transcribed(self):
+        transcribed, quote = denovo.bsc4_ancestor_was_already_transcribed()
+        self.assertTrue(transcribed)
+        self.assertIn('previously expressed noncoding sequence', quote)
+
+    def test_the_published_challenge_is_recorded_as_weak_on_this_gene(self):
+        weak, standing = denovo.bsc4_challenge_is_weak_on_this_gene()
+        self.assertTrue(weak)
+        self.assertIn('contested, not refuted', standing)
+
+    def test_the_challenge_concession_is_quoted_against_itself(self):
+        said = denovo.bsc4_challenge_is_weak_on_this_gene.__doc__
+        self.assertIn('threshold for significance', said)
+        self.assertIn('supporting its de novo status', said)
+
+    def test_synthetic_lethality_does_not_settle_the_rung(self):
+        partners, why = denovo.bsc4_rung_is_unresolved()
+        self.assertEqual(partners, ('DUN1', 'RPN4'))
+        self.assertIn('does not establish that anything must dock', why)

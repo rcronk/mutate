@@ -2406,3 +2406,72 @@ STATE OF THE LADDER: verified construction reaches NEW_SITE. NEW_PART holds one
 flagged, untested claim (BSC4). NEW_SYSTEM is empty. The question the
 piston-and-piano objection actually asks - has anything been built that had to
 fit something already there - has no verified case in the ledger at all.
+
+
+### 8 update 14: BSC4 put to the bar, and it clears one half of two
+
+The flagged row resolved. Both sides read at source.
+
+**PRIMARY: Cai, Zhao, Jiang and Wang 2008, Genetics 179:487-496, PMC2390625**,
+read from the PMC article page (not open access; neither efetch nor Europe PMC
+serves the body, the rendered page does).
+
+Scored against the bar stated in denovo.py:
+- **ORF absent in the ancestor: PASSES, and by stronger evidence than AUA1.**
+  "there is no homologous ORF in all the sequenced genomes of other fungal
+  species, including its closely related species such as S. paradoxus and
+  S. mikatae." That is genome comparison, not a transcript homology search.
+- **Creating substitutions identified: FAILS.** The support is "population
+  genetics, expression, proteomics, and synthetic lethal data". No ancestral
+  reconstruction; the paper proposes a scenario.
+
+**And the authors' own conclusion settles what the raw material was:** "Because
+the corresponding noncoding sequences in S. paradoxus, S. mikatae, and
+S. bayanus also transcribe, we propose that a new de novo protein-coding gene
+may have evolved from a previously expressed noncoding sequence." Already
+transcribed, so not inert DNA - the same pattern as AUA1, though the ORF
+evidence here is much better.
+
+**CHALLENGE: Bozorgmehr 2024, Mol Genet Genomics 299:6**, preprint read in full.
+BSC4 is one of four classic cases he argues has a plausible ancestor; the cod
+antifreeze case this repository withdrew in thread 6 is another, which is a
+consistency check that passes. No published reply found.
+
+**But the challenge is weak on BSC4 specifically, and fairness cuts both ways.**
+He proposes Vps38 while conceding the BLAST hits were "none ... better than the
+threshold for significance", that "the N-terminus of the former corresponds to
+most of the latter's C-terminus", that "By itself, this finding contradicts the
+assumption made about align-ability", and he rescues it by invoking gene
+fission. He also grants outright that "The gene has no homolog in any fungal
+species, supporting its de novo status". So BSC4 is CONTESTED, NOT REFUTED, and
+this repository will not treat a weak challenge as a strong one merely because
+it points in a congenial direction.
+
+**Its rung is unresolved as well.** The only interaction evidence is synthetic
+lethality with DUN1 or RPN4 (Pan et al. 2006, second hand through the primary).
+That is a pathway interaction, not a demonstrated complementarity to a specific
+surface, so COMPLEMENTARITY_TEST cannot place BSC4 on NEW_SITE or NEW_PART
+either way.
+
+Changes: denovo.py gains bar_components(), bsc4_scorecard(),
+bsc4_clears_the_bar(), bsc4_ancestor_was_already_transcribed(),
+bsc4_challenge_is_weak_on_this_gene() and bsc4_rung_is_unresolved(). The bar is
+now split into two halves so a candidate is scored on each rather than waved
+through or dismissed whole. devolve.py's BSC4 row stays FLAGGED, now for stated
+reasons rather than for want of testing.
+
+582 tests, pylint 10.00/10.
+
+STATE OF THE LADDER, unchanged by this step but now for better reasons: verified
+construction reaches NEW_SITE. NEW_PART holds one flagged claim that clears half
+the bar and whose rung placement is itself unresolved. NEW_SYSTEM is empty.
+
+OPEN from this step:
+- Pan et al. 2006 (the synthetic lethal screen) - second hand, not read.
+- Namy et al. 2003 on BSC4 as a stop-codon read-through gene, and Weisman 2022
+  citing McManus et al. 2014 on low non-zero translation in S. paradoxus. Both
+  reached only through Bozorgmehr; if the second holds at source it would mean
+  the ancestral sequence was already translated, not merely transcribed.
+- The remaining question is now sharp: does ANY published case name the
+  substitutions that built a protein-coding ORF from sequence shown to have had
+  no function? Nothing read so far does.

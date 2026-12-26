@@ -196,12 +196,21 @@ LEDGER = (
         'would earn NEW_PART.'),
     Change(
         'BSC4, a de novo gene in yeast', NEW_PART, None,
-        'repository thread 6; holds up modestly; NOT re-verified this session',
-        'Retained here as the one de novo gene case that survived the audit. The cod '
-        'antifreeze case did not: it was found contested and withdrawn. FLAGGED: this row '
-        'has not been put to the test that demoted AUA1 - whether an ancestral '
-        'reconstruction shows the reading frame absent and names the substitutions that '
-        'produced it. Until it is, treat this rung as resting on Yona 2018 alone.'),
+        'Cai et al. 2008, Genetics 179:487-496, PMC2390625, read at source',
+        'FLAGGED, and now for stated reasons rather than for not having been tested. Put to '
+        'the bar on 2026-12-26; it clears one half of two. ORF absence IS established, and '
+        'by genome comparison rather than a transcript search: "there is no homologous ORF '
+        'in all the sequenced genomes of other fungal species". But the creating '
+        'substitutions are NOT identified - the support is "population genetics, expression, '
+        'proteomics, and synthetic lethal data", no ancestral reconstruction. And by the '
+        'authors\' own conclusion the starting material was not inert: the corresponding '
+        'sequences in three relatives "also transcribe", so it "may have evolved from a '
+        'previously expressed noncoding sequence". Separately contested by Bozorgmehr 2024, '
+        'though weakly on this gene and with no published reply. Its rung is unresolved too: '
+        'synthetic lethality with DUN1 or RPN4 is a pathway interaction, not a demonstrated '
+        'complementarity, so COMPLEMENTARITY_TEST cannot place it either way. See denovo.py '
+        'for the scorecard. The cod antifreeze case, withdrawn from this ledger in an '
+        'earlier thread, is one of the same four Bozorgmehr challenges.'),
     Change(
         '144 conditions: adaptive breakage in 139 of them', LOSS, None,
         'Hottes et al. 2013, PLoS Genet 9(7):e1003617, read at source',
