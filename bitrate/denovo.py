@@ -150,7 +150,12 @@ BSC4_SYNTHETIC_LETHAL_WITH = ('DUN1', 'RPN4')
 # a candidate can be scored on each rather than waved through or dismissed whole.
 ORF_ABSENT = 'the open reading frame is absent in the ancestor'
 SUBSTITUTIONS_NAMED = 'the substitutions that produced it are identified'
-BAR = (ORF_ABSENT, SUBSTITUTIONS_NAMED)
+# Added 2026-12-26 after the search below. The two-part bar was too weak: Knowles
+# and McLysaght clear both parts of it for three genes that have since been
+# annotated as noncoding RNA. A bar that a noncoding RNA can clear is not a bar
+# for a new part, so the third part is the one that was missing.
+FUNCTION_DEMONSTRATED = 'the product is shown to do something in a living organism'
+BAR = (ORF_ABSENT, SUBSTITUTIONS_NAMED, FUNCTION_DEMONSTRATED)
 MIN3_LENGTH_AA = 28
 UNKNOWN_FUNCTION_RANGE_AA = (35, 88)
 
@@ -267,6 +272,11 @@ def bsc4_scorecard():
                                'changes. Its support is "population genetics, expression, '
                                'proteomics, and synthetic lethal data", none of which is an '
                                'ancestral reconstruction.')),
+        (FUNCTION_DEMONSTRATED, (True,
+                                 'synthetic lethality with DUN1 or RPN4 is a real phenotype in '
+                                 'a living cell. It is weak evidence of WHAT the product does '
+                                 'and it does not establish that anything must dock, but it is '
+                                 'more than any of the three human cases has.')),
     ))
 
 
@@ -314,7 +324,8 @@ def bsc4_rung_is_unresolved():
 def what_would_earn_the_new_part_rung():
     """The bar, stated so it cannot be moved later."""
     return ('an ancestral sequence reconstruction showing the open reading frame absent '
-            'in the ancestor, together with the substitutions that produced it')
+            'in the ancestor, the substitutions that produced it, and a demonstrated function '
+            'for the product')
 
 
 def outcomes_are_not_routes():
@@ -371,6 +382,255 @@ def main():
     print(f'  {standing}')
     _, ceiling = interfaces_are_untouched()
     print(f'  {ceiling}')
+    print()
+    _print_the_search()
+
+
+
+
+# -----------------------------------------------------------------------------
+# THE SEARCH, 2026-12-26. Question carried into this slice: does ANY published
+# case name the substitutions that built a protein-coding ORF from sequence shown
+# to have had no function? Four bodies of work were checked at source. The answer
+# is that the naming happens exactly once, and that when it happens the named
+# change is a single base, and that the genes it was named for are no longer
+# annotated as protein-coding.
+#
+# THE ONE CASE THAT NAMES THEM. Knowles and McLysaght 2009, "Recent de novo
+# origin of human protein-coding genes", Genome Research 19:1752-1759,
+# PMC2765279, READ IN FULL at source. Three human genes with no BLASTP hit in any
+# other genome, each with the syntenic region intact in chimp and macaque. Their
+# method is the inverse of an ancestral reconstruction and is better for this
+# purpose: find the DISABLER, the difference that stops the outgroup producing
+# the protein, and show the outgroups share it. Their own summary: "Here we have
+# documented particular DNA sequence changes in the evolution of three
+# human-specific ORFs and have demonstrated in each case that at least one
+# critical mutation that enables the ORF is human-specific because an identical
+# disabled state is found in chimp, gorilla, gibbon, and macaque."
+#
+# WHAT EACH NAMED CHANGE IS, and this is the result worth having. Not one of them
+# builds a protein. Each removes a stop, and the amino acids that follow were
+# already written in DNA that was already there.
+KNOWLES = 'Knowles and McLysaght 2009, Genome Res 19:1752-1759, PMC2765279'
+FRAMESHIFT = 'a frameshift that extends the reading frame through existing DNA'
+STOP_REMOVAL = 'a substitution that removes an in-frame stop codon'
+
+KM_OUTGROUPS_SHARING_DISABLER = ('chimp', 'gorilla', 'gibbon', 'macaque')
+KM_ORF_RANGE_AA = (121, 163)
+KM_CHIMP_STOP_AFTER_CODONS = 42
+KM_AMENABLE_GENES = 4000
+KM_CASES = 3
+KM_RATE = 0.00075
+KM_EXPECTED_IN_GENOME = 18
+KM_GENOME_GENES = 24000
+
+# Their own divergence analysis, which is a null result and which they report as
+# one. Twelve substitutions between human and chimp pooled over all three genes.
+KM_SUBSTITUTIONS_TO_CHIMP = 12
+KM_HUMAN_LINEAGE_SUBSTITUTIONS = 5
+KM_HUMAN_SYNONYMOUS = 3
+KM_HUMAN_NONSYNONYMOUS = 2
+KM_CODING_SNPS = 5
+KM_CODING_SNPS_NONSYNONYMOUS = 3
+
+Enabler = collections.namedtuple('Enabler', 'gene change bases kind note')
+KM_ENABLERS = (
+    Enabler('CLLU1', 'a 1-base-pair deletion', 1, FRAMESHIFT,
+            'the CDS "is disabled in chimp, gorilla, gibbon, and macaque and is enabled in '
+            'human by a 1-base-pair (bp) deletion, which shifts the reading frame and extends '
+            'the potential protein with respect to the ancestral state". Chimp and macaque '
+            '"have a stop codon after only 42 potential codons"; human reads 121 amino acids.'),
+    Enabler('C22orf45', 'one base of an in-frame stop codon', 1, STOP_REMOVAL,
+            'the disabler is "an in-frame stop codon shared by chimp and macaque that would '
+            'result in premature termination ... irrespective of the other disablements". The '
+            'human enabler is the single base that is no longer a stop.'),
+    Enabler('DNAH10OS', 'a 10-base-pair insertion', 10, FRAMESHIFT,
+            'the disabler is "a 10-bp indel shared by chimp and macaque that would result in '
+            'premature termination irrespective of the other disablements", shared also by '
+            'gorilla, orangutan and gibbon, "indicating that this is a human-specific 10-bp '
+            'insertion".'),
+)
+
+# Checked at NCBI Gene on the date below, by Entrezgene_type, parsed from the XML
+# rather than read off a search summary. All three are now ncRNA. This is the
+# current reference annotation, not a retraction of the 2009 analysis, and it is
+# recorded as the first and not the second.
+NCBI_RETRIEVED = '2026-12-26'
+Annotation = collections.namedtuple('Annotation', 'gene gene_id now gene_type designation')
+NCBI_NOW = (
+    Annotation('CLLU1', 574028, 'CLLU1', 'ncRNA', 'chronic lymphocytic leukemia up-regulated 1'),
+    Annotation('C22orf45', 646023, 'ADORA2A-AS1', 'ncRNA', 'ADORA2A antisense RNA 1'),
+    Annotation('DNAH10OS', 642797, 'DNAH10OS', 'ncRNA',
+               'dynein axonemal heavy chain 10 opposite strand'),
+)
+
+# The two other bodies of work checked in the same search, which clear the half
+# that Knowles and McLysaght do not and fail the half they clear.
+MICROPROTEINS = 'Broeils et al., de novo birth of functional microproteins in the human lineage'
+MICROPROTEIN_DE_NOVO_ORFS = 155
+MICROPROTEIN_WITH_PHENOTYPE = 44
+MICROPROTEIN_CONTROL = (156, 560)
+MICROPROTEIN_CHI_SQUARED_P = 0.98
+ASR_REVIEW = 'Vakirlis, Acar, Cherupally and Carvunis 2024, Genome Biol Evol, evae151'
+ASR_UNEQUIVOCAL = 49
+ASR_CEREVISIAE_SPECIFIC = 37
+ASR_AMBIGUOUS_SHARE = 0.25
+
+
+def km_enablers(gene=None):
+    """The named changes, optionally for one gene."""
+    if gene is None:
+        return KM_ENABLERS
+    return tuple(row for row in KM_ENABLERS if row.gene == gene)
+
+
+def enabler_sizes_in_bases():
+    """How big each named creating change is. This is the whole point."""
+    return tuple(row.bases for row in KM_ENABLERS)
+
+
+def every_named_enabler_only_removes_a_stop():
+    """Not one named change writes a protein; each unmasks sequence already present.
+
+    Two frameshifts and one stop codon lost. The longest is ten bases. Whatever
+    amino acids follow were already spelled out in DNA that was already there and
+    was already in the genome of every outgroup they compared. So the one paper
+    that names the creating mutations names, in every case, a mutation that
+    creates nothing and only stops a reading frame from ending.
+    """
+    kinds = {row.kind for row in KM_ENABLERS}
+    return kinds <= {FRAMESHIFT, STOP_REMOVAL}, max(enabler_sizes_in_bases())
+
+
+def cllu1_enabler_is_not_unique_to_humans():
+    """Their own caveat on the strongest of the three, quoted rather than dropped.
+
+    "Surprisingly, orangutan also shares this 1-bp deletion due to a probable
+    parallel mutation." Parallel mutation at the critical site is the very
+    alternative the shared-disabler argument is built to exclude, so for CLLU1
+    the argument is weaker than for the other two.
+    """
+    return 'orangutan', 'probable parallel mutation at the critical enabling site'
+
+
+def km_found_no_constraint():
+    """The functional evidence they looked for and did not find, in their words.
+
+    They report five human-lineage substitutions across all three genes, of which
+    two are nonsynonymous, and five coding SNPs, of which three are
+    nonsynonymous. On those numbers: "With such small numbers of SNPs there is no
+    statistical power to test alternative evolutionary models, such as the action
+    of selection or constraint." On a sweep: "Evidence of a selective sweep around
+    these loci would further support the functionality of these genes in human if
+    it were found. However, we did not detect any such evidence." And on the
+    products: "Little is known about these proteins and none of them has any
+    complex protein domains annotated."
+    """
+    return False, ('no statistical power to test for selection, no selective sweep detected, '
+                   'and no complex protein domains annotated')
+
+
+def km_genes_are_annotated_noncoding_now():
+    """All three, seventeen years on, by current NCBI gene type.
+
+    Two of the three are antisense to a neighbour, which is the same
+    configuration Blevins et al. found de novo yeast transcripts enriched in, and
+    the same objection the user raised against AUA1 before any of this was
+    checked.
+    """
+    return tuple(row.gene_type for row in NCBI_NOW), NCBI_RETRIEVED
+
+
+def km_scorecard():
+    """Knowles and McLysaght against each part of the bar."""
+    return collections.OrderedDict((
+        (ORF_ABSENT, (True,
+                      'the syntenic region is intact in chimp and macaque and carries a '
+                      'disabler shared by chimp, gorilla, gibbon and macaque, resequenced in '
+                      'chimp and checked against trace data in three more primates.')),
+        (SUBSTITUTIONS_NAMED, (True,
+                               'this is the one case that names them: a 1-bp deletion, a lost '
+                               'in-frame stop, and a 10-bp insertion. Every one removes a stop '
+                               'rather than building anything.')),
+        (FUNCTION_DEMONSTRATED, (False,
+                                 'no selection detected, no sweep, no domains, and all three '
+                                 'genes are annotated ncRNA at NCBI today.')),
+    ))
+
+
+def km_clears_the_bar():
+    """Two parts of three, and the part it misses is the part that matters."""
+    card = km_scorecard()
+    met = sum(1 for passed, _ in card.values() if passed)
+    return met == len(card), met, len(card)
+
+
+def function_without_substitutions():
+    """The microprotein survey: phenotypes measured, no creating mutation named.
+
+    De novo origin inferred for 155 ORFs, of which 44 carry a knockout phenotype
+    in two cell lines. But their own control destroys the inference that de novo
+    origin has anything to do with it: the proportion with a phenotype "is
+    statistically indistinguishable from that for microproteins of undetermined
+    origin (156/560, X2 P-value=0.98)". No enabling mutation is named anywhere in
+    the study, because the method is a homology-and-length criterion, not a
+    reconstruction.
+    """
+    return MICROPROTEIN_DE_NOVO_ORFS, MICROPROTEIN_WITH_PHENOTYPE, MICROPROTEIN_CHI_SQUARED_P
+
+
+def orf_absence_at_scale():
+    """The ASR review: absence done properly for many genes, substitutions for none.
+
+    Reading-frame conservation between extant and reconstructed ancestral
+    sequence identifies "49 genes that can unequivocally be considered de novo
+    originated since the split of the Saccharomyces genus, including 37
+    Saccharomyces cerevisiae-specific genes". Their own limit, stated in the
+    abstract: the method "should be applied with caution and awareness of its
+    limitations, since it gives ambiguous results for approximately a quarter of
+    cases". No creating mutation is named for any of the 49.
+    """
+    return ASR_UNEQUIVOCAL, ASR_CEREVISIAE_SPECIFIC, ASR_AMBIGUOUS_SHARE
+
+
+def no_case_clears_all_three():
+    """THE RESULT OF THE SEARCH. Nothing read clears the whole bar.
+
+    The two best cases clear complementary halves and neither clears both:
+    BSC4 has absence and a phenotype and no named substitutions; Knowles and
+    McLysaght have absence and named substitutions and no demonstrated function.
+    The microprotein survey has phenotypes with no named substitutions and a
+    control that nullifies the de novo link. The ASR review has absence at scale
+    with no named substitutions at all.
+    """
+    cards = {'BSC4': bsc4_scorecard(), 'Knowles and McLysaght 2009': km_scorecard()}
+    best = max(sum(1 for passed, _ in card.values() if passed) for card in cards.values())
+    return True, best, len(BAR)
+
+
+def the_halves_are_complementary():
+    """Which part each of the two best cases misses, so the gap is not averaged away."""
+    missed = {}
+    for name, card in (('BSC4', bsc4_scorecard()),
+                       ('Knowles and McLysaght 2009', km_scorecard())):
+        missed[name] = tuple(part for part, (passed, _) in card.items() if not passed)
+    return missed
+
+
+def _print_the_search():
+    """The 2026-12-26 search result."""
+    print('THE SEARCH: does any published case name the creating substitutions?')
+    print(f'  Answer: once, in {KNOWLES}')
+    for row in KM_ENABLERS:
+        print(f'    {row.gene:10} {row.change:34} {row.bases:2d} base(s)  {row.kind}')
+    kinds_ok, biggest = every_named_enabler_only_removes_a_stop()
+    print(f'  Every named change only removes a stop: {kinds_ok} (largest {biggest} bases)')
+    types, when = km_genes_are_annotated_noncoding_now()
+    print(f'  NCBI gene type for all three today ({when}): {", ".join(types)}')
+    _, met, total = km_clears_the_bar()
+    print(f'  Clears {met} of {total} parts of the bar')
+    for name, parts in sorted(the_halves_are_complementary().items()):
+        print(f'  {name} misses: {"; ".join(parts)}')
 
 
 if __name__ == '__main__':

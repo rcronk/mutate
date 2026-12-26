@@ -1505,3 +1505,94 @@ origination. `outcomes_are_not_routes()` pins the distinction.
 
 Nothing here is a part that must interface with existing parts to work, so the
 top rung stays empty.
+
+## Does anyone name the mutations? Once, and they are one base each
+
+The question carried since the ladder was split: does **any** published case name
+the substitutions that built a protein-coding ORF from sequence shown to have had
+no function? Four bodies of work were checked at source on 2026-12-26.
+
+**One paper names them.** Knowles and McLysaght 2009, *Genome Research*
+19:1752-1759, PMC2765279, read in full. Their method is the inverse of an
+ancestral reconstruction and is better for this purpose: find the **disabler**,
+the difference that stops the outgroup producing the protein, then show the
+outgroups share it. For three human genes they do exactly that, in their words:
+"we have documented particular DNA sequence changes in the evolution of three
+human-specific ORFs and have demonstrated in each case that at least one critical
+mutation that enables the ORF is human-specific because an identical disabled
+state is found in chimp, gorilla, gibbon, and macaque."
+
+**What the named changes are.** This is the result worth having.
+
+| Gene | The named enabling change | Bases | What it does |
+|---|---|---|---|
+| CLLU1 | a 1-base-pair deletion | 1 | shifts the frame, extending the ORF |
+| C22orf45 | one base of an in-frame stop codon | 1 | the stop is no longer a stop |
+| DNAH10OS | a 10-base-pair insertion | 10 | shifts the frame, extending the ORF |
+
+Not one of them builds a protein. Each removes a stop, and the amino acids that
+follow were already spelled out in DNA that was already present in the genome of
+every outgroup compared. The largest named creating event in the literature is
+**ten bases**, and its contribution is to stop a reading frame from ending.
+
+**No function is demonstrated, and the authors say so.** Five human-lineage
+substitutions across all three genes, two of them nonsynonymous; five coding SNPs,
+three nonsynonymous. On those numbers: "With such small numbers of SNPs there is
+no statistical power to test alternative evolutionary models, such as the action
+of selection or constraint." On a sweep: "Evidence of a selective sweep around
+these loci would further support the functionality of these genes in human if it
+were found. However, we did not detect any such evidence." On the products:
+"Little is known about these proteins and none of them has any complex protein
+domains annotated."
+
+**And the annotation has moved.** Checked at NCBI Gene on 2026-12-26 by
+`Entrezgene_type`, parsed from the XML rather than read off a search summary: all
+three are now **ncRNA**. C22orf45 is now *ADORA2A-AS1*, "ADORA2A antisense RNA 1";
+DNAH10OS carries the designation "dynein, axonemal, heavy chain 10 opposite
+strand (non-protein coding)". Two of the three are antisense to a neighbour —
+the same configuration Blevins et al. found de novo yeast transcripts enriched
+in, and the same objection raised here against AUA1 before any of this was
+checked. This is the current reference annotation, not a retraction of the 2009
+analysis, and it is recorded as the first and not the second.
+
+**One of their own caveats, kept.** For CLLU1: "Surprisingly, orangutan also
+shares this 1-bp deletion due to a probable parallel mutation." Parallel mutation
+at the critical site is the alternative the shared-disabler argument exists to
+exclude, so CLLU1 is the weakest of the three, not the strongest.
+
+### The bar gained a third part, because two were not enough
+
+The two-part bar was **too weak**: Knowles and McLysaght clear both halves of it
+for three genes that current annotation calls noncoding RNA. A bar a noncoding
+RNA can clear is not a bar for a new part. So `FUNCTION_DEMONSTRATED` was added —
+"the product is shown to do something in a living organism" — and every candidate
+is now scored on three.
+
+### The result: nothing clears all three, and the two best cases are complementary
+
+| Case | ORF absent | Substitutions named | Function shown |
+|---|---|---|---|
+| BSC4 (Cai et al. 2008) | yes | **no** | yes, synthetic lethal with DUN1/RPN4 |
+| Three human genes (Knowles and McLysaght 2009) | yes | yes | **no** |
+| Microprotein survey | inferred | **no** | phenotype for 44 of 155 |
+| ASR review (49 yeast genes) | yes, at scale | **no** | **no** |
+
+The two strongest cases in the literature clear **opposite** halves. Neither
+clears both, and no case read here clears all three parts.
+
+Two supporting checks, both at source. The microprotein survey infers de novo
+origin for 155 ORFs and finds a knockout phenotype for 44 — but its own control
+nullifies the link: that proportion "is statistically indistinguishable from that
+for microproteins of undetermined origin (156/560, X2 P-value=0.98)". And the
+ancestral-reconstruction review (Vakirlis et al. 2024, *GBE* evae151) does ORF
+absence properly and at scale — "49 genes that can unequivocally be considered de
+novo originated since the split of the Saccharomyces genus, including 37
+Saccharomyces cerevisiae-specific genes" — while naming the creating mutations for
+none of them, and conceding the method "gives ambiguous results for approximately
+a quarter of cases".
+
+**Standing as of 2026-12-26: no published case names the substitutions that built
+a protein-coding ORF from sequence shown to have had no function AND shows the
+product does something.** The one paper that names the substitutions names a
+single base in each case, and the three genes it named them for are annotated
+noncoding today. `devolve.py`'s `NEW_PART` rung still holds no scored case.

@@ -2475,3 +2475,41 @@ OPEN from this step:
 - The remaining question is now sharp: does ANY published case name the
   substitutions that built a protein-coding ORF from sequence shown to have had
   no function? Nothing read so far does.
+
+### 8 update 15: the substitution search, answered (2026-12-26)
+
+- **The question.** Does ANY published case name the substitutions that built a
+  protein-coding ORF from sequence shown to have had no function? Carried since
+  the ladder was split; this slice answers it.
+- **Answer: once, and it costs the bar its credibility.** Knowles and McLysaght
+  2009 (*Genome Res* 19:1752-1759, PMC2765279) name the enabling change for three
+  human genes. Every one is a stop removal: a 1-bp deletion (CLLU1), one base of
+  an in-frame stop (C22orf45), a 10-bp insertion (DNAH10OS). **Nothing is built** -
+  the amino acids that follow were already in DNA present in every outgroup.
+- **No function, by the authors' own report.** No power to test for selection, no
+  selective sweep detected, and "none of them has any complex protein domains
+  annotated".
+- **Checked at NCBI Gene, 2026-12-26, by Entrezgene_type parsed from XML:** all
+  three are now **ncRNA**. C22orf45 is now ADORA2A-AS1, "ADORA2A antisense RNA 1".
+  Two of three are antisense to a neighbour - the AUA1 pattern again.
+- **MY BAR WAS TOO WEAK, and this is the correction.** Two parts (ORF absent +
+  substitutions named) are cleared in full by three genes that current annotation
+  calls noncoding RNA. Added `FUNCTION_DEMONSTRATED` as a third part. BSC4
+  rescored 2 of 3 (it has a phenotype, not substitutions); Knowles and McLysaght
+  2 of 3 (substitutions, not a phenotype). **The two best cases clear opposite
+  halves and nothing clears all three.**
+- **Two supporting checks at source.** The microprotein survey: 44 of 155 de novo
+  ORFs carry a knockout phenotype, but the proportion "is statistically
+  indistinguishable from that for microproteins of undetermined origin (156/560,
+  X2 P-value=0.98)" - their own control kills the de novo link. The ASR review
+  (Vakirlis et al. 2024, GBE evae151): 49 yeast genes "unequivocally" de novo, 37
+  S. cerevisiae-specific, no creating mutation named for any, and "ambiguous
+  results for approximately a quarter of cases".
+- **Ladder unchanged:** highest verified rung is still NEW_SITE (Yona 2018 alone).
+  NEW_PART now holds two FLAGGED rows and no scored case.
+- **Open from this slice.** Wu, Irwin and Zhang 2011 (*PLoS Genet*, 60 human de
+  novo genes) - not read; does it name enablers, and what is the current
+  annotation of its 60? The Neanderthal/Denisovan preprint on these three genes -
+  seen only in a search summary, NOT used. Whether any of the 49 ASR-confirmed
+  yeast genes has since had its enabling mutations traced. Broeils et al. read as
+  a preprint; the journal version was not checked.

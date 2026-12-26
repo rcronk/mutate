@@ -172,13 +172,16 @@ class ComplementarityTest(unittest.TestCase):
         self.assertTrue(empty)
         self.assertIn('nothing in the ledger', reason)
 
-    def test_the_flagged_row_stays_visible_without_counting_as_a_case(self):
+    def test_the_flagged_rows_stay_visible_without_counting_as_cases(self):
         flagged = devolve.flagged_rows()
-        self.assertEqual(len(flagged), 1)
-        self.assertIn('BSC4', flagged[0].case)
+        self.assertEqual(len(flagged), 2)
+        cases = ' '.join(row.case for row in flagged)
+        self.assertIn('BSC4', cases)
+        self.assertIn('creating mutations named', cases)
 
     def test_a_flagged_row_does_not_raise_the_highest_rung(self):
-        self.assertEqual(devolve.flagged_rows()[0].rung, devolve.NEW_PART)
+        for row in devolve.flagged_rows():
+            self.assertEqual(row.rung, devolve.NEW_PART)
         self.assertEqual(devolve.highest_rung_reached(), devolve.NEW_SITE)
 
     def test_the_direction_claim_still_dies_on_the_site_rung(self):

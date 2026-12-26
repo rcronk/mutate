@@ -161,8 +161,9 @@ if __name__ == '__main__':
 class Bsc4Test(unittest.TestCase):
     """BSC4 put to the stated bar, scored on each half rather than waved through."""
 
-    def test_the_bar_has_two_halves(self):
-        self.assertEqual(len(denovo.bar_components()), 2)
+    def test_the_bar_has_three_parts(self):
+        self.assertEqual(len(denovo.bar_components()), 3)
+        self.assertIn(denovo.FUNCTION_DEMONSTRATED, denovo.bar_components())
 
     def test_the_scorecard_covers_every_half_of_the_bar(self):
         self.assertEqual(set(denovo.bsc4_scorecard()), set(denovo.bar_components()))
@@ -177,10 +178,14 @@ class Bsc4Test(unittest.TestCase):
         self.assertFalse(passed)
         self.assertIn('does not enumerate', why)
 
-    def test_bsc4_clears_exactly_half_the_bar(self):
+    def test_bsc4_clears_two_parts_of_three(self):
         cleared, met, total = denovo.bsc4_clears_the_bar()
         self.assertFalse(cleared)
-        self.assertEqual((met, total), (1, 2))
+        self.assertEqual((met, total), (2, 3))
+
+    def test_the_part_bsc4_misses_is_the_substitutions(self):
+        passed, _ = denovo.bsc4_scorecard()[denovo.SUBSTITUTIONS_NAMED]
+        self.assertFalse(passed)
 
     def test_the_ancestral_sequence_was_already_transcribed(self):
         transcribed, quote = denovo.bsc4_ancestor_was_already_transcribed()
@@ -201,3 +206,94 @@ class Bsc4Test(unittest.TestCase):
         partners, why = denovo.bsc4_rung_is_unresolved()
         self.assertEqual(partners, ('DUN1', 'RPN4'))
         self.assertIn('does not establish that anything must dock', why)
+
+
+class TheSearchTest(unittest.TestCase):
+    """The 2026-12-26 search for a case that names the creating substitutions."""
+
+    def test_exactly_three_enablers_are_named(self):
+        self.assertEqual(len(denovo.km_enablers()), 3)
+
+    def test_each_gene_has_one_named_enabler(self):
+        for gene in ('CLLU1', 'C22orf45', 'DNAH10OS'):
+            self.assertEqual(len(denovo.km_enablers(gene)), 1)
+
+    def test_every_named_enabler_only_removes_a_stop(self):
+        only_stops, biggest = denovo.every_named_enabler_only_removes_a_stop()
+        self.assertTrue(only_stops)
+        self.assertEqual(biggest, 10)
+
+    def test_the_named_changes_are_one_or_ten_bases(self):
+        self.assertEqual(denovo.enabler_sizes_in_bases(), (1, 1, 10))
+
+    def test_no_named_enabler_builds_a_protein(self):
+        for row in denovo.km_enablers():
+            self.assertIn(row.kind, (denovo.FRAMESHIFT, denovo.STOP_REMOVAL))
+
+    def test_the_cllu1_enabler_is_shared_with_orangutan(self):
+        species, why = denovo.cllu1_enabler_is_not_unique_to_humans()
+        self.assertEqual(species, 'orangutan')
+        self.assertIn('parallel mutation', why)
+
+    def test_the_authors_found_no_constraint(self):
+        constrained, why = denovo.km_found_no_constraint()
+        self.assertFalse(constrained)
+        self.assertIn('no selective sweep', why)
+
+    def test_all_three_genes_are_annotated_noncoding_today(self):
+        types, when = denovo.km_genes_are_annotated_noncoding_now()
+        self.assertEqual(types, ('ncRNA', 'ncRNA', 'ncRNA'))
+        self.assertEqual(when, '2026-12-26')
+
+    def test_two_of_the_three_are_antisense_to_a_neighbour(self):
+        antisense = [row for row in denovo.NCBI_NOW
+                     if 'antisense' in row.designation or 'opposite strand' in row.designation]
+        self.assertEqual(len(antisense), 2)
+
+    def test_knowles_names_the_substitutions(self):
+        passed, _ = denovo.km_scorecard()[denovo.SUBSTITUTIONS_NAMED]
+        self.assertTrue(passed)
+
+    def test_knowles_shows_the_orf_absent_in_the_ancestor(self):
+        passed, _ = denovo.km_scorecard()[denovo.ORF_ABSENT]
+        self.assertTrue(passed)
+
+    def test_knowles_does_not_demonstrate_function(self):
+        passed, _ = denovo.km_scorecard()[denovo.FUNCTION_DEMONSTRATED]
+        self.assertFalse(passed)
+
+    def test_knowles_clears_two_parts_of_three(self):
+        cleared, met, total = denovo.km_clears_the_bar()
+        self.assertFalse(cleared)
+        self.assertEqual((met, total), (2, 3))
+
+    def test_the_scorecard_covers_every_part_of_the_bar(self):
+        self.assertEqual(set(denovo.km_scorecard()), set(denovo.bar_components()))
+
+    def test_no_case_clears_the_whole_bar(self):
+        nothing_clears, best, total = denovo.no_case_clears_all_three()
+        self.assertTrue(nothing_clears)
+        self.assertEqual((best, total), (2, 3))
+
+    def test_the_two_best_cases_miss_different_parts(self):
+        missed = denovo.the_halves_are_complementary()
+        self.assertEqual(len(missed), 2)
+        self.assertNotEqual(missed['BSC4'], missed['Knowles and McLysaght 2009'])
+
+    def test_bsc4_misses_the_substitutions_and_knowles_misses_the_function(self):
+        missed = denovo.the_halves_are_complementary()
+        self.assertEqual(missed['BSC4'], (denovo.SUBSTITUTIONS_NAMED,))
+        self.assertEqual(missed['Knowles and McLysaght 2009'], (denovo.FUNCTION_DEMONSTRATED,))
+
+    def test_the_microprotein_control_nullifies_the_de_novo_link(self):
+        total, with_phenotype, p_value = denovo.function_without_substitutions()
+        self.assertEqual((total, with_phenotype), (155, 44))
+        self.assertGreater(p_value, 0.9)
+
+    def test_asr_gives_absence_at_scale_and_no_substitutions(self):
+        unequivocal, cerevisiae_specific, ambiguous = denovo.orf_absence_at_scale()
+        self.assertEqual((unequivocal, cerevisiae_specific), (49, 37))
+        self.assertEqual(ambiguous, 0.25)
+
+    def test_the_rung_bar_now_requires_a_demonstrated_function(self):
+        self.assertIn('demonstrated function', denovo.what_would_earn_the_new_part_rung())

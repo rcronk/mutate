@@ -212,6 +212,21 @@ LEDGER = (
         'for the scorecard. The cod antifreeze case, withdrawn from this ledger in an '
         'earlier thread, is one of the same four Bozorgmehr challenges.'),
     Change(
+        'Three human genes, with the creating mutations named', NEW_PART, None,
+        'Knowles and McLysaght 2009, Genome Res 19:1752-1759, PMC2765279, read at source',
+        'FLAGGED. The only paper found that names the mutations which opened an ORF, and the '
+        'reason the bar in denovo.py gained a third part. CLLU1, C22orf45 and DNAH10OS each '
+        'have a disabler shared by chimp, gorilla, gibbon and macaque, so ORF absence in the '
+        'ancestor IS established, and the enabling change IS named for each: a 1-bp deletion, '
+        'a lost in-frame stop, and a 10-bp insertion. Every one of the three merely removes a '
+        'stop or shifts a frame, so the amino acids that follow were already spelled out in '
+        'DNA already present in every outgroup. Nothing was built. And no function is shown: '
+        'the authors report no power to test for selection, no selective sweep detected, and '
+        'that "none of them has any complex protein domains annotated". Checked at NCBI Gene '
+        'on 2026-12-26: all three are now Entrezgene_type ncRNA, and two of the three are '
+        'antisense to a neighbour. Flagged rather than scored, because a row that current '
+        'annotation calls a noncoding RNA is not a new part.'),
+    Change(
         '144 conditions: adaptive breakage in 139 of them', LOSS, None,
         'Hottes et al. 2013, PLoS Genet 9(7):e1003617, read at source',
         'A beneficial null mutation was found in all but five of 144 conditions. Their words: '
