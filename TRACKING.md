@@ -3681,3 +3681,78 @@ an optional dependency that `have_pypdf()` already guards.
   the repository with an independent cross-check. Wilson 2001 and the rest were
   read through a fetch agent and have no equivalent.
 - Everything open after update 36 remains open.
+
+### 8 update 38 — the cell-free control question, narrowed not closed (2026-12-27)
+
+The top open item from update 33 was whether any cell-free (mRNA or ribosome
+display) study has measured a no-target control arm across rounds — the
+experiment that would extend the Plessers finding to the platform Wilson 2001
+actually used. New module `bitrate/cellfree.py`, 18 tests.
+
+**The answer is partly yes, in three layers.**
+
+**1. VERIFIED: the practice exists in cell-free display.** Trifonov 2026,
+Figure 16 caption, read verbatim: *"Four-track mRNA-display approach used to
+identify substrates of LanJC enzymes, MaeJC and WmnJC."* and part (b), *"The
+four tracks used to assess background reactions and create better data for
+computational models."* The design is independently corroborated by the primary
+paper's own title: *"Illuminating Substrate Preferences of Promiscuous
+F420H2-Dependent Dehydroamino Acid Reductases with 4-Track mRNA Display"*
+(Vinogradov, Bashiri and Suga 2024, JACS 146(45):31124-31136).
+
+**2. NOT VERIFIED: everything that design produced.** The primary paper returned
+**HTTP 403** from ACS. The review's own text for that section was readable only
+to character 79,882 of 157,661, and its PDF sits behind a JavaScript download
+interstitial **which was not circumvented**. So five claims — that the control
+tracks omitted the enzyme, the 93.6% noise fraction, the round-to-round
+resemblance, the >90% nonenzymatic attribution, and the enriched motif list —
+are recorded in `UNVERIFIED` as prose, with the reason each is unverified.
+**A test enforces that 93.6 exists nowhere in the module as a float**, so it
+cannot later be lifted into a calculation because it was sitting there as a
+number. Two search summaries agreed on the substance and still disagreed on the
+wording; that is two summaries, not a source.
+
+**3. The one cell-free statement that was read is WEAKER than the phage
+evidence, and the module says so.** Blanco, Verbanic, Seelig and Chen 2020,
+PCCP 22:6492, read in full at source from the publisher's PDF with pypdf.
+Section 7.2, verbatim: synthesis *"can be contaminated by monomer, dimer, or
+tetramer blocks, which introduce frame shifts that can result in undesired
+codons and truncated sequences"*, and then — *"While these sequences might be
+lost during selection, preliminary data from our mRNA display studies suggests
+they persist and may be amplified in at least some conditions."* That is
+**preliminary, unpublished, no number, no round count, no accession**. Plessers
+sequenced the naive library and four rounds and gave percentages. Treating the
+two as equivalent would be a misuse, and `the_cell_free_evidence_is_weaker_than
+_the_phage_evidence()` returns True with that reason.
+
+**The most useful verbatim line in the whole search** is what acellular display
+is claimed to buy: *"acellular approaches show reduced biases by avoiding
+cellular expression"*. **Reduced**, in the field's own words — not absent. A
+test asserts the quote does not say "no biases" or "eliminate".
+
+**The new observation, carefully bounded.** Wilson 2001's selected clones all
+shifted the reading frame, and Blanco says synthesis contaminants *introduce
+frame shifts* and may be amplified. Those are two different causes with the same
+signature, and for Wilson they were never separated **because the unselected
+library was not sequenced**. `THIS_IMPEACHES_WILSON = False`, asserted by test:
+Wilson's affinities were measured off-platform by Kd, which is exactly the
+independent validation Blanco recommends. The point is narrower — that "the
+winners shifted frame" has a second candidate explanation nobody excluded.
+
+Also re-read at source and already in the repository: *"as 'failed selections'
+are not easily publishable."*
+
+820 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- **Vinogradov 2024 is the paper that would settle this and it is paywalled
+  (403).** It may already be the round-by-round no-target experiment. Getting it
+  needs a human, exactly as Drake 1991 did.
+- The last ~78,000 characters of the Trifonov review are unread, including its
+  whole reference list, so the Vinogradov citation itself is confirmed only from
+  a search listing and the review's verbatim "Vinogradov et al." attribution.
+- No ribosome-display (as opposed to mRNA-display) source was read at all; the
+  search surfaced DARPin protocols advising a no-target arm, none read.
+- Blanco's PCCP volume and page come from the RSC listing; only the DOI was read
+  off the document itself.
+- Everything open after update 37 remains open.
