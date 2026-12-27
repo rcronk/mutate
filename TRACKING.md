@@ -2765,3 +2765,54 @@ used to name it.
   hydropathy scale was applied, deliberately, to avoid leaning on a numeric table
   from memory. Retention-time and charge-state modelling would need the raw
   spectra, which were not downloaded.
+
+### 8 update 24 — the raw spectra (2026-12-27)
+
+Asked for the instrument output behind the 60 loci. Downloaded all 72 cited
+legacy PRIDE experiments in full (0.5 GB, gzip-verified, 0 failures) and opened
+the `mzData` sections.
+
+**Found:**
+- 37 of 72 experiments deposited **no spectra at all**. 139 of 181 claims and
+  **33 of 60 loci** rest entirely on identifications with no measurement behind
+  them. The whole YPRC cluster (17 experiments) deposited zero.
+- Deposited search scores answer the question anyway. Against Washburn, Wolters
+  & Yates 2001 (*Nat Biotechnol* 19:242, read at source): **1 of 195** scored
+  claims qualifies — but only **2.29%** of the 742,460 other identifications in
+  the same files do either. The deposits were never filtered; YPRC declares
+  `<Threshold>0.0</Threshold>`. Claims sit at the **42nd percentile** of their
+  own files.
+- For the 47 claims that do have a spectrum: assigned sequence explains 5.3% of
+  top peaks vs 2.4% reversed / 1.8% shuffled (34/47 individually, paired
+  permutation p < 0.0001) — **not noise**. Matched controls reach 7.6%
+  (p = 0.0027). **0 of 47** reach a 20% bar that 6.9% of controls clear.
+
+**Method notes:** masses derived from fetched NIST monoisotopic atomic masses
+plus residue elemental compositions, never a recalled table; validated by
+reproducing the deposited precursor masses as the 0/+1/+2/+3 Da isotope ladder.
+Decoys are reversed (C-terminus fixed) and shuffled versions of each assigned
+sequence, so the assay is self-calibrating and the linkage was confirmed sound
+(real beats decoy 6× on experiment 8322 before any claimed peptide was scored).
+
+**Correction to my own framing:** I told the user the remaining gap would need
+"the raw spectra, which were not downloaded," implying they existed. For three
+quarters of this evidence they never did.
+
+**Still open:**
+- The 47 spectra are 32-bit floats from ion traps; ±0.5 Da is generous and a
+  tighter tolerance was not tried.
+- Only b/y singly-charged ions were modelled — no a/c/z/x ions, no neutral
+  losses, no doubly-charged fragments. Richer ion types would raise both
+  claimed and control match rates; the direction of the gap is unlikely to
+  change but the magnitudes would.
+- No modifications were allowed in fragment matching. Oxidised methionine and
+  carbamidomethyl cysteine are the obvious candidates; carbamidomethyl was
+  computed and tested at the precursor level but the search parameters for each
+  submission were not read, so modification state per experiment is unconfirmed.
+- 2,694 of 4,145 PSMs in experiment 8322 do not match their linked spectrum's
+  precursor mass at any charge, with modes near −16/−32/−48 Da. That pattern was
+  not run down. It may be a modification, a converter artefact, or genuinely bad
+  assignments; it affects controls and claims alike so it was left alone.
+- `<Threshold>0.0</Threshold>` was read as "no threshold declared", which is the
+  natural reading but not certain — PRIDE 2.1 may use 0.0 for "not reported".
+  The score distributions carry the argument regardless.

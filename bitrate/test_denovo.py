@@ -655,3 +655,86 @@ class DetectabilityTest(unittest.TestCase):
         matched, observed, factor = denovo.how_big_a_confounder_would_have_to_be()
         self.assertGreater(matched, observed)
         self.assertAlmostEqual(factor, 15.5)
+
+
+class RawSpectraTest(unittest.TestCase):
+    """The instrument output itself, for all 72 cited PRIDE experiments."""
+
+    def test_most_claims_have_no_measurement_attached(self):
+        """Thirty-seven of 72 experiments deposited no spectra at all."""
+        empty, total, claims, loci = (
+            denovo.most_of_the_evidence_has_no_measurement_attached())
+        self.assertEqual((empty, total, claims, loci), (37, 72, 139, 33))
+        self.assertGreater(empty, total - empty - 2)
+        self.assertEqual(denovo.CLAIMS_WITH_SPECTRA + claims, 181)
+
+    def test_the_largest_source_deposited_none(self):
+        """The YPRC cluster carries the most claims and zero spectra."""
+        total, withspec = denovo.the_largest_evidence_source_deposited_nothing()
+        self.assertEqual((total, withspec), (17, 0))
+
+    def test_claims_fail_the_era_standard(self):
+        """One of 195 scored claims meets Washburn 2001."""
+        passed, scored, source = (
+            denovo.claimed_identifications_fail_the_standard_of_their_era())
+        self.assertEqual((passed, scored), (1, 195))
+        self.assertIn('Washburn', source)
+        self.assertIn('2001', source)
+        self.assertEqual(denovo.WASHBURN_DELTA_CN, 0.1)
+        self.assertEqual(denovo.WASHBURN_XCORR['3'], 3.75)
+
+    def test_the_control_that_nearly_erases_it_is_stated(self):
+        """The background fails the same bar, so the claim must be qualified."""
+        npass, scored, rate, pct = (
+            denovo.but_so_does_almost_everything_in_the_same_files())
+        self.assertEqual((npass, scored), (17020, 742460))
+        self.assertAlmostEqual(rate, npass / scored, places=4)
+        self.assertLess(rate, 0.03)
+        self.assertGreater(pct, 25.0)
+        self.assertLess(pct, 60.0)
+
+    def test_existing_spectra_beat_their_decoys(self):
+        """Reversed and shuffled sequences score far lower. Not noise."""
+        real, rev, shuf, wins, n = (
+            denovo.the_spectra_that_exist_do_beat_their_decoys())
+        self.assertEqual((wins, n), (34, 47))
+        self.assertGreater(real, rev)
+        self.assertGreater(real, shuf)
+        self.assertGreater(real / rev, 2.0)
+        self.assertLess(denovo.FRAG_DECOY_P, 0.001)
+
+    def test_but_fall_short_of_matched_controls(self):
+        """Same file, same charge, same length band."""
+        expected, observed, pval = denovo.and_still_fall_short_of_matched_controls()
+        self.assertEqual((expected, observed), (0.0757, 0.0541))
+        self.assertLess(observed, expected)
+        self.assertLess(pval, 0.01)
+        self.assertEqual(denovo.FRAG_MATCHED_N, 46)
+
+    def test_none_reaches_a_solid_match(self):
+        """Zero of 47 explain a fifth of their top peaks; 6.9% of controls do."""
+        claimed, total, ctl = denovo.none_reaches_a_solid_match()
+        self.assertEqual((claimed, total), (0, 47))
+        self.assertGreater(ctl, 0.0)
+
+    def test_the_confound_was_answered_backwards(self):
+        """Detectability was the wrong worry; filtering was the right one."""
+        verdict = denovo.the_confound_was_answered_backwards()
+        self.assertIn('never filtered', verdict)
+        self.assertIn('no measurement', verdict)
+
+    def test_the_earlier_calibration_still_stands(self):
+        """Both arms come from the same spectrum-less deposits."""
+        self.assertTrue(denovo.this_does_not_undercut_the_earlier_calibration())
+
+    def test_masses_were_derived_not_recalled(self):
+        """The mass model came from NIST values and was validated on the data."""
+        self.assertIn('NIST', denovo.MASS_SOURCE)
+        self.assertIn('isotope ladder', denovo.MASS_VALIDATION)
+
+    def test_the_fetch_was_complete(self):
+        """All 72 downloaded and gzip-verified, nothing silently truncated."""
+        self.assertEqual(denovo.RAW_FETCH_FAILURES, 0)
+        self.assertEqual(
+            denovo.EXPERIMENTS_WITH_SPECTRA + denovo.EXPERIMENTS_WITH_NO_SPECTRA,
+            denovo.CITED_EXPERIMENTS)

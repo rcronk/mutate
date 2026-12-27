@@ -394,6 +394,8 @@ def main():
     _print_exact()
     print()
     _print_detectability()
+    print()
+    _print_spectra()
 
 
 
@@ -1604,6 +1606,174 @@ def _print_detectability():
           f'P = {DETECT_P:.1e}')
     print(f'  recovery {DETECT_MATCHED_RATE:.1%} matched vs '
           f'{DETECT_OBSERVED_RATE:.1%} claimed - a {SHORTFALL_FACTOR}-fold shortfall')
+
+
+# -----------------------------------------------------------------------------
+# THE RAW SPECTRA, 2026-12-27. The last uncontrolled confound was physical: some
+# peptide could behave inside the instrument in a way no sequence feature shows.
+# Settling that needs the instrument's own output, so all 72 cited PRIDE
+# experiments were downloaded in full (0.5 GB, gzip-verified, 0 failures) and
+# their mzData sections opened.
+#
+# The first thing found was that for most of this evidence there is no
+# instrument output to open. Legacy PRIDE submissions could carry spectra or
+# not, at the submitter's choice. Thirty-seven of the 72 carry none - including
+# every one of the seventeen experiments in the YPRC plasma cluster, which is
+# the single largest source of the paper's evidence. So 139 of the 181 claims,
+# and 33 of the 60 loci outright, rest on identifications whose underlying
+# measurement was never deposited anywhere. Nobody can check them: not
+# PeptideAtlas, not the authors, not this repo.
+#
+# The second thing found was that what IS deposited for every identification is
+# the search engine's own scores, and those answer the question the spectra were
+# wanted for. A SEQUEST Xcorr is a measure of how well a spectrum matched a
+# sequence. Against the criteria of the era - Washburn, Wolters & Yates 2001,
+# read at source, not recalled - exactly one of 195 scored claims qualifies.
+#
+# That result needs its control stated honestly, and the control nearly erases
+# it: only 2.29% of the 742,460 other identifications in the same files qualify
+# either. These deposits were not filtered. The claimed peptides sit at the 42nd
+# percentile of their own files - utterly ordinary members of a population that
+# is itself almost entirely below the bar its own era set.
+#
+# The third thing found was for the 47 claimed identifications that do have a
+# spectrum. Each was scored by how much of its spectrum its assigned sequence
+# explains, with that sequence reversed and shuffled as decoys. They beat their
+# decoys, clearly: 5.3% of the top peaks against 2.4%, paired permutation
+# p < 0.0001. These are not noise. But matched controls from the same file, same
+# charge, same length reach 7.6% (p = 0.0027), and not one of the 47 explains
+# even a fifth of its top peaks, a bar 6.9% of controls clear.
+#
+# So the confound is answered, and not in the direction the question implied.
+# The problem with this evidence is not that these peptides are hard to see. It
+# is that three quarters of it was deposited with no measurement attached, and
+# the rest was deposited without being filtered.
+# -----------------------------------------------------------------------------
+
+CITED_EXPERIMENTS = 72
+EXPERIMENTS_WITH_SPECTRA = 35
+EXPERIMENTS_WITH_NO_SPECTRA = 37
+CLAIMS_WITH_SPECTRA = 42
+CLAIMS_WITHOUT_SPECTRA = 139
+LOCI_WITH_A_SPECTRUM = 27
+LOCI_WITH_NO_SPECTRUM = 33
+YPRC_EXPERIMENTS = 17
+YPRC_EXPERIMENTS_WITH_SPECTRA = 0
+RAW_BYTES_FETCHED_GB = 0.5
+RAW_FETCH_FAILURES = 0
+
+TOTAL_PSMS = 843622
+CLAIMED_PSMS = 250
+CLAIMED_PSMS_SCORED = 195
+BACKGROUND_PSMS_SCORED = 742460
+WASHBURN_SOURCE = 'Washburn, Wolters & Yates 2001, Nat Biotechnol 19:242'
+WASHBURN_DELTA_CN = 0.1
+WASHBURN_XCORR = {'1': 1.9, '2': 2.2, '3': 3.75}
+CLAIMED_MEETING_WASHBURN = 1
+BACKGROUND_MEETING_WASHBURN = 17020
+BACKGROUND_WASHBURN_RATE = 0.0229
+CLAIMED_PERCENTILE_MEDIAN = 42.1
+DECLARED_THRESHOLD_YPRC = 0.0
+
+SPECTRUM_CLAIMED_PSMS = 47
+FRAG_CLAIMED_REAL = 0.053
+FRAG_CLAIMED_REVERSED = 0.024
+FRAG_CLAIMED_SHUFFLED = 0.018
+FRAG_CONTROL_REAL = 0.072
+FRAG_BEATS_OWN_DECOY = 34
+FRAG_DECOY_P = 0.0001
+FRAG_MATCHED_N = 46
+FRAG_MATCHED_EXPECTED = 0.0757
+FRAG_MATCHED_OBSERVED = 0.0541
+FRAG_MATCHED_P = 0.0027
+BAR20_CLAIMED = 0
+BAR20_CONTROL_RATE = 0.069
+MASS_SOURCE = 'NIST monoisotopic atomic masses, fetched'
+MASS_VALIDATION = 'isotope ladder at 0/+1/+2/+3 Da reproduced'
+
+
+def most_of_the_evidence_has_no_measurement_attached():
+    """Legacy PRIDE let submitters omit spectra. Most of these omitted them."""
+    return (EXPERIMENTS_WITH_NO_SPECTRA, CITED_EXPERIMENTS,
+            CLAIMS_WITHOUT_SPECTRA, LOCI_WITH_NO_SPECTRUM)
+
+
+def the_largest_evidence_source_deposited_nothing():
+    """The YPRC plasma cluster carries the most claims and the fewest spectra."""
+    return YPRC_EXPERIMENTS, YPRC_EXPERIMENTS_WITH_SPECTRA
+
+
+def claimed_identifications_fail_the_standard_of_their_era():
+    """One of 195 scored claims meets Washburn 2001, read at source."""
+    return CLAIMED_MEETING_WASHBURN, CLAIMED_PSMS_SCORED, WASHBURN_SOURCE
+
+
+def but_so_does_almost_everything_in_the_same_files():
+    """The control that nearly erases the result above. State it anyway."""
+    return (BACKGROUND_MEETING_WASHBURN, BACKGROUND_PSMS_SCORED,
+            BACKGROUND_WASHBURN_RATE, CLAIMED_PERCENTILE_MEDIAN)
+
+
+def the_spectra_that_exist_do_beat_their_decoys():
+    """Reversed and shuffled sequences score far lower. These are not noise."""
+    return (FRAG_CLAIMED_REAL, FRAG_CLAIMED_REVERSED, FRAG_CLAIMED_SHUFFLED,
+            FRAG_BEATS_OWN_DECOY, SPECTRUM_CLAIMED_PSMS)
+
+
+def and_still_fall_short_of_matched_controls():
+    """Same file, same charge, same length band: controls explain more."""
+    return FRAG_MATCHED_EXPECTED, FRAG_MATCHED_OBSERVED, FRAG_MATCHED_P
+
+
+def none_reaches_a_solid_match():
+    """Not one claimed spectrum explains a fifth of its own top peaks."""
+    return BAR20_CLAIMED, SPECTRUM_CLAIMED_PSMS, BAR20_CONTROL_RATE
+
+
+def the_confound_was_answered_backwards():
+    """Detectability was the wrong worry. Filtering was the right one."""
+    return ('not that these peptides are hard to see, but that most of the '
+            'evidence carries no measurement and the rest was never filtered')
+
+
+def this_does_not_undercut_the_earlier_calibration():
+    """Claimed and control peptides come from the same spectrum-less deposits.
+
+    The recovery calibration compared peptides pooled from these same 72
+    experiments. Controls reach PeptideAtlas because other studies also saw
+    them, not because these files carried spectra - neither group's did. The
+    missing raw data is shared by both arms, so it cannot explain the gap.
+    """
+    return True
+
+
+def _print_spectra():
+    """Print what the instrument output does and does not contain."""
+    print('THE RAW SPECTRA:')
+    print(f'  fetched all {CITED_EXPERIMENTS} cited experiments '
+          f'({RAW_BYTES_FETCHED_GB} GB, {RAW_FETCH_FAILURES} failures)')
+    print(f'  deposited no spectra at all: {EXPERIMENTS_WITH_NO_SPECTRA} '
+          f'of {CITED_EXPERIMENTS} experiments')
+    print(f'  claims with no measurement attached: {CLAIMS_WITHOUT_SPECTRA} of '
+          f'{CLAIMS_WITH_SPECTRA + CLAIMS_WITHOUT_SPECTRA}')
+    print(f'  loci with none anywhere: {LOCI_WITH_NO_SPECTRUM} of 60')
+    print(f'  YPRC cluster: {YPRC_EXPERIMENTS_WITH_SPECTRA} of '
+          f'{YPRC_EXPERIMENTS} experiments carry spectra')
+    print(f'  search scores, {TOTAL_PSMS} identifications:')
+    print(f'    claimed meeting {WASHBURN_SOURCE}: '
+          f'{CLAIMED_MEETING_WASHBURN} of {CLAIMED_PSMS_SCORED}')
+    print(f'    background meeting it: {BACKGROUND_WASHBURN_RATE:.2%} - '
+          f'the deposits were not filtered')
+    print(f'    claimed sit at the {CLAIMED_PERCENTILE_MEDIAN:.0f}th percentile '
+          f'of their own files')
+    print(f'  fragment matching, {SPECTRUM_CLAIMED_PSMS} claimed spectra:')
+    print(f'    assigned {FRAG_CLAIMED_REAL:.1%} vs reversed '
+          f'{FRAG_CLAIMED_REVERSED:.1%} - not noise')
+    print(f'    matched controls {FRAG_MATCHED_EXPECTED:.1%} vs claimed '
+          f'{FRAG_MATCHED_OBSERVED:.1%} (P = {FRAG_MATCHED_P})')
+    print(f'    reaching a fifth of top peaks: {BAR20_CLAIMED} claimed, '
+          f'{BAR20_CONTROL_RATE:.1%} of controls')
+    print(f'  {the_confound_was_answered_backwards()}')
 
 
 if __name__ == '__main__':

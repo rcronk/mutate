@@ -2001,3 +2001,88 @@ explanation would have to suppress detection roughly **fifteenfold**, in peptide
 that are otherwise compositionally ordinary, while leaving the underlying
 identifications genuine. That is the shape of the claim now, and no further
 confound has been named.
+
+## Going after the raw spectra
+
+The detectability control closed every confound that a peptide's sequence can
+show. One was left: something about how a peptide behaves inside the mass
+spectrometer that no sequence feature captures. Only the instrument's own output
+can settle that, so all 72 cited PRIDE experiments were downloaded in full — 0.5
+GB, every file gzip-verified, 0 failures — and their `mzData` sections opened.
+
+### Most of this evidence has no measurement attached
+
+Legacy PRIDE let a submitter deposit identifications with or without the spectra
+behind them. Most of these chose without.
+
+| | count |
+|---|---|
+| cited experiments | 72 |
+| deposited any spectrum | 35 |
+| **deposited none at all** | **37** |
+| claims resting on an experiment with no spectra | **139 of 181** |
+| **loci with no spectrum behind any claim** | **33 of 60** |
+
+Every one of the seventeen experiments in the YPRC plasma cluster — the single
+largest source of the paper's evidence, and the submission carrying no
+publication reference — deposited **zero** spectra.
+
+For 139 of the 181 claims there is nothing to re-examine. Not by PeptideAtlas,
+not by the authors, not here. The measurement was never deposited anywhere.
+
+### What is deposited answers the question anyway
+
+Every identification, spectra or not, carries its search engine's scores. A
+SEQUEST Xcorr *is* a measure of how well a spectrum matched a sequence — the
+very thing the raw data was wanted for. Across 843,622 identifications:
+
+Against the criteria of the era — Washburn, Wolters & Yates 2001, *Nature
+Biotechnology* **19**:242, read at source and not recalled: ΔCn ≥ 0.1 regardless
+of charge, +1 Xcorr ≥ 1.9, +2 Xcorr 2.2–3.0 (or >3.0 regardless), +3 Xcorr >3.75
+— **1 of 195** scored claims qualifies. Tryptic status was not required here, so
+this is the most lenient possible reading and the failure count is a lower bound.
+
+**And the control nearly erases that result, so it is stated plainly:** only
+**2.29%** of the 742,460 other identifications in the same files qualify either.
+These deposits were not filtered — the YPRC files declare `<Threshold>0.0</Threshold>`
+outright. The claimed peptides sit at the **42nd percentile** of their own files:
+entirely ordinary members of a population that is itself almost all below the
+bar its own era set.
+
+That is the finding. The claimed identifications are not unusually bad. The
+whole deposit is unfiltered search output, and the claims are typical of it.
+
+### The 47 spectra that do exist
+
+Each claimed identification with a spectrum was scored by how much of that
+spectrum its assigned sequence explains, using b/y ions at ±0.5 Da, with the same
+sequence **reversed** and **shuffled** as decoys. All masses were derived from
+NIST monoisotopic atomic masses combined with residue elemental compositions —
+no recalled mass table — and the pipeline was validated by reproducing the
+deposited precursor masses as the expected 0/+1/+2/+3 Da isotope ladder.
+
+| | share of top-50 peaks explained |
+|---|---|
+| claimed, assigned sequence | **5.3%** |
+| claimed, sequence reversed | 2.4% |
+| claimed, sequence shuffled | 1.8% |
+| matched controls, assigned sequence | **7.6%** |
+
+The claimed spectra beat their own decoys — 34 of 47 individually, paired
+permutation *p* < 0.0001. **These are not noise.** But matched controls from the
+same file, same charge state and same length band explain more (*p* = 0.0027),
+and **not one of the 47** explains even a fifth of its own top peaks, a bar 6.9%
+of controls clear.
+
+### The confound was answered backwards
+
+The worry was that these peptides are physically hard to see. They are not —
+the detectability control already showed they are ordinary, and the spectra that
+exist do support their assignments above chance. The problem is different and
+worse: three quarters of this evidence was deposited with no measurement
+attached, and what remains was deposited without being filtered.
+
+This does **not** undercut the earlier recovery calibration. That comparison
+pooled peptides from these same 72 experiments, so both arms share the missing
+raw data equally. Controls reach PeptideAtlas because *other* studies also saw
+them, not because these files carried spectra — neither group's did.
