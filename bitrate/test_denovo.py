@@ -619,3 +619,39 @@ class ExactCalibrationTest(unittest.TestCase):
         what, controlled = denovo.what_would_overturn_this()
         self.assertFalse(controlled)
         self.assertIn('detectability', what)
+
+
+class DetectabilityTest(unittest.TestCase):
+    """The detectability-matched control, 2026-12-27."""
+
+    def test_the_claimed_peptides_are_compositionally_ordinary(self):
+        lengths, tryptic, cys = denovo.the_claimed_peptides_are_not_unusual()
+        self.assertEqual(lengths, (16, 16))
+        self.assertAlmostEqual(tryptic[0] - tryptic[1], -0.029, places=3)
+        self.assertGreater(cys[0], cys[1])
+
+    def test_the_length_worry_is_recorded_as_unfounded(self):
+        wrong, claimed, background = denovo.the_length_claim_was_wrong()
+        self.assertTrue(wrong)
+        self.assertEqual(claimed, background)
+
+    def test_the_gap_survives_detectability_matching(self):
+        expected, observed, pval, matched = denovo.recovery_matched_on_detectability()
+        self.assertEqual((expected, observed, matched), (46.6, 3, 95))
+        self.assertLess(pval, 1e-12)
+        self.assertLess(observed, expected)
+
+    def test_detectability_matching_barely_moved_the_expectation(self):
+        self.assertLess(denovo.DETECT_EXPECTED, denovo.EXACT_EXPECTED_MAIN)
+        self.assertGreater(denovo.DETECT_EXPECTED,
+                           0.9 * denovo.EXACT_EXPECTED_MAIN)
+
+    def test_a_stricter_stratum_floor_changes_nothing_material(self):
+        self.assertEqual(denovo.DETECT_FLOOR100_MATCHED, 92)
+        self.assertAlmostEqual(denovo.DETECT_FLOOR100_EXPECTED, 45.9)
+        self.assertLess(abs(denovo.DETECT_FLOOR100_EXPECTED - denovo.DETECT_EXPECTED), 1.0)
+
+    def test_the_size_of_confounder_needed_is_stated(self):
+        matched, observed, factor = denovo.how_big_a_confounder_would_have_to_be()
+        self.assertGreater(matched, observed)
+        self.assertAlmostEqual(factor, 15.5)

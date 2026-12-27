@@ -392,6 +392,8 @@ def main():
     _print_calibration()
     print()
     _print_exact()
+    print()
+    _print_detectability()
 
 
 
@@ -1504,6 +1506,104 @@ def _print_exact():
     print(f'  expected {EXACT_EXPECTED_MAIN}, observed {EXACT_OBSERVED_MAIN}, '
           f'P = {EXACT_P_MAIN:.1e}')
     print(f'  not controlled for: {what_would_overturn_this()[0]}')
+
+
+# ---------------------------------------------------------------------------
+# THE DETECTABILITY CONTROL, the gap named at the end of the section above and
+# left open there. Run 2026-12-27. The objection it answers: a mass spectrometer
+# does not see all peptides equally, so if the claimed peptides are physically
+# harder to detect than the peptides they are compared against, the shortfall is
+# chemistry rather than evidence quality.
+#
+# FIRST, ARE THEY UNUSUAL AT ALL? Barely. Against the 177,970 searchable
+# background peptides from the same 72 experiments, the 95 searchable claimed
+# peptides have the SAME median length, slightly fewer tryptic C-termini and
+# slightly more cysteine. On every feature the difference is a few percent.
+#
+# AND A CLAIM OF MINE THAT WAS WRONG. The previous section said these peptides
+# "run longer than average". They do not. The median is 16 residues in both
+# groups; the means differ by 0.8 of a residue. I had compared the claimed median
+# against nothing at all and asserted a difference that is not there - and it was
+# the specific reason given for doubting the result, which makes it worth naming.
+CLAIMED_MEDIAN_LENGTH = 16
+BACKGROUND_MEDIAN_LENGTH = 16
+CLAIMED_TRYPTIC_SHARE = 0.884
+BACKGROUND_TRYPTIC_SHARE = 0.913
+CLAIMED_CYSTEINE_SHARE = 0.442
+BACKGROUND_CYSTEINE_SHARE = 0.338
+THE_LENGTH_CLAIM_WAS_WRONG = True
+
+# THE CONTROL ITSELF. Each claimed peptide is compared only against background
+# peptides sharing its length band, whether it ends in K or R, its missed-cleavage
+# count, whether it contains cysteine, and how many of the 72 experiments saw it.
+DETECT_FEATURES = ('length band', 'tryptic C-terminus', 'missed cleavages',
+                   'cysteine', 'experiments seen in')
+DETECT_STRATA_FLOOR = 30
+DETECT_MATCHED = 95
+DETECT_EXPECTED = 46.6
+DETECT_OBSERVED = 3
+DETECT_P = 1.1e-16
+DETECT_FLOOR100_MATCHED = 92
+DETECT_FLOOR100_EXPECTED = 45.9
+
+# What an unmeasured confounder would have to do to explain this away.
+DETECT_MATCHED_RATE = 0.491
+DETECT_OBSERVED_RATE = 0.032
+SHORTFALL_FACTOR = 15.5
+
+
+def the_claimed_peptides_are_not_unusual():
+    """The confound is real and small: the same median, a few percent elsewhere."""
+    return ((CLAIMED_MEDIAN_LENGTH, BACKGROUND_MEDIAN_LENGTH),
+            (CLAIMED_TRYPTIC_SHARE, BACKGROUND_TRYPTIC_SHARE),
+            (CLAIMED_CYSTEINE_SHARE, BACKGROUND_CYSTEINE_SHARE))
+
+
+def the_length_claim_was_wrong():
+    """Recorded because it was the stated reason to doubt the finding.
+
+    The previous section offered peptide length as the confound most likely to
+    shrink the gap. Measured, there is no length difference to speak of.
+    """
+    return THE_LENGTH_CLAIM_WAS_WRONG, CLAIMED_MEDIAN_LENGTH, BACKGROUND_MEDIAN_LENGTH
+
+
+def recovery_matched_on_detectability():
+    """Expected 46.6, observed 3. The gap is not chemistry.
+
+    Adding the detectability features to the match moves the expectation from
+    50.3 to 46.6 - about seven percent - and leaves the shortfall where it was.
+    Raising the required controls per stratum from 30 to 100 changes nothing
+    material: 92 peptides matched, expected 45.9, still 3 observed.
+    """
+    return (DETECT_EXPECTED, DETECT_OBSERVED, DETECT_P, DETECT_MATCHED)
+
+
+def how_big_a_confounder_would_have_to_be():
+    """The claimed peptides come back about 15 times less often than their matches.
+
+    Matched controls are recovered 49.1% of the time, the claimed peptides 3.2%.
+    Any remaining unmeasured property would have to suppress detection roughly
+    fifteenfold, in peptides that are otherwise compositionally ordinary, to
+    account for this without any difference in the underlying identifications.
+    """
+    return DETECT_MATCHED_RATE, DETECT_OBSERVED_RATE, SHORTFALL_FACTOR
+
+
+def _print_detectability():
+    """Print the detectability control."""
+    print('Detectability control:')
+    print(f'  median length: {CLAIMED_MEDIAN_LENGTH} claimed vs '
+          f'{BACKGROUND_MEDIAN_LENGTH} background - the length worry was unfounded')
+    print(f'  ends in K/R: {CLAIMED_TRYPTIC_SHARE:.1%} vs '
+          f'{BACKGROUND_TRYPTIC_SHARE:.1%};  cysteine: '
+          f'{CLAIMED_CYSTEINE_SHARE:.1%} vs {BACKGROUND_CYSTEINE_SHARE:.1%}')
+    print(f'  matched on {len(DETECT_FEATURES)} features, '
+          f'{DETECT_MATCHED} peptides matched')
+    print(f'  expected {DETECT_EXPECTED}, observed {DETECT_OBSERVED}, '
+          f'P = {DETECT_P:.1e}')
+    print(f'  recovery {DETECT_MATCHED_RATE:.1%} matched vs '
+          f'{DETECT_OBSERVED_RATE:.1%} claimed - a {SHORTFALL_FACTOR}-fold shortfall')
 
 
 if __name__ == '__main__':

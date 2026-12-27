@@ -2735,3 +2735,33 @@ scrutiny, not less.**
   peptides run longer than average (median 17, max 46). A detectability-matched
   control could shrink the gap and has not been run. Until it is, that is the
   limit of what this supports.
+
+### 8 update 23 - the detectability control (2026-12-27)
+
+The gap named at the end of update 22, closed. It also cost me the claim I had
+used to name it.
+
+- **The claimed peptides are compositionally ordinary.** Against 177,970
+  searchable background peptides from the same 72 experiments: median length
+  **16 vs 16**, mean 17.7 vs 16.9, ends in K/R 88.4% vs 91.3%, no missed cleavage
+  38.9% vs 42.2%, mean basic residues 2.14 vs 2.05, cysteine 44.2% vs 33.8%.
+- **MY CLAIM WAS WRONG.** Update 22 said these "run longer than average" and
+  offered that as the reason to doubt the finding. There is no length difference:
+  identical medians, 0.8 of a residue between the means. I compared the claimed
+  median against nothing. Named because it was the stated ground for the doubt.
+- **The control.** Each claimed peptide matched only against background peptides
+  sharing its length band, tryptic C-terminus, missed-cleavage count, cysteine
+  presence, and experiment count. **Expected 46.6, observed 3, P ~ 1e-16**, all 95
+  matched with >= 30 controls per stratum. At >= 100 controls: 92 matched,
+  expected 45.9, observed 3. Detectability matching moved the expectation 50.3 ->
+  46.6, about 7%.
+- **Sensitivity.** Matched recovery 49.1%, claimed 3.2% - a **15.5-fold**
+  shortfall. An unmeasured physical property would have to suppress detection
+  fifteenfold in otherwise ordinary peptides to explain this with the
+  identifications intact.
+- **Still open.** Cysteine is the one feature genuinely out of line (44.2% vs
+  33.8%) and is matched on as presence/absence only, not count or modification
+  state. The control uses compositional features throughout; no published
+  hydropathy scale was applied, deliberately, to avoid leaning on a numeric table
+  from memory. Retention-time and charge-state modelling would need the raw
+  spectra, which were not downloaded.

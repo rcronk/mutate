@@ -1957,3 +1957,47 @@ peptides run longer than average (median 17, up to 46 residues). A control
 matched on physicochemical detectability rather than on reproducibility could
 shrink the gap. That control has not been run, and until it is, this is the
 honest ceiling on the claim.
+
+### The detectability control: the last gap, closed
+
+The section above named one objection it could not answer: a mass spectrometer
+does not see all peptides equally, so if the claimed peptides were physically
+harder to detect than the ones they were compared against, the shortfall would be
+chemistry rather than evidence quality. That control has now been run.
+
+**First — and this corrects me — the claimed peptides are not unusual.** The
+previous section offered length as the likely confound, saying they "run longer
+than average". They do not. Against the 177,970 searchable background peptides
+from the same 72 experiments:
+
+| | claimed (95) | background (177,970) |
+|---|---|---|
+| median length | **16** | **16** |
+| mean length | 17.7 | 16.9 |
+| ends in K/R | 88.4% | 91.3% |
+| no missed cleavage | 38.9% | 42.2% |
+| mean basic residues | 2.14 | 2.05 |
+| contains cysteine | 44.2% | 33.8% |
+
+The medians are identical and the means differ by 0.8 of a residue. I had
+compared the claimed median against nothing and asserted a difference that is not
+there — and it was the specific reason I gave for doubting the result, which is
+why it is named rather than quietly dropped. The only real difference is
+cysteine, ten points higher.
+
+**The control.** Each claimed peptide is now compared only against background
+peptides sharing its length band, whether it ends in K or R, its missed-cleavage
+count, whether it contains cysteine, and how many of the 72 experiments saw it.
+
+**Expected 46.6, observed 3** (P ≈ 1×10⁻¹⁶), with all 95 peptides finding strata
+holding at least 30 controls. Requiring at least 100 controls per stratum
+instead: 92 peptides matched, expected 45.9, still 3 observed. Adding
+detectability to the match moved the expectation from 50.3 to 46.6 — about seven
+percent. The confound is real and it is small.
+
+**How big would an unmeasured property have to be?** Matched controls are
+recovered 49.1% of the time; these peptides 3.2%. Any remaining physical
+explanation would have to suppress detection roughly **fifteenfold**, in peptides
+that are otherwise compositionally ordinary, while leaving the underlying
+identifications genuine. That is the shape of the claim now, and no further
+confound has been named.
