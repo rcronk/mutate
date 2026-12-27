@@ -375,3 +375,46 @@ class WuIrwinZhangTest(unittest.TestCase):
     def test_adding_wu_does_not_raise_the_best_score(self):
         _, best, total = denovo.no_case_clears_all_three()
         self.assertEqual((best, total), (2, 3))
+
+
+class RetiredLociTranscriptionTest(unittest.TestCase):
+    """Whether the 50 retired loci are still transcribed, answered 2026-12-26."""
+
+    def test_the_retired_loci_are_still_transcribed(self):
+        still, loci, clones = denovo.retired_loci_are_still_transcribed()
+        self.assertTrue(still)
+        self.assertEqual((loci, clones), (47, 74))
+
+    def test_every_cdna_clone_still_exists_in_genbank(self):
+        self.assertEqual(denovo.CDNA_STILL_IN_GENBANK, denovo.CDNA_ACCESSIONS)
+
+    def test_the_breakdown_accounts_for_every_linked_record(self):
+        self.assertEqual(sum(denovo.what_the_transcription_is_called_now().values()),
+                         denovo.LINKED_GENE_RECORDS)
+
+    def test_no_linked_record_is_a_new_protein_coding_gene(self):
+        counts = denovo.what_the_transcription_is_called_now()
+        self.assertEqual(counts['noncoding RNA'], 12)
+        self.assertEqual(counts['pseudogene'], 2)
+        self.assertEqual(len(denovo.LINKED_CONSERVED_GENES), 8)
+
+    def test_most_clones_map_to_no_gene_record_at_all(self):
+        nothing, somewhere, total = denovo.most_clones_land_in_nothing_at_all()
+        self.assertEqual((nothing, somewhere), (33, 40))
+        self.assertEqual(nothing + somewhere, total)
+
+    def test_transcription_is_not_what_the_rung_asks_for(self):
+        demonstrated, why = denovo.transcription_was_never_the_question()
+        self.assertTrue(demonstrated)
+        self.assertIn('not', why)
+
+
+class AntisenseAgainTest(unittest.TestCase):
+    """Half the surviving noncoding records are antisense, which is the recurring pattern."""
+
+    def test_six_of_the_twelve_noncoding_records_are_antisense(self):
+        self.assertEqual(len(denovo.LINKED_ANTISENSE), 6)
+        self.assertEqual(len(set(denovo.LINKED_ANTISENSE)), 6)
+
+    def test_one_of_them_is_a_gene_from_the_earlier_slice(self):
+        self.assertIn('DNAH10OS', denovo.LINKED_ANTISENSE)

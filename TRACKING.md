@@ -2546,3 +2546,23 @@ OPEN from this step:
   against alignments. Dataset S2/S4 alignments downloaded but only characterised,
   not read gene by gene. Whether a published reassessment of these 60 exists -
   searched for in update 15 and not found, not re-searched here.
+
+### 8 update 17: the retired loci are transcribed, and it changes nothing (2026-12-26)
+
+- **The open item from update 16, closed.** A retired gene model is not a claim
+  about the DNA. Checked: 47 of the 50 retired loci list GenBank cDNA accessions
+  (74 of them), and **all 74 still exist** - physical clones from tissue
+  libraries. So yes, transcribed.
+- **But what the transcription is called now:** each accession linked to current
+  gene records one request at a time. **33 of 73 map to no gene record at all.**
+  The 40 that do map land in 22 records: 12 ncRNA (6 explicitly antisense), 8
+  conserved protein-coding genes that already existed (BBIP1, CCDC85C, CPTP,
+  KCNK10, KLHDC4, ST6GAL2, YIF1B, ZNRF3), 2 pseudogenes.
+- **The lesson, recorded as the recurring trap.** Everything in this literature
+  demonstrates transcription; nothing demonstrates a part was built. Transcription
+  is cheap. `transcription_was_never_the_question()` states it in the module so
+  the next candidate is not scored on it.
+- **Still open.** Whether any of the 33 unannotated loci is translated (no
+  proteomic check was run here). NCBI elink reflects curated associations and is
+  not an alignment, so a clone mapping to "nothing" means no curated gene link,
+  not proven absence of a feature.

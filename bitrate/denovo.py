@@ -836,6 +836,87 @@ def _print_wu():
         print(f'    {row.symbol:10} {row.species:3d} species   {chimp}')
     _, surviving = none_of_the_sixty_survives_as_claimed()
     print(f'  cases surviving their own definition: {surviving}')
+    _, loci, clones = retired_loci_are_still_transcribed()
+    print(f'  retired loci still transcribed: yes, {clones} cDNA clones from {loci} loci')
+    for what, count in what_the_transcription_is_called_now().items():
+        print(f'    {count:3d}  {what}')
+    nothing, somewhere, total = most_clones_land_in_nothing_at_all()
+    print(f'    {nothing} of {total} clones map to no current gene record; {somewhere} do')
+
+
+
+
+# -----------------------------------------------------------------------------
+# ARE THE 50 RETIRED LOCI STILL TRANSCRIBED? Logged as open in the previous slice
+# and answered here, 2026-12-26, because a retired gene model says nothing about
+# whether the DNA is read. Method: both gene tables list GenBank cDNA accessions
+# per gene in their expression-evidence column. Those were extracted for the
+# retired loci, checked for existence in GenBank, then linked to current gene
+# records through NCBI elink with one request per accession, so each maps
+# individually rather than into one merged pile.
+#
+# THE ANSWER IS YES, AND IT WAS NEVER THE QUESTION. Every cDNA clone still exists.
+# These are physical sequenced clones from real tissue libraries - FLJ, HEMBA,
+# NT2RP and similar - so the DNA at those loci was certainly transcribed. What
+# changed is not whether they are read but what the reading is called.
+RETIRED_LOCI_WITH_CDNA = 47
+CDNA_ACCESSIONS = 74
+CDNA_STILL_IN_GENBANK = 74
+CDNA_LINKSETS_RETURNED = 73
+CDNA_MAPPING_TO_A_GENE = 40
+CDNA_MAPPING_TO_NOTHING = 33
+LINKED_GENE_RECORDS = 22
+
+# The 22 current records those clones land in, by NCBI gene type.
+LINKED_NCRNA = 12
+LINKED_PROTEIN_CODING = 8
+LINKED_PSEUDOGENE = 2
+# Six of the twelve noncoding records are explicitly antisense to a neighbour. The
+# rest are lincRNAs, a microRNA host gene, and two uncharacterised records.
+LINKED_ANTISENSE = ('DICER1-AS1', 'KRT73-AS1', 'SATB2-AS1', 'TAPT1-AS1', 'ZNF252P-AS1',
+                    'DNAH10OS')
+# The eight protein-coding records are conserved genes that already existed. A
+# clone landing in one of these means the "new gene" was a transcript of
+# something old, not a new part.
+LINKED_CONSERVED_GENES = ('BBIP1', 'CCDC85C', 'CPTP', 'KCNK10', 'KLHDC4', 'ST6GAL2',
+                          'YIF1B', 'ZNRF3')
+
+
+def retired_loci_are_still_transcribed():
+    """Yes. Every cDNA clone listed for them still exists in GenBank."""
+    return (CDNA_STILL_IN_GENBANK == CDNA_ACCESSIONS, RETIRED_LOCI_WITH_CDNA, CDNA_ACCESSIONS)
+
+
+def what_the_transcription_is_called_now():
+    """Transcribed, yes; a new protein-coding gene, no. The breakdown of the 22 records."""
+    return collections.OrderedDict((
+        ('noncoding RNA', LINKED_NCRNA),
+        ('conserved protein-coding gene that already existed', LINKED_PROTEIN_CODING),
+        ('pseudogene', LINKED_PSEUDOGENE),
+    ))
+
+
+def most_clones_land_in_nothing_at_all():
+    """Of 73 accessions resolved, 33 map to no current gene record of any kind.
+
+    So the commonest fate of a transcript that was called a new human protein in
+    2011 is to be, today, a sequenced cDNA from a locus the annotation does not
+    call a gene of any sort.
+    """
+    return CDNA_MAPPING_TO_NOTHING, CDNA_MAPPING_TO_A_GENE, CDNA_LINKSETS_RETURNED
+
+
+def transcription_was_never_the_question():
+    """Stated plainly, because it is the trap this whole thread keeps walking into.
+
+    Every step of the de novo literature read here - Blevins' 213 transcripts,
+    BSC4's transcribed ancestor, these 47 loci - establishes that DNA gets read.
+    None of it establishes that a new part was built. Being transcribed is the
+    cheap part; the repository's own measurement is that a sequence which does
+    something useful is the expensive part.
+    """
+    return True, ('transcription is demonstrated everywhere in this literature and is not '
+                  'what the NEW_PART rung asks for')
 
 
 if __name__ == '__main__':

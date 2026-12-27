@@ -1669,3 +1669,36 @@ and no column for a mutation.
 Scored **0 of 3** on the bar. And their own stated limitation: "many of these
 genes may play only weak biological roles, or that their functions are not well
 established."
+
+### Are the 50 retired loci still transcribed? Yes — and that was never the question
+
+Logged as open in the slice above and answered the same day, because a retired
+gene model says nothing about whether the DNA is read.
+
+Both gene tables list GenBank cDNA accessions per gene. For the retired loci: 47
+of the 50 carry at least one, giving 74 accessions. **All 74 still exist in
+GenBank** — these are physical sequenced clones from real tissue libraries (FLJ,
+HEMBA, NT2RP and similar). The DNA at those loci was certainly transcribed.
+
+What changed is not whether they are read, but what the reading is called. Each
+accession was linked to current gene records individually (one request each, so
+nothing merges into a single pile):
+
+- **33 of 73** resolved accessions map to **no current gene record of any kind**
+- 40 map into just **22** distinct records, which break down as:
+
+| What it is now | Count |
+|---|---|
+| noncoding RNA | 12 (six of them explicitly antisense to a neighbour) |
+| a conserved protein-coding gene that already existed | 8 |
+| pseudogene | 2 |
+
+The eight conserved genes are *BBIP1, CCDC85C, CPTP, KCNK10, KLHDC4, ST6GAL2,
+YIF1B, ZNRF3*. A clone landing in one of those means the "new human gene" was a
+transcript of something old.
+
+**The point this makes.** Every step of the de novo literature read here —
+Blevins' 213 transcripts, BSC4's already-transcribed ancestor, these 47 loci —
+establishes that DNA gets read. None of it establishes that a new part was built.
+Transcription is the cheap part. A sequence that does something useful is the
+expensive part, and that is the part nobody has caught in the act of arriving.
