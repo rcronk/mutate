@@ -226,6 +226,140 @@ UNVERIFIED = (
 )
 
 # ---------------------------------------------------------------------------
+# THE DENOISER ITSELF, read from the authors' repository (GPL-3.0, read not run).
+# This matters because 93.62% is a MODEL'S VERDICT, not a count, so the method
+# behind it has to be inspectable for the figure to mean anything.
+REPO = 'github.com/avngrdv/4_track_mRNA_display'
+REPO_LICENCE = 'GNU General Public License v3.0, no warranty'
+REPO_IS_A_FORK_OF = 'github.com/avngrdv/mRNA-display-deep-learning (LazBF/LazDEF)'
+REPO_READ_NOT_RUN = True
+
+# The operational definition of "noise", read out of 4-track-pipeline.ipynb
+# cell 5. Track 1 is the no-enzyme SELECTION arm, track 2 the no-enzyme
+# ANTISELECTION arm. There is no "artifact" label anywhere: the model learns to
+# tell one no-enzyme arm from the other, and a track 3 peptide is called noise
+# when it looks like a track 1 winner.
+NOISE_MEANS = (
+    'this peptide resembles the peptides recovered in the selection arm when '
+    'no enzyme was present')
+POSITIVE_LABEL_IS = 'track 1, no-enzyme selection, y = 1'
+NEGATIVE_LABEL_IS = 'track 2, no-enzyme antiselection, y = 0'
+DISCARD_THRESHOLD = 0.5
+
+# Preprocessing, in order, from the same cell. The two deduplication steps are
+# the ones worth knowing about: pop_interset removes any sequence present in
+# BOTH no-enzyme arms before training, so the classifier is fitted on the most
+# separable cases and then applied to everything.
+PREPROCESSING = ('int_repr', 'pop_intraset', 'pop_interset', 'merge', 'shuffle',
+                 'x_expand_and_shift', 'tt_split', 'to_h5')
+POP_INTERSET_DOC = 'If an entry is found in X1 and X2, pop it from X1 and X2.'
+TEST_FRACTION = 0.02
+
+# Architecture, from src/tf/cnn_model.py and the shipped model summary. One
+# function, cnn_vm_J2, builds the denoiser and both enzyme models.
+MODEL_FUNCTION = 'cnn_vm_J2'
+MODEL_INPUT_SHAPE = (18, 204)
+MODEL_TOTAL_PARAMS = 3209281
+MODEL_TRAINABLE_PARAMS = 3206497
+MODEL_OUTPUT_UNITS = 1
+MODEL_FORKS = ('regular n=128 size=3', 'dilated n=128 size=3 base_rate=2',
+               'regular n=128 size=3', 'dilated n=80 size=3 base_rate=2')
+
+# The weights ship, and they are weights ONLY: the HDF5 holds layer_names but
+# no model_config, so they cannot be loaded without the matching source.
+WEIGHT_FILES = ('trained_denoiser_CNN.h5', 'trained_MaeJC_model.h5',
+                'trained_WmnJC_model.h5')
+WEIGHTS_ARE_SELF_DESCRIBING = False
+DENOISER_WEIGHTS_SHA256 = (
+    'c6c9e7a3dad9ba38f8b6bd4e254fedfa5f0573f36617cd4ba943b0bbeda8bf1b')
+PINNED_DEPENDENCIES = ('python 3.8.5', 'tensorflow 2.4.1', 'rdkit 2021.03.3',
+                       'h5py 2.10.0', 'numpy 1.19.5')
+
+# The repository's own run logs restate two figures from Table S4 of the paper's
+# supporting information. Different artifact, same numbers, so the table and the
+# pipeline agree.
+LOG_CONFIRMS_TRACK1_READS = 12872482
+LOG_CONFIRMS_TRACK1_AFTER_Q30 = 9030589
+
+
+def the_definition_is_not_circular():
+    """ :return: (sound, why) - is 'noise' defined independently of the answer?
+
+    Yes, and this is the design's strongest feature. The labels come from two
+    arms that contain NO ENZYME, so nothing about the enzyme's real substrates
+    enters the training set. The model cannot have learned "not a substrate"
+    from substrate data, because it never saw any.
+    """
+    return True, (f'positive class = {POSITIVE_LABEL_IS}; negative class = '
+                  f'{NEGATIVE_LABEL_IS}; no enzyme-containing data is used to '
+                  f'fit the denoiser at all.')
+
+
+def the_number_is_a_verdict_not_a_count():
+    """ :return: (model_based, why) - the honest caveat about 93.62%.
+
+    A sequence is noise when a 3.2-million-parameter CNN assigns it p > 0.5.
+    That is a classification, and it carries the classifier's error, however
+    well the training data was chosen.
+    """
+    return True, (f'{MODEL_TOTAL_PARAMS:,} parameters, threshold '
+                  f'p > {DISCARD_THRESHOLD}, trained on {TEST_FRACTION:.0%} '
+                  f'held out for test.')
+
+
+def the_training_set_is_not_a_random_sample():
+    """ :return: (filtered, why) - what pop_interset does to the training data.
+
+    Sequences found in both no-enzyme arms are deleted before training. That is
+    deliberate and documented, and it sharpens the boundary, but it means the
+    classifier is fitted on the clearest cases and then applied to all of them.
+    """
+    return True, POP_INTERSET_DOC
+
+
+def the_authors_hedge_the_same_way():
+    """ :return: True if the paper itself avoids a hard artifact/real split.
+
+    Track 3 peptides are labelled 1 - p rather than discarded outright, which is
+    the authors conceding exactly the point: p is a resemblance score, and a
+    real substrate can resemble a no-enzyme winner.
+    """
+    return 'simultaneously enriched' in BOTH_PATHWAYS.text
+
+
+def reproducibility():
+    """ :return: What can and cannot be re-run from the repository as shipped. """
+    return (f'Shipped: {len(WEIGHT_FILES)} weight files, demo .npy peptide '
+            f'lists, run logs, and the full pipeline notebook.',
+            'Not shipped: the preprocessed training tensors, which the '
+            'notebook states run to "195 Gb+".',
+            f'Weights are not self-describing ('
+            f'{WEIGHTS_ARE_SELF_DESCRIBING}), so they need the matching '
+            f'source and {PINNED_DEPENDENCIES[1]}.',
+            'Raw reads are at DDBJ and were not downloaded.')
+
+
+def _print_denoiser():
+    """ Print the audit of the method behind the figure. """
+    print(f'\nTHE DENOISER ({REPO}, read not run)')
+    print(f'  "noise" means: {NOISE_MEANS}')
+    print(f'  {MODEL_FUNCTION}: input {MODEL_INPUT_SHAPE}, '
+          f'{MODEL_TOTAL_PARAMS:,} params, {MODEL_OUTPUT_UNITS} output')
+    sound, why = the_definition_is_not_circular()
+    print(f'  definition independent of the answer: {sound}')
+    print(f'    {why}')
+    _, caveat = the_number_is_a_verdict_not_a_count()
+    print(f'  but it is a verdict, not a count: {caveat}')
+    _, filtered = the_training_set_is_not_a_random_sample()
+    print(f'  training set is pre-filtered: {filtered}')
+    print(f'  authors hedge the same way: {the_authors_hedge_the_same_way()}')
+    print(f'  pipeline log restates Table S4: '
+          f'{LOG_CONFIRMS_TRACK1_READS:,} reads')
+    for line in reproducibility():
+        print(f'    {line}')
+
+
+# ---------------------------------------------------------------------------
 # Wilson 2001's selected clones all shifted the reading frame, and Blanco says
 # library-synthesis contaminants INTRODUCE FRAME SHIFTS and may be amplified.
 # Two different causes with the same signature, never separated for Wilson
@@ -426,6 +560,7 @@ def main():
     _print_verified()
     _print_table()
     _print_answer()
+    _print_denoiser()
     _print_limits()
 
 

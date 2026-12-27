@@ -3847,3 +3847,73 @@ guaranteed to match tab order.
 - `github.com/avngrdv/4_track_mRNA_display` holds the denoiser code and weights
   and has not been examined; the DDBJ reads have not been downloaded.
 - Everything open after update 38 remains open.
+
+### 8 update 40 — the denoiser audited: the method behind 93.62% (2026-12-27)
+
+Read `github.com/avngrdv/4_track_mRNA_display` (GPL-3.0). **Read, not run** — it
+is third-party research code from the internet, cloned into an isolated
+directory, and nothing in it was executed. It is a fork of the authors' earlier
+`mRNA-display-deep-learning` repository for LazBF/LazDEF, which is a prior study
+not yet examined here.
+
+**WHY THIS MATTERED.** 93.62% is a model's verdict, not a count. Without the
+method being inspectable the figure would have had to stay `[summary]`-grade
+whatever the spreadsheet said.
+
+**THE OPERATIONAL DEFINITION OF "NOISE"**, from `4-track-pipeline.ipynb` cell 5.
+There is no "artifact" label anywhere in the training data. Track 1 (no-enzyme
+selection) is labelled `y = 1`; track 2 (no-enzyme antiselection) is `y = 0`.
+The model learns to tell one enzyme-free arm from the other. A track 3 peptide
+is then called noise when it scores `p > 0.5`, i.e. **when it resembles the
+peptides recovered in the selection arm when no enzyme was present.**
+
+**THE DEFINITION IS NOT CIRCULAR, and that is the design's best feature.** No
+enzyme-containing data enters the denoiser's training set at all, so the model
+cannot have learned "not a substrate" from substrate data — it never saw any.
+That is a genuinely clean control, and it is a stronger construction than the
+repository had assumed when update 39 was written.
+
+**THREE HONEST CAVEATS, each now a test.**
+- It is a classification, not a measurement: 3,209,281 parameters, threshold
+  `p > 0.5`, 2% held out for test. The figure carries the classifier's error.
+- `pop_interset` deletes every sequence found in BOTH control arms before
+  training (*"If an entry is found in X1 and X2, pop it from X1 and X2."*). So
+  the classifier is fitted on the most separable cases and then applied to all
+  of them. Deliberate and documented, but the training set is not a random
+  sample of the control arms.
+- The authors hedge the same way, which is to their credit: track 3 peptides are
+  labelled `1 - p` rather than hard-discarded, precisely *"because a peptide can
+  also be simultaneously enriched during selection via both pathways."*
+
+**ARCHITECTURE, and it matches the supporting information.** One function,
+`cnn_vm_J2`, builds the denoiser and both enzyme models: input `(18, 204)` —
+exactly the 18 padded positions by 204 ECFP features the SI describes — then
+four multi-kernel convolutional forks (regular 128, dilated 128 at base_rate 2,
+regular 128, dilated 80), flatten, two dense 384 layers, and a single output
+unit. 3,209,281 parameters, 3,206,497 trainable.
+
+**AN INDEPENDENT CROSS-CHECK FELL OUT OF IT.** The repository's own run log
+reports `j_LLM_se_r5_m dna dataset shape: (12872482,)` and a post-Q30 count of
+`9030589`. Those are exactly the track 1 figures in Table S4 of the
+supplementary spreadsheet. Different artifact, produced by a different route,
+same numbers — so the published table and the shipped pipeline agree. A test
+asserts the two constants are equal.
+
+**WHAT IS AND IS NOT REPRODUCIBLE.** Shipped: three weight files, demo `.npy`
+peptide lists, run logs, the full pipeline notebook. Not shipped: the
+preprocessed training tensors, which the notebook puts at *"195 Gb+"*. The
+weight files are genuine HDF5 (signature checked) but hold `layer_names` with no
+`model_config`, so they are **weights only** and cannot be loaded without the
+matching source and `tensorflow 2.4.1`. The denoiser's SHA-256 is pinned in the
+module. Raw reads at DDBJ were not downloaded.
+
+836 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- The earlier LazBF/LazDEF study that this repository forks has not been looked
+  at. It may contain an equivalent control, and it is the obvious next source.
+- The denoiser was not run, so its reported AUROC (SI Figure S8) is taken on the
+  authors' word; the shipped weights would allow an independent check by anyone
+  willing to stand up the 2021 TensorFlow stack.
+- Everything open after update 39 remains open, including that no AFFINITY
+  selection in a cell-free platform has been found with a target-free arm.

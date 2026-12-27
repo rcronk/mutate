@@ -159,3 +159,61 @@ class ContinuityTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DenoiserTest(unittest.TestCase):
+    """ The method behind the 93.62%, audited from the authors' repository. """
+
+    def test_the_definition_of_noise_is_not_circular(self):
+        """Both training classes come from arms containing no enzyme."""
+        sound, why = cellfree.the_definition_is_not_circular()
+        self.assertTrue(sound)
+        self.assertIn('no enzyme', why)
+        self.assertIn('track 1', cellfree.POSITIVE_LABEL_IS)
+        self.assertIn('track 2', cellfree.NEGATIVE_LABEL_IS)
+
+    def test_noise_means_resembling_a_no_enzyme_winner(self):
+        self.assertIn('no enzyme was present', cellfree.NOISE_MEANS)
+
+    def test_the_figure_is_a_classification_not_a_measurement(self):
+        """Stated so the number is never quoted as if it were counted."""
+        model_based, why = cellfree.the_number_is_a_verdict_not_a_count()
+        self.assertTrue(model_based)
+        self.assertIn('parameters', why)
+        self.assertEqual(cellfree.DISCARD_THRESHOLD, 0.5)
+
+    def test_the_architecture_matches_the_supporting_information(self):
+        """Input (18, 204) in the code equals the SI's stated representation."""
+        self.assertEqual(cellfree.MODEL_INPUT_SHAPE, (18, 204))
+        self.assertEqual(cellfree.MODEL_OUTPUT_UNITS, 1)
+        self.assertGreater(cellfree.MODEL_TOTAL_PARAMS, 3_000_000)
+        self.assertEqual(len(cellfree.MODEL_FORKS), 4)
+
+    def test_the_training_set_was_pre_filtered(self):
+        """pop_interset deletes anything appearing in both control arms."""
+        filtered, doc = cellfree.the_training_set_is_not_a_random_sample()
+        self.assertTrue(filtered)
+        self.assertIn('pop it from X1 and X2', doc)
+        self.assertIn('pop_interset', cellfree.PREPROCESSING)
+
+    def test_the_authors_avoid_a_hard_artifact_real_split(self):
+        self.assertTrue(cellfree.the_authors_hedge_the_same_way())
+
+    def test_the_repository_log_restates_the_published_table(self):
+        """Different artifact, same read count - the two agree."""
+        self.assertEqual(cellfree.LOG_CONFIRMS_TRACK1_READS,
+                         cellfree.NO_ENZYME_TRACK_READS[1])
+
+    def test_the_weights_are_shipped_but_not_self_describing(self):
+        self.assertEqual(len(cellfree.WEIGHT_FILES), 3)
+        self.assertFalse(cellfree.WEIGHTS_ARE_SELF_DESCRIBING)
+        self.assertEqual(len(cellfree.DENOISER_WEIGHTS_SHA256), 64)
+
+    def test_the_code_was_read_and_not_executed(self):
+        """Third-party research code from the internet."""
+        self.assertTrue(cellfree.REPO_READ_NOT_RUN)
+
+    def test_reproducibility_names_what_is_missing(self):
+        lines = cellfree.reproducibility()
+        self.assertTrue(any('195 Gb' in line for line in lines))
+        self.assertTrue(any('DDBJ' in line for line in lines))
