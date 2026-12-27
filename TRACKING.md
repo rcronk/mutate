@@ -3627,3 +3627,57 @@ extractions of the same source, plus the paper's own internal consistency
   checked with `bash -n` only, and the open item from update 35 stands.
 - Everything else open after update 35 remains open; this update touched no
   science, it only re-checked it.
+
+### 8 update 37 — the two tests the audit asked for (2026-12-27)
+
+**1. `bitrate/test_ribosome_tools.py`, 7 tests.** The import-only test the user
+chose, plus the test that is actually worth more than it.
+
+A correction to update 34's framing first: `contacts.py` was not simply wrong to
+import `gemmi` and `scipy` unguarded. Its own docstring documents invocation as
+`uv run --with gemmi --with scipy`, which supplies the packages itself, so the
+unguarded import was deliberate for that path. What was missing was not a guard
+but **any check that the code and the declaration agree**.
+
+So the centrepiece is `DeclarationTest`, which parses every module under
+`ribosome_tools/` with `ast` and fails if it imports a third-party package that
+`requirements.txt` does not declare. It needs no third-party package to run, so
+it runs on the bare standard-library interpreter where the import test skips,
+and **it generalises** — it catches the next undeclared import, not just this
+one. The standard-library allowlist is deliberately short rather than generous,
+so an unexpected import fails rather than being waved through. `ImportTest`
+skips without the packages and passes with them.
+
+**2. `bitrate/test_sources.py`, 9 tests. Update 36's cross-check is now a
+committed test, which update 36 said it could not be.** That was too pessimistic:
+`ridge/fetch_restricted.py` already solved this problem for the restricted data
+tables, and the same pattern applies. The test is committed, names the file it
+needs, and SKIPS when it is absent:
+
+    MUTATE_DRAKE_PDF=/path/to/pnas01066-0270.pdf \
+        PYTHONPATH=. python3 -m unittest bitrate.test_sources
+
+A human still has to supply the PDF — PMC serves this one as page images behind
+a gate, and it is not ours to republish — but the CHECK no longer depends on a
+scratchpad that gets cleared. A SHA-256 pins which file the published numbers
+were read from.
+
+Both controls were exercised. With the real PDF: 9 of 9 pass, all eleven rates
+found by `pypdf`, `0.00238` exactly twice. With a deliberately wrong file: the
+digest test reports `is not the file the published numbers were read from`
+rather than extracting from it. The extraction tests skip unless the digest
+matches, so a different scan can never quietly become the evidence.
+
+802 tests (7 skipped on a bare interpreter), pylint 10.00/10. The one new
+`import-error` suppression is documented at the line: pylint runs as a uv tool
+with its own environment and cannot see the project venv, so it cannot resolve
+an optional dependency that `have_pypdf()` already guards.
+
+**Still open after this update:**
+- `contacts.py` still has never RUN. The pins stay known-installable, and
+  `HonestyTest` asserts that no reference contact map exists, so that test fails
+  and demands replacement the day one does.
+- No other source PDF has a digest pinned, so Drake is the only extraction in
+  the repository with an independent cross-check. Wilson 2001 and the rest were
+  read through a fetch agent and have no equivalent.
+- Everything open after update 36 remains open.
