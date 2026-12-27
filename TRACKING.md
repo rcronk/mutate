@@ -3989,3 +3989,73 @@ unmeasured number, and the experiment that would measure it has not been run."*
 - Levels 2-6 have no counted cost for any step, so they are absent from the scan
   entirely. That absence is an absence of measurement and nothing else.
 - Everything open after update 40 remains open.
+
+## Update 42 (2026-12-27): g defined, and one of our own experiments retired
+
+**The prompt.** *"Yes, go after g - and can you define g in plain english?"*
+
+New module `bitrate/groupsize.py`, 28 tests in `bitrate/test_groupsize.py`.
+
+**g IN PLAIN ENGLISH.** *How much of the machine do you have to build before it
+does anything that survival can notice?* The reason it decides everything is one
+sentence: **selection can only keep what it can see.** A part that does not yet
+do anything is invisible to selection, so nothing preserves it and it drifts
+away. Parts that do not pay their own way must therefore turn up TOGETHER, by
+chance, in one go. g is the size of that "in one go". At g = 1 the costs add and
+addition is cheap; above 1 they multiply, and 4 to 6 exhausts the budget.
+
+**THERE ARE TWO g's, AND ONLY ONE IS WHAT THE ARITHMETIC NEEDS.**
+
+- `g_now` — parts the machine needs to work TODAY. Measured by taking parts out.
+- `g_hist` — parts that had to arrive TOGETHER with nothing selectable between.
+
+The gap between them is **co-option**: a part already doing some other job was
+already paid for. If five of six parts were busy elsewhere, only one arrived de
+novo, and g_hist = 1 while g_now = 6.
+
+**THE DIRECTION OF THE BOUND RETIRES AN EXPERIMENT THIS PROJECT RECOMMENDED
+EARLIER THE SAME DAY.** Co-option can only ever *reduce* how many parts must
+arrive de novo at once, so g_hist <= g_now. Breaking the chain needs a **floor**
+under g_hist. Knockouts deliver a **ceiling**. A ceiling cannot supply a floor
+whatever number it returns, so **knockout and omission experiments cannot break
+the chain** — not because they are done badly, but because they answer the
+adjacent question. A car with a wheel removed does not drive, and that says
+nothing about whether cars were built one part at a time.
+
+This directly corrects update 41's closing recommendation: stacked ribosomal-
+protein deletions, 30S reconstitution omissions and the flagellar-motor hub test
+measure `g_now`. They stay on the list as a ceiling, which is a real result, but
+they were put forward as the way to measure g and that was wrong. The correction
+lives in code (`what_this_corrects()`), not only here, because the original
+recommendation went out in plain English and has to travel with its retraction.
+
+**WHAT CAN ACTUALLY MEASURE g_hist**, ranked by whether it could break the chain
+even in principle:
+
+1. **A measured fitness valley** — build every intermediate for a function
+   needing d specific changes and measure them. Intermediates measured neutral or
+   deleterious on every ordering is a genuine **floor**. The only route here that
+   gives one. Limited by reach: only valleys shallow enough to build.
+2. **Ancestral resurrection** — infer, synthesise and test a simpler ancestor.
+   Bears on g_hist directly, cuts both ways, reconstruction error confounds both.
+3. **Knockout and omission** — ceiling on g_now. Cannot break the chain.
+
+**SOURCE SEARCH UNDER A NEW CONTRACT.** Three subagents were dispatched for
+sources on all three routes under a **quote-and-pointer contract** (user's
+suggestion): return verbatim quotes plus exact URL and locator, never a summary,
+and label anything seen only in a search snippet as UNVERIFIED. The main thread
+then re-fetches and greps for the quote string, which is cheap and removes the
+`[summary]` marker. `MEASURED_FLOORS` is empty and stays empty until a quote is
+verified in a primary document by this session.
+
+892 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- No measured value of `g_hist` is recorded. The module says what would supply
+  one; it supplies none.
+- The scaffolding exception — an ancestral machine needing parts the modern one
+  does not — is the one way g_hist could exceed g_now. Unmeasured, so recorded
+  and not used.
+- The three source searches were dispatched and their results are not yet
+  verified at source; nothing from them is recorded in code.
+- Everything open after update 41 remains open.
