@@ -2596,14 +2596,172 @@ hidden, and it is still only +log2(μ) bits.
 **Bounded: −10 to +6.6 bits**, against the ~133 bits it corrects. Not unbounded,
 and small.
 
+### μ, measured
+
+Drake 1991 (*PNAS* 88:7160–7164, PMC52253) — **read at source, body included.**
+PMC serves the 1991 body only as page images; the user supplied the PDF, and the
+body settles the one thing the abstract left open.
+
+**The denominator.** The abstract's "the entire genome (or its nonfrivolous
+fraction)" reads like it might mean coding DNA only. It does not describe the
+calculation. Methods state it outright: the rate is "the mutation rate μ<sub>g</sub>
+of the entire genome (multiplying μ<sub>bp</sub> by the number of base pairs per
+genome)", and the quantity sought is "the mutation rate per entire genome per
+round of DNA replication." **Whole genome, per replication.** No coding-fraction
+correction is in it.
+
+**The value and its spread.** Drake estimated 13 genomic rates and set aside 2 as
+"outliers by both biological and statistical criteria". The remaining **eleven**
+were read out of the body one at a time:
+
+> 0.00187, 0.00192, 0.00238, 0.00238, 0.00326, 0.00334, 0.00375, 0.00381,
+> 0.00417, 0.00432, 0.00463
+
+**That set checks itself against Drake's own summary.** Its mean is **0.00326**
+against his stated 0.0033, and its spread is **2.476-fold** against his stated
+"approximately 2.5-fold". Both reproduce, so these are his eleven.
+
+| | |
+| --- | --- |
+| Correction at the mean | **−8.3 bits** |
+| Across all eleven rates | −9.1 to −7.8 bits (**1.3 bits wide**) |
+| Genome sizes spanned | **6,500-fold** |
+| Per-base rates spanned | **16,000-fold** |
+| Sign flips only above | **303×** Drake's mean |
+
+**The invariance is the real result.** Genome sizes vary 6,500-fold and per-base
+rates 16,000-fold, yet the per-genome rate varies 2.5-fold — **1.3 bits of spread
+across the whole set.** That makes this one of the better-pinned numbers in the
+repository. The correction is **−8.3 bits**, and it would take a 300-fold error
+in μ before it even changed sign.
+
 ### What this does not settle
 
-μ is a measured biological quantity and **no source for it has been read at
-source in this repository**, so no point value is asserted: the range is marked
-`[unsourced]` and the module reports the correction's *shape* across it. Widen
-the range tenfold in each direction and the conclusion is unchanged, which is the
-point. It also assumes every division is an independent draw — **clonal
+Drake covers **DNA-based microbes only** — no RNA virus and no multicellular
+eukaryote figure is established here, so the μ > 1 end of the sweep rests on
+nothing read at source. His rates come from cells "growing in an often rich
+mixture of nutrients in a usually aerobic environment," so stress-induced and
+starvation mutagenesis are outside them. And *per round of DNA replication* is
+not *per generation* once a lineage runs more than one replication per division.
+It also assumes every division is an independent draw — **clonal
 interference and selective sweeps both violate that**, in the direction of fewer
 effective trials still. And it resizes the search without saying anything about
 what is being searched for, or whether the variants are reachable from one
 another; that last is `paths.py`, and it is a separate cut.
+
+## What a round of selection actually selects for
+
+The other open question from update 30: **has anyone deposited round-by-round
+counts that would supply the missing denominator?** Two papers now sequence the
+naive library and every selection round. The answer is still no, and the reason
+is more interesting than the absence. `enrichment.py`.
+
+### Enrichment is not evidence of binding — and the authors say so
+
+Plessers et al. 2021 (*Int J Mol Sci* 22:5513, PMC8197208) sequenced naive, round
+1, round 2 and round 4 of two phage display selections.
+
+**The FTO selection:**
+
+| Clone | Naive | R1 | R2 | R4 | Fold | |
+| --- | --- | --- | --- | --- | --- | --- |
+| FTO canonical | 67.69% | — | — | **5.74%** | 0.08× | the intended clone |
+| FTO INS25 | 1.06% | 19.88% | 25.24% | **28.49%** | 27× | insertion artifact |
+| FTO INS1 | 0.01% | — | — | **8.05%** | **805×** | frameshift artifact |
+| FTO DEL2 | **0%** | — | — | **7.39%** | n/a | frameshift artifact |
+
+The clone the experiment was built around **lost twelvefold**. A frameshift mutant
+that was *undetectable in the naive library* reached 7.39%. Their verdict,
+verbatim: **"This amplification bias appeared to be stronger than affinity-based
+target selection."** The cause was "loss of expression of the FTO-ssG3P fusion
+product rather than target binding."
+
+**And the motifs a sequencing-only analysis would have published as hits:**
+`xxxLR` went 1.32% → 34% and `xxxSI` went 0.06% → 26%. The authors call them
+"not m6A affinity-enriched, but **false positives**."
+
+### The point this adds: the artifacts enriched *harder* than the hits
+
+| | Fold enrichment |
+| --- | --- |
+| Best "hit" motif (`xxxSI`) | 433× |
+| Best frameshift artifact (`INS1`) | **805×** |
+
+**So the magnitude of enrichment cannot separate a binder from a propagation
+advantage.** The artifact wins. And in a growth competition with **no target and
+no induction**, a phagemid still rose **10,000-fold overnight** in pure culture.
+
+### But not always — which is why this is not a general debunk
+
+The same paper's AlkB selection went the other way: the canonical clone rose from
+77.09% to 85.79% and the insertion mutant fell from 17.22% to 4.28%. The authors
+write that "the observed AlkB patterns potentially result from phenotypic
+selection for genuine target binding." **One of two selections in one paper was
+dominated by amplification.** That is a reason to demand controls, not to dismiss
+selections.
+
+### The physical library is not the advertised library — measured
+
+Sloth et al. 2022 (*Viruses* 14:2402, PMC9697088) titred a commercial NEB Ph.D.-12
+library against its own specification, over 5,418,602 clean reads:
+
+> "each unique sequence has 100 copies in 10 µL (10¹¹ pfu), which is the standard
+> recommended input for biopanning. However, the in-house titer determination
+> suggests that there are only **2.3 copies** of each unique sequence in 10 µL."
+
+**A 43-fold shortfall**, in the lot they measured (2.3×10¹¹ pfu/mL against a
+reported 1×10¹³).
+
+### And its composition is not random — also measured
+
+Serine appears at **11.04%** and cysteine at **1.65%** — a sevenfold spread where
+a uniform library would put every residue near 5%. Arginine is 3.8% below its own
+codon-model expectation. A non-random wild-type clone, `AETVESCLAKSH`, made up
+**44% of the removed reads** (670,000).
+
+**This is the general form of the Wilson 2001 frame-3 result** recorded earlier:
+library composition departs from random, it is measurable, and it is not a
+one-paper curiosity. The authors state the consequence: "Overrepresentation can
+result in the propagation-related enrichment of nonspecific peptides during
+panning, whereas underrepresentation and censorship can deplete the library of
+some promising hits."
+
+And of that wild-type clone, which "has been reported to show target binding in
+some of the papers": **"the isolation of this peptide in biopanning on different
+targets casts doubt over the genuine target binding of this sequence."** A
+published binder is a suspect.
+
+### So why isn't this a denominator?
+
+1. It measures the frequency of a **sequence** in the naive pool, not the
+   frequency of a **function**. You cannot tell which naive sequences bind
+   without assaying them one at a time.
+2. The enrichment ratio **conflates binding with propagation advantage**, and
+   Plessers shows the second can dominate the first.
+3. Neither paper deposits its round-by-round reads **under an archive
+   accession** — Sloth's data sits behind a university data-share link.
+4. The naive library **is not the advertised library** (43-fold short).
+5. Its composition is not random, so a motif's naive frequency is not its
+   frequency in sequence space either.
+
+### What would supply one
+
+- a stated N of **distinct** sequences, **titred rather than advertised**
+- a target with **no known peptide-binding pocket**
+- a binding assay on **individually expressed clones**, not enrichment
+- a **no-target arm** carried through the same number of rounds
+- the raw count reported **whether it is zero or not**
+
+### The limit of this evidence, stated plainly
+
+Plessers' mechanism is **phage biology**: amplification happens by host cell
+infection and helper-phage rescue, and the winning artifacts were ones that
+stopped expressing a fusion protein burdening the host. **Cell-free display has no
+host and no growth competition, so this does not transfer to mRNA or ribosome
+display as it stands.** Wilson, Keefe & Szostak 2001 is mRNA display. **This does
+not impeach it.**
+
+What it does establish is narrower and still useful: that "hits recovered" is a
+quantity which, in at least one well-studied platform, is measurably dominated by
+something other than binding — so **treating a hit count as a frequency needs an
+argument, not an assumption.**

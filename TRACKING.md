@@ -3365,3 +3365,109 @@ than hidden; it is still only +log2(mu).
 - The cancellation assumes the loci tile the genome. Overlapping reading frames
   and a target that could arise at any *position* rather than any *locus* would
   change L without changing the genome length; not worked out.
+
+### 8 update 33 — both open items closed: mu measured, denominator answered (2026-12-27)
+
+**ITEM 1: mu is read at source.** Open for a few hours; `trials.py` carried an
+`[unsourced]` marker on it. Drake JW 1991, PNAS 88:7160-7164, PMC52253.
+
+PMC serves the 1991 body only as page images and the PDF route was blocked here;
+**the user supplied the PDF**, and the body settles the question the abstract
+left open. No PDF tooling was installed, so a zero-dependency extractor was
+written and is now in the repo at `bitrate/proteomics_tools/pdftext.py`.
+
+- **The denominator, settled.** The abstract's "the entire genome (or its
+  nonfrivolous fraction)" is a remark about what matters evolutionarily, not a
+  description of the calculation. Methods: the rate is "the mutation rate [mu]g
+  of the entire genome (multiplying [mu]bp by the number of base pairs per
+  genome)", and the target quantity is "the mutation rate per entire genome per
+  round of DNA replication". **Whole genome, per replication.**
+- **13 rates estimated, 2 set aside** as "outliers by both biological and
+  statistical criteria" (one is the S. cerevisiae SUP4 suppressor tRNA, which
+  "resides on a plasmid"). The remaining **eleven** were read out of the body:
+  0.00187, 0.00192, 0.00238, 0.00238, 0.00326, 0.00334, 0.00375, 0.00381,
+  0.00417, 0.00432, 0.00463.
+- **The set checks itself.** Mean **0.00326** against Drake's stated 0.0033;
+  spread **2.476-fold** against his stated "approximately 2.5-fold". Both
+  reproduce, so these are his eleven. That check is encoded as
+  `the_recovered_set_reproduces_drake` and pinned by a test.
+- **Result: the correction is −8.3 bits**, spanning −9.1 to −7.8 across all
+  eleven, i.e. **1.3 bits wide over 6,500-fold of genome size**. The sign flips
+  only above **303×** Drake's mean. The invariance, not the value, is the
+  striking part, and it makes this one of the better-pinned numbers here.
+
+Caveats now recorded in the module: DNA microbes only (no RNA virus, no
+multicellular eukaryote figure established, so the mu > 1 end of the sweep rests
+on nothing read at source); rates come from "cells growing in an often rich
+mixture of nutrients in a usually aerobic environment"; and per round of DNA
+*replication* is not per *generation*.
+
+**ITEM 2: the denominator question, answered NO — and the reason is better than
+the absence.** New module `bitrate/enrichment.py`, 17 tests.
+
+Two papers now sequence the naive library and every round. Plessers et al. 2021
+(Int J Mol Sci 22:5513, PMC8197208): in the FTO selection the intended clone fell
+**67.69% → 5.74%** while an insertion mutant rose **1.06% → 28.49%**, and two
+frameshift mutants — one at 0.01%, one **undetectable** in the naive library —
+reached **8.05%** and **7.39%**. Verbatim: *"This amplification bias appeared to
+be stronger than affinity-based target selection."* The motifs a sequencing-only
+analysis would have published (`xxxLR` 1.32%→34%, `xxxSI` 0.06%→26%) are called
+*"not m6A affinity-enriched, but false positives"*; the driver was *"loss of
+expression of the FTO-ssG3P fusion product rather than target binding"*. With no
+target and no induction, a phagemid still rose **10,000-fold overnight**.
+
+**The quantitative point this repository adds:** the artifacts enriched *harder*
+than the putative binders — **805×** for a frameshift against **433×** for the
+best motif. So **enrichment magnitude cannot separate a binder from a propagation
+advantage.**
+
+**The counterpoint is kept in, deliberately.** The same paper's AlkB selection
+went the other way (canonical 77.09% → 85.79%; insertion mutant 17.22% → 4.28%),
+and the authors write that it *"potentially result[s] from phenotypic selection
+for genuine target binding"*. One of two selections was artifact-dominated. That
+demands controls; it does not dismiss selections.
+
+Sloth et al. 2022 (Viruses 14:2402, PMC9697088), 5,418,602 clean reads of a
+commercial NEB Ph.D.-12 lot: **43-fold fewer copies per unique sequence than
+specified** ("only 2.3 copies" where 100 were expected; 2.3e11 vs a reported
+1e13 pfu/mL), serine at **11.04%** against cysteine at **1.65%**, arginine 3.8%
+below its codon model, and a non-random wild-type clone at **44% of removed
+reads**. This is the general form of the Wilson 2001 frame-3 finding: library
+composition departs from random and it is measurable. The authors also note the
+wild-type clone "has been reported to show target binding in some of the papers"
+and that this "casts doubt over the genuine target binding of this sequence".
+
+**Why none of it is a denominator:** it measures a SEQUENCE frequency, not a
+FUNCTION frequency; the enrichment ratio conflates binding with propagation;
+neither deposits reads under an archive accession (Sloth's sit behind a
+university data-share link); the naive library is not the advertised one; and its
+composition is not random.
+
+**THE LIMIT, STATED IN THE MODULE AND THE README.** Plessers' mechanism is phage
+biology — host infection, helper-phage rescue, and artifacts that stop expressing
+a host-burdening fusion. **Cell-free display has no host and no growth
+competition, so this does not transfer to mRNA or ribosome display. Wilson 2001
+is mRNA display and THIS DOES NOT IMPEACH IT.** What it establishes is narrower:
+that a hit count is, in at least one well-studied platform, measurably dominated
+by something other than binding — so reading one as a frequency needs an
+argument.
+
+**Housekeeping, at the user's prompt:** `requirements.txt` created (pypdf,
+pdfplumber, with a note that OCR needs the system package tesseract, not pip).
+`bitrate/proteomics_tools/` is now inside the lint scope and clean; two
+pre-existing f-string warnings and a documented `too-many-arguments` disable in
+`spectra.py` were cleared. 786 tests, pylint 10.00/10.
+
+**Still open after this update:**
+- No RNA-virus or multicellular-eukaryote per-genome rate read at source, so the
+  mu > 1 regime is asserted by nobody here.
+- Drake's Table 1 itself was not parsed — the eleven rates come from the running
+  text, and per-organism pairing of rate to genome size was not extracted.
+- The Plessers Data Availability section and the Sloth Discussion were both
+  beyond the fetch truncation; `SLOTH_EFFECTIVE_SIZE` keeps a `[summary]` marker
+  and a test enforces it.
+- Whether any cell-free (mRNA/ribosome display) study has measured a no-target
+  control arm across rounds is unchecked, and that is the experiment that would
+  extend finding 1 to the platform that actually matters for Wilson 2001.
+- No PDF library is installed yet; `requirements.txt` lists them but the
+  zero-dependency extractor is what ran today.

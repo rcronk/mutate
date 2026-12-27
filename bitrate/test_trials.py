@@ -103,14 +103,60 @@ class BoundTest(unittest.TestCase):
 class HonestyTest(unittest.TestCase):
     """ The unsourced parameter must stay labelled. """
 
-    def test_the_range_is_marked_unsourced(self):
-        """No paper was read at source for mu, and the file must say so."""
-        with open('bitrate/trials.py', encoding='utf-8') as handle:
-            text = handle.read()
-        line = [x for x in text.splitlines()
-                if x.startswith('MU_RANGE =')][0]
-        self.assertIn('[unsourced]', line)
-        self.assertIn('unsourced', trials.MU_RANGE_NOTE)
+    def test_mu_is_now_read_at_source(self):
+        """Closed hours after it opened: Drake 1991, body and all."""
+        mu, source, body, ambiguous = trials.the_measured_rate()
+        self.assertEqual(mu, 0.0033)
+        self.assertIn('PMC52253', source)
+        self.assertIn('read at source', source)
+        self.assertTrue(body)
+        self.assertFalse(ambiguous)
+
+    def test_the_denominator_is_the_whole_genome(self):
+        """The abstract's "nonfrivolous fraction" is not what was computed."""
+        self.assertIn('entire genome', trials.DRAKE_DENOMINATOR)
+        self.assertIn('replication', trials.DRAKE_DENOMINATOR)
+
+    def test_the_recovered_rates_reproduce_drakes_own_summary(self):
+        """The check that the right eleven values were read out of the body."""
+        mean, stated, fold, stated_fold, agree = \
+            trials.the_recovered_set_reproduces_drake()
+        self.assertTrue(agree)
+        self.assertAlmostEqual(mean, stated, places=3)
+        self.assertAlmostEqual(fold, stated_fold, delta=0.1)
+        self.assertEqual(len(trials.DRAKE_RATES),
+                         trials.DRAKE_RATES_ESTIMATED
+                         - trials.DRAKE_OUTLIERS_EXCLUDED)
+
+    def test_the_measured_correction_is_about_minus_eight_bits(self):
+        """And the whole eleven-organism set spans under 1.5 bits."""
+        mid, low, high = trials.measured_correction()
+        self.assertLess(mid, -8.0)
+        self.assertGreater(mid, -8.5)
+        self.assertLess(high - low, 1.5)
+
+    def test_the_sign_is_robust(self):
+        """It takes a 300-fold error in mu to flip the correction positive."""
+        negative, bits, flip, _ = trials.how_wrong_could_it_be()
+        self.assertTrue(negative)
+        self.assertLess(bits, 0.0)
+        self.assertGreater(flip, 250.0)
+
+    def test_the_invariance_is_recorded(self):
+        """6,500-fold of genome size, 1.3 bits of per-genome spread."""
+        gsize, perbase, pergenome, spread = \
+            trials.the_constancy_is_the_striking_part()
+        self.assertGreater(gsize, 1000.0)
+        self.assertGreater(perbase, 1000.0)
+        self.assertLess(pergenome, 3.0)
+        self.assertLess(spread, 1.5)
+
+    def test_the_uncovered_regimes_are_named(self):
+        """Drake covers DNA microbes only, and the module must say so."""
+        self.assertFalse(trials.DRAKE_COVERS_RNA_VIRUSES)
+        self.assertFalse(trials.DRAKE_COVERS_MULTICELLULAR_EUKARYOTES)
+        items = trials.what_this_does_not_touch()
+        self.assertTrue(any('RNA virus' in x for x in items))
 
     def test_the_conclusion_does_not_depend_on_the_value(self):
         """Widen the range tenfold each way; it stays small."""

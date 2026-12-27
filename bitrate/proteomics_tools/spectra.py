@@ -52,7 +52,7 @@ def decode_array(b64, precision, endian):
     width = 4 if code == 'f' else 8
     prefix = '>' if str(endian).lower().startswith('b') else '<'
     count = len(raw) // width
-    return list(struct.unpack('%s%d%s' % (prefix, count, code), raw[:count * width]))
+    return list(struct.unpack(f'{prefix}{count}{code}', raw[:count * width]))
 
 
 def peptide_mass(seq, cys_mod=0.0):
@@ -97,6 +97,11 @@ def _near(sorted_vals, target, tol):
                for i in (lo - 1, lo) if 0 <= i < len(sorted_vals))
 
 
+# pylint: disable=too-many-positional-arguments,too-many-arguments
+# Every argument here is a scoring parameter that was varied during the
+# 2026-12-26 PeptideAtlas work (tolerance, peak depth, cysteine
+# modification, charge). Bundling them into an object would hide exactly
+# the knobs a reader needs to see to judge a reported match rate.
 def match_rate(seq, mzs, intens, tol=0.5, top_n=50, cys_mod=0.0, max_charge=1):
     """How much of a spectrum a sequence explains.
 
@@ -136,6 +141,6 @@ def selftest():
 
 if __name__ == '__main__':
     OK, BAD = selftest()
-    print('derived residue table: %s' % ('OK' if OK else 'MISMATCH %s' % BAD))
-    print('water %.6f  proton %.6f  carbamidomethyl %.6f'
-          % (WATER, PROTON, CARBAMIDOMETHYL))
+    print(f'derived residue table: {"OK" if OK else f"MISMATCH {BAD}"}')
+    print(f'water {WATER:.6f}  proton {PROTON:.6f}  '
+          f'carbamidomethyl {CARBAMIDOMETHYL:.6f}')

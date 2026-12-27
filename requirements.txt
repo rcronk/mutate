@@ -1,0 +1,24 @@
+# Runtime dependencies for the simulations and analyses in this repository.
+#
+# The bitrate/ analyses themselves are deliberately standard-library only, so
+# that every number in them can be reproduced on a bare Python install. Nothing
+# here is needed to run the test suite.
+#
+# These are for READING SOURCES. This repository's standing rule is that no
+# biological example or figure is used unless it has been read at its own
+# source, and sources arrive as PDFs, Word files and HTML.
+
+# PDF text extraction. Pure Python, no system libraries, MIT licensed.
+# bitrate/proteomics_tools/pdftext.py is a zero-dependency fallback for when
+# this is not installed; prefer pypdf when it is.
+pypdf>=4.0
+
+# Table extraction from PDFs, for papers whose numbers live in a table rather
+# than the prose. Pulls in pdfminer.six.
+pdfplumber>=0.11
+
+# NOT A PYTHON DEPENDENCY, recorded here so it is not forgotten: a SCANNED pdf
+# with no text layer needs OCR, which is a system package, not a pip install.
+#   Debian/Ubuntu/WSL:  sudo apt install tesseract-ocr poppler-utils
+# poppler-utils also supplies pdftotext and pdfimages, which are faster than
+# anything above for a quick look at a file.
