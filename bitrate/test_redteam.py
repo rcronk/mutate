@@ -20,7 +20,8 @@ class FindingsTest(unittest.TestCase):
             self.assertTrue(item.problem)
             self.assertTrue(item.effect)
             self.assertIn(item.status,
-                          ('fixed', 'documented', 'stated', 'already honest'))
+                          ('fixed', 'documented', 'stated', 'bounded',
+                           'already honest'))
 
 
 class HoleCorrectionTest(unittest.TestCase):
@@ -139,3 +140,18 @@ class SurvivalTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TrialsBoundedTest(unittest.TestCase):
+    """ Finding 4 was closed on 2026-12-27 by trials.py. """
+
+    def test_finding_four_is_marked_bounded(self):
+        """Status moved from 'stated' to 'bounded'."""
+        four = [f for f in redteam.findings() if f.number == 4][0]
+        self.assertEqual(four.status, 'bounded')
+        self.assertIn('log2(mu)', four.effect)
+
+    def test_the_resolution_goes_against_this_repository(self):
+        """The assumption turned out generous, and that is recorded."""
+        self.assertTrue(redteam.TRIALS_CORRECTION_IS_DOWNWARD_WHEN_MU_BELOW_ONE)
+        self.assertEqual(redteam.TRIALS_NOW_BOUNDED_IN, 'trials.py')

@@ -3319,3 +3319,49 @@ was biased). 744 tests, pylint 10.00/10.
 - Whether round-by-round deep-sequencing counts have been deposited anywhere
   (which would supply a denominator without a publishable negative) is still
   unchecked.
+
+### 8 update 32 — red team finding 4 closed, against our own interest (2026-12-27)
+
+New module `bitrate/trials.py`, 17 tests. Finding 4 said `jump_limit` assumes one
+trial per cell and that **neither direction was bounded**. Both are now bounded,
+and the resolution weakens this repository's argument.
+
+**The structural argument, which needs no measured constant:**
+1. A cell holds **one allele** per locus, so at one locus one cell is one trial
+   and the count cannot exceed the division count. Mutations at other loci are
+   not trials at this locus. **There is no upward multiplier for a
+   specific-locus target.**
+2. The multiplier appears only if *any* locus may supply the function: **+log2(L)**.
+3. But then the mutation supply is the genome-wide rate diluted across those same
+   L loci: **−log2(L)**.
+4. **They cancel exactly** when the loci tile the genome. What survives mentions
+   no locus count: `distinct variants <= mu * divisions`.
+
+**The consequence.** Cells-ever counts cells, not genotypes; siblings carry the
+parent's sequence. The whole correction is **log2(mu)**, which is **negative
+whenever mu < 1** — i.e. `log2(cells)` **over-counts** the real search, so the
+standing ~133-bit limit is already too generous to unguided search. Bounded
+**−10 to +6.6 bits** over mu from 1e-3 to 1e2, which is small beside the 133 it
+corrects, and the conclusion survives widening the range tenfold each way.
+
+The mu > 1 case (large-genome organisms) goes the other way and is printed rather
+than hidden; it is still only +log2(mu).
+
+`redteam.py` finding 4 status moves `stated` → `bounded`; the status whitelist in
+`test_redteam.py` gains the new value. 763 tests, pylint 10.00/10.
+
+**Still open after this update:**
+- **mu has no source read at source.** The range endpoints carry an `[unsourced]`
+  marker and a test enforces it. This is now the most load-bearing unsourced
+  quantity in the repository after cells-ever, and it should be the next thing
+  verified — one measured per-genome-per-generation rate for one organism would
+  turn the sensitivity table into a number.
+- The independence assumption is stated but not quantified: clonal interference
+  and selective sweeps both reduce the effective number of independent draws, and
+  neither is modelled. Both push the same way (fewer trials), so the bound above
+  is conservative, but "conservative" is not "measured".
+- Multi-copy and polyploid genomes would add a small positive term that is not
+  modelled.
+- The cancellation assumes the loci tile the genome. Overlapping reading frames
+  and a target that could arise at any *position* rather than any *locus* would
+  change L without changing the genome length; not worked out.

@@ -2538,3 +2538,72 @@ still name real dodges. What changed is which condition does the work. It is
 condition 3, not the library size, and the honest statement of thread 5's gap is
 now: **the scale is routine; the target has never been arbitrary, and the
 failures have never been counted.**
+
+## How many trials does a cell actually offer?
+
+The red team's fourth finding was that `threshold.jump_limit(cells) = log2(cells)`
+quietly assumes **one trial per cell**, and that the assumption cuts both ways
+with *neither direction bounded*. `trials.py` bounds both. The answer runs
+against this repository's interest, which is why it is here.
+
+### At one locus there is no multiplier at all
+
+A cell carries **one allele** of any given locus. So at one locus, one cell is one
+trial, and the trial count cannot exceed the division count, which is the cell
+count. Mutations elsewhere in the genome are not trials at *this* locus. The
+upward correction the red team worried about — "a cell presents mutations at many
+loci, so one cell is many trials" — **does not apply to a specific-locus target.**
+
+### And when you widen the target, the two terms cancel exactly
+
+It applies only if the function may arise at *any* locus. Then trials multiply by
+L, the number of loci: **+log2(L) bits**. But the moment you say "any locus," the
+rate governing the supply of new variants is the **whole-genome** rate, and the
+per-locus rate is that divided by the same L: **−log2(L) bits**.
+
+| Loci | Wider target | Diluted supply | Net |
+| --- | --- | --- | --- |
+| 64 | +6.0 bits | −6.0 bits | **0** |
+| 4,000 | +12.0 bits | −12.0 bits | **0** |
+| 4,000,000 | +21.9 bits | −21.9 bits | **0** |
+
+What is left is a bound with **no locus count in it at all**:
+
+> distinct variants ever tried ≤ **μ × divisions**
+
+where μ is mutations per genome per generation, and one cell is one division.
+
+### So the correction is log2(μ), and it is usually negative
+
+Cells-ever counts **cells, not genotypes**. Sibling cells carry their parent's
+sequence; a new variant appears only in the division where a mutation occurs.
+
+| μ | Correction | Corrected limit at 10⁴⁰ cells | Is `log2(cells)` generous? |
+| --- | --- | --- | --- |
+| 10⁻³ | −10.0 bits | 122.9 | **yes** |
+| 10⁻² | −6.6 bits | 126.2 | **yes** |
+| 10⁻¹ | −3.3 bits | 129.6 | **yes** |
+| 1 | 0.0 bits | 132.9 | no |
+| 10 | +3.3 bits | 136.2 | no |
+| 10² | +6.6 bits | 139.5 | no |
+
+**Whenever μ < 1, `log2(cells)` over-counts the real search.** The standing
+~133-bit blind-jump limit is therefore already *too kind* to unguided search, and
+this says by how much. The case that goes the other way — μ > 1, which
+large-genome organisms are usually said to be in — is included rather than
+hidden, and it is still only +log2(μ) bits.
+
+**Bounded: −10 to +6.6 bits**, against the ~133 bits it corrects. Not unbounded,
+and small.
+
+### What this does not settle
+
+μ is a measured biological quantity and **no source for it has been read at
+source in this repository**, so no point value is asserted: the range is marked
+`[unsourced]` and the module reports the correction's *shape* across it. Widen
+the range tenfold in each direction and the conclusion is unchanged, which is the
+point. It also assumes every division is an independent draw — **clonal
+interference and selective sweeps both violate that**, in the direction of fewer
+effective trials still. And it resizes the search without saying anything about
+what is being searched for, or whether the variants are reachable from one
+another; that last is `paths.py`, and it is a separate cut.

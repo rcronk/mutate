@@ -94,8 +94,19 @@ SLACK_IS_LOAD_BEARING = False
 # window.py already makes the larger correction - which cells can count at all,
 # taking 1e40 down to 1e35-1e38 for the flagellum - so the limit is not used
 # naively. The per-cell trial count is simply never addressed.
+#
+# BOUNDED 2026-12-27 in trials.py, and the answer goes against this repository.
+# At ONE locus a cell holds ONE allele, so there is no upward multiplier at all;
+# the multiplier appears only if any locus may supply the function, and then the
+# loci term (+log2 L) cancels exactly against the dilution of a genome-wide
+# mutation supply across those loci (-log2 L). What survives is
+# `variants <= mu * divisions`, so the correction is log2(mu): NEGATIVE whenever
+# mu < 1, meaning log2(cells) OVER-counts the real search. Bounded -10 to +6.6
+# bits over a wide range of mu, against the ~133 bits it corrects.
 TRIALS_PER_CELL_ASSUMED = 1
 BITS_PER_THOUSANDFOLD_IN_TRIALS = 10.0
+TRIALS_NOW_BOUNDED_IN = 'trials.py'
+TRIALS_CORRECTION_IS_DOWNWARD_WHEN_MU_BELOW_ONE = True
 
 # ---------------------------------------------------------------------------
 # FINDING 5. The 3.3-bit headline measures the target, not the building.
@@ -135,7 +146,8 @@ FINDINGS = (
     Finding(3, 'scaling.hole_is_unreachable', 'unexplained +5 bit slack',
             'documented', 'not load-bearing; left visible rather than deleted'),
     Finding(4, 'threshold.jump_limit', 'one trial per cell, unstated',
-            'stated', 'cuts both ways; neither direction bounded here'),
+            'bounded', 'trials.py: both directions bounded by log2(mu), '
+            '-10 to +6.6 bits, and the assumption is GENEROUS when mu < 1'),
     Finding(5, 'devolve best-measured-building', 'measures target not building',
             'stated', 'evolution supplied 0 bits in 4 of Yona 2018 40'),
     Finding(6, 'window cells-ever', 'abstract only, conversion inferred',
@@ -235,6 +247,8 @@ def _print_ceiling():
 def _print_assumptions():
     """ Prints findings 4 and 5. """
     trials, per_thousand, bounded = one_trial_per_cell_is_an_assumption()
+    print(f'  Finding 4 is now BOUNDED in {TRIALS_NOW_BOUNDED_IN}: the '
+          f'correction is log2(mu), downward when mu < 1')
     print(f'Finding 4. jump_limit assumes {trials} trial per cell; '
           f'{per_thousand:.0f} bits per 1000x. Bounded here: {bounded}')
     four, of_n, bits, supplied = the_building_figure_measures_the_target()
