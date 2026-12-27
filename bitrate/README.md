@@ -1748,3 +1748,38 @@ standard the authors themselves used.
 everywhere, by physical cDNA clones. Translation: claimed by peptide hits, and
 accepted for none of the abandoned loci fifteen years on. Function: never reached
 at all. **Each step of the ladder loses the evidence of the step before it.**
+
+### Correction, same day: my parser dropped half the file
+
+Checking the three loci that appeared to have no peptides turned up an error of
+mine, not the paper's. These `.doc` files store some text as 8-bit and some as
+**UTF-16**, and my first extraction read only the 8-bit strings — silently
+dropping part of the document.
+
+Re-extracted with both encodings:
+
+| | First parse | Corrected |
+|---|---|---|
+| loci carrying peptides | 23 of 26 | **25 of 26** |
+| peptides tested | 49 | **51** |
+| UniProt entries matched | 12 | **14** |
+| peptides matching nothing | 21 | 21 |
+| entries at **protein** level | **0** | **0** |
+
+The two recovered peptides both match something, which *raises* the matched count.
+Both entries they match are themselves `Evidence at transcript level` and
+`Uncertain` (the latter carrying "Product of a dubious CDS prediction"), so the
+conclusion is unchanged and marginally stronger: **still zero entries with
+protein-level evidence, now out of 14 instead of 12.**
+
+Recorded because the error ran in the direction easiest to miss — it understated
+the evidence *against* this repository's own position. Two function names were
+also corrected: 21 of 51 and 33 of 73 are large minorities, not majorities, and
+the names said "most".
+
+**And exactly one locus genuinely has no peptide anywhere.** ENSG00000227316 —
+from Table S1, the half drawn from *current* annotation rather than from
+already-deleted annotation — supported by a single cDNA clone, AK074445.1, and by
+no peptide in either protein-evidence dataset in either encoding. The paper states
+each of the 60 "has both transcriptional and proteomic evidences supporting their
+functionality." For this one the proteomic half is not in the supplement.

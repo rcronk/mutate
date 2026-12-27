@@ -840,11 +840,11 @@ def _print_wu():
     print(f'  retired loci still transcribed: yes, {clones} cDNA clones from {loci} loci')
     for what, count in what_the_transcription_is_called_now().items():
         print(f'    {count:3d}  {what}')
-    nothing, somewhere, total = most_clones_land_in_nothing_at_all()
+    nothing, somewhere, total = clones_landing_in_nothing_at_all()
     print(f'    {nothing} of {total} clones map to no current gene record; {somewhere} do')
     loci, testable, peps = unannotated_loci_peptide_coverage()
     print(f'  translated? {testable} of {loci} unannotated loci carry peptides ({peps} tested)')
-    nomatch, match, _ = most_claimed_peptides_match_nothing_now()
+    nomatch, match, _ = claimed_peptides_matching_nothing()
     print(f'    {nomatch} peptides match no human UniProt entry; {match} match one')
     _, transcript_level, uncertain = no_locus_has_protein_level_evidence()
     print(f'    entries at protein level: {PE_PROTEIN_LEVEL}; at transcript level: '
@@ -903,12 +903,14 @@ def what_the_transcription_is_called_now():
     ))
 
 
-def most_clones_land_in_nothing_at_all():
+def clones_landing_in_nothing_at_all():
     """Of 73 accessions resolved, 33 map to no current gene record of any kind.
 
-    So the commonest fate of a transcript that was called a new human protein in
-    2011 is to be, today, a sequenced cDNA from a locus the annotation does not
-    call a gene of any sort.
+    Renamed from 'most_...': 33 of 73 is not a majority. It is still the single
+    largest outcome, since the other 40 are spread across 22 different records, so
+    the commonest single fate of a transcript called a new human protein in 2011
+    is to be a sequenced cDNA from a locus the annotation does not call a gene of
+    any sort.
     """
     return CDNA_MAPPING_TO_NOTHING, CDNA_MAPPING_TO_A_GENE, CDNA_LINKSETS_RETURNED
 
@@ -943,22 +945,41 @@ def transcription_was_never_the_question():
 # so attribution is exact rather than inferred from a merged result.
 #
 # THE ANSWER IS NO. Not one of them is accepted as translated.
+#
+# CORRECTION, 2026-12-26, SAME DAY, FOUND BY CHECKING MY OWN LEFTOVERS. The first
+# version of this section said 23 of the 26 loci carried peptides and tested 49 of
+# them. That was WRONG, and the error was mine: these .doc files store some text
+# as 8-bit and some as UTF-16, and the first extraction read only the 8-bit
+# strings, silently dropping part of the document. Re-extracted with both
+# encodings: 25 of 26 loci carry peptides and 51 were tested. The two recovered
+# peptides both match something, which RAISES the matched-entry count, and both
+# of the entries they match are themselves transcript-level or dubious - so the
+# conclusion is unchanged and slightly stronger. Recorded because a parser that
+# drops half an encoding would have quietly understated the evidence AGAINST this
+# repository's own position, and that is the direction an error is easiest to
+# miss.
 UNANNOTATED_LOCI = 26
-UNANNOTATED_WITH_PEPTIDES = 23
-PEPTIDES_TESTED = 49
-PEPTIDES_MATCHING_A_HUMAN_ENTRY = 28
+UNANNOTATED_WITH_PEPTIDES = 25
+UNANNOTATED_WITH_NO_PEPTIDE_AT_ALL = 1
+PEPTIDELESS_LOCUS = 'ENSG00000227316'
+PEPTIDELESS_LOCUS_TABLE = 'Table S1, the 27 drawn from current annotation'
+PEPTIDELESS_LOCUS_CLONE = 'AK074445.1'
+PEPTIDES_TESTED = 51
+PEPTIDES_MATCHING_A_HUMAN_ENTRY = 30
 PEPTIDES_MATCHING_NOTHING = 21
-LOCI_WITH_A_SURVIVING_MATCH = 12
+LOCI_WITH_A_SURVIVING_MATCH = 14
 LOCI_WITH_NO_MATCH = 11
-UNIPROT_ENTRIES_MATCHED = 12
-UNIPROT_REVIEWED = 2
-UNIPROT_UNREVIEWED = 10
+UNIPROT_ENTRIES_MATCHED = 14
+UNIPROT_REVIEWED = 3
+UNIPROT_UNREVIEWED = 11
+FIRST_PARSE_LOCI = 23
+FIRST_PARSE_PEPTIDES = 49
 
 # UniProt's protein existence level is the curated verdict on whether the protein
 # is believed to exist. PE 1 is "evidence at protein level". Not one entry here
 # has it.
-PE_TRANSCRIPT_LEVEL = 11
-PE_UNCERTAIN = 1
+PE_TRANSCRIPT_LEVEL = 12
+PE_UNCERTAIN = 2
 PE_PROTEIN_LEVEL = 0
 DUBIOUS_CDS = 'CAUTION: Product of a dubious CDS prediction.'
 NAMED_AFTER_A_CLONE = 11
@@ -972,8 +993,37 @@ def unannotated_loci_peptide_coverage():
     return UNANNOTATED_LOCI, UNANNOTATED_WITH_PEPTIDES, PEPTIDES_TESTED
 
 
-def most_claimed_peptides_match_nothing_now():
-    """21 of 49 peptides occur in no human UniProt entry at all, reviewed or not."""
+def the_one_locus_with_no_peptide_listed():
+    """Exactly one of the 26 has no supporting peptide anywhere in their datasets.
+
+    ENSG00000227316, from Table S1 - the half of the set drawn from CURRENT
+    annotation rather than from already-deleted annotation - supported by a single
+    cDNA clone, AK074445.1, and by no peptide in either protein-evidence dataset
+    in either encoding. The paper states that each of the 60 genes "has both
+    transcriptional and proteomic evidences supporting their functionality". For
+    this one the proteomic half is not in the supplement.
+    """
+    return (PEPTIDELESS_LOCUS, PEPTIDELESS_LOCUS_TABLE, PEPTIDELESS_LOCUS_CLONE)
+
+
+def the_first_parse_was_wrong_and_here_is_the_difference():
+    """My own error, kept visible rather than quietly overwritten.
+
+    First parse: 23 loci, 49 peptides, 12 entries. Corrected parse: 25 loci, 51
+    peptides, 14 entries. The cause was reading only the 8-bit strings out of a
+    Word file that stores some of its text as UTF-16.
+    """
+    return ((FIRST_PARSE_LOCI, FIRST_PARSE_PEPTIDES),
+            (UNANNOTATED_WITH_PEPTIDES, PEPTIDES_TESTED),
+            'the first extraction read only 8-bit strings and dropped the UTF-16 text')
+
+
+def claimed_peptides_matching_nothing():
+    """21 of the 51 peptides occur in no human UniProt entry at all, reviewed or not.
+
+    Renamed from 'most_...' once the corrected parse made 21 of 51 a large
+    minority rather than a majority. The name was overstating it.
+    """
     return PEPTIDES_MATCHING_NOTHING, PEPTIDES_MATCHING_A_HUMAN_ENTRY, PEPTIDES_TESTED
 
 

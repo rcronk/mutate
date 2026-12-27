@@ -2590,3 +2590,26 @@ OPEN from this step:
   PRIDE and PeptideAtlas were not queried directly, only UniProt's acceptance of
   their evidence. Whether any peptide is uniquely assignable to its locus (short
   peptides can be shared) was not checked sequence by sequence.
+
+### 8 update 19: checking the last 3 found an error of mine (2026-12-26)
+
+- **Asked:** the 3 unannotated loci with no peptides listed. **Found:** only ONE of
+  them truly has none. The other two were a parsing failure of mine.
+- **The error.** These .doc files store some text 8-bit and some UTF-16; my first
+  extraction read only the 8-bit strings and dropped part of the document.
+  Corrected parse: **25 of 26** loci carry peptides (not 23), **51** tested (not
+  49), **14** UniProt entries matched (not 12).
+- **Conclusion unchanged and slightly stronger.** Both recovered peptides match
+  entries - and both of those entries are transcript-level or Uncertain. So:
+  **PE 1 = 0 out of 14**, transcript level 12, Uncertain 2. 21 of 51 peptides
+  still match nothing. 11 loci still have no surviving match.
+- **Why it is written down.** The error understated the evidence AGAINST this
+  repository's position, which is the direction a bias is easiest not to notice.
+  Also renamed two functions whose names claimed "most" for what are large
+  minorities (21 of 51, 33 of 73).
+- **The one real gap: ENSG00000227316**, from Table S1 (the half drawn from
+  current annotation), one cDNA clone AK074445.1, no peptide in either dataset in
+  either encoding - against the paper's claim that all 60 have "both
+  transcriptional and proteomic evidences".
+- **Still open.** PRIDE and PeptideAtlas not queried directly; whether any peptide
+  is uniquely assignable to its own locus was not checked sequence by sequence.

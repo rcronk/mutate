@@ -398,8 +398,8 @@ class RetiredLociTranscriptionTest(unittest.TestCase):
         self.assertEqual(counts['pseudogene'], 2)
         self.assertEqual(len(denovo.LINKED_CONSERVED_GENES), 8)
 
-    def test_most_clones_map_to_no_gene_record_at_all(self):
-        nothing, somewhere, total = denovo.most_clones_land_in_nothing_at_all()
+    def test_many_clones_map_to_no_gene_record_at_all(self):
+        nothing, somewhere, total = denovo.clones_landing_in_nothing_at_all()
         self.assertEqual((nothing, somewhere), (33, 40))
         self.assertEqual(nothing + somewhere, total)
 
@@ -423,26 +423,40 @@ class AntisenseAgainTest(unittest.TestCase):
 class TranslationTest(unittest.TestCase):
     """Whether the unannotated loci are translated, answered 2026-12-26."""
 
-    def test_most_of_the_unannotated_loci_are_testable(self):
+    def test_all_but_one_of_the_unannotated_loci_are_testable(self):
         loci, testable, peps = denovo.unannotated_loci_peptide_coverage()
-        self.assertEqual((loci, testable, peps), (26, 23, 49))
-        self.assertLess(testable, loci)
+        self.assertEqual((loci, testable, peps), (26, 25, 51))
+        self.assertEqual(loci - testable, denovo.UNANNOTATED_WITH_NO_PEPTIDE_AT_ALL)
 
-    def test_most_claimed_peptides_now_match_nothing(self):
-        nomatch, match, total = denovo.most_claimed_peptides_match_nothing_now()
-        self.assertEqual((nomatch, match), (21, 28))
+    def test_exactly_one_locus_has_no_peptide_in_the_supplement(self):
+        locus, table, clone = denovo.the_one_locus_with_no_peptide_listed()
+        self.assertEqual(locus, 'ENSG00000227316')
+        self.assertIn('Table S1', table)
+        self.assertEqual(clone, 'AK074445.1')
+
+    def test_the_first_parse_is_recorded_as_wrong(self):
+        first, corrected, cause = denovo.the_first_parse_was_wrong_and_here_is_the_difference()
+        self.assertEqual(first, (23, 49))
+        self.assertEqual(corrected, (25, 51))
+        self.assertIn('UTF-16', cause)
+        self.assertLess(first[0], corrected[0])
+
+    def test_a_large_minority_of_peptides_match_nothing(self):
+        nomatch, match, total = denovo.claimed_peptides_matching_nothing()
+        self.assertEqual((nomatch, match), (21, 30))
         self.assertEqual(nomatch + match, total)
+        self.assertLess(nomatch, match)
 
     def test_eleven_loci_have_no_surviving_peptide_match(self):
         nomatch, match, total = denovo.loci_split_on_surviving_evidence()
-        self.assertEqual((nomatch, match), (11, 12))
+        self.assertEqual((nomatch, match), (11, 14))
         self.assertEqual(nomatch + match, total)
 
     def test_no_locus_has_protein_level_evidence(self):
         none_at_protein_level, transcript, uncertain = denovo.no_locus_has_protein_level_evidence()
         self.assertTrue(none_at_protein_level)
         self.assertEqual(denovo.PE_PROTEIN_LEVEL, 0)
-        self.assertEqual((transcript, uncertain), (11, 1))
+        self.assertEqual((transcript, uncertain), (12, 2))
 
     def test_the_existence_levels_account_for_every_entry(self):
         self.assertEqual(denovo.PE_TRANSCRIPT_LEVEL + denovo.PE_UNCERTAIN
@@ -455,7 +469,7 @@ class TranslationTest(unittest.TestCase):
 
     def test_the_entries_are_named_after_clones(self):
         named, total, examples = denovo.the_entries_are_named_after_clones_not_proteins()
-        self.assertEqual((named, total), (11, 12))
+        self.assertEqual((named, total), (11, 14))
         self.assertTrue(any('clone' in name for name in examples))
 
     def test_each_step_of_the_ladder_loses_the_evidence_of_the_last(self):
