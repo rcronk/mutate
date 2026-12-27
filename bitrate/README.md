@@ -2167,3 +2167,62 @@ reanalysis of McManus et al. 2014, hedged, with no methods given, at a level nea
 any profiling noise floor. It is not the data authors' own conclusion. But it
 points the same way as the transcription finding — the raw material was not inert
 DNA, and may not have been untranslated DNA either.
+
+## Knowles and McLysaght's three, given the sixty's test
+
+The same proteomics test that emptied Wu, Irwin and Zhang's sixty, applied to
+the only other case on rung 5 that names its creating substitutions. Two of the
+three go the way the sixty went. **The third does not**, and that is the result
+this section exists to report.
+
+### None of the three is at protein level
+
+UniProt, queried fresh 2026-12-27. Lengths match the 121–163 aa range Knowles
+and McLysaght reported, so these are their ORFs. NCBI annotates all three as
+ncRNA today.
+
+| gene | accession | length | protein existence |
+|---|---|---|---|
+| CLLU1 | Q5K131 | 121 aa | Evidence at transcript level |
+| C22orf45 / ADORA2A-AS1 | P86434 | 159 aa | **Uncertain** — *"CAUTION: Product of a dubious CDS prediction."* |
+| DNAH10OS | P0CZ25 | 163 aa | Evidence at transcript level |
+
+### PeptideAtlas, both downloadable main builds
+
+| | CLLU1 | C22orf45 | DNAH10OS |
+|---|---|---|---|
+| 2016-01 build (1,166,164 peptides) | 0 | 0 | 0 |
+| 2026-01 build (5,367,334 peptides) | **0** | **3** | 1 |
+
+**HIIYSTFLSK (PAp00140670)** — the peptide the literature itself named as
+evidence for CLLU1's translation — is **absent from both builds**. That
+independently confirms Wu, Irwin and Zhang's note, reached here by a separate
+route for the second time.
+
+### The finding that cuts against this repository
+
+PeptideAtlas's own canonical rule is *"proteins seen with 2 distinct, uniquely
+mapping peptides"*. **C22orf45 has three.**
+
+Uniqueness was tested the hard way, against PeptideAtlas's **own search
+database** rather than a convenient subset:
+
+| | |
+|---|---|
+| entries in the 2026-01 search database | 2,445,796 |
+| of which decoys | 1,052,602 |
+| **real entries searched** | **1,393,194** |
+| entries containing each of the four peptides | **exactly one — its own protein** |
+
+So the gene that UniProt calls a dubious CDS prediction, and NCBI annotates as
+noncoding RNA, **clears the proteomics bar that all sixty of Wu, Irwin and
+Zhang's genes failed.**
+
+Three authorities disagree about one locus:
+
+- **PeptideAtlas:** three uniquely mapping peptides, above its own canonical rule.
+- **UniProt:** "Uncertain", *"Product of a dubious CDS prediction."*
+- **NCBI:** ncRNA, ADORA2A-AS1.
+
+This repository records the disagreement rather than picking the congenial side.
+DNAH10OS's single peptide is below a rule that needs two; CLLU1 has nothing.

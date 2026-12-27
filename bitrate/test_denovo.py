@@ -809,3 +809,61 @@ class Bsc4RevisitedTest(unittest.TestCase):
         self.assertEqual(verdict, 'a rudimentary fold')
         self.assertTrue(any('hydrophobic core' in x for x in native))
         self.assertTrue(any('molten globule' in x for x in non_native))
+
+
+class KnowlesProteomicsTest(unittest.TestCase):
+    """The three genes put through the test that emptied the sixty."""
+
+    def test_none_of_the_three_is_at_protein_level(self):
+        level, total, rows = denovo.none_of_the_three_is_at_protein_level()
+        self.assertEqual((level, total), (0, 3))
+        self.assertTrue(any('dubious' in r.note for r in rows))
+        for row in rows:
+            self.assertNotIn('protein level', row.existence)
+
+    def test_lengths_match_the_published_range(self):
+        """121-163 aa, as Knowles and McLysaght reported."""
+        low, high = denovo.KM_ORF_RANGE_AA
+        for row in denovo.KM_UNIPROT:
+            self.assertGreaterEqual(row.length, low)
+            self.assertLessEqual(row.length, high)
+
+    def test_the_named_peptide_is_gone(self):
+        pep, pap, present = denovo.the_peptide_the_literature_named_is_gone()
+        self.assertEqual(pep, 'HIIYSTFLSK')
+        self.assertEqual(pap, 'PAp00140670')
+        self.assertFalse(present)
+
+    def test_the_2016_build_has_nothing_for_any_of_them(self):
+        self.assertEqual(sum(denovo.KM_ATLAS_HITS_2016.values()), 0)
+        self.assertLess(denovo.ATLAS_2016_PEPTIDES, denovo.ATLAS_2026_PEPTIDES)
+
+    def test_two_of_three_go_the_way_the_sixty_went(self):
+        cllu1, dnah, needs, meets = denovo.two_of_the_three_go_the_way_the_sixty_went()
+        self.assertEqual(cllu1, 0)
+        self.assertEqual(dnah, 1)
+        self.assertLess(dnah, needs)
+        self.assertFalse(meets)
+
+    def test_c22orf45_clears_the_atlas_own_rule(self):
+        """Reported as plainly as the findings that favour us."""
+        peptides, needs, meets = denovo.but_c22orf45_clears_peptideatlas_own_rule()
+        self.assertEqual(peptides, 3)
+        self.assertGreaterEqual(peptides, needs)
+        self.assertTrue(meets)
+
+    def test_uniqueness_used_the_atlas_own_database(self):
+        """Not a convenient subset; every peptide hit exactly one entry."""
+        real, total, decoys, mapped = (
+            denovo.uniqueness_was_tested_against_the_atlas_own_database())
+        self.assertEqual(real, total - decoys)
+        self.assertGreater(real, 1000000)
+        self.assertEqual(mapped, len(denovo.C22ORF45_PEPTIDES)
+                         + len(denovo.DNAH10OS_PEPTIDES))
+
+    def test_the_disagreement_is_recorded_not_resolved(self):
+        lines = denovo.three_authorities_disagree_about_one_locus()
+        self.assertEqual(len(lines), 3)
+        self.assertTrue(any('PeptideAtlas' in x for x in lines))
+        self.assertTrue(any('dubious' in x for x in lines))
+        self.assertTrue(any('ncRNA' in x for x in lines))

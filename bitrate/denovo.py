@@ -398,6 +398,8 @@ def main():
     _print_spectra()
     print()
     _print_bsc4_revisited()
+    print()
+    _print_km_proteomics()
 
 
 
@@ -1938,6 +1940,137 @@ def _print_bsc4_revisited():
           f'{PARADOXUS_HEDGE} - weak, {PARADOXUS_REANALYSED_BY}')
     print(f'  score: {BSC4_SCORE_AS_SCORED} of {len(BAR)} as scored, '
           f'{BSC4_SCORE_IF_CAVEAT_STANDS} of {len(BAR)} if the caveat stands')
+
+
+# -----------------------------------------------------------------------------
+# KNOWLES AND MCLYSAGHT'S THREE, GIVEN THE SIXTY'S TEST, 2026-12-27. Step 1(a).
+# The same proteomics test that emptied Wu, Irwin and Zhang's sixty, applied to
+# the only other case on rung 5 that names its creating substitutions.
+#
+# Two of the three go the way the sixty went. The third does not, and that is
+# the result this section exists to report.
+#
+# UniProt, queried fresh: none of the three is at protein level. CLLU1 and
+# DNAH10OS are "Evidence at transcript level"; C22orf45 is "Uncertain", with
+# "CAUTION: Product of a dubious CDS prediction". NCBI annotates all three as
+# ncRNA today. The lengths - 121, 159 and 163 aa - match the 121-163 range
+# Knowles and McLysaght reported, so these are their ORFs.
+#
+# PeptideAtlas, both main builds, tryptic digest plus a substring sweep that
+# also catches semi-tryptic evidence:
+#   - 2016-01 build (1,166,164 peptides): all three ZERO.
+#   - 2026-01 build (5,367,334 peptides): CLLU1 still zero. DNAH10OS one.
+#     C22orf45 THREE.
+#   - HIIYSTFLSK, the peptide the literature itself named for CLLU1, is absent
+#     from both builds. That confirms Wu, Irwin and Zhang's note independently,
+#     and it is the second time this repository has reached their conclusion by
+#     its own route.
+#
+# AND HERE IS THE PART THAT CUTS AGAINST THIS REPOSITORY. PeptideAtlas's own
+# canonical rule is "proteins seen with 2 distinct, uniquely mapping peptides".
+# C22orf45 has three. Uniqueness was tested the hard way, against PeptideAtlas's
+# OWN search database rather than against a convenient subset: 2,445,796 entries
+# of which 1,052,602 are decoys, leaving 1,393,194 real ones. Each of the three
+# peptides occurs in exactly ONE of them - its own protein.
+#
+# So the gene that UniProt calls a dubious CDS prediction and NCBI calls ncRNA
+# clears the proteomics bar that the sixty failed. Three authorities disagree
+# about the same locus, and this repository reports the disagreement rather than
+# picking the congenial side. DNAH10OS's single peptide is below the rule, which
+# needs two; CLLU1 has nothing.
+# -----------------------------------------------------------------------------
+
+KM_UNIPROT_RETRIEVED = '2026-12-27'
+KmEntry = collections.namedtuple('KmEntry', 'gene accession length existence note')
+KM_UNIPROT = (
+    KmEntry('CLLU1', 'Q5K131', 121, 'Evidence at transcript level', ''),
+    KmEntry('C22orf45', 'P86434', 159, 'Uncertain',
+            'CAUTION: Product of a dubious CDS prediction.'),
+    KmEntry('DNAH10OS', 'P0CZ25', 163, 'Evidence at transcript level', ''),
+)
+KM_AT_PROTEIN_LEVEL = 0
+
+ATLAS_2016_PEPTIDES = 1166164
+ATLAS_2026_PEPTIDES = 5367334
+KM_ATLAS_HITS_2016 = {'CLLU1': 0, 'C22orf45': 0, 'DNAH10OS': 0}
+KM_ATLAS_HITS_2026 = {'CLLU1': 0, 'C22orf45': 3, 'DNAH10OS': 1}
+CLLU1_NAMED_PEPTIDE = 'HIIYSTFLSK'
+CLLU1_NAMED_PEPTIDE_ID = 'PAp00140670'
+CLLU1_NAMED_PEPTIDE_IN_ANY_BUILD = False
+
+C22ORF45_PEPTIDES = ('REQSQKPCSNGGPAAAGEGR', 'APSLATLK', 'SNSNAVGTSSGWNR')
+DNAH10OS_PEPTIDES = ('WGGGLSPR',)
+SEARCHDB_2026_ENTRIES = 2445796
+SEARCHDB_2026_DECOYS = 1052602
+SEARCHDB_2026_REAL = 1393194
+PEPTIDES_MAPPING_TO_EXACTLY_ONE = 4
+CANONICAL_RULE_NEEDS = 2
+C22ORF45_MEETS_CANONICAL_RULE = True
+DNAH10OS_MEETS_CANONICAL_RULE = False
+
+
+def none_of_the_three_is_at_protein_level():
+    """UniProt, fresh: two at transcript level, one 'Uncertain' and dubious."""
+    return KM_AT_PROTEIN_LEVEL, len(KM_UNIPROT), KM_UNIPROT
+
+
+def the_peptide_the_literature_named_is_gone():
+    """HIIYSTFLSK is absent from both downloadable main builds."""
+    return (CLLU1_NAMED_PEPTIDE, CLLU1_NAMED_PEPTIDE_ID,
+            CLLU1_NAMED_PEPTIDE_IN_ANY_BUILD)
+
+
+def two_of_the_three_go_the_way_the_sixty_went():
+    """CLLU1 has nothing; DNAH10OS has one peptide, below a rule needing two."""
+    return (KM_ATLAS_HITS_2026['CLLU1'], KM_ATLAS_HITS_2026['DNAH10OS'],
+            CANONICAL_RULE_NEEDS, DNAH10OS_MEETS_CANONICAL_RULE)
+
+
+def but_c22orf45_clears_peptideatlas_own_rule():
+    """Three distinct uniquely mapping peptides against a rule needing two.
+
+    This is the finding that cuts against this repository, and it is reported
+    as plainly as the ones that do not.
+    """
+    return (len(C22ORF45_PEPTIDES), CANONICAL_RULE_NEEDS,
+            C22ORF45_MEETS_CANONICAL_RULE)
+
+
+def uniqueness_was_tested_against_the_atlas_own_database():
+    """Not a convenient subset: 1,393,194 real entries, one hit each."""
+    return (SEARCHDB_2026_REAL, SEARCHDB_2026_ENTRIES, SEARCHDB_2026_DECOYS,
+            PEPTIDES_MAPPING_TO_EXACTLY_ONE)
+
+
+def three_authorities_disagree_about_one_locus():
+    """PeptideAtlas says protein; UniProt says dubious; NCBI says ncRNA."""
+    return ('PeptideAtlas: three uniquely mapping peptides, above its own rule',
+            'UniProt: Uncertain, "Product of a dubious CDS prediction"',
+            'NCBI: ncRNA, ADORA2A-AS1')
+
+
+def _print_km_proteomics():
+    """Print the three genes against the sixty's test."""
+    print("KNOWLES AND MCLYSAGHT'S THREE, given the sixty's test:")
+    print(f'  at protein level in UniProt ({KM_UNIPROT_RETRIEVED}): '
+          f'{KM_AT_PROTEIN_LEVEL} of {len(KM_UNIPROT)}')
+    for row in KM_UNIPROT:
+        extra = f' - {row.note}' if row.note else ''
+        print(f'    {row.gene:10} {row.accession} {row.length:4d} aa  '
+              f'{row.existence}{extra}')
+    print(f'  PeptideAtlas 2016-01 ({ATLAS_2016_PEPTIDES} peptides): '
+          f'{sum(KM_ATLAS_HITS_2016.values())} peptides across all three')
+    print(f'  PeptideAtlas 2026-01 ({ATLAS_2026_PEPTIDES} peptides): '
+          + ', '.join(f'{g} {n}' for g, n in KM_ATLAS_HITS_2026.items()))
+    print(f'  {CLLU1_NAMED_PEPTIDE} ({CLLU1_NAMED_PEPTIDE_ID}), the peptide the '
+          f'literature named: present in any build = '
+          f'{CLLU1_NAMED_PEPTIDE_IN_ANY_BUILD}')
+    print(f'  AGAINST US: C22orf45 has {len(C22ORF45_PEPTIDES)} distinct '
+          f'uniquely mapping peptides, and {PA_CANONICAL_RULE} is the rule')
+    print(f'    uniqueness tested against {SEARCHDB_2026_REAL} real entries of '
+          f'the atlas own search database; each peptide hits exactly one')
+    for line in three_authorities_disagree_about_one_locus():
+        print(f'    {line}')
 
 
 if __name__ == '__main__':

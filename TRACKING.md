@@ -3007,3 +3007,53 @@ guards against. Both scores are reported in `denovo.py`: **2 of 3 as scored,
   any phenotype of its own, was not searched.
 - Whether anyone has tested a clean BSC4-ORF-only deletion (as opposed to the
   deletion-collection construct) was not searched.
+
+### 8 update 27 — step 1(a) finished: C22orf45 clears the atlas's own rule (2026-12-27)
+
+Completes step 1. **The headline is a result against this repository.**
+
+**UniProt, 2026-12-27:** 0 of 3 at protein level. CLLU1 Q5K131 121 aa and
+DNAH10OS P0CZ25 163 aa are "Evidence at transcript level"; C22orf45 P86434
+159 aa is "Uncertain" with "CAUTION: Product of a dubious CDS prediction."
+Lengths sit inside the published 121-163 aa range.
+
+**PeptideAtlas, tryptic digest (2 missed cleavages, 6-50 aa) plus substring
+sweep.** 2016-01 build (1,166,164 peptides): all three ZERO. 2026-01 build
+(5,367,334 peptides): CLLU1 0, DNAH10OS 1, **C22orf45 3**. HIIYSTFLSK
+(PAp00140670) absent from both builds - Wu, Irwin and Zhang's note confirmed
+independently for the second time by a separate route.
+
+**The uniqueness test, done against the atlas's own database.** The 11.75 GB
+`APD_ensembl_hits.tsv` stream was abandoned: with `--retry` each attempt
+restarts the whole transfer, so it would never finish. Used
+`builds/human/202601/Homo_sapiens.fasta` instead - the build's own SEARCH
+DATABASE, 694,983,371 B, downloaded complete and byte-exact against
+Content-Length, curl exit 0. 2,445,796 entries, 1,052,602 decoy-labelled,
+**1,393,194 real**. Each of the four peptides
+(REQSQKPCSNGGPAAAGEGR, APSLATLK, SNSNAVGTSSGWNR for C22orf45; WGGGLSPR for
+DNAH10OS) occurs in **exactly one** real entry - its own protein.
+
+**So C22orf45 meets PeptideAtlas's stated canonical rule of "two distinct,
+uniquely mapping peptides", with three.** The gene UniProt calls a dubious CDS
+prediction and NCBI calls ncRNA clears the bar all sixty failed. Three
+authorities disagree about one locus and the disagreement is recorded, not
+resolved in the congenial direction. DNAH10OS's one peptide is below a rule
+needing two; CLLU1 has none.
+
+**693 tests, pylint 10.00/10.**
+
+**Still open:**
+- "Uniquely mapping" in PeptideAtlas's formal sense also runs through their
+  protein-grouping logic. Three peptides each hitting one entry of 1,393,194 is
+  as close as can be got without their internal tables; whether PeptideAtlas
+  itself lists P86434 as canonical was not read off their protein pages (the
+  CGI endpoints are behind the anti-bot gate).
+- Whether C22orf45's three peptides come from one experiment or several, and at
+  what FDR, was not checked - the per-peptide provenance needs the build's
+  sample tables.
+- The 2010 main build the papers actually searched is still not downloadable;
+  2016-01 remains the earliest.
+- Knowles and McLysaght's bar position is unchanged by this: the rung-5 bar
+  asks for ORF absence, named substitutions and demonstrated FUNCTION. Peptide
+  evidence speaks to whether a protein exists, not to what it does. C22orf45
+  still has no function evidence of any kind, so it stays at 2 of 3.
