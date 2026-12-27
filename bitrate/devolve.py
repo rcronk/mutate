@@ -227,6 +227,21 @@ LEDGER = (
         'antisense to a neighbour. Flagged rather than scored, because a row that current '
         'annotation calls a noncoding RNA is not a new part.'),
     Change(
+        'Sixty claimed de novo human genes, none left', NEW_PART, None,
+        'Wu, Irwin and Zhang 2011, PLoS Genet 7(11):e1002379, PMC3213175, read at source',
+        'FLAGGED, and the strongest negative result on this rung. Offered against the earlier '
+        'estimate of 18 such genes with the conclusion that de novo origin is "inconsistent '
+        'with the traditional view that the de novo origin of new genes is very rare". The 60 '
+        'is 27 current gene models plus, by their own table caption, 33 "listed in Ensembl '
+        'versions 40-55 but deleted in version 56" - over half the set was annotation that had '
+        'already been withdrawn. Both tables were downloaded here and every identifier looked '
+        'up in Ensembl GRCh38 on 2026-12-26: 50 of the 60 gene models are retired, 6 are '
+        'lncRNA, and 4 are still protein-coding. Retirement was checked against renaming: of '
+        '48 retired IDs with history, 1 has a replacement, and it is CPTP, a conserved gene. '
+        'All four survivors now have orthologs elsewhere - 8, 140, 169 and 189 species - and '
+        'three of the four have a CHIMPANZEE ortholog, which is the species whose BLASTP miss '
+        'was the entry criterion. Zero of 60 survive their own definition.'),
+    Change(
         '144 conditions: adaptive breakage in 139 of them', LOSS, None,
         'Hottes et al. 2013, PLoS Genet 9(7):e1003617, read at source',
         'A beneficial null mutation was found in all but five of 144 conditions. Their words: '

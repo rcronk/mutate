@@ -2513,3 +2513,36 @@ OPEN from this step:
   seen only in a search summary, NOT used. Whether any of the 49 ASR-confirmed
   yeast genes has since had its enabling mutations traced. Broeils et al. read as
   a preprint; the journal version was not checked.
+
+### 8 update 16: Wu, Irwin and Zhang's 60, checked gene by gene (2026-12-26)
+
+- **Why.** Named as the obvious next check at the end of update 15: 60 claimed de
+  novo human genes, offered against an estimate of 18. If the three-gene case
+  eroded, what happened to the sixty?
+- **What the 60 is.** Their own captions: Table S1 = 27 from Ensembl v56; Table S2
+  = 33 "listed in Ensembl versions 40-55 but **deleted in version 56**". Over half
+  the set was already-withdrawn annotation at publication.
+- **Method here.** Both tables downloaded from the publisher, Ensembl IDs
+  extracted (27 and 33, matching the captions - the stored .doc titles say 22 and
+  52 and are stale drafts, recorded and not used), then every ID put through the
+  Ensembl REST lookup endpoint, and every retired ID through the archive endpoint.
+- **Result, Ensembl GRCh38, 2026-12-26: 50 retired, 6 lncRNA, 4 protein-coding.**
+  Retirement checked against renaming: of 48 retired IDs with history, **1** has a
+  replacement, and it is CPTP, a conserved gene. So removals, not renames.
+- **The four survivors all have orthologs now:** ZNF843 (8 species), ANKRD40CL
+  (140), CFAP99 (169), KIRREL1 (189). **Three of the four have a CHIMPANZEE
+  ortholog** - the species whose BLASTP miss was the entry criterion. KIRREL1 is a
+  nephrin-family adhesion molecule in 189 species. **Zero of 60 survive.**
+- **Independent corroboration of update 15, from 2011.** They report that
+  c22orf45 and DNAH10OS "were no longer annotated as genes in version 56" and that
+  CLLU1's supporting peptide "is no longer present in the current build of
+  PeptideAtlas". The erosion measured at NCBI this week was visible to them then.
+- **Scored 0 of 3.** They name a disabler CLASS per gene ("no start codon"), not an
+  identified nucleotide change. NEW_PART now carries three FLAGGED rows and no
+  scored case.
+- **Open from this slice.** Whether any of the 50 retired loci is still transcribed
+  (not checked; retirement of a gene model is not a statement about the locus).
+  Ensembl Compara ortholog calls are computational and were not spot-checked
+  against alignments. Dataset S2/S4 alignments downloaded but only characterised,
+  not read gene by gene. Whether a published reassessment of these 60 exists -
+  searched for in update 15 and not found, not re-searched here.

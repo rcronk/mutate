@@ -1596,3 +1596,76 @@ a protein-coding ORF from sequence shown to have had no function AND shows the
 product does something.** The one paper that names the substitutions names a
 single base in each case, and the three genes it named them for are annotated
 noncoding today. `devolve.py`'s `NEW_PART` rung still holds no scored case.
+
+## The 60 that answered them: none left
+
+Wu, Irwin and Zhang 2011, *PLoS Genetics* 7(11):e1002379, PMC3213175, read at
+source. This is the paper that answered Knowles and McLysaght with twenty times
+as many cases: "we identify 60 new protein-coding genes that originated de novo
+on the human lineage since divergence from the chimpanzee", concluding that the
+result is "inconsistent with the traditional view that the de novo origin of new
+genes is very rare".
+
+**What the 60 is made of, from their own table captions.** Table S1 is "27 de novo
+originated protein-coding genes based on human proteins in Ensembl version 56".
+Table S2 is "33 de novo originated protein-coding genes identified based on human
+protein-coding genes listed in Ensembl **versions 40–55 but deleted in version
+56**". Over half the set was annotation that had already been withdrawn before
+the paper appeared. That is not buried — it is the title of their own table.
+
+Both tables were downloaded from the publisher here and the Ensembl identifiers
+extracted: exactly 27 and 33, matching the captions. (The stored document titles
+inside those two files say 22 and 52 — stale drafts. The content matches the
+paper, and the content is what is used.)
+
+**Every one of the 60 looked up in Ensembl GRCh38 on 2026-12-26:**
+
+| State today | Count |
+|---|---|
+| gene model retired from Ensembl | **50** |
+| reclassified as lncRNA | 6 |
+| still annotated protein-coding | 4 |
+
+**The obvious objection, checked before any claim was made.** A retired Ensembl
+ID can mean a rename rather than a removal. Of the 48 retired IDs the archive
+endpoint returned history for, exactly **one** has a possible replacement — and
+that replacement is *CPTP*, ceramide-1-phosphate transfer protein, a conserved
+gene. These are removals.
+
+**The four survivors, by ortholog species count:**
+
+| Gene | Ortholog species | Chimpanzee ortholog |
+|---|---|---|
+| ZNF843 | 8 | **yes** |
+| ANKRD40CL | 140 | no |
+| CFAP99 | 169 | **yes** |
+| KIRREL1 | 189 | **yes** |
+
+The paper's entry criterion was **no BLASTP hit in chimpanzee**, orangutan,
+macaque or marmoset at E < 1e-10. Three of the four survivors now have a
+chimpanzee ortholog, and *KIRREL1* — a nephrin-family adhesion molecule found in
+189 species — was called human-specific. Ensembl's ortholog calls are
+computational, exactly like the paper's BLASTP filter, so this is like-for-like
+on seventeen more years of genome data.
+
+**Zero of 60 survive their own definition.**
+
+**They saw the same erosion in 2011, and reported it about the other paper.** On
+Knowles and McLysaght's three genes: "c22orf45 and DNAH10OS were no longer
+annotated as genes in version 56 of Ensembl, however CLLU1 still was. The
+peptide, PAp00140670 (HIIYSTFLSK), that supported the translation of CLLU1,
+though, is no longer present in the current build of PeptideAtlas." So the decay
+this repository measured at NCBI in 2026 was already visible to these authors in
+2011 — while their own 60 were being assembled the same way.
+
+**What they do name.** In fairness: their criterion is that "the chimpanzee and
+orangutan sequences must lack an ATG start codon or have frameshift-inducing
+indels or nucleotide differences that result in a premature stop codon", and
+their dataset gives a disabler *class* per gene, such as "no start codon". That
+is a category, not the identified nucleotide change Knowles and McLysaght give.
+The gene tables carry IDs, protein length, expression evidence and exon count,
+and no column for a mutation.
+
+Scored **0 of 3** on the bar. And their own stated limitation: "many of these
+genes may play only weak biological roles, or that their functions are not well
+established."

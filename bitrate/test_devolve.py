@@ -174,10 +174,11 @@ class ComplementarityTest(unittest.TestCase):
 
     def test_the_flagged_rows_stay_visible_without_counting_as_cases(self):
         flagged = devolve.flagged_rows()
-        self.assertEqual(len(flagged), 2)
+        self.assertEqual(len(flagged), 3)
         cases = ' '.join(row.case for row in flagged)
         self.assertIn('BSC4', cases)
         self.assertIn('creating mutations named', cases)
+        self.assertIn('none left', cases)
 
     def test_a_flagged_row_does_not_raise_the_highest_rung(self):
         for row in devolve.flagged_rows():

@@ -384,6 +384,8 @@ def main():
     print(f'  {ceiling}')
     print()
     _print_the_search()
+    print()
+    _print_wu()
 
 
 
@@ -603,7 +605,8 @@ def no_case_clears_all_three():
     control that nullifies the de novo link. The ASR review has absence at scale
     with no named substitutions at all.
     """
-    cards = {'BSC4': bsc4_scorecard(), 'Knowles and McLysaght 2009': km_scorecard()}
+    cards = {'BSC4': bsc4_scorecard(), 'Knowles and McLysaght 2009': km_scorecard(),
+             'Wu, Irwin and Zhang 2011': wu_scorecard()}
     best = max(sum(1 for passed, _ in card.values() if passed) for card in cards.values())
     return True, best, len(BAR)
 
@@ -631,6 +634,208 @@ def _print_the_search():
     print(f'  Clears {met} of {total} parts of the bar')
     for name, parts in sorted(the_halves_are_complementary().items()):
         print(f'  {name} misses: {"; ".join(parts)}')
+
+
+
+
+# -----------------------------------------------------------------------------
+# WU, IRWIN AND ZHANG 2011, checked 2026-12-26 because the previous slice found
+# all three of Knowles and McLysaght's genes annotated noncoding today, and this
+# is the paper that answered them with twenty times as many cases. "De novo origin
+# of human protein-coding genes", PLoS Genetics 7(11):e1002379, PMC3213175, READ
+# AT SOURCE, with both gene tables downloaded from the publisher and every gene
+# looked up in Ensembl.
+#
+# THEIR CLAIM: "we identify 60 new protein-coding genes that originated de novo on
+# the human lineage since divergence from the chimpanzee", with the conclusion
+# that "Our results are inconsistent with the traditional view that the de novo
+# origin of new genes is very rare".
+#
+# WHAT THE 60 IS MADE OF, from their own supplementary captions. Table S1 holds
+# "27 de novo originated protein-coding genes based on human proteins in Ensembl
+# version 56". Table S2 holds "33 de novo originated protein-coding genes
+# identified based on human protein-coding genes listed in Ensembl versions 40-55
+# but deleted in version 56". So over half the set had ALREADY been removed from
+# the annotation they were drawn from, before the paper was published. This is
+# not hidden: it is the title of their own table.
+WU = 'Wu, Irwin and Zhang 2011, PLoS Genet 7(11):e1002379, PMC3213175'
+WU_CLAIMED = 60
+WU_FROM_CURRENT_ANNOTATION = 27
+WU_FROM_DELETED_ANNOTATION = 33
+
+# Checked by downloading Table S1 and Table S2 from the publisher and extracting
+# the Ensembl gene identifiers: exactly 27 and 33 unique IDs, matching the
+# captions. Recorded because the stored document titles inside those two files
+# say 22 and 52 instead, which are stale drafts; the CONTENT matches the paper
+# and the content is what is used here.
+WU_IDS_IN_TABLE_S1 = 27
+WU_IDS_IN_TABLE_S2 = 33
+WU_STALE_DOC_TITLES = (22, 52)
+
+# Every one of the 60 looked up in Ensembl GRCh38 on the date below, through the
+# REST lookup endpoint, and every retired identifier then put through the archive
+# endpoint to see whether it was renamed rather than removed.
+ENSEMBL_CHECKED = '2026-12-26'
+WU_RETIRED = 50
+WU_LNCRNA = 6
+WU_STILL_PROTEIN_CODING = 4
+WU_RETIRED_WITH_HISTORY = 48
+WU_RETIRED_WITH_REPLACEMENT = 1
+WU_REPLACEMENT_IS = 'CPTP, ceramide-1-phosphate transfer protein, a conserved gene'
+WU_ANTISENSE_LNCRNAS = ('PKP4-AS1', 'ACOXL-AS1', 'PCBP3-AS1')
+
+# The four that are still annotated protein-coding, with the number of species
+# Ensembl Compara now lists an ortholog in. The paper's entry criterion was NO
+# BLASTP hit in chimpanzee, orangutan, rhesus macaque or marmoset at E < 1e-10.
+Survivor = collections.namedtuple('Survivor', 'symbol gene_id table species chimp note')
+WU_SURVIVORS = (
+    Survivor('ZNF843', 'ENSG00000176723', 'S1', 8, True,
+             'zinc finger protein 843. Eight ortholog species, and one of them is '
+             'chimpanzee, which is the species the gene is supposed to be absent from.'),
+    Survivor('ANKRD40CL', 'ENSG00000167117', 'S2', 140, False,
+             'ANKRD40 C-terminal like. Orthologs in 140 species, including macaque, '
+             'mouse and zebrafish.'),
+    Survivor('CFAP99', 'ENSG00000206113', 'S1', 169, True,
+             'cilia and flagella associated protein 99. Orthologs in 169 species, '
+             'from chimpanzee to zebrafish.'),
+    Survivor('KIRREL1', 'ENSG00000183853', 'S2', 189, True,
+             'kirre like nephrin family adhesion molecule 1. Orthologs in 189 species. '
+             'A conserved vertebrate adhesion molecule, called human-specific in 2011.'),
+)
+
+
+def wu_claim():
+    """What was claimed, and what the 60 was built from."""
+    return WU_CLAIMED, WU_FROM_CURRENT_ANNOTATION, WU_FROM_DELETED_ANNOTATION
+
+
+def over_half_was_deleted_annotation_before_publication():
+    """33 of 60 came from gene models Ensembl had already removed. Their caption, not mine."""
+    share = WU_FROM_DELETED_ANNOTATION / float(WU_CLAIMED)
+    return share > 0.5, WU_FROM_DELETED_ANNOTATION, share
+
+
+def wu_tables_match_their_captions():
+    """Checked rather than assumed, because the stored document titles disagree."""
+    return ((WU_IDS_IN_TABLE_S1, WU_IDS_IN_TABLE_S2)
+            == (WU_FROM_CURRENT_ANNOTATION, WU_FROM_DELETED_ANNOTATION))
+
+
+def wu_current_annotation():
+    """Where the 60 stand in Ensembl GRCh38 today."""
+    return collections.OrderedDict((
+        ('retired from Ensembl', WU_RETIRED),
+        ('annotated lncRNA', WU_LNCRNA),
+        ('still protein-coding', WU_STILL_PROTEIN_CODING),
+    ))
+
+
+def retirement_is_removal_not_renaming():
+    """The obvious objection, checked before any claim was made.
+
+    A retired Ensembl identifier can mean the gene model was renamed rather than
+    deleted, which would make the count meaningless. Of the 48 retired IDs the
+    archive endpoint returned history for, exactly ONE has a possible
+    replacement, and that replacement is a conserved gene. So these are removals.
+    """
+    return (WU_RETIRED_WITH_REPLACEMENT, WU_RETIRED_WITH_HISTORY, WU_REPLACEMENT_IS)
+
+
+def wu_survivors():
+    """The four still annotated protein-coding."""
+    return WU_SURVIVORS
+
+
+def every_survivor_now_has_orthologs():
+    """And that is the end of the claim, on the paper's own criterion.
+
+    All four have orthologs in other species, three of them in 140 to 189
+    species reaching to zebrafish, and three of them in chimpanzee - the species
+    the absence of a BLASTP hit in was the entry criterion. Ensembl's ortholog
+    calls are computational, like the paper's BLASTP filter, so this is a
+    like-for-like comparison run on seventeen more years of genome data.
+    """
+    return all(row.species > 1 for row in WU_SURVIVORS), min(row.species for row in WU_SURVIVORS)
+
+
+def none_of_the_sixty_survives_as_claimed():
+    """THE RESULT. Not one of the 60 stands today as a human-specific new protein.
+
+    50 gene models gone, 6 reclassified as noncoding RNA, and 4 still
+    protein-coding but no longer human-specific. A count of 60 that was offered
+    against an estimate of 18, and today the count of cases that survive its own
+    definition is zero.
+    """
+    total = sum(wu_current_annotation().values())
+    return total == WU_CLAIMED, 0
+
+
+def wu_corroborates_the_erosion_independently():
+    """They checked Knowles and McLysaght's three genes in 2011 and found them going.
+
+    Their words: "c22orf45 and DNAH10OS were no longer annotated as genes in
+    version 56 of Ensembl, however CLLU1 still was. The peptide, PAp00140670
+    (HIIYSTFLSK), that supported the translation of CLLU1, though, is no longer
+    present in the current build of PeptideAtlas". So the erosion this repository
+    measured at NCBI in 2026 was already visible to these authors in 2011, and
+    they report it about a rival paper while their own 60 were being built the
+    same way.
+    """
+    return ('CLLU1', 'C22orf45', 'DNAH10OS'), 'peptide support and annotation already lapsing'
+
+
+def wu_names_a_class_not_a_mutation():
+    """Fair reading of what they do name, which is more than nothing and less than enough.
+
+    Their criterion is that "the chimpanzee and orangutan sequences must lack an
+    ATG start codon or have frameshift-inducing indels or nucleotide differences
+    that result in a premature stop codon", and their dataset gives a disabler
+    CLASS per gene, such as "no start codon". That is a category, not the
+    identified nucleotide change Knowles and McLysaght give. The gene tables carry
+    protein, transcript and gene IDs, length, expression evidence and exon count,
+    and no column for a mutation.
+    """
+    return False, 'a disabler class per gene, not an identified nucleotide change'
+
+
+def wu_scorecard():
+    """Wu, Irwin and Zhang against the three-part bar."""
+    return collections.OrderedDict((
+        (ORF_ABSENT, (False,
+                      'asserted for 60 genes by absent BLASTP hits in 2009-era annotation. '
+                      'Of the 60, 50 gene models are now retired, 6 are lncRNA, and all 4 '
+                      'survivors have orthologs elsewhere, three of them in chimpanzee.')),
+        (SUBSTITUTIONS_NAMED, wu_names_a_class_not_a_mutation()),
+        (FUNCTION_DEMONSTRATED, (False,
+                                 'transcription and a peptide hit, with their own caveat that '
+                                 '"many of these genes may play only weak biological roles, or '
+                                 'that their functions are not well established".')),
+    ))
+
+
+def wu_clears_the_bar():
+    """None of three."""
+    card = wu_scorecard()
+    met = sum(1 for passed, _ in card.values() if passed)
+    return met == len(card), met, len(card)
+
+
+def _print_wu():
+    """The 60, then and now."""
+    claimed, current, deleted = wu_claim()
+    print(f'{WU}: {claimed} claimed de novo human protein-coding genes')
+    print(f'  built from {current} current gene models and {deleted} ALREADY DELETED ones')
+    print(f'  Ensembl GRCh38, checked {ENSEMBL_CHECKED}:')
+    for state, count in wu_current_annotation().items():
+        print(f'    {count:3d}  {state}')
+    replaced, history, what = retirement_is_removal_not_renaming()
+    print(f'  of {history} retired IDs with history, {replaced} has a replacement: {what}')
+    print('  the four survivors, by ortholog species count:')
+    for row in WU_SURVIVORS:
+        chimp = 'chimp ortholog' if row.chimp else 'no chimp ortholog'
+        print(f'    {row.symbol:10} {row.species:3d} species   {chimp}')
+    _, surviving = none_of_the_sixty_survives_as_claimed()
+    print(f'  cases surviving their own definition: {surviving}')
 
 
 if __name__ == '__main__':

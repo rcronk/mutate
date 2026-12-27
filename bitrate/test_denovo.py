@@ -297,3 +297,81 @@ class TheSearchTest(unittest.TestCase):
 
     def test_the_rung_bar_now_requires_a_demonstrated_function(self):
         self.assertIn('demonstrated function', denovo.what_would_earn_the_new_part_rung())
+
+
+class WuIrwinZhangTest(unittest.TestCase):
+    """The 60 claimed de novo human genes, checked against Ensembl on 2026-12-26."""
+
+    def test_the_claim_is_sixty_genes(self):
+        claimed, current, deleted = denovo.wu_claim()
+        self.assertEqual(claimed, 60)
+        self.assertEqual(current + deleted, claimed)
+
+    def test_over_half_came_from_already_deleted_annotation(self):
+        over_half, count, share = denovo.over_half_was_deleted_annotation_before_publication()
+        self.assertTrue(over_half)
+        self.assertEqual(count, 33)
+        self.assertGreater(share, 0.5)
+
+    def test_the_downloaded_tables_match_the_published_captions(self):
+        self.assertTrue(denovo.wu_tables_match_their_captions())
+
+    def test_the_stale_document_titles_are_recorded_and_not_used(self):
+        self.assertEqual(denovo.WU_STALE_DOC_TITLES, (22, 52))
+        self.assertNotEqual(sum(denovo.WU_STALE_DOC_TITLES), denovo.WU_CLAIMED)
+
+    def test_the_current_annotation_accounts_for_all_sixty(self):
+        self.assertEqual(sum(denovo.wu_current_annotation().values()), 60)
+
+    def test_fifty_of_sixty_gene_models_are_retired(self):
+        self.assertEqual(denovo.wu_current_annotation()['retired from Ensembl'], 50)
+
+    def test_retirement_was_checked_against_renaming(self):
+        replaced, history, what = denovo.retirement_is_removal_not_renaming()
+        self.assertEqual((replaced, history), (1, 48))
+        self.assertIn('conserved', what)
+
+    def test_only_four_are_still_protein_coding(self):
+        self.assertEqual(len(denovo.wu_survivors()), 4)
+        self.assertEqual(denovo.wu_current_annotation()['still protein-coding'], 4)
+
+    def test_every_survivor_now_has_orthologs_elsewhere(self):
+        has_orthologs, fewest = denovo.every_survivor_now_has_orthologs()
+        self.assertTrue(has_orthologs)
+        self.assertGreater(fewest, 1)
+
+    def test_three_survivors_have_a_chimpanzee_ortholog(self):
+        with_chimp = [row for row in denovo.wu_survivors() if row.chimp]
+        self.assertEqual(len(with_chimp), 3)
+
+    def test_the_most_conserved_survivor_reaches_zebrafish(self):
+        deepest = max(denovo.wu_survivors(), key=lambda row: row.species)
+        self.assertEqual(deepest.symbol, 'KIRREL1')
+        self.assertEqual(deepest.species, 189)
+
+    def test_none_of_the_sixty_survives_its_own_definition(self):
+        accounted, surviving = denovo.none_of_the_sixty_survives_as_claimed()
+        self.assertTrue(accounted)
+        self.assertEqual(surviving, 0)
+
+    def test_they_name_a_disabler_class_and_not_a_mutation(self):
+        named, what = denovo.wu_names_a_class_not_a_mutation()
+        self.assertFalse(named)
+        self.assertIn('class', what)
+
+    def test_wu_clears_no_part_of_the_bar(self):
+        cleared, met, total = denovo.wu_clears_the_bar()
+        self.assertFalse(cleared)
+        self.assertEqual((met, total), (0, 3))
+
+    def test_the_scorecard_covers_every_part_of_the_bar(self):
+        self.assertEqual(set(denovo.wu_scorecard()), set(denovo.bar_components()))
+
+    def test_they_reported_the_erosion_of_the_earlier_three_themselves(self):
+        genes, what = denovo.wu_corroborates_the_erosion_independently()
+        self.assertEqual(genes, ('CLLU1', 'C22orf45', 'DNAH10OS'))
+        self.assertIn('peptide support', what)
+
+    def test_adding_wu_does_not_raise_the_best_score(self):
+        _, best, total = denovo.no_case_clears_all_three()
+        self.assertEqual((best, total), (2, 3))
