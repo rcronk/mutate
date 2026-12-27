@@ -4125,3 +4125,65 @@ generality of our observations is unknown."*
   text unobtained.
 - Three cases is not a sample, and reconstruction error cuts both ways.
 - Everything open after update 42 remains open.
+
+## Update 44 (2026-12-27): the floor route, and a second empirical hole
+
+New module `bitrate/valleys.py`, 34 tests in `bitrate/test_valleys.py`. Every
+quote fetched and `grep`-matched against the primary by this session.
+
+**A UNIT ERROR, CAUGHT AND KEPT IN CODE.** The first draft compared a measured
+`d` against `groupsize.breaking_group()` directly and reported a band three
+integers wide. Wrong: `d` counts **substitutions** at ~4.25 bits each, `g` counts
+**interfaces** at 19.9–33.2 bits each. Bits is the only bridge.
+`the_two_axes_are_different_units()` keeps the correction where it can be seen.
+
+**THE SECOND EMPIRICAL HOLE.** Sorting every published `d` by how it was obtained:
+
+| how obtained | d |
+| --- | --- |
+| measured, intermediates measured NON-selectable | **2** |
+| measured, intermediates measured SELECTABLE | 4 (so g_hist = 1) |
+| assumed as a model input | 2–8 |
+| the budget runs out at | **29** |
+
+So the band is d = 3 to 28. **Its lower end is the part that matters**, and it is
+different in kind from the bits hole: exhaustively building a d-deep valley needs
+19^d variants — about 47 million at d = 6, which deep mutational scanning
+reaches, versus 1.7e10 at d = 8, which it does not. **The measurable band is
+d = 3 to 6, every published limit from either side sits inside it — including
+Axe 2010's own stated d ≤ 6 for neutral intermediates — and nobody has measured
+it with non-selectable intermediates.** The bits hole (42–176) can never be
+closed; this one's lower end can.
+
+**THE PHAGE CASE IS THE SHARPEST RESULT AND IT GOES AGAINST THE THESIS.** Meyer
+et al. 2012 report four mutations with *"an 'all-or-none' form of epistasis"* —
+three of four give nothing, the irreducible-complexity case stated
+experimentally. But they measured the intermediates, and they were beneficial on
+the *old* receptor: *"Thus, it is clear that selection acted on the J protein
+even before the new capacity evolved."* So g_now = 4, g_hist = 1 — and it evolved
+*"25 cases in which this new function evolved"*. **Third independent
+demonstration of the g_now/g_hist gap**, after co-option and entrenchment.
+
+**THE PATTERN IS THE OTHER FINDING.** Every large published `d` arrives by
+assumption. Behe and Snoke 2004, verified: *"By hypothesis, the gene is not
+selectable for the new feature when an intermediate number of mutations has
+occurred"* and *"It is further assumed that all duplicate genes are selectively
+neutral."* Every paper that actually measured its intermediates found them
+selectable or shallowly deleterious, and found the valley crossed — Summers 2014
+(*"the minimum requirement … is two mutations"*, both singles non-transporting),
+Covert 2013 (measured −9% and −99%, crossed in 13 of 20 replays). Stated
+symmetrically: **no deep valley has been measured being crossed, and none has
+been measured blocking anything either.**
+
+951 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- Weinreich et al. 2006 (*Science* 312:111), the canonical measured five-mutation
+  landscape, is not open access and remains the largest single gap here.
+- Axe 2010 body text unread (abstract only), so his d ≤ 6 limit and its
+  population model are not checkable here.
+- Eight further papers were quoted to this session with pointers but are not yet
+  grep-matched against their primaries, and so are listed as unread.
+- No case measured a valley en route to a novel interface between unrelated
+  proteins. Same gap as updates 42 and 43.
+- Everything open after update 43 remains open.
