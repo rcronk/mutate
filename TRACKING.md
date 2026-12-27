@@ -4187,3 +4187,59 @@ been measured blocking anything either.**
 - No case measured a valley en route to a novel interface between unrelated
   proteins. Same gap as updates 42 and 43.
 - Everything open after update 43 remains open.
+
+## Update 45 (2026-12-27): the ceiling route, and its own data is unreadable
+
+New module `bitrate/omissions.py`, 22 tests in `bitrate/test_omissions.py`. This
+is the ceiling route — update 42 showed it cannot break the chain whatever it
+returns — and it is recorded because a ceiling is still a real result.
+
+**THE CEILING CAME BACK LOW.** Parts routinely described as required are
+individually removable:
+
+| machine | individually deletable |
+| --- | --- |
+| 30S ribosomal protein genes | 6 of 21 |
+| all ribosomal protein genes | 22 of 54 |
+| flagellar ATPase complex FliHIJ | dispensable |
+| flagellar C-ring FliG/FliM/FliN | bypassed by 2-fold flhDC upregulation |
+
+**THE REAL FINDING IS A METHODOLOGICAL HAZARD, AND IT IS THE KIND THIS PROJECT
+EXISTS TO CATCH: in vitro omission data systematically overstates
+indispensability.** Protein S15 is the sole primary binding protein of its
+assembly branch in vitro, yet deleting its gene gives a viable strain — the
+authors' words: *"contrary to expectations based on much in vitro data."* Worse,
+the **same protein gives opposite verdicts by reconstitution route**: omitting S9
+from subunits rebuilt from purified components gave particles *"defective in
+functional tests"*, while omitting it from core-particle reconstitutions gave
+particles *"fully active in in vitro protein synthesis."* Any argument counting
+parts as individually indispensable has to survive both sentences.
+
+**AND THE FOUNDATIONAL DATA COULD NOT BE READ.** The per-protein
+omission-versus-activity tables the whole 30S assembly map rests on — Held et al.
+1974, Mizushima and Nomura 1970, Nomura 1970, Buck and Cooperman 1990/1991 — were
+gated at HTTP 403, HTTP 503, a JavaScript proof-of-work download challenge, and a
+paywall respectively. **No gate was circumvented.** So the numbers everyone cites
+are unread here, and everything above is a later paper's characterisation of
+them. `PER_PROTEIN_ACTIVITY_READ = False`, asserted by a test.
+
+**A DEFINITION THAT MATTERS.** *"we define essential genes as those whose
+functions are required for colony formation"* — not zero ribosome activity. A
+gene called essential by that test may still leave a partially working machine,
+which makes even this ceiling generous.
+
+**PROTOCOL REFINEMENT.** Two quote greps failed this session and **both were
+markup artifacts, not fabrications**: PMC renders a line-break hyphen as
+`non- Darwinian`, and italicises gene names as `rpsF , rpsI ,`. A failed grep is
+not by itself evidence against a quote — normalise whitespace and re-check before
+rejecting. Both artifacts are documented in the affected quotes' locators.
+
+973 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- Deletable one at a time is not deletable together. No stacked deletion is
+  reported here, so the combinatorial question is untouched — and that was
+  already on the list as a `g_now` experiment that cannot settle `g_hist`.
+- The four gated primaries remain unread and are the oldest unread sources in
+  the project.
+- Everything open after update 44 remains open.
