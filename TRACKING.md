@@ -3057,3 +3057,66 @@ needing two; CLLU1 has none.
   asks for ORF absence, named substitutions and demonstrated FUNCTION. Peptide
   evidence speaks to whether a protein exists, not to what it does. C22orf45
   still has no function evidence of any kind, so it stays at 2 of 3.
+
+### 8 update 28 — step 2 finished: the red team turned on ourselves (2026-12-27)
+
+New module `bitrate/redteam.py` + `test_redteam.py` (17 tests). Six findings
+against this repository's own two load-bearing numbers.
+
+**FIXED (both fixes weaken our own argument):**
+
+1. **The empirical hole was overstated in our favour, in our own words.**
+   `scaling.py` said "no measurement of any kind exists" between 42 and 176
+   bits, contradicting its own table three lines above. Four entries sit inside:
+   Durston 2007 46.0 (alignment), Gianni 2026 53.2 (landscape), Taylor 2001 76.4
+   (patterned), Tian and Best 2017 79.7 (computed). True claim: nothing COUNTED
+   IN A POOL. Added `scaling.what_is_inside_the_hole()` so it cannot recur, and
+   a test asserts the old sentence is gone from the file.
+2. **`LARGEST_DNA_LIBRARY` was 1e14, marked `[summary]`, never read at source -
+   and the whole ceiling rested on it.** Verified: Komarova and Kuznetsov 2019,
+   Molecules 24:3598, read at source - 1e15 "is relatively simple to obtain
+   during chemical synthesis", and larger libraries are used but "not fully
+   represented". Raised to 1e15; ceiling 46.5 -> 49.8 bits. Stale prose
+   references to "47 bits" fixed in scaling.py, levels.py (x2), devolve.py.
+   **Consequence we now have to carry: an 8-bit band (42-50) that existing
+   libraries CAN reach and in which nothing has been counted anyway. The
+   instrument limit does not explain that part of the hole.**
+
+**STATED, not fixed:**
+
+3. `hole_is_unreachable()` carries an unexplained `+5.0` slack. NOT removed: the
+   predicate passes without it (42 <= 50) so it is not load-bearing, and
+   deleting it quietly would hide that it was ever there.
+4. `threshold.jump_limit` assumes exactly ONE TRIAL PER CELL and never says so.
+   Cuts both ways, neither bounded: upward, a cell presents mutations at many
+   loci (every 1000x adds ~10 bits); downward, shared ancestry means a clonal
+   1e12 is nowhere near 1e12 independent draws. window.py already makes the
+   larger correction (which cells count at all), so the limit is not used
+   naively.
+5. **The 3.3-bit "best measured building" figure measures the TARGET, not the
+   building.** Yona 2018: 4 of 40 random sequences were promoters with NO
+   mutation, so F = 0.1 and I = 3.3 bits is the information content of being a
+   promoter. Evolution supplied 0 bits in those four. devolve.py now prints the
+   caveat. The accurate statement is stronger than the loose one.
+6. Cells-ever (1e39-1e40, Crockford et al. 2023) is abstract-only with the
+   1e28 cells/Gt conversion inferred here - already documented honestly in
+   window.py, recorded so the audit is complete. The 133-bit figure has never
+   been checked against the paper's own arithmetic.
+
+**WHAT SURVIVES.** No conclusion overturned; one shrunk, and it is the
+centrepiece. Holds: nothing counted above ~42 bits; the blind-jump limit caps a
+single simultaneous draw near 130 bits (but bounds all-at-once only, which
+nobody claims); measured construction tops out far below the hard cases.
+**Shrinks: "the hole is beyond reach of any experiment."**
+
+710 tests, pylint 10.00/10 (the two pre-existing denovo.py messages only).
+
+**Still open from the audit:**
+- `LARGEST_PROTEIN_LIBRARY = 1e13` is still unverified; a test now enforces that
+  it keeps its `[summary]` marker until someone reads a source.
+- The 8-bit reachable-but-uncounted band has no explanation. Worth asking why:
+  publication bias, the cost of a 1e15 screen with a hard readout, or something
+  about which functions are assayable at all.
+- Trials per cell is not bounded in either direction and probably could be, at
+  least crudely, from mutation rate x loci x generations.
+- Crockford et al. 2023 full text still not obtained.

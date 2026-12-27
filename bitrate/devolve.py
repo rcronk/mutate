@@ -281,7 +281,7 @@ LEDGER = (
         'Parts that must fit together as a machine', NEW_SYSTEM, None,
         'no case, and no assay either - levels.py',
         'Nothing on record. levels.py gives the structural reason: two simultaneous '
-        'interfaces cost 40-66 bits and three cost 60-100, against a 47-bit library '
+        'interfaces cost 40-66 bits and three cost 60-100, against a 50-bit library '
         'ceiling, so the experiment cannot be built, let alone fail.'),
 )
 
@@ -429,6 +429,8 @@ def main():
     print(f'"Nothing beyond adaptation" survives:  {ceiling_form_survives()}')
     best = best_built_case()
     print(f'Best measured case of building: {best.case} at {best.bits:.1f} bits')
+    print('  but that figure is the TARGET\'s information content, not what was '
+          'built: see redteam.py finding 5')
     print(f'Everything built is under the {scaling.measurement_ceiling():.0f}-bit ceiling: '
           f'{everything_built_is_under_the_ceiling()}')
     _, control = loss_dominance_is_an_artefact()

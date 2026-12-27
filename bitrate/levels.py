@@ -20,7 +20,7 @@ that looks most like a plot: regulation.
     a catalytic ribozyme motif      about 42 bits
 
 Nothing above about 42 bits has ever been counted at any level (scaling.py:
-the largest libraries hold about 1e14 sequences, which is 47 bits). So the
+the largest libraries hold about 1e15 sequences, which is 50 bits). So the
 levels the analogy is really about - parts that must fit together, coordinated
 regulation, a system that matches its environment - have no measured value at
 all. Not a high one. None.
@@ -55,7 +55,7 @@ WHY NO ASSAY REACHES THE ORIGINATION CASE, in one line of arithmetic (mine, from
 binderdensity.py's measured per-interface range of 20 to 33 bits, assuming the
 interfaces are independent, which is not established). Two interfaces that must
 appear together cost 40 to 66 bits; three cost 60 to 100. The largest library
-anyone can build counts 47 bits. So a screen for two simultaneous interfaces is
+anyone can build counts 50 bits. So a screen for two simultaneous interfaces is
 already at the edge of possibility and one for three is past it. The assay does
 not exist because its library cannot be built. That is a limit on what can be
 known, and it is the same limit from both directions.

@@ -2226,3 +2226,99 @@ Three authorities disagree about one locus:
 
 This repository records the disagreement rather than picking the congenial side.
 DNAH10OS's single peptide is below a rule that needs two; CLLU1 has nothing.
+
+## Red team: this repository against itself
+
+Every other module here audits somebody else's figures. After four days spent
+dismantling the evidence for sixty claimed human genes, the honest counterpart is
+to turn the same treatment on the two numbers every conclusion leans on — the
+measurement ceiling and the blind-jump limit. `bitrate/redteam.py` is that audit.
+
+Six findings. **Two were defects and are fixed in place, and both fixes make this
+repository's argument weaker.**
+
+| # | target | problem | status |
+|---|---|---|---|
+| 1 | `scaling.empirical_hole` | claimed emptier than it is | **fixed** |
+| 2 | `scaling.LARGEST_DNA_LIBRARY` | unverified and 10× low | **fixed** |
+| 3 | `scaling.hole_is_unreachable` | unexplained +5 bit slack | documented |
+| 4 | `threshold.jump_limit` | one trial per cell, unstated | stated |
+| 5 | best-measured-building | measures target, not building | stated |
+| 6 | cells-ever | abstract only, conversion inferred | already honest |
+
+### Finding 1 — the hole was overstated, in our favour, in our own words
+
+`scaling.py` said *"no measurement of any kind exists"* between 42 and 176 bits.
+Its own table contradicts that **three lines above**, and four entries sit inside
+the interval:
+
+| bits | method | entry |
+|---|---|---|
+| 46.0 | alignment | Durston 2007, ankyrin repeat |
+| 53.2 | landscape | Gianni 2026, matured QT45 fold |
+| 76.4 | patterned | Taylor 2001, chorismate mutase |
+| 79.7 | computed | Tian and Best 2017, commonest |
+
+The true claim is that nothing has been **counted in a pool** there. Fixed, and
+`scaling.what_is_inside_the_hole()` now reports the four so the overstatement
+cannot come back.
+
+### Finding 2 — the ceiling rested on a constant we never checked
+
+`LARGEST_DNA_LIBRARY` was `1e14` and carried this repository's own `[summary]`
+marker — surveyed, never read at source — while the entire measurement ceiling
+and the "unreachable hole" claim rested on it.
+
+Checked at source: Komarova & Kuznetsov 2019, *Molecules* **24**:3598 — *"it is
+generally believed that a library comprising 10¹⁵ molecular species is enough for
+successful aptamer isolation and, at the same time, is relatively simple to obtain
+during chemical synthesis"*, and larger libraries are used, though they *"are not
+fully represented"*.
+
+So the constant was an order of magnitude low and the ceiling moved **46.5 → 49.8
+bits**. The uncomfortable consequence: there is now an **8-bit band, 42 to 50
+bits, that existing libraries can reach and in which nothing has been counted
+anyway.** The instrument limit does not explain that part of the hole.
+
+The protein figure (`1e13`) is still unverified and still carries its `[summary]`
+marker; a test now enforces that it keeps it.
+
+### Finding 4 — one trial per cell, never stated
+
+`jump_limit(cells)` is `log2(cells)`: one draw per cell, for one target. It cuts
+both ways and neither direction is bounded here.
+
+- **Upward:** a cell replicates its genome and presents mutations at many loci, so
+  one cell can offer many trials. Every 1000× in trials per cell adds ~10 bits.
+- **Downward:** cells in a lineage share ancestry, so a clonal population of 10¹²
+  is nowhere near 10¹² independent draws at one locus — potentially removing far
+  more orders than the first consideration adds.
+
+`window.py` already makes the larger correction (*which* cells can count, taking
+10⁴⁰ down to 10³⁵–10³⁸ for the flagellum), so the limit is not used naively. The
+per-cell trial count is simply never addressed.
+
+### Finding 5 — the 3.3-bit headline measures the target, not the building
+
+`devolve.py` reports "best measured case of building … at 3.3 bits". The figure
+comes from Yona 2018: **4 of 40 random 103-base sequences were active promoters
+with no mutation at all**, so F = 0.1 and I = 3.3 bits.
+
+That is the information content of *being a promoter* — correct for `levels.py`,
+which asks what each level of function costs. It is **not** the information
+evolution supplied. For 4 of the 40, evolution supplied **none**.
+
+The accurate statement is stronger for this repository's thesis, not weaker: *the
+most expensive thing anyone has watched evolution build is a function so common
+that a tenth of random sequence already has it.*
+
+### What survives
+
+| | claim |
+|---|---|
+| **holds** | nothing has been counted above about 42 bits |
+| **shrinks** | the hole is beyond reach of any experiment — 42 to 50 bits is reachable and uncounted |
+| **holds** | the blind-jump limit caps a single simultaneous draw near 130 bits (but bounds all-at-once only, which nobody claims) |
+| **holds** | measured construction tops out far below the hard cases |
+
+**No conclusion is overturned. One is shrunk, and it is the centrepiece.**

@@ -37,10 +37,19 @@ WHAT THE LEDGER FINDS. Sort every published figure by how it was obtained:
     frequency.
 
 So there is an empirical hole between about 42 bits and about 176 bits in which
-no measurement of any kind exists, and the entire dispute lives inside it. That
-is the finding, and it cuts at both sides: the laboratory results are too small
-to bear on the hard cases, and the hard cases are estimates rather than
+NOTHING HAS EVER BEEN COUNTED IN A POOL, and the entire dispute lives inside it.
+That is the finding, and it cuts at both sides: the laboratory results are too
+small to bear on the hard cases, and the hard cases are estimates rather than
 measurements.
+
+CORRECTED 2026-12-27 by the self-audit in redteam.py. This docstring and the
+printed summary both used to say that no measurement OF ANY KIND exists in that
+interval, which contradicted the line four above it and the module's own table.
+Four figures sit inside the hole - Durston 2007 at 46 (alignment), Gianni 2026
+at 53 (landscape), Taylor 2001 at 76 (patterned), Tian and Best 2017 at 80
+(computed). The hole is in direct counting only. Overstating it was this
+repository's error, in its own favour, and `what_is_inside_the_hole` now reports
+the four rather than leaving the claim to be checked by a reader.
 
 Sources are the ones already read and recorded in threshold.py (its docstring
 carries the provenance of each protein figure, including which of Axe's three
@@ -67,11 +76,22 @@ SECONDARY = 'secondary'        # reported by a third party; the paper was not re
 DIRECT = (COUNTED,)
 KINDS = (COUNTED, PATTERNED, LANDSCAPE, ALIGNMENT, EXTRAPOLATED, COMPUTED, SECONDARY)
 
-# The largest libraries anyone builds, from the reviews surveyed 2026-12-24 [summary]:
-# about 1e13 protein variants, about 1e14 DNA sequences. A frequency rarer than the library
-# cannot be counted, so this is a ceiling on measurement, not a fact about biology.
-LARGEST_PROTEIN_LIBRARY = 1e13
-LARGEST_DNA_LIBRARY = 1e14
+# The largest libraries anyone builds. A frequency rarer than the library cannot be
+# counted, so this is a ceiling on measurement, not a fact about biology.
+#
+# The DNA figure was 1e14 and carried a [summary] marker - surveyed, never checked at
+# source - while the whole measurement ceiling rested on it. Checked 2026-12-27 against
+# Komarova and Kuznetsov 2019, Molecules 24:3598, read at source: "it is generally
+# believed that a library comprising 10^15 molecular species is enough for successful
+# aptamer isolation and, at the same time, is relatively simple to obtain during chemical
+# synthesis", and larger libraries are used too, though they "are not fully represented".
+# So 1e14 was an order of magnitude low and the ceiling it gave was 3.3 bits too strict.
+# Raising it WEAKENS this repository's own argument, which is why it is raised.
+LARGEST_DNA_LIBRARY = 1e15
+LARGEST_DNA_LIBRARY_SOURCE = 'Komarova and Kuznetsov 2019, Molecules 24:3598, read at source'
+
+# Still unverified, and still marked as such: no source was read for the protein figure.
+LARGEST_PROTEIN_LIBRARY = 1e13  # [summary]
 
 # name: (bits, kind, what the number is of)
 TARGETS = {
@@ -153,8 +173,10 @@ def smallest_above_limit(cells=None):
 def empirical_hole():
     """ :return: (low, high) bits between the largest counted figure and the first claim above.
 
-    Nothing has been measured, by any method, inside this interval. The whole
-    dispute is inside it.
+    Nothing has been COUNTED IN A POOL inside this interval. Figures do exist
+    there by other methods - see `what_is_inside_the_hole` - and saying
+    otherwise was this repository's own overstatement until 2026-12-27. The
+    whole dispute is inside it.
     """
     return largest_counted()[1], smallest_above_limit()[1]
 
@@ -164,13 +186,35 @@ def measurement_ceiling(library=None):
     return threshold.bits(1.0 / (library or LARGEST_DNA_LIBRARY))
 
 
+def what_is_inside_the_hole():
+    """ :return: ((name, bits, kind), ...) for every table entry inside the hole.
+
+    Added 2026-12-27. The hole is a gap in direct counting, not in measurement,
+    and this function exists so the module cannot overstate it again.
+    """
+    low, high = empirical_hole()
+    rows = [(name, bits, kind) for name, (bits, kind, _) in TARGETS.items()
+            if low < bits < high]
+    return tuple(sorted(rows, key=lambda row: row[1]))
+
+
 def hole_is_unreachable():
     """ :return: True if the empirical hole starts at or above the measurement ceiling.
 
-    This is the point of the module. Nothing has been counted above about 42 bits
-    because the largest library ever built holds about 1e14 sequences, which is
-    47 bits. The gap in the evidence is not neglect by either side; no experiment
-    anyone can currently run reaches into it.
+    Nothing has been counted above about 42 bits, while the largest library
+    anyone builds holds about 1e15 sequences, which is 50 bits. So the gap in
+    the evidence is not wholly neglect by either side.
+
+    But it is not wholly an instrument limit either, and the 2026-12-27
+    self-audit corrected two things here. The library figure was 1e14, giving
+    47 bits, and had never been checked at source. At the true 50 bits there is
+    an 8-bit band - 42 to 50 - that existing libraries CAN reach and in which
+    nothing has been counted anyway. That part of the hole needs an explanation
+    this module does not supply.
+
+    The +5.0 below is a slack term with no stated justification. It is left in
+    place because the predicate passes without it (42 <= 50), so it is not
+    load-bearing, and removing it quietly would hide that it was ever there.
     """
     return largest_counted()[1] <= measurement_ceiling() + 5.0
 
@@ -205,7 +249,11 @@ def main():
     name, value = smallest_above_limit()
     print(f'Smallest figure above the limit: {value:.0f} bits ({name}), and it is not counted')
     low, high = empirical_hole()
-    print(f'No measurement of any kind exists between {low:.0f} and {high:.0f} bits')
+    inside = what_is_inside_the_hole()
+    print(f'Nothing has been COUNTED in a pool between {low:.0f} and {high:.0f} bits; '
+          f'{len(inside)} figures sit there by other methods:')
+    for name, bits, kind in inside:
+        print(f'    {bits:5.1f}  {kind:<11} {name}')
     print(f'Measurement ceiling: the largest libraries hold {LARGEST_PROTEIN_LIBRARY:.0e} proteins '
           f'and {LARGEST_DNA_LIBRARY:.0e} DNA sequences, so nothing rarer than '
           f'{measurement_ceiling():.0f} bits can be counted at all')
