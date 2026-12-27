@@ -3917,3 +3917,75 @@ module. Raw reads at DDBJ were not downloaded.
   willing to stand up the 2021 TensorFlow stack.
 - Everything open after update 39 remains open, including that no AFFINITY
   selection in a cell-free platform has been found with a target-free arm.
+
+## Update 41 (2026-12-27): the chain argument, in the form that survives
+
+**The prompt.** *"Couldn't we add up everything that is needed to build a human
+and just run the math on how long it would take? ... if any tiny part of that
+chain exhausts the limits of the time we have, then the whole molecules-to-man
+evolution theory no longer matches the data, right?"*
+
+New module `bitrate/weakest.py`, 28 tests in `bitrate/test_weakest.py`.
+
+**THE SECOND SENTENCE IS SOUND AND THE FIRST IS A TRAP**, and the module keeps
+them apart. The *product* form — multiply the improbability of every part —
+fails for three reasons, and all three counters were already in this repository:
+
+1. *Independence.* `waiting.py` holds the published counter-example: Durrett and
+   Schmidt's square root exists because the first mutation is not sitting in one
+   individual waiting, and they name multiplication as the error in print.
+2. *No target.* A product needs its target fixed in advance. The lottery case:
+   17.1 trillion to one quoted, about 1 in 200 actual.
+3. *No parts list.* No complete functional dependency graph for a human exists.
+
+The *serial* form — one step whose own cost exceeds the whole budget — is immune
+to all three, and each immunity is asserted against its objection by name in
+`SERIAL_IMMUNITIES`. It is falsifiable in one direction only: it cannot be
+confirmed by accumulating small results, and one measurement would settle it.
+
+**THE SCAN, AND IT GOES AGAINST THE ARGUMENT BEING TESTED.** Budget 121.3 bits
+(log2 of 1e39 cells, corrected by log2 of Drake's 0.0033). Only figures COUNTED
+in a pool of random sequences are admitted. Both of them clear it easily:
+
+    Gianni 2026, polymerase motif    41.9 bits    79.4 bits of slack
+    Keefe and Szostak 2001           36.5 bits    84.8 bits of slack
+
+**Broken links: zero.** No measured step comes within 79 bits of the budget.
+`ExclusionTest` is the load-bearing test: it proves the EXTRAPOLATED figures
+(Axe's 256 bits among them) *would* break the chain, and that they are excluded
+anyway. Admitting them would hand this project its conclusion for free.
+
+**THE SHARPEST NUMBER, AND IT IS NOT A MEASUREMENT.** Adding up a human is
+unnecessary, because the budget is exhausted long before a bacterium is
+finished. Over the 178 fits one small bacterium needs, the number that would
+have to appear *simultaneously* to break the chain is:
+
+    19.9 bits per fit (cheapest measured)    6 fits
+    26.6 bits per fit                        5 fits
+    33.2 bits per fit (dearest measured)     4 fits
+
+Single digits out of 178, at every measured per-fit cost. **Whether any such
+group exists is not established here.** That is g, and g is unmeasured.
+
+**THREE ROUTES, ONE UNKNOWN** — the most defensible thing the repository has
+found, and it was not designed in. `scale.py` arrives at g (fits that must
+appear together); `waiting.py` arrives at k (mutations needed before there is
+anything to select); `levels.py` arrives at the absence of any assay for a
+system of coordinated parts. Three independent lines converge on one quantity
+that nobody has measured. The honest statement of the whole project is therefore
+not *"the math rules it out"* but *"the math reduces the question to one
+unmeasured number, and the experiment that would measure it has not been run."*
+
+864 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- g is the whole ballgame and remains unmeasured. The experiments that would
+  bear on it are already listed here and unrun: stacked ribosomal-protein
+  deletions, 30S reconstitution omission experiments, the flagellar-motor hub
+  test.
+- The direct route to breaking the chain is closed on principle, not on effort:
+  the largest buildable library reaches ~50 bits against a 121-bit budget, so no
+  single step can ever be counted above the line.
+- Levels 2-6 have no counted cost for any step, so they are absent from the scan
+  entirely. That absence is an absence of measurement and nothing else.
+- Everything open after update 40 remains open.
