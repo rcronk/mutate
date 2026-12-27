@@ -842,6 +842,13 @@ def _print_wu():
         print(f'    {count:3d}  {what}')
     nothing, somewhere, total = most_clones_land_in_nothing_at_all()
     print(f'    {nothing} of {total} clones map to no current gene record; {somewhere} do')
+    loci, testable, peps = unannotated_loci_peptide_coverage()
+    print(f'  translated? {testable} of {loci} unannotated loci carry peptides ({peps} tested)')
+    nomatch, match, _ = most_claimed_peptides_match_nothing_now()
+    print(f'    {nomatch} peptides match no human UniProt entry; {match} match one')
+    _, transcript_level, uncertain = no_locus_has_protein_level_evidence()
+    print(f'    entries at protein level: {PE_PROTEIN_LEVEL}; at transcript level: '
+          f'{transcript_level}; uncertain: {uncertain}')
 
 
 
@@ -917,6 +924,95 @@ def transcription_was_never_the_question():
     """
     return True, ('transcription is demonstrated everywhere in this literature and is not '
                   'what the NEW_PART rung asks for')
+
+
+
+
+# -----------------------------------------------------------------------------
+# ARE THE UNANNOTATED LOCI TRANSLATED? The open item from the transcription check,
+# answered 2026-12-26. The paper claimed proteomic support for all 60 genes, so
+# the test is whether that support still stands, which is exactly the test these
+# authors applied to CLLU1's peptide when they checked a rival's genes.
+#
+# METHOD. Their Datasets S3 and S5 list the supporting peptides per gene, from
+# PRIDE and PeptideAtlas. Those were downloaded and the peptides extracted for the
+# 26 retired loci whose cDNA clones map to no current gene record: 23 of the 26
+# carry peptides, 49 unique sequences. Each was put through the UniProt peptide
+# search restricted to human, unreviewed entries included, and every entry it
+# matched was then fetched and its sequence matched against the peptides locally,
+# so attribution is exact rather than inferred from a merged result.
+#
+# THE ANSWER IS NO. Not one of them is accepted as translated.
+UNANNOTATED_LOCI = 26
+UNANNOTATED_WITH_PEPTIDES = 23
+PEPTIDES_TESTED = 49
+PEPTIDES_MATCHING_A_HUMAN_ENTRY = 28
+PEPTIDES_MATCHING_NOTHING = 21
+LOCI_WITH_A_SURVIVING_MATCH = 12
+LOCI_WITH_NO_MATCH = 11
+UNIPROT_ENTRIES_MATCHED = 12
+UNIPROT_REVIEWED = 2
+UNIPROT_UNREVIEWED = 10
+
+# UniProt's protein existence level is the curated verdict on whether the protein
+# is believed to exist. PE 1 is "evidence at protein level". Not one entry here
+# has it.
+PE_TRANSCRIPT_LEVEL = 11
+PE_UNCERTAIN = 1
+PE_PROTEIN_LEVEL = 0
+DUBIOUS_CDS = 'CAUTION: Product of a dubious CDS prediction.'
+NAMED_AFTER_A_CLONE = 11
+EXAMPLE_ENTRY_NAMES = ('cDNA FLJ20306 fis, clone HEP06881',
+                       'Hypothetical gene supported by BC067869',
+                       'Putative uncharacterized protein FLJ46792')
+
+
+def unannotated_loci_peptide_coverage():
+    """How much of the claimed protein evidence can still be tested."""
+    return UNANNOTATED_LOCI, UNANNOTATED_WITH_PEPTIDES, PEPTIDES_TESTED
+
+
+def most_claimed_peptides_match_nothing_now():
+    """21 of 49 peptides occur in no human UniProt entry at all, reviewed or not."""
+    return PEPTIDES_MATCHING_NOTHING, PEPTIDES_MATCHING_A_HUMAN_ENTRY, PEPTIDES_TESTED
+
+
+def loci_split_on_surviving_evidence():
+    """Of the 23 testable loci, 11 have no peptide matching any entry; 12 have one."""
+    return LOCI_WITH_NO_MATCH, LOCI_WITH_A_SURVIVING_MATCH, UNANNOTATED_WITH_PEPTIDES
+
+
+def no_locus_has_protein_level_evidence():
+    """THE ANSWER. Zero of the matched entries are PE 1.
+
+    Eleven of the twelve entries are "Evidence at transcript level", which is
+    UniProt's way of saying the protein is inferred from a transcript and has NOT
+    been shown to exist. The twelfth is "Uncertain", carrying the note "Product of
+    a dubious CDS prediction." Eleven of the twelve are named after the cDNA clone
+    rather than after any protein, which is the same statement in plain words.
+
+    Stated carefully: UniProt declines to accept protein-level evidence for any of
+    these, which is a curatorial judgement on evidence quality rather than proof
+    that no peptide was ever recorded. That judgement is the relevant one, and it
+    is the identical test these authors used to retire CLLU1's peptide.
+    """
+    return PE_PROTEIN_LEVEL == 0, PE_TRANSCRIPT_LEVEL, PE_UNCERTAIN
+
+
+def the_entries_are_named_after_clones_not_proteins():
+    """What the surviving records actually are, by their own titles."""
+    return NAMED_AFTER_A_CLONE, UNIPROT_ENTRIES_MATCHED, EXAMPLE_ENTRY_NAMES
+
+
+def translation_stops_where_transcription_did():
+    """The shape of the whole de novo thread in one sentence.
+
+    Transcription: demonstrated everywhere, by physical cDNA clones. Translation:
+    claimed by peptide hits, and not accepted by the curators fifteen years on for
+    a single one of the loci the annotation has since abandoned. Function: never
+    reached at all. Each step of the ladder loses the evidence of the step before.
+    """
+    return ('transcribed', True), ('translated', False), ('functional', False)
 
 
 if __name__ == '__main__':

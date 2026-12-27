@@ -1702,3 +1702,49 @@ Blevins' 213 transcripts, BSC4's already-transcribed ancestor, these 47 loci —
 establishes that DNA gets read. None of it establishes that a new part was built.
 Transcription is the cheap part. A sequence that does something useful is the
 expensive part, and that is the part nobody has caught in the act of arriving.
+
+### Are the unannotated loci translated? No — not one is accepted as a protein
+
+The open item from the transcription check, closed the same day. The paper claimed
+proteomic support for all 60 genes, so the test is whether that support still
+stands — the identical test these authors applied to CLLU1's peptide when they
+checked a rival's genes.
+
+**Method.** Their Datasets S3 and S5 list the supporting peptides per gene, from
+PRIDE and PeptideAtlas. Downloaded, and the peptides extracted for the 26 retired
+loci whose clones map to no current gene record: **23 of the 26 carry peptides, 49
+unique sequences.** Each went through UniProt peptide search restricted to human
+with unreviewed entries included; every matched entry was then fetched and its
+sequence matched against the peptides locally, so attribution is exact rather
+than read off a merged result.
+
+**Result.**
+
+- **21 of the 49 peptides occur in no human UniProt entry at all** — reviewed or not
+- 28 match something, landing in just **12** entries
+- Of those 23 testable loci: **11 have no peptide matching any entry**, 12 have at least one
+
+**And the 12 entries carry no protein-level evidence:**
+
+| UniProt protein existence | Entries |
+|---|---|
+| Evidence at **protein** level (PE 1) | **0** |
+| Evidence at transcript level (PE 2) | 11 |
+| Uncertain (PE 5) | 1 |
+
+The "Uncertain" one carries the note *"CAUTION: Product of a dubious CDS
+prediction."* Ten of the twelve are unreviewed. And **eleven of the twelve are
+named after the cDNA clone rather than after any protein** — *"cDNA FLJ20306 fis,
+clone HEP06881"*, *"Hypothetical gene supported by BC067869"*, *"Putative
+uncharacterized protein FLJ46792"*. The record is of a clone that was sequenced,
+not of a protein that was observed.
+
+**Stated carefully:** UniProt declines to accept protein-level evidence for any of
+these. That is a curatorial judgement on evidence quality, not proof that no
+peptide was ever recorded. It is the relevant judgement, and it is the same
+standard the authors themselves used.
+
+**The shape of the whole thread, in one line.** Transcription: demonstrated
+everywhere, by physical cDNA clones. Translation: claimed by peptide hits, and
+accepted for none of the abandoned loci fifteen years on. Function: never reached
+at all. **Each step of the ladder loses the evidence of the step before it.**

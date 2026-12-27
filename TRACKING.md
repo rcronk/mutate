@@ -2566,3 +2566,27 @@ OPEN from this step:
   proteomic check was run here). NCBI elink reflects curated associations and is
   not an alignment, so a clone mapping to "nothing" means no curated gene link,
   not proven absence of a feature.
+
+### 8 update 18: the unannotated loci are not translated either (2026-12-26)
+
+- **Open item from update 17, closed.** The paper claimed proteomic support for
+  all 60. Datasets S3 and S5 list the peptides; downloaded and extracted for the
+  26 loci whose clones map to no current gene record. 23 carry peptides, 49
+  unique.
+- **Method.** UniProt peptide search, human, unreviewed included; then every
+  matched entry fetched as FASTA and substring-matched against the 49 locally, so
+  per-peptide attribution is exact rather than inferred from a merged answer.
+- **Result: 21 of 49 peptides match NO human UniProt entry.** The 28 that match
+  land in 12 entries. Of the 23 testable loci, **11 have no surviving match**.
+- **And no entry has protein-level evidence: PE 1 = 0, PE 2 (transcript level) =
+  11, PE 5 (Uncertain) = 1**, the last carrying "CAUTION: Product of a dubious CDS
+  prediction." 10 of 12 unreviewed. 11 of 12 are NAMED AFTER THE cDNA CLONE.
+- **Stated as a curatorial judgement, not as proof no peptide existed** - and it is
+  the same standard Wu et al. used to retire CLLU1's peptide.
+- **The pattern now has a name in the module:**
+  `translation_stops_where_transcription_did()` - transcribed yes, translated no,
+  functional never reached. Each rung loses the evidence of the one below.
+- **Still open.** The 3 unannotated loci with no peptides listed were not tested.
+  PRIDE and PeptideAtlas were not queried directly, only UniProt's acceptance of
+  their evidence. Whether any peptide is uniquely assignable to its locus (short
+  peptides can be shared) was not checked sequence by sequence.

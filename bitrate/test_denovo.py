@@ -418,3 +418,48 @@ class AntisenseAgainTest(unittest.TestCase):
 
     def test_one_of_them_is_a_gene_from_the_earlier_slice(self):
         self.assertIn('DNAH10OS', denovo.LINKED_ANTISENSE)
+
+
+class TranslationTest(unittest.TestCase):
+    """Whether the unannotated loci are translated, answered 2026-12-26."""
+
+    def test_most_of_the_unannotated_loci_are_testable(self):
+        loci, testable, peps = denovo.unannotated_loci_peptide_coverage()
+        self.assertEqual((loci, testable, peps), (26, 23, 49))
+        self.assertLess(testable, loci)
+
+    def test_most_claimed_peptides_now_match_nothing(self):
+        nomatch, match, total = denovo.most_claimed_peptides_match_nothing_now()
+        self.assertEqual((nomatch, match), (21, 28))
+        self.assertEqual(nomatch + match, total)
+
+    def test_eleven_loci_have_no_surviving_peptide_match(self):
+        nomatch, match, total = denovo.loci_split_on_surviving_evidence()
+        self.assertEqual((nomatch, match), (11, 12))
+        self.assertEqual(nomatch + match, total)
+
+    def test_no_locus_has_protein_level_evidence(self):
+        none_at_protein_level, transcript, uncertain = denovo.no_locus_has_protein_level_evidence()
+        self.assertTrue(none_at_protein_level)
+        self.assertEqual(denovo.PE_PROTEIN_LEVEL, 0)
+        self.assertEqual((transcript, uncertain), (11, 1))
+
+    def test_the_existence_levels_account_for_every_entry(self):
+        self.assertEqual(denovo.PE_TRANSCRIPT_LEVEL + denovo.PE_UNCERTAIN
+                         + denovo.PE_PROTEIN_LEVEL, denovo.UNIPROT_ENTRIES_MATCHED)
+
+    def test_most_entries_are_unreviewed(self):
+        self.assertEqual(denovo.UNIPROT_REVIEWED + denovo.UNIPROT_UNREVIEWED,
+                         denovo.UNIPROT_ENTRIES_MATCHED)
+        self.assertGreater(denovo.UNIPROT_UNREVIEWED, denovo.UNIPROT_REVIEWED)
+
+    def test_the_entries_are_named_after_clones(self):
+        named, total, examples = denovo.the_entries_are_named_after_clones_not_proteins()
+        self.assertEqual((named, total), (11, 12))
+        self.assertTrue(any('clone' in name for name in examples))
+
+    def test_each_step_of_the_ladder_loses_the_evidence_of_the_last(self):
+        transcribed, translated, functional = denovo.translation_stops_where_transcription_did()
+        self.assertTrue(transcribed[1])
+        self.assertFalse(translated[1])
+        self.assertFalse(functional[1])
