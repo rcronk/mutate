@@ -66,13 +66,20 @@ class CeilingCorrectionTest(unittest.TestCase):
     def test_the_library_figure_now_cites_a_source(self):
         self.assertIn('read at source', scaling.LARGEST_DNA_LIBRARY_SOURCE)
 
-    def test_the_protein_figure_is_still_marked_unverified(self):
-        """Honesty check: the one still unchecked must stay labelled."""
+    def test_the_protein_figure_is_now_verified_at_source(self):
+        """Closed 2026-12-27: Wilson 2001 gives a count read at source."""
         with open('bitrate/scaling.py', encoding='utf-8') as handle:
             text = handle.read()
         line = [x for x in text.splitlines()
-                if x.startswith('LARGEST_PROTEIN_LIBRARY')][0]
-        self.assertIn('[summary]', line)
+                if x.startswith('LARGEST_PROTEIN_LIBRARY =')][0]
+        self.assertNotIn('[summary]', line)
+        self.assertEqual(scaling.LARGEST_PROTEIN_LIBRARY, 6.7e12)
+        self.assertIn('PMC31124', scaling.LARGEST_PROTEIN_LIBRARY_SOURCE)
+        self.assertTrue(scaling.LARGEST_PROTEIN_LIBRARY_IS_AN_ESTIMATE)
+
+    def test_the_verified_protein_figure_is_smaller_than_the_guess(self):
+        """It went DOWN, from 1e13 to 6.7e12. Verification is not advocacy."""
+        self.assertLess(scaling.LARGEST_PROTEIN_LIBRARY, 1e13)
 
     def test_a_reachable_uncounted_band_now_exists(self):
         self.assertGreater(redteam.the_reachable_band_is_unexplained(), 5.0)

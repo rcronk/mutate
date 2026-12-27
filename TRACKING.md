@@ -3242,3 +3242,80 @@ the file rather than merely qualified. 734 tests, pylint 10.00/10.
 - The MDM2 paper was read at abstract and introduction level only.
 - Whether anyone has deposited raw round-by-round counts (which would supply the
   denominator without a publishable negative) was not checked.
+
+### 8 update 31 — reading the Methods corrected four of my own numbers (2026-12-27)
+
+Update 30 was written from Wilson 2001's abstract and introduction. Reading the
+Methods and Results corrected **four figures and one framing**, and turned up the
+strongest finding in the paper.
+
+**Corrections to update 30, all against my own write-up:**
+
+| I wrote | The paper says |
+| --- | --- |
+| library ≈ 1e13 | "6.7 × 10^12" displayed peptides (Methods); 1e13 is the abstract's rounding |
+| "every one of the 20 binders carries HPQ" | "Nineteen of the 20 clones have at least one HPQ motif" |
+| "most carry two HPQ motifs" | "five clones contain two such motifs" — a quarter |
+| "0.16% of SB1's level" as the paper's comparison | the authors compare to Strep-tag II: "bound only 4-fold better". The 0.16-vs-86 reading is **this repository's**, off Table 2 |
+| implied density 2e-12 = 38.9 bits | **wrong in kind** — see below |
+
+**The framing error, and it is the important one.** 20 is the number of distinct
+sequences among **33 clones sampled after seven rounds**, by which point **61% of
+the pool bound and eluted**. Seven rounds of exponential amplification plus a
+33-clone sample destroys the starting frequency. Dividing 20 by the library size
+does not give a density. What survives is a **floor**: at least 20 distinct
+members of 6.7e12 could bind, so density ≥ 3e-12 and information content
+**≤ 38.3 bits**. No upper bound on density exists, because the pool was never
+counted before round one. 38.3 bits sits **below** the 42-bit floor of the
+empirical hole, so the hole claim is untouched. Encoded as
+`the_density_is_a_floor_not_a_frequency` and pinned by a test.
+
+**NEW, and the strongest result: the library was biased toward the answer, and
+the authors say so.** HPQ occurs once per **45,000** members in reading frame 1,
+once per **64** in frame 3, and once per **193** in an unbiased random library.
+**Frame 3 is the frame the selection enriched.** The winners got there by
+frameshifts, which also discarded the library's designed patterning — and that
+patterning covered **89%** of the library (44% helix, 45% strand, 11% unpatterned).
+So condition 1 holds only in the weaker sense that no *natural* framework was
+used. The largest unconstrained protein selection ever run was decided by a
+**3-fold compositional enrichment** of a three-residue motif already known to fit
+the target's pocket.
+
+**NEW: the caveat is contemporaneous.** Larry Gold's commentary (PNAS 98:4825-4826,
+PMC33119, read at source) names "the slight bias in favor of HPQ sequences in
+their libraries (given that HPQ was a known consensus motif for streptavidin
+binding from previous work)" among the contributors to the low Kd values. He is
+enthusiastic — "The present work is a large step forward" — and credits the
+affinities **mainly to library diversity**. So the HPQ qualifier was visible to
+the field in 2001, and this repository did not invent it 25 years later.
+
+**CLOSED: `LARGEST_PROTEIN_LIBRARY` is no longer `[summary]`.** Open since update
+28. Wilson 2001's Methods give "6.7 × 10^12" and assert it equals complexity
+"because it contains virtually no redundancy". The constant moves **1e13 →
+6.7e12** — *down*, i.e. against this repository's interest in a high ceiling,
+which is why it is recorded. It remains an estimate of displayed molecules
+asserted to equal sequence complexity, not a census, and that is flagged in the
+constant. The DNA figure still drives the measurement ceiling, so 49.8 bits is
+unchanged. The red-team test that pinned the `[summary]` marker is replaced by
+one asserting the verified value and one asserting it went *down*.
+
+Reasons 6 and 7 added to `WHY_NOT_RUN` (the count is not a frequency; the library
+was biased). 744 tests, pylint 10.00/10.
+
+**Still open after this update:**
+- The last ~23,800 characters of Wilson 2001 (end of Discussion, acknowledgments,
+  references) were not read, so refs 24, 31-34 — the crystal-structure and
+  Strep-tag citations — are unverified at their own sources.
+- Figure 2A (bound fraction per round) was not read; only the round-7 value of
+  61% appears in the text.
+- The Methods phrase "polypeptides of length 108" is unreconciled with the 88
+  random residues stated elsewhere; probably 88 random plus constant flanks, but
+  that is an inference, not something the paper states in what was read.
+- Still no study found that ran an undesigned mega-library against a target with
+  **no** known peptide-binding pocket. One extended search returned nothing
+  direct; a 2025 review (PMC13113996) does state that screening is hardest for
+  "flat or cryptic epitopes" and that display enrichment often fails to carry
+  over to monomeric Kd because of avidity — supportive but not the missing study.
+- Whether round-by-round deep-sequencing counts have been deposited anywhere
+  (which would supply a denominator without a publishable negative) is still
+  unchecked.

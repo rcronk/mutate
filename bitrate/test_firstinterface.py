@@ -4,6 +4,7 @@ import unittest
 
 from bitrate import firstinterface
 from bitrate import threshold
+from bitrate import scaling
 
 
 class ConditionsTest(unittest.TestCase):
@@ -116,15 +117,79 @@ if __name__ == '__main__':
 class CorrectionTest(unittest.TestCase):
     """ The 2026-12-27 correction: the scale WAS reached, against a pocket. """
 
-    def test_the_experiment_was_run_at_thirty_times_the_scale(self):
-        """Wilson 2001 used 1e13 where the specification asked for 3e11."""
+    def test_the_experiment_was_run_at_twenty_times_the_scale(self):
+        """6.7e12 displayed peptides where the specification asked for 3e11."""
         source, library, residues, binders, met = firstinterface.it_was_actually_run()
         self.assertIn('Wilson', source)
         self.assertIn('PMC31124', source)
-        self.assertEqual(library, 1e13)
+        self.assertEqual(library, 6.7e12)
         self.assertEqual(residues, 88)
         self.assertEqual(binders, 20)
         self.assertEqual(met, (1, 2, 4))
+        self.assertGreater(library / 3e11, 20.0)
+
+    def test_the_abstract_figure_is_kept_apart_from_the_methods_figure(self):
+        """1e13 is the abstract's rounding; 6.7e12 is what Methods supports."""
+        self.assertEqual(firstinterface.WILSON_LIBRARY_ABSTRACT, 1e13)
+        self.assertLess(firstinterface.WILSON_LIBRARY,
+                        firstinterface.WILSON_LIBRARY_ABSTRACT)
+        self.assertTrue(firstinterface.WILSON_COMPLEXITY_IS_ASSERTED_NOT_COUNTED)
+
+    def test_nineteen_of_twenty_not_all_twenty(self):
+        """My first write-up said every one. It is 19 of 20."""
+        self.assertEqual(firstinterface.WILSON_CLONES_WITH_HPQ, 19)
+        self.assertLess(firstinterface.WILSON_CLONES_WITH_HPQ,
+                        firstinterface.WILSON_BINDERS)
+
+    def test_five_of_twenty_carry_two_motifs_not_most(self):
+        """My first write-up said most. It is a quarter."""
+        self.assertEqual(firstinterface.WILSON_CLONES_WITH_TWO_HPQ, 5)
+        self.assertLess(firstinterface.WILSON_CLONES_WITH_TWO_HPQ,
+                        firstinterface.WILSON_BINDERS / 2)
+
+    def test_the_count_is_a_floor_not_a_frequency(self):
+        """Seven rounds of amplification destroy the starting frequency."""
+        floor, ceiling, why, bounded = \
+            firstinterface.the_density_is_a_floor_not_a_frequency()
+        self.assertAlmostEqual(floor, 20 / 6.7e12)
+        self.assertGreater(ceiling, 38.0)
+        self.assertLess(ceiling, 39.0)
+        self.assertFalse(bounded)
+        self.assertIn('amplification', why)
+
+    def test_the_floor_sits_below_the_empirical_hole(self):
+        """A ceiling on bits below 42 does not intrude on the hole."""
+        _, ceiling, _, _ = firstinterface.the_density_is_a_floor_not_a_frequency()
+        self.assertLess(ceiling, scaling.empirical_hole()[0])
+
+    def test_the_library_was_mostly_patterned(self):
+        """89% carried a designed binary pattern, so condition 1 is weak."""
+        helix, strand, flat, shifted = firstinterface.the_library_was_patterned()
+        self.assertAlmostEqual(helix + strand + flat, 1.0, places=2)
+        self.assertGreater(helix + strand, 0.85)
+        self.assertTrue(shifted)
+
+    def test_the_winning_frame_is_the_motif_rich_frame(self):
+        """Frame 3 enriched; frame 3 is where HPQ is commonest."""
+        frame, rich, frame1, rand, fold = \
+            firstinterface.the_winning_frame_is_the_motif_rich_frame()
+        self.assertEqual(frame, 3)
+        self.assertGreater(rich, frame1)
+        self.assertGreater(rich, rand)
+        self.assertGreater(fold, 2.5)
+        self.assertLess(fold, 3.5)
+
+    def test_the_caveat_is_contemporaneous(self):
+        """Gold 2001 made the HPQ point in the same journal weeks later."""
+        source, named, instead = firstinterface.the_caveat_is_contemporaneous()
+        self.assertIn('PMC33119', source)
+        self.assertTrue(named)
+        self.assertIn('diversity', instead)
+
+    def test_our_table_two_comparison_is_labelled_as_ours(self):
+        """The 0.16-vs-86 reading is this repo's, not a claim of the paper."""
+        self.assertTrue(firstinterface.WILSON_OUR_COMPARISON_IS_OURS)
+        self.assertIn('4-fold', firstinterface.WILSON_AUTHORS_COMPARISON)
 
     def test_no_scaffold_and_no_disulfides(self):
         """Conditions 1 and 2 really are satisfied, in the authors' own words."""
@@ -159,11 +224,11 @@ class CorrectionTest(unittest.TestCase):
         self.assertFalse(publishable)
         self.assertIn('PMC13348032', source)
 
-    def test_five_reasons_ranked(self):
-        """Five, best evidenced first, each with its own evidence line."""
+    def test_seven_reasons_ranked(self):
+        """Seven, best evidenced first, each with its own evidence line."""
         reasons = firstinterface.why_nobody_has_run_it()
-        self.assertEqual(len(reasons), 5)
-        self.assertEqual([r.rank for r in reasons], [1, 2, 3, 4, 5])
+        self.assertEqual(len(reasons), 7)
+        self.assertEqual([r.rank for r in reasons], [1, 2, 3, 4, 5, 6, 7])
         for item in reasons:
             self.assertTrue(item.reason)
             self.assertTrue(item.evidence)

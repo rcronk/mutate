@@ -90,8 +90,19 @@ KINDS = (COUNTED, PATTERNED, LANDSCAPE, ALIGNMENT, EXTRAPOLATED, COMPUTED, SECON
 LARGEST_DNA_LIBRARY = 1e15
 LARGEST_DNA_LIBRARY_SOURCE = 'Komarova and Kuznetsov 2019, Molecules 24:3598, read at source'
 
-# Still unverified, and still marked as such: no source was read for the protein figure.
-LARGEST_PROTEIN_LIBRARY = 1e13  # [summary]
+# VERIFIED AT SOURCE 2026-12-27, having carried a [summary] marker until then.
+# Wilson, Keefe and Szostak 2001 (PNAS 98:3750-3755, PMC31124) state in Methods
+# "we estimated the number of displayed peptides in the sample to be 6.7 x 10^12"
+# and "This number also represents the complexity of the library, because it
+# contains virtually no redundancy". So the largest protein library with a
+# distinct-sequence count read at source is 6.7e12, not 1e13 - and even that
+# count is an estimate of displayed molecules asserted to equal complexity, not
+# a sequence census. Reviews claim 1e13 to 1e15 for modern platforms, but no
+# source was read for those, so they stay out of the constant.
+LARGEST_PROTEIN_LIBRARY = 6.7e12
+LARGEST_PROTEIN_LIBRARY_SOURCE = (
+    'Wilson, Keefe and Szostak 2001, PNAS 98:3750-3755, PMC31124, read at source')
+LARGEST_PROTEIN_LIBRARY_IS_AN_ESTIMATE = True
 
 # name: (bits, kind, what the number is of)
 TARGETS = {

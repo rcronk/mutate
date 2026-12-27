@@ -18,13 +18,35 @@ constants down to 5 nM. That satisfies conditions 1, 2 and 4 below and exceeds t
 wrong because this repository checked its own four-item table instead of the
 literature.
 
-WHAT SURVIVES THE CORRECTION, and it is narrower and better. Every one of those
-20 binders carries an HPQ motif, and the crystal structures show "the HPQ motif
-inserts itself into the biotin-binding cleft". Most carry TWO HPQ motifs, spanning
-two of streptavidin's four biotin sites, so the nanomolar figure is avidity on a
-tetramer. HPQ was already known from earlier phage display. So the experiment
-prices the rediscovery of a known ligand-mimicking motif against a deep, famous
-pocket. It does not price complementarity to an arbitrary protein surface.
+CORRECTED AGAIN, same day, after reading the Methods and Results instead of the
+abstract. Four figures in the paragraph above were wrong in my first write-up and
+one framing was wrong in kind:
+  - 19 of the 20 clones carry HPQ, not all 20.
+  - 5 of 20 carry two HPQ motifs, not "most".
+  - The library was 6.7e12 by the authors' own complexity estimate, not 1e13.
+  - 89% of the library was BINARY PATTERNED for helix or strand. It was not
+    unpatterned random sequence, so condition 1 is satisfied only in the weaker
+    sense that no natural framework was used.
+  - 20 is the number of DISTINCT SEQUENCES among 33 clones sampled after SEVEN
+    rounds of amplification. Dividing it by the library size does not give a
+    frequency. It gives a FLOOR. See `the_density_is_a_floor_not_a_frequency`.
+
+WHAT SURVIVES, and it is narrower and much better evidenced. The crystal
+structures show "The HPQ motif inserts itself into the biotin-binding cleft",
+HPQ was already known to bind streptavidin with micromolar affinity, and
+Strep-tag II is an optimisation of that same consensus. Larry Gold's
+contemporaneous commentary (PNAS 98:4825, PMC33119) names "the slight bias in
+favor of HPQ sequences in their libraries (given that HPQ was a known consensus
+motif for streptavidin binding from previous work)" as one of the contributors -
+so this repository's caveat is not a hostile reading invented 25 years later.
+
+AND THE PAPER HANDS OVER SOMETHING STRONGER THAN THE CAVEAT. The selection was
+won by the library's own construction bias. HPQ occurs once per 45,000 members
+in reading frame 1, once per 64 in frame 3, and once per 193 in an unbiased
+random library - and frame 3 is the frame that was enriched, by frameshifts that
+also destroyed the designed patterning. The largest unconstrained protein
+selection ever run was decided by a 3-fold compositional enrichment of a
+three-residue motif that was already known to fit the target's pocket.
 
 So the gap is not scale, and never was. See `why_nobody_has_run_it`.
 
@@ -89,9 +111,10 @@ ANCHORS = (
     Anchor('PANCS-Binder random 30-mer', 3e-8,
            '3 hits in 1e8; but a short peptide with an engineered readout, and '
            'a scaffold library beside it hit 49 of 96 targets at the same N'),
-    Anchor('Wilson 2001, streptavidin', 2e-12,
-           '20 binders from 1e13 scaffold-free 88-mers; but every one found the '
-           'biotin cleft with a motif already known from phage display'),
+    Anchor('Wilson 2001, streptavidin (FLOOR)', 3e-12,
+           '20 distinct binders survived 7 rounds from 6.7e12, so density is AT '
+           'LEAST this - it is a floor, not a frequency; and 19 of 20 found the '
+           'biotin cleft with HPQ, already known from phage display'),
     Anchor('PANCS-Binder undetectable targets', 3e-10,
            '42 of 96 targets gave nothing in 1e10 trials WITH a designed '
            'scaffold, so an undesigned library must do worse on those'),
@@ -102,18 +125,78 @@ ANCHORS = (
 # protein target, and the reason this module's original verdict was wrong.
 WILSON = 'Wilson, Keefe and Szostak 2001, PNAS 98:3750-3755, PMC31124'
 WILSON_RANDOM_RESIDUES = 88
-WILSON_LIBRARY = 1e13
+
+# CORRECTED after reading the Methods and Results, not just the abstract. The
+# abstract rounds to 1e13; the authors' own complexity figure is smaller, and it
+# is an estimate of DISPLAYED MOLECULES asserted to equal sequence complexity:
+# "we estimated the number of displayed peptides in the sample to be 6.7 x 10^12"
+# and "This number also represents the complexity of the library, because it
+# contains virtually no redundancy". That assertion is what makes 6.7e12 usable
+# as a count of distinct sequences, and it is an assertion, not a measurement.
+WILSON_LIBRARY_ABSTRACT = 1e13
+WILSON_LIBRARY = 6.7e12
+WILSON_COMPLEXITY_IS_ASSERTED_NOT_COUNTED = True
+
+# CORRECTED: it is 19 of 20, not all 20, and 5 carry two motifs, not "most".
+# My first write-up said "every one" and "most carry two". Both were wrong.
+WILSON_CLONES_SEQUENCED = 33
 WILSON_BINDERS = 20
+WILSON_CLONES_WITH_HPQ = 19
+WILSON_CLONES_WITH_TWO_HPQ = 5
 WILSON_BEST_KD_NM = 5.0
 WILSON_TARGET = 'streptavidin'
 WILSON_SCAFFOLD = False
 WILSON_DISULFIDES = False
 WILSON_MOTIF = 'HPQ'
 WILSON_MOTIF_WAS_ALREADY_KNOWN = True
+WILSON_MOTIF_PRIOR_AFFINITY = 'micromolar'
 WILSON_MOTIF_SITE = 'the biotin-binding cleft'
 WILSON_TARGET_IS_A_TETRAMER = True
 WILSON_CONDITIONS_MET = (1, 2, 4)
 WILSON_CONDITION_DODGED = 3
+WILSON_ROUNDS = 7
+WILSON_ROUND7_BOUND_FRACTION = 0.61
+
+# NEWLY FOUND, and it cuts against condition 1 being cleanly satisfied: 89% of
+# the library was BINARY PATTERNED by design, not unpatterned random sequence.
+# "Forty-four percent of the incorporated cassettes encode a random peptide with
+# a pattern of polar versus nonpolar" (helix), "45% were similarly patterned to
+# form beta-strands; 11% were unpatterned random sequence."
+WILSON_PATTERNED_HELIX = 0.44
+WILSON_PATTERNED_STRAND = 0.45
+WILSON_UNPATTERNED = 0.11
+
+# ...and the design did not help. The winners read in a SHIFTED FRAME, which
+# destroys the pattern: "The designed pattern of polar and nonpolar residues was
+# therefore discarded, leaving an essentially random sequence." Gold's
+# commentary puts it flatly: "all of the selected and sequenced clones shifted
+# the frame."
+WILSON_WINNERS_SHIFTED_FRAME = True
+
+# THE STRONGEST FINDING IN THE PAPER FOR THREAD 5, and the authors state it
+# themselves. The frame that won is the frame where HPQ is commonest. The
+# selection was decided by a compositional bias in how the library was built.
+# "Frame 1 has a low incidence (1:45,000 library members) of the sequence HPQ";
+# frame 3 "has a much higher expected incidence of the HPQ sequence (1:64)";
+# an unbiased random library would give 1:193.
+HPQ_INCIDENCE_FRAME1 = 1.0 / 45000
+HPQ_INCIDENCE_FRAME3 = 1.0 / 64
+HPQ_INCIDENCE_RANDOM = 1.0 / 193
+HPQ_ENRICHED_FRAME = 3
+
+# Table 2. The authors' own comparison is the 4-fold one, against Strep-tag II.
+# The 0.16-versus-86 comparison is THIS REPOSITORY'S, read off the same column
+# of the same table for the same HPQ spacing. It is not a claim the paper makes.
+WILSON_NONSELECTED_HPQ19HPQ_PCT = 0.16
+WILSON_STREPTAG_II_PCT = 0.04
+WILSON_SB1_PCT = 86.0
+WILSON_AUTHORS_COMPARISON = 'nonselected HPQ-19-HPQ bound 4-fold better than Strep-tag II'
+WILSON_OUR_COMPARISON_IS_OURS = True
+
+# Independent, contemporaneous, and it makes this repository's own caveat for it.
+GOLD = 'Gold 2001, PNAS 98:4825-4826, PMC33119, commentary on Wilson et al.'
+GOLD_NAMES_THE_HPQ_BIAS = True
+GOLD_ATTRIBUTES_AFFINITY_MAINLY_TO = 'library diversity'
 
 # The second scaffold-free mega-library success against a protein, and it is an
 # optimisation: the MDM2 work improved on DI, a known phage-derived binder, at
@@ -130,10 +213,10 @@ FAILED_SELECTIONS_PUBLISHABLE = False
 Reason = collections.namedtuple('Reason', 'rank reason evidence')
 WHY_NOT_RUN = (
     Reason(1, 'it was run, against a pocket',
-           f'{WILSON} used {WILSON_LIBRARY:.0e} molecules of '
+           f'{WILSON} used {WILSON_LIBRARY:.1e} displayed peptides of '
            f'{WILSON_RANDOM_RESIDUES} random residues and got {WILSON_BINDERS} '
-           f'binders - all carrying {WILSON_MOTIF}, which inserts into '
-           f'{WILSON_MOTIF_SITE}'),
+           f'distinct binders - {WILSON_CLONES_WITH_HPQ} of them carrying '
+           f'{WILSON_MOTIF}, which inserts into {WILSON_MOTIF_SITE}'),
     Reason(2, 'targets are chosen for tractability, not representativeness',
            'the successes are streptavidin\'s biotin cleft and MDM2\'s p53 '
            'cleft; both are deep peptide-accommodating pockets'),
@@ -147,6 +230,15 @@ WHY_NOT_RUN = (
            'selections are tuned - stringency, rounds, counter-selection - '
            'until enrichment appears, which is necessary and is exactly what '
            'makes the hit count uninterpretable as a frequency'),
+    Reason(6, 'and when one IS run, the count is not a frequency',
+           f'{WILSON_BINDERS} is the distinct-sequence count among '
+           f'{WILSON_CLONES_SEQUENCED} clones after {WILSON_ROUNDS} rounds, by '
+           f'which point {WILSON_ROUND7_BOUND_FRACTION:.0%} of the pool bound; '
+           'the starting pool was never counted, so only a floor survives'),
+    Reason(7, 'the library itself was biased toward the answer',
+           f'{WILSON_MOTIF} occurs once per 45,000 members in frame 1, once per '
+           '64 in frame 3 and once per 193 in an unbiased random library - and '
+           'frame 3 is the frame the selection enriched'),
 )
 
 # The rule of three: zero hits in N trials bounds the density below 3/N.
@@ -268,15 +360,65 @@ def it_was_actually_run():
 
 
 def what_wilson_actually_priced():
-    """ :return: (density, bits, what_it_measures).
+    """ :return: (density_floor, bits_ceiling, what_it_measures).
 
     Not complementarity to an arbitrary surface. A known ligand-mimicking motif
-    against a deep pocket on a tetramer, with avidity from two copies.
+    against a deep pocket, in a library whose construction already enriched that
+    motif threefold over random.
     """
     density = WILSON_BINDERS / WILSON_LIBRARY
     return (density, threshold.bits(density),
-            'rediscovery of a known motif in a famous ligand cleft, with '
-            'avidity from two copies on a tetramer')
+            'rediscovery of a known motif in a famous ligand cleft, in a '
+            'library whose frame 3 carries HPQ 3x more often than random')
+
+
+def the_density_is_a_floor_not_a_frequency():
+    """ :return: (floor, bits_ceiling, why, upper_bound_known).
+
+    THE METHODOLOGICAL CORRECTION. 20 is the count of distinct sequences among
+    33 clones sampled after seven rounds, by which point 61% of the pool bound
+    and eluted. Seven rounds of exponential amplification plus a 33-clone sample
+    destroys any frequency information in the starting library. What survives is
+    a one-directional statement: at least 20 distinct members of 6.7e12 could do
+    it, so the density is AT LEAST 20/6.7e12 - and therefore the information
+    content is AT MOST that many bits. There is no upper bound on the density
+    from this experiment, because the pool was never counted before round one.
+    """
+    floor = WILSON_BINDERS / WILSON_LIBRARY
+    return (floor, threshold.bits(floor),
+            'a count of survivors after 7 rounds of amplification is not a '
+            'count of starting members', False)
+
+
+def the_library_was_patterned():
+    """ :return: (helix, strand, unpatterned, winners_discarded_the_pattern).
+
+    Condition 1 is met only in the weak sense. 89% of the library carried a
+    designed binary polar/nonpolar pattern. The saving grace, and it is the
+    authors' own observation, is that the winners frameshifted out of it.
+    """
+    return (WILSON_PATTERNED_HELIX, WILSON_PATTERNED_STRAND,
+            WILSON_UNPATTERNED, WILSON_WINNERS_SHIFTED_FRAME)
+
+
+def the_winning_frame_is_the_motif_rich_frame():
+    """ :return: (frame, incidence_in_that_frame, in_frame_1, in_random, fold).
+
+    The selection's outcome tracks the library's construction bias, not the
+    target's demands. Frame 3 was enriched and frame 3 is where HPQ is commonest.
+    """
+    fold = HPQ_INCIDENCE_FRAME3 / HPQ_INCIDENCE_RANDOM
+    return (HPQ_ENRICHED_FRAME, HPQ_INCIDENCE_FRAME3, HPQ_INCIDENCE_FRAME1,
+            HPQ_INCIDENCE_RANDOM, fold)
+
+
+def the_caveat_is_contemporaneous():
+    """ :return: (source, names_the_bias, what_it_credits_instead).
+
+    Gold 2001 made this repository's HPQ point in the same journal, three weeks
+    later. The caveat is not hindsight.
+    """
+    return (GOLD, GOLD_NAMES_THE_HPQ_BIAS, GOLD_ATTRIBUTES_AFFINITY_MAINLY_TO)
 
 
 def the_target_choice_is_the_loophole():
@@ -306,15 +448,39 @@ def _print_correction():
     source, library, residues, binders, met = it_was_actually_run()
     print('CORRECTION. It was run:')
     print(f'  {source}')
-    print(f'  {library:.0e} molecules of {residues} contiguous random residues, '
+    print(f'  {library:.1e} displayed peptides of {residues} random residues, '
           f'no scaffold, no disulfides')
-    print(f'  target {WILSON_TARGET}; {binders} distinct binders, best Kd '
-          f'{WILSON_BEST_KD_NM:.0f} nM')
+    print(f'  target {WILSON_TARGET}; {binders} distinct binders among '
+          f'{WILSON_CLONES_SEQUENCED} clones, best Kd {WILSON_BEST_KD_NM:.0f} nM')
     print(f'  conditions satisfied: {met}; condition {WILSON_CONDITION_DODGED} '
           f'is where the target choice does the work')
-    density, bits, measures = what_wilson_actually_priced()
-    print(f'  density {density:.0e} ({bits:.1f} bits), but it measures:')
-    print(f'    {measures}')
+
+
+def _print_what_it_measures():
+    """ Prints the three qualifiers, strongest last. """
+    floor, ceiling, why, bounded = the_density_is_a_floor_not_a_frequency()
+    print('What the number is:')
+    print(f'  density >= {floor:.1e}, so information content <= {ceiling:.1f} '
+          f'bits. A FLOOR, not a frequency.')
+    print(f'  why: {why}')
+    print(f'  upper bound on density known: {bounded}')
+    _print_library_bias()
+
+
+def _print_library_bias():
+    """ Prints the two ways the library itself leaned toward the answer. """
+    helix, strand, flat, shifted = the_library_was_patterned()
+    print(f'  the library was {helix:.0%} helix-patterned, {strand:.0%} '
+          f'strand-patterned, {flat:.0%} unpatterned')
+    print(f'  but the winners frameshifted out of the pattern: {shifted}')
+    frame, rich, frame1, rand, fold = the_winning_frame_is_the_motif_rich_frame()
+    print(f'  frame {frame} won, and frame {frame} carries {WILSON_MOTIF} at '
+          f'1:{1 / rich:.0f} against 1:{1 / frame1:.0f} in frame 1 and '
+          f'1:{1 / rand:.0f} in unbiased random sequence ({fold:.1f}x)')
+    source, named, instead = the_caveat_is_contemporaneous()
+    print(f'  the caveat is not hindsight: {source}')
+    print(f'    names the motif bias: {named}; credits the affinity mainly to '
+          f'{instead}')
 
 
 def _print_conditions():
@@ -369,6 +535,8 @@ def main():
     _print_verdict()
     print()
     _print_correction()
+    print()
+    _print_what_it_measures()
     print()
     _print_why()
     print()

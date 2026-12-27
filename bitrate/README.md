@@ -2409,36 +2409,93 @@ four-item interface table rather than from the literature.
 ### Somebody ran it, at thirty times the scale, in 2001
 
 Wilson, Keefe & Szostak 2001 (*PNAS* 98:3750–3755, PMC31124, read at source)
-selected from about **10¹³ molecules of 88 contiguous random amino acids**,
+selected from **6.7×10¹² displayed peptides of 88 random amino acids**,
 explicitly "without the aid of disulfide bridges or engineered scaffolds",
 against **streptavidin** — a protein target — and recovered **20 distinct
 binders** with dissociation constants down to **5 nM**.
 
 That is conditions 1 (no scaffold), 2 (no triage) and 4 (not a re-specification)
-satisfied, at **30×** the library size this module said was required. Implied
-density ≈ 2×10⁻¹², or **38.9 bits** — which lands almost exactly on the wall
-computed above, from the other direction.
+satisfied, at **22×** the library size this module said was required.
 
-### What survives, and it is narrower and better
+*Second correction, also the same day.* My first pass at this section was written
+from the abstract and got four numbers wrong, so I read the Methods and Results.
+The corrections are below, and two of them matter a great deal. **The abstract's
+"≈10¹³" is a rounding**; Methods says "we estimated the number of displayed
+peptides in the sample to be 6.7 × 10¹²", and calls that the library's complexity
+"because it contains virtually no redundancy" — an assertion, not a census.
+
+### The count is a floor, not a frequency
+
+I divided 20 by the library size and reported a density. **That was wrong in
+kind.** The 20 is the number of *distinct sequences among 33 clones picked after
+seven rounds of selection*, by which point **61% of the pool bound and eluted**.
+Seven rounds of exponential amplification plus a 33-clone sample destroys the
+starting frequency.
+
+What survives is one-directional and still valuable: **at least 20 distinct
+members of 6.7×10¹² could bind streptavidin**, so the density is **at least**
+3×10⁻¹² and the information content is **at most 38.3 bits**. There is no upper
+bound on the density from this experiment, because the pool was never counted
+before round one. Note where 38.3 bits lands: **below** the 42-bit floor of the
+empirical hole, so it does not intrude on that claim.
+
+### What survives on the target, and it is narrower and better evidenced
 
 Condition 3 is the one the study dodges, and it dodges it in the choice of
 target:
 
-- **Every one of the 20 binders carries an HPQ motif**, and the crystallographic
-  work the paper cites shows the HPQ motif inserting itself into the
-  **biotin-binding cleft**. The selection found a pocket, not a surface.
-- **Most carry two HPQ motifs**, spanning two of streptavidin's four biotin
-  sites. The tightest clones (SB1, `HPQ`–9–`HPQ`, *K*d 5.7 nM; SB2, 4.8 nM) owe
-  their nanomolar figures to **avidity on a tetramer**, not to one interface.
-- **HPQ was already known** from earlier phage display — it is the core of
-  Strep-tag II (`SNWSHPQFEK`, *K*d in the tens of micromolar). So the selection
+- **19 of the 20 binders carry an HPQ motif** (not all 20, as I first wrote), and
+  the paper states that "The HPQ motif inserts itself into the biotin-binding
+  cleft", citing crystal structures. The selection found a pocket, not a surface.
+- **5 of 20 carry two HPQ motifs** (not "most", as I first wrote), spanning two of
+  streptavidin's four biotin sites — so avidity on a tetramer is part of the
+  nanomolar figures for those clones, but it is a quarter of them, not a majority.
+- **HPQ was already known** to bind streptavidin "with micromolar affinity", and
+  Strep-tag II is an optimisation of that same consensus. So the selection
   **rediscovered** a known ligand-mimicking motif.
-- Context still matters enormously: a non-selected `HPQ`–9–`HPQ` construct bound
-  at only **0.16%** of SB1's level. The motif is necessary, not sufficient.
+- Context still matters: the non-selected `HPQ`–19–`HPQ` construct bound at
+  **0.16%** against selected clone SB1's **86%** at the same spacing. *That
+  comparison is this repository's*, read off one column of Table 2; the authors'
+  own comparison is that the construct "bound only 4-fold better than the single
+  Strep-tag II sequence."
+
+### And the library was biased toward the answer — the authors say so
+
+This is the strongest thing in the paper for thread 5, and it is the authors'
+own observation, not a hostile reading.
+
+| Where | Incidence of HPQ |
+| --- | --- |
+| Reading frame 1 | 1 in 45,000 |
+| **Reading frame 3** | **1 in 64** |
+| Unbiased random sequence | 1 in 193 |
+
+**Frame 3 is the frame the selection enriched.** The winners got there by
+frameshifts — which also destroyed the library's designed secondary-structure
+patterning, and that patterning was not incidental either: **89% of the library
+was binary-patterned** for helix (44%) or strand (45%), with only **11%**
+unpatterned random sequence. So condition 1 is satisfied only in the weaker sense
+that no *natural* framework was used.
+
+Put together: the largest unconstrained protein selection ever run was decided by
+a **3-fold compositional enrichment** of a three-residue motif that was *already
+known to fit the target's pocket*, in a reading frame that the library's own
+construction made motif-rich.
+
+### The caveat is contemporaneous, not hindsight
+
+Larry Gold's commentary in the same journal three weeks later (*PNAS* 98:4825–
+4826, PMC33119, read at source) lists among the contributors to the low *K*d
+values "the slight bias in favor of HPQ sequences in their libraries (given that
+HPQ was a known consensus motif for streptavidin binding from previous work)."
+He credits the affinities **mainly to library diversity**, and he is enthusiastic
+about the method — "The present work is a large step forward" — so this is not a
+critic's framing. **The HPQ qualifier was visible to the field in 2001.**
 
 So the experiment prices *rediscovery of a known motif in a deep, famous ligand
-pocket*. It does not price **complementarity to an arbitrary protein surface**,
-which is the thing thread 5 has never had a number for.
+pocket, from a library enriched for that motif*. It does not price
+**complementarity to an arbitrary protein surface**, which is the thing thread 5
+has never had a number for.
 
 ### The other mega-library success is optimisation, not a first interface
 
@@ -2471,9 +2528,10 @@ is not conspiracy; it is incentive.
 
 | Was | Is |
 | --- | --- |
-| No experiment at this scale has been run | One has, at 10¹³, in 2001 |
-| The gap is scale | The gap is **target choice** and **the missing denominator** |
-| 3×10¹¹ would settle it | 3×10¹¹ against a *pocket-free* surface might |
+| No experiment at this scale has been run | One has, at 6.7×10¹², in 2001 |
+| The gap is scale | The gap is **target choice**, **library composition** and **the missing denominator** |
+| 3×10¹¹ would settle it | 3×10¹¹ against a *pocket-free* surface, from an *unpatterned* library, might |
+| 20 binders / 10¹³ = a density | 20 survivors of 7 rounds = a **floor** on density, so a **ceiling** of 38.3 bits |
 
 The specification in the previous section stands unchanged — all five conditions
 still name real dodges. What changed is which condition does the work. It is
