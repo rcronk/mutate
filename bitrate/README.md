@@ -2322,3 +2322,77 @@ that a tenth of random sequence already has it.*
 | **holds** | measured construction tops out far below the hard cases |
 
 **No conclusion is overturned. One is shrunk, and it is the centrepiece.**
+
+## The experiment that would price a first interface
+
+Thread 5's standing verdict is that **no measured cost exists** for a first
+protein–protein interface arising unguided: all four items in the interface table
+supply design, and two are re-specification of something that already worked.
+Since the data does not exist, the contribution is to specify the experiment
+exactly — `bitrate/firstinterface.py`.
+
+### What it must satisfy
+
+Each condition is here because one of the four existing items fails it. This is
+not a wish list; it is the list of ways the question has been dodged.
+
+| # | condition | the study that fails it |
+|---|---|---|
+| 1 | no scaffold — random sequence, not a folded natural framework | PANCS-Binder uses an affibody |
+| 2 | no computational triage between library and assay | Yang 2026 triages by docking |
+| 3 | target fixed, not co-evolved or induced | the complementarity test, applied to the experiment |
+| 4 | a **first** interface, not a re-specified one | ParD3/ParE re-specifies between recent paralogs |
+| 5 | readout fixed before the library is seen | engineered readouts choose the threshold |
+
+### How big it has to be
+
+Platform capacities read at source from Fan et al., *Acta Pharm Sin B*
+(PMC11365444): yeast display 10⁷, phage display 10¹⁰, ribosome/mRNA display
+10¹². **Sources disagree by orders of magnitude** — other reviews put cell-free
+display at 10¹³–10¹⁵ — so both figures are carried and the verdict can be read
+either way.
+
+| density | bits | library for 3 hits | reachable now | if optimistic |
+|---|---|---|---|---|
+| 10⁻⁸ | 26.6 | 3×10⁸ | yes | yes |
+| 10⁻¹⁰ | 33.2 | 3×10¹⁰ | yes | yes |
+| 10⁻¹¹ | 36.5 | 3×10¹¹ | **yes** | yes |
+| 10⁻¹² | 39.9 | 3×10¹² | no | yes |
+| 10⁻¹³ | 43.2 | 3×10¹³ | no | yes |
+| 10⁻¹⁵ | 49.8 | 3×10¹⁵ | no | no |
+
+The wall sits at **3×10⁻¹² (38.3 bits)** on verified capacity, or 3×10⁻¹⁵ (48.2
+bits) if the optimistic reviews hold.
+
+### The uncomfortable answer
+
+This repository's own anchors imply a density around 10⁻¹¹ — because 42 of 96
+targets in the best existing study gave nothing in 10¹⁰ trials *with* a designed
+scaffold, and an undesigned library must do worse than that.
+
+**At 10⁻¹¹, the experiment is reachable today.** A 3×10¹¹-member library is
+inside cell-free display's verified capacity. So the honest conclusion is not
+that the experiment is impossible — it is that **the experiment is possible and
+nobody has run it.** That is a finding about the field, not about biology, and it
+is reported that way.
+
+What stops it is not money or materials: 10¹² molecules is about 1.7 picomole of
+DNA, a routine quantity. The binding constraint is carrying that many *distinct*
+sequences through synthesis, translation and several rounds of selection without
+losing diversity — which is exactly why transformation caps the cell-based
+platforms and why the cell-free ones exist.
+
+### A negative result would still be a measurement
+
+A library of N with no hits bounds the density below 3/N at about 95% — the rule
+of three, which `binderdensity.py` already uses. **Zero at a stated N is the
+number thread 5 has never had.**
+
+### What this would and would not settle
+
+Per the standing framing note in `TRACKING.md`: this prices **one** interface.
+That is level 1 of six. It says nothing about hundreds to thousands of parts per
+cell working together, trillions of differentiated cells in a body, organs with
+distinct functions, dependencies between them, or the signalling that connects
+them — and nothing about whether any of it fits the available time. A number here
+would close the smallest gap in the stack, not the stack.

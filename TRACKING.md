@@ -3120,3 +3120,60 @@ nobody claims); measured construction tops out far below the hard cases.
 - Trials per cell is not bounded in either direction and probably could be, at
   least crudely, from mutation rate x loci x generations.
 - Crockford et al. 2023 full text still not obtained.
+
+### 8 update 29 — step 3 finished: the missing experiment, specified (2026-12-27)
+
+New module `bitrate/firstinterface.py` + `test_firstinterface.py` (15 tests).
+Thread 5 has never had a measured cost for a FIRST interface arising unguided;
+this writes down the experiment that would supply one.
+
+**Five conditions, each because an existing item fails it:** no scaffold
+(PANCS-Binder is an affibody), no computational triage (Yang 2026 docks first),
+target fixed and not co-evolved (the complementarity test turned on the
+experiment), a first interface rather than a re-specified one (ParD3/ParE),
+readout fixed before the library is seen.
+
+**Capacities read at source** - Fan et al., Acta Pharm Sin B, PMC11365444:
+"phage display libraries (library size: 10^10), ribosome and mRNA display
+libraries (library size: 10^12), YSD libraries (library size: 10^7)". Other
+reviews put cell-free display at 1e13-1e15; both figures are carried and the
+verdict is printed both ways.
+
+**The wall:** 3e-12 (38.3 bits) on verified capacity; 3e-15 (48.2 bits)
+optimistically.
+
+**THE RESULT, AND IT IS NOT THE CONVENIENT ONE.** This repository's own anchors
+put the likely density near 1e-11 (36.5 bits), because 42 of 96 targets gave
+nothing in 1e10 trials WITH a designed scaffold and an undesigned library must
+do worse. A 3e11 library is INSIDE cell-free display's verified 1e12 capacity.
+**So the experiment is reachable today and simply has not been run.** That is a
+finding about the field, not about biology, and it is reported as such rather
+than being presented as an impossibility.
+
+What stops it is diversity, not money: 1e12 molecules is ~1.7 pmol of DNA, and
+1e15 is ~1.7 nmol. Both routine quantities. Keeping that many sequences
+DISTINCT through synthesis, translation and several selection rounds is the
+constraint, which is why transformation caps the cell-based platforms.
+
+**Partial resolution of red-team finding 2's leftover:** the protein-library
+figure (`LARGEST_PROTEIN_LIBRARY = 1e13`) now has sources bracketing it - 1e12
+from Fan et al. read at source, up to 1e15 from other reviews. The spread is
+three orders of magnitude. The constant keeps its `[summary]` marker because no
+single source was read that supports 1e13 itself.
+
+**Scale caveat applied** (the user's standing framing note): this prices ONE
+interface - level 1 of six. It says nothing about parts per cell, differentiated
+cells per body, organs, inter-organ dependencies, signalling, or the time
+window. A number here closes the smallest gap in the stack.
+
+725 tests, pylint 10.00/10.
+
+**Still open:**
+- Nobody was asked why a 3e11 undesigned library has not been run. Publication
+  bias, the difficulty of a readout that is not engineered, and the fact that
+  condition 5 conflicts with how selections are normally optimised are all
+  candidates. Not investigated.
+- The density anchors are this repository's own and two of the three are weak
+  (a small-molecule binder and a short peptide with an engineered readout).
+- No cost in money was estimated; only molecule counts, which are derived from
+  Avogadro and are not the binding constraint.
