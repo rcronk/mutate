@@ -9,6 +9,25 @@ Standing rules: every biological example is checked against its source and its
 critics before it is used; anything seen only in a search summary is marked as
 such; results are reported whichever way they come out.
 
+**Standing framing note (user, 2026-12-27).** Everything measured in this repo
+concerns ONE part: one promoter site, one protein, one interface. That is level
+1 of six, and the user's point is that level 1 alone is a toy relative to what
+has to be explained:
+
+1. one functional part
+2. hundreds to thousands of parts per cell, all working together
+3. trillions of differentiated cells in one body
+4. organs with distinct functions
+5. dependencies between organs
+6. signalling systems connecting them
+
+All of it inside a relatively small time window (this repo's own numbers: ~4.2
+Gyr since the universal ancestor; earliest dated cell at most 0.31 Gyr after the
+Moon-forming impact). Any publishable output must state that it addresses level
+1 and that levels 2-6 are untouched and unmeasured - neither silently
+generalising a one-part number upward, nor letting a one-part result stand as
+though it were the whole problem.
+
 ## 1. How fast can selection write information? (`bitrate/`)
 
 - **Done.** Engine, rate and load experiments, budget, luck budget, blind-jump
@@ -2816,3 +2835,121 @@ quarters of this evidence they never did.
 - `<Threshold>0.0</Threshold>` was read as "no threshold declared", which is the
   natural reading but not certain — PRIDE 2.1 may use 0.0 for "not reported".
   The score distributions carry the argument regardless.
+
+### 8 update 25 — step 1 of 3, rung 5 reopened (2026-12-27, IN PROGRESS)
+
+User asked for three steps in sequence: (1) finish rung 5, (2) red-team our own
+numbers, (3) specify the interface experiment that does not exist. This is
+step 1, interrupted mid-way by a WSL restart; everything below is verified at
+source and committed so the restart costs nothing.
+
+**Scratchpad loss, and the fix.** The tmpfs scratchpad was cleared between
+turns, destroying 1.1 GB of PeptideAtlas builds, the 72 PRIDE experiments and
+every analysis script that produced updates 20-24. The findings survived only
+because they were written into `denovo.py`. The reusable pipeline is therefore
+now IN THE REPOSITORY at `bitrate/proteomics_tools/` (`spectra.py`,
+`digest.py`), not in scratch.
+
+#### (a) Knowles and McLysaght's three genes, given the proteomics test
+
+UniProt, queried fresh 2026-12-27 — **0 of 3 at protein level**:
+
+| gene | accession | length | protein existence |
+| --- | --- | --- | --- |
+| CLLU1 | Q5K131 | 121 aa | Evidence at transcript level |
+| C22orf45 / ADORA2A-AS1 | P86434 | 159 aa | **Uncertain**, "CAUTION: Product of a dubious CDS prediction" |
+| DNAH10OS | P0CZ25 | 163 aa | Evidence at transcript level |
+
+Lengths match Knowles and McLysaght's reported 121-163 aa range.
+
+PeptideAtlas main builds, tryptic digest (2 missed cleavages, 6-50 aa) plus a
+substring sweep that catches semi-tryptic evidence:
+
+- **2016-01 build (1,166,164 peptides): all three genes ZERO.**
+- **2026-01 build (5,367,334 peptides):**
+  - CLLU1: **0**
+  - DNAH10OS: 0 tryptic, **1** atlas peptide inside the protein (WGGGLSPR)
+  - C22orf45: **1 exact tryptic hit** (REQSQKPCSNGGPAAAGEGR) and **3** atlas
+    peptides inside the protein (also APSLATLK, SNSNAVGTSSGWNR)
+- **HIIYSTFLSK (PAp00140670), the peptide the literature named for CLLU1:
+  absent from both builds.** Confirms Wu, Irwin and Zhang's note independently.
+
+**The result that cuts against this repository.** All four peptides map to
+exactly ONE reviewed human protein each — their own (42,560 reviewed entries
+with isoforms scanned; no other entry contains any of them). PeptideAtlas's own
+canonical rule is "proteins seen with 2 distinct, uniquely mapping peptides".
+**C22orf45 has three.** If they are uniquely mapping in PeptideAtlas's own
+reference database too, then C22orf45 — the one UniProt calls a dubious CDS
+prediction — MEETS the atlas's canonical threshold, and this repository must
+say so.
+
+**NOT YET SETTLED, and the reason:** uniqueness was tested against reviewed
+SwissProt only. PeptideAtlas maps against a much larger set (RefSeq, GENCODE,
+Ensembl predictions). The authoritative file is
+`builds/human/202601/APD_ensembl_hits.tsv`, **11.75 GB** — too large for the
+7.6 GB scratchpad, so it must be streamed and filtered. That stream was running
+when the restart was requested and was killed by me; it had found no hits yet,
+which means nothing either way. **Resume here.** The short peptides APSLATLK
+and WGGGLSPR (8 aa each) are the ones most likely to map elsewhere.
+
+#### (b) BSC4's ancestral translation, and two corrections
+
+**Namy, Duchateau-Nguyen, Hatin, Hermann-Le Denmat, Termier and Rousset 2003,
+Nucleic Acids Res 31:2289-2296, PMC154216, READ AT SOURCE.** BSC4's gene name
+comes from THIS paper: "BSC" is Bypass of Stop Codon, and BSC4 is YNL269W, one
+of 58 SORFs (two ORFs separated by a single stop codon) and one of eight with a
+bypass level of 3-25%. Their table gives **YNL269W ORF1 = 396 bp**, which is
+exactly the 132 codons this repository records as BSC4's length, and ORF2 =
+321 bp. BSC4 carries the STOP-CAA N(-A)A context "very similar to the sequence
+first identified in the TMV virus", found "in BSC4 but not in the other BSC";
+an 18 bp fragment of it alone gave **9% readthrough**. Only IMP3 and BSC4
+showed increased readthrough under Sup35p depletion, so both are bona fide
+eRF3-dependent readthrough. **This repository recorded BSC4's length but never
+recorded that the gene is named for stop-codon bypass, or that 9% of its
+product runs on through a further 321 bp.**
+
+**Weisman 2022, J Mol Evol 90:244-257, READ AT SOURCE (full text PDF).** Two
+things, and both matter:
+
+1. The ancestral-translation claim, verbatim: "In a ribosome profiling dataset
+   of the closest outgroup S. paradoxus (McManus et al. 2014), I find extremely
+   low but nonzero expression (~ 0.2 RPKM), suggestive of ancestral 'leaky'
+   translation." Note what this is: the REVIEW AUTHOR'S OWN reanalysis, hedged
+   ("suggestive"), at a level that is near any ribosome-profiling noise floor,
+   with no methods given. It is not McManus et al.'s conclusion. Weight it as
+   weak — but it points the same way as Cai et al.'s own finding that the
+   orthologous noncoding sequences are transcribed. The raw material was not
+   inert DNA, and may not even have been untranslated DNA.
+2. **A direct challenge to the half of the bar BSC4 currently PASSES**, from an
+   author sympathetic to de novo genes: "It is not clear if BSC4, and not some
+   other feature captured by the deletion, is responsible for this phenotype."
+   This repository scores BSC4 as clearing FUNCTION_DEMONSTRATED solely on the
+   synthetic lethality with DUN1/RPN4. **If Weisman's caveat stands, BSC4 drops
+   from 2 of 3 to 1 of 3 and rung 5 has no candidate above 1 of 3.**
+
+**Pan et al. 2006, Cell 124:1069-1081, abstract READ AT SOURCE** (body
+paywalled, no PMC copy). It is "a global genetic analysis of synthetic fitness
+or lethality defect (SFL) interactions" — a genome-wide screen, not a dedicated
+test of BSC4. That is consistent with Weisman's caveat. BSC4's specific
+attribution still cannot be checked without the body or its supplement.
+
+**Bungard, Copple, Yan, Chhun, Kumirov, Foy, Masel, Wysocki and Cordes 2017,
+Structure 25:1687-1696, abstract READ AT SOURCE** (Elsevier body paywalled).
+What the product actually is, in their words: Bsc4 "folds to a partially
+specific three-dimensional structure", "forms soluble, compact oligomers with
+high beta sheet content and a hydrophobic core, and undergoes cooperative,
+reversible denaturation" — those are native-like and must be reported — but it
+"lacks a specific quaternary state, however, existing instead as a continuous
+distribution of oligomer sizes, and binds dyes indicative of amyloid oligomers
+or molten globules", which they summarise as "a rudimentary fold".
+
+**Stale note corrected.** Thread 6 records that the 2023 "four classic de novo
+genes" preprint "could not be fetched (403)". It was fetched today from
+biorxiv.org/content/10.1101/2023.05.28.542624v2.full, and it is the same work
+as Bozorgmehr 2024 already read in full in update 14 — the bioRxiv metadata
+names the author "Joseph Hannon", i.e. J. Hannon Bozorgmehr. Not a new item.
+
+#### Still to do in step 1
+- Finish the C22orf45 uniqueness test against PeptideAtlas's own database.
+- Decide, and record, whether Weisman's caveat drops BSC4 to 1 of 3.
+- Write the whole of (a) and (b) into `denovo.py` with tests.
