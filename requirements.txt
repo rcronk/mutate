@@ -34,9 +34,18 @@ pdfplumber>=0.11
 # Unlike the PDF readers above, a version change here could genuinely move a
 # result: both packages compute geometry, and the contact map depends on
 # nearest-neighbour cutoffs. If anything in this file ever gets a version lock,
-# it should be these two and not the parsers.
-gemmi
-scipy
+# it should be these two and not the parsers, so they are pinned exactly while
+# the parsers keep floors.
+#
+# PIN HONESTY, 2026-12-27: these are the latest releases on PyPI as of today and
+# BOTH ship cp314 wheels, so they install on this box's Python 3.14.4 without a
+# source build - that was checked before pinning. Neither has been exercised
+# here yet, because contacts.py has never run on this machine. The pin is
+# therefore "known-installable", not "known-good". It becomes known-good the
+# first time contacts.py produces a contact map that is checked against the
+# structure it came from.
+gemmi==0.7.5
+scipy==1.18.1
 
 # --------------------------------------------------------------------------
 # NOT INSTALLED BY THIS FILE, recorded so the dependency is not invisible:

@@ -3537,3 +3537,43 @@ layer. That count is still zero.
 - Nothing is installed: all four pip packages and all three binaries
   (`pdftotext`, `pdfinfo`, `tesseract`) are still absent.
 - Everything open after update 33 remains open; this update touched no science.
+
+### 8 update 35 — scripts/setup.sh, the check that protects the invariant (2026-12-27)
+
+The user approved the four-part PDF-tooling proposal that this session and the
+workstation-setup session negotiated. Parts 1, 2 and 4 are machine-level and
+belong to that session. Part 3 is this repository's and is done:
+`scripts/setup.sh`, check by default and `install` to act.
+
+**The first thing it checks is the reproducibility claim**, and that is the
+point of it. It locates the system interpreter as
+`env -u VIRTUAL_ENV PATH="$(getconf PATH)" python3`, which yields `/bin:/usr/bin`
+only, so neither `.venv` nor `~/.local/bin` can shadow it and `python3` cannot
+re-enter a virtual environment. Then it asserts the bitrate suite passes there.
+If the venv ever becomes load-bearing for the tests, this fails loudly.
+
+Deliberately **no `set -e`**: check mode reports every problem rather than
+stopping at the first. It never uses `sudo`, never installs a system package,
+and prints the apt command instead of running it. It never touches
+`ridge/data/` and never invokes `ridge.fetch_restricted`.
+
+`gemmi` and `scipy` are now pinned exactly, the parsers keep floors. Both pins
+were checked against PyPI first and both ship `cp314` wheels, so they install on
+this box's Python 3.14.4 without needing a compiler — that was the real risk
+given how new 3.14 is, and it is retired.
+
+**What is NOT verified.** The `.venv` branch of the script has never executed,
+because no venv exists on this machine: the dry-run comparison against
+`requirements.txt` and the `gemmi`/`scipy` import checks are written but
+unexercised. The pins are "known-installable", not "known-good" — neither
+package has ever been imported here, and `contacts.py` has never run. Nothing
+was installed in making this.
+
+**Still open after this update:**
+- `contacts.py` is still unguarded and still untested. The import-only test was
+  not written, because the question of which fix to use is still with the user.
+- The `.venv` half of `scripts/setup.sh` is untested, and stays untested until
+  something actually creates a venv here.
+- `shellcheck` is not installed, so the script has only been checked with
+  `bash -n`. Worth adding to the machine baseline if shell scripts accumulate.
+- Everything open after update 34 remains open; this update touched no science.
