@@ -22,3 +22,31 @@ pdfplumber>=0.11
 #   Debian/Ubuntu/WSL:  sudo apt install tesseract-ocr poppler-utils
 # poppler-utils also supplies pdftotext and pdfimages, which are faster than
 # anything above for a quick look at a file.
+
+# --------------------------------------------------------------------------
+# Structural biology, for bitrate/ribosome_tools/contacts.py ONLY.
+#
+# AUDIT 2026-12-27: these were missing from this file when it was written. That
+# module imports both at top level WITHOUT a guard, so it cannot be imported at
+# all when they are absent - and no test imports it, so the suite passes anyway.
+# See TRACKING.md section 8 update 34.
+#
+# Unlike the PDF readers above, a version change here could genuinely move a
+# result: both packages compute geometry, and the contact map depends on
+# nearest-neighbour cutoffs. If anything in this file ever gets a version lock,
+# it should be these two and not the parsers.
+gemmi
+scipy
+
+# --------------------------------------------------------------------------
+# NOT INSTALLED BY THIS FILE, recorded so the dependency is not invisible:
+# pylint gates every commit in this repository and is held at 10.00/10. It is
+# machine-global developer tooling rather than a project runtime dependency, and
+# on this workstation it is a `uv` tool:
+#   uv tool install pylint      ->  ~/.local/bin/pylint
+#
+# Likewise the system packages noted above are installed by the machine, not by
+# this file. The rule this repository follows: the project DECLARES every
+# dependency regardless of who installs it, because a dependency satisfied only
+# by a global install is an invisible one - it works here, fails on a fresh
+# machine, and nothing in the repo explains why.

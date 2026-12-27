@@ -3471,3 +3471,69 @@ pre-existing f-string warnings and a documented `too-many-arguments` disable in
   extend finding 1 to the platform that actually matters for Wilson 2001.
 - No PDF library is installed yet; `requirements.txt` lists them but the
   zero-dependency extractor is what ran today.
+
+### 8 update 34 — dependency audit: the manifest was wrong and a module is broken (2026-12-27)
+
+Prompted by the workstation-setup session asking what this project actually
+needs, an audit of the dependency manifest written yesterday. It was wrong.
+
+**`bitrate/ribosome_tools/contacts.py` cannot be imported on this machine.** It
+has unguarded top-level imports:
+
+```python
+import gemmi
+from scipy.spatial import cKDTree
+```
+
+Neither package is installed, and **no test file imports that module**, so the
+full suite passes at 786 while the script is dead. Verified directly:
+`PYTHONPATH=. python3 -c "import bitrate.ribosome_tools.contacts"` raises
+`ModuleNotFoundError: No module named 'gemmi'`. Yesterday's `requirements.txt`
+was written for PDF reading only and omitted both. Corrected in this commit.
+
+**This is a test-coverage finding, not just a packaging one.** A module with no
+test that imports it is a module that can rot silently, and this one did. Two
+ways to close it, and the choice is the user's: guard the imports and skip at
+runtime with a clear message, or add an import-only test that skips when the
+dependency is absent. The second is cheaper and catches more.
+
+**`pylint`, which gates every commit here, is in no manifest either.** It lives
+at `~/.local/bin/pylint`, installed as a `uv` tool under
+`~/.local/share/uv/tools/`. `uv` 0.13.10 is already on this machine and manages
+`pylint` and `git-filter-repo`. That is a third dependency tier the manifest
+does not name: developer tooling, machine-global, not a project runtime need.
+
+**The invariant worth protecting.** The `bitrate/` analyses are standard-library
+only on purpose, and that is a substantive claim rather than a style choice: it
+is what lets the numbers be reproduced on a bare Python install by someone who
+does not trust this repository. So any virtual environment must be strictly
+additive and must never become the way the tests are run. The check that matters
+is that this still passes on bare system `python3` with no venv active:
+
+```
+PYTHONPATH=. python3 -m unittest discover -s bitrate -t . -q
+```
+
+**Design position sent to workstation-setup, for the user to decide.**
+Declaration of a dependency always lives with the project regardless of how it
+is installed, because a globally installed system package creates an *invisible*
+dependency — the code works here, fails on a fresh machine, and nothing in the
+repo says why. Installation is the separate question, and apt has no per-project
+option the way pip has a venv, so the split is: project declares, machine
+provides, clone-time setup verifies and never escalates to root.
+
+Recommended against adding `ocrmypdf`, `qpdf` or `ghostscript` now. `qpdf` would
+be redundant with `pypdf` for object streams; `ghostscript` has a long CVE
+history in its PostScript interpreter and would be fed PDFs downloaded from the
+internet. Trigger for revisiting: the first source that arrives with no text
+layer. That count is still zero.
+
+**Still open after this update:**
+- `contacts.py` is still unguarded and still untested; the fix was deliberately
+  not bundled into a dependency-manifest commit.
+- Whether `gemmi` and `scipy` version changes move the ribosome contact geometry
+  is unknown, so those two are the only places a version lock would buy
+  anything. Not locked.
+- Nothing is installed: all four pip packages and all three binaries
+  (`pdftotext`, `pdfinfo`, `tesseract`) are still absent.
+- Everything open after update 33 remains open; this update touched no science.
