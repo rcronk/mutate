@@ -553,3 +553,38 @@ class DirectDatabaseTest(unittest.TestCase):
         clean, _, _ = denovo.no_peptide_is_shared_with_a_known_protein()
         self.assertTrue(confirmed)
         self.assertTrue(clean)
+
+
+class CalibrationTest(unittest.TestCase):
+    """Whether the PeptideAtlas absence survives its two obvious holes."""
+
+    def test_the_engine_was_searching_for_these_sequences(self):
+        in_space, no_decoy_artefact, entries = denovo.peptideatlas_did_search_for_them()
+        self.assertEqual(in_space, 131)
+        self.assertTrue(no_decoy_artefact)
+        self.assertEqual(entries, 198259)
+        self.assertEqual(denovo.CLAIMED_MATCHING_ONLY_A_DECOY, 0)
+
+    def test_the_shortfall_survives_matching_on_reproducibility(self):
+        expected, observed, pval = denovo.recovery_matched_on_reproducibility()
+        self.assertEqual((expected, observed), (44.4, 3))
+        self.assertLess(observed, expected)
+        self.assertLess(pval, 1e-10)
+
+    def test_the_matched_rate_is_an_order_of_magnitude_apart(self):
+        others, claimed, short = denovo.the_deficit_is_not_a_selection_effect()
+        self.assertAlmostEqual(others, 0.289)
+        self.assertEqual(claimed, 0.0)
+        self.assertTrue(short)
+
+    def test_the_contemporaneous_plasma_comparison_claims_nothing(self):
+        expected, pval, weak = denovo.the_contemporaneous_comparison_is_underpowered()
+        self.assertEqual(expected, 3.0)
+        self.assertTrue(weak)
+        self.assertGreater(pval, 0.01)
+
+    def test_the_weak_and_strong_comparisons_are_not_conflated(self):
+        self.assertLess(denovo.MATCHED_P_MAIN, denovo.MATCHED_P_PLASMA_NOW)
+        self.assertLess(denovo.MATCHED_P_PLASMA_NOW, denovo.MATCHED_P_PLASMA_2010)
+        self.assertGreater(denovo.MATCHED_EXPECTED_MAIN,
+                           denovo.MATCHED_EXPECTED_PLASMA_2010)

@@ -1858,3 +1858,53 @@ second open item, in the paper's favour.
 are both 27 long and are not the same 27: ENSG00000227316 is in Table S1 with no
 peptide row anywhere, and ENSG00000230891 has a peptide row in S3 and is not in
 Table S1. That reads as one substitution while assembling the supplement.
+
+### Is that absence worth anything? Two holes, both closed
+
+The section above had two holes, and the number could not be used until both were
+closed. **One of them required walking back part of my own emphasis.**
+
+**Could PeptideAtlas have found them at all?** A search engine only reports
+peptides present in the protein database it searches. If these predicted ORFs
+were not in that database, their absence is guaranteed by construction and means
+nothing. So the 2010-05 plasma build's own search database was downloaded and
+checked: **131 of the 148 claimed sequences are in its real entries**, decoys
+excluded, and not one matches only a decoy. PeptideAtlas was looking for these
+sequences. (For the other 17 the absence is uninformative, and they are not
+counted.)
+
+**Are the claimed peptides a fair sample?** No — and this was the serious
+objection. These 148 were selected *because* they map to unannotated ORFs, so
+they are the obscure tail of the data by construction, while most peptides in a
+plasma run belong to abundant, well-studied proteins that any reanalysis
+redetects. Some shortfall is expected for reasons with nothing to do with
+identification quality.
+
+**The control.** Every peptide from all 72 experiments was pooled (315,078
+distinct) and bucketed by how many of those experiments contain it — a
+within-data proxy for how solid the identification was, requiring no annotation
+at all. Claimed peptides are then compared only against other peptides seen in
+the *same number of the same experiments*.
+
+| seen in | other peptides | recovered | rate | claimed | recovered | rate |
+|---|---|---|---|---|---|---|
+| 1 experiment | 250,817 | 72,510 | **28.9%** | 120 | 0 | **0.0%** |
+| 2 | 42,030 | 13,949 | 33.2% | 18 | 2 | 11.1% |
+| 3–5 | 18,752 | 6,876 | 36.7% | 8 | 1 | 12.5% |
+| 6–10 | 2,794 | 1,367 | 48.9% | 0 | 0 | — |
+| 11+ | 538 | 432 | 80.3% | 1 | 0 | 0.0% |
+
+**Expected 44.4, observed 3** (P ≈ 8×10⁻¹⁶). The selection effect does not
+explain the shortfall: matched against peptides of equal reproducibility from
+the identical experiments, these are recovered at a small fraction of the
+expected rate.
+
+**And the walk-back.** The previous section leaned on "zero in any plasma build
+at any date", including builds predating the paper. That is true but nearly
+empty. The 2009-11 and 2010-05 plasma builds are small enough that the matched
+expectation is only **3.0 peptides**, so observing zero carries P ≈ 0.05 and
+settles nothing. The current plasma build gives expected 8.3, P ≈ 2×10⁻⁴ —
+suggestive, not strong. **The result that actually holds is against the current
+main build**, which is where the bulk of the reprocessed evidence is. The older
+plasma builds are consistent with the finding, not support for it, and the
+earlier framing overstated them.

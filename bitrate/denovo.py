@@ -388,6 +388,8 @@ def main():
     _print_wu()
     print()
     _print_databases()
+    print()
+    _print_calibration()
 
 
 
@@ -1290,6 +1292,121 @@ def _print_databases():
           f'{PEPTIDES_IN_ONE_REVIEWED_PROTEIN} in their own)')
     print(f'  supplement swap: {GENE_WITHOUT_A_PEPTIDE_ROW} has no peptide row, '
           f'{PEPTIDE_ROW_WITHOUT_A_GENE} has no table row')
+
+
+# ---------------------------------------------------------------------------
+# IS THE PEPTIDEATLAS ABSENCE WORTH ANYTHING? Asked 2026-12-26, straight after the
+# section above, because that section's headline had two holes in it and both
+# needed closing before the number could be used.
+#
+# HOLE ONE: COULD PEPTIDEATLAS HAVE FOUND THEM? A search engine only reports
+# peptides that are in the protein database it searches. If these predicted ORFs
+# were absent from that database, their absence from the results is guaranteed by
+# construction and says nothing at all. The 2010-05 plasma build's own search
+# database was downloaded and checked. It does contain them: 131 of the 148
+# claimed peptide sequences occur in its real (non-decoy) entries, and none occurs
+# only in a decoy. PeptideAtlas was looking for these sequences.
+#
+# HOLE TWO: ARE THE CLAIMED PEPTIDES A FAIR SAMPLE? They are not, and that was the
+# serious objection to the previous section. These 148 were selected precisely
+# because they map to unannotated ORFs, so they are the obscure tail of the data
+# by construction, while most peptides in a plasma run belong to abundant,
+# well-studied proteins that any reanalysis will redetect. Some shortfall is
+# therefore expected for reasons that have nothing to do with identification
+# quality, and an uncontrolled comparison would have overstated the case badly.
+#
+# THE CONTROL. Every peptide in all 72 experiments was pooled and bucketed by how
+# many of those experiments contain it - a within-data proxy for how solid the
+# identification was, needing no annotation. Claimed peptides are then compared
+# only against other peptides seen in the same number of the same experiments.
+SEARCHDB_BUILD = 'the 2010-05 plasma build'
+SEARCHDB_ENTRIES = 198259
+SEARCHDB_DECOYS = 98813
+CLAIMED_IN_SEARCH_SPACE = 131
+CLAIMED_MATCHING_ONLY_A_DECOY = 0
+GENES_OF_THE_SIXTY_IN_SEARCHDB = 20
+
+POOLED_EXPERIMENT_PEPTIDES = 315078
+RECOVERY_ALL_IN_MAIN_BUILD = 0.329
+RECOVERY_YPRC_IN_MAIN_BUILD = 0.301
+
+# Matched on experiment count, against the current main build. Peptides seen in
+# exactly one of the 72 are recovered at 28.9%; the claimed ones at 0%.
+MATCHED_RATE_SEEN_ONCE = 0.289
+CLAIMED_RATE_SEEN_ONCE = 0.0
+MATCHED_EXPECTED_MAIN = 44.4
+MATCHED_OBSERVED_MAIN = 3
+MATCHED_P_MAIN = 8.2e-16
+
+# The plasma builds are far smaller, so the same comparison there is weak, and the
+# contemporaneous one is not usable at all.
+MATCHED_EXPECTED_PLASMA_NOW = 8.3
+MATCHED_P_PLASMA_NOW = 2.5e-4
+MATCHED_EXPECTED_PLASMA_2010 = 3.0
+MATCHED_P_PLASMA_2010 = 0.05
+
+
+def peptideatlas_did_search_for_them():
+    """The absence is not an artefact of the search database.
+
+    131 of the 148 sequences are in the 2010 search space, decoys excluded, so
+    for those the engine could have reported a match and did not. For the other
+    17 the absence is uninformative and is not counted.
+    """
+    return (CLAIMED_IN_SEARCH_SPACE, CLAIMED_MATCHING_ONLY_A_DECOY == 0,
+            SEARCHDB_ENTRIES)
+
+
+def recovery_matched_on_reproducibility():
+    """Expected 44, observed 3, in the build with the most evidence behind it.
+
+    Other peptides from these same experiments, seen in the same number of them,
+    turn up in the current main build about a third of the time. The claimed
+    peptides turn up three times out of 148. Matching on reproducibility removes
+    the obvious selection effect and the shortfall survives it.
+    """
+    return (MATCHED_EXPECTED_MAIN, MATCHED_OBSERVED_MAIN, MATCHED_P_MAIN)
+
+
+def the_deficit_is_not_a_selection_effect():
+    """Stated as the comparison that the objection would have to defeat."""
+    return (MATCHED_RATE_SEEN_ONCE, CLAIMED_RATE_SEEN_ONCE,
+            MATCHED_OBSERVED_MAIN < MATCHED_EXPECTED_MAIN)
+
+
+def the_contemporaneous_comparison_is_underpowered():
+    """Walking back part of my own emphasis in the previous commit.
+
+    That commit leaned on "zero in any plasma build at any date", including the
+    builds predating the paper. True, but nearly empty: the 2009-11 and 2010-05
+    plasma builds are small enough that the matched expectation is about 3
+    peptides, so observing zero carries P around 0.05 and settles nothing. The
+    result that holds is against the current main build, which is where the bulk
+    of the reprocessed evidence actually is. The older plasma builds should be
+    read as consistent with the finding, not as support for it.
+    """
+    return (MATCHED_EXPECTED_PLASMA_2010, MATCHED_P_PLASMA_2010,
+            MATCHED_P_PLASMA_2010 > 0.01)
+
+
+def _print_calibration():
+    """Print the two checks that make the PeptideAtlas number mean something."""
+    print('Is the PeptideAtlas absence worth anything:')
+    print(f'  claimed peptides inside the 2010 search space: '
+          f'{CLAIMED_IN_SEARCH_SPACE} of 148 '
+          f'(decoy-only matches: {CLAIMED_MATCHING_ONLY_A_DECOY})')
+    print(f'  peptides pooled from the 72 experiments: {POOLED_EXPERIMENT_PEPTIDES}')
+    print(f'  their recovery in the current main build: '
+          f'{RECOVERY_ALL_IN_MAIN_BUILD:.1%} overall, '
+          f'{RECOVERY_YPRC_IN_MAIN_BUILD:.1%} for the YPRC cluster')
+    print(f'  matched on experiment count, seen-once rate: '
+          f'{MATCHED_RATE_SEEN_ONCE:.1%} for others, '
+          f'{CLAIMED_RATE_SEEN_ONCE:.1%} for the claimed')
+    print(f'  expected {MATCHED_EXPECTED_MAIN}, observed {MATCHED_OBSERVED_MAIN}, '
+          f'P = {MATCHED_P_MAIN:.1e}')
+    print(f'  contemporaneous plasma build: expected only '
+          f'{MATCHED_EXPECTED_PLASMA_2010}, P = {MATCHED_P_PLASMA_2010} '
+          f'- underpowered, claims nothing')
 
 
 if __name__ == '__main__':

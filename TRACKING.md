@@ -2670,3 +2670,38 @@ repository's position and one more correction is mine.**
   build is 2016-01, five years after the paper, so the 2010 main build the paper
   searched cannot be inspected. PeptideAtlas was not asked whether these loci's
   predicted proteins are "not observed" by name.
+
+### 8 update 21 - calibrating the PeptideAtlas absence (2026-12-26)
+
+Update 20's headline had two holes. Both closed, and one of them walks back my
+own emphasis from the same day.
+
+- **Hole one, the search database.** An engine only reports peptides in the
+  database it searches; if these ORFs were absent, the result is guaranteed and
+  meaningless. Downloaded the 2010-05 plasma build's own `Homo_sapiens.fasta`
+  (165 MB, byte-verified): 198,259 real entries plus 98,813 decoys. **131 of the
+  148 claimed peptides are in the real search space; 0 match only a decoy.**
+  PeptideAtlas was looking for them. 20 of the 60 genes appear by ENSG tag.
+- **Hole two, selection.** The 148 were chosen BECAUSE they map to unannotated
+  ORFs - the obscure tail by construction - while most plasma peptides belong to
+  abundant well-studied proteins that any reanalysis redetects. Uncontrolled, the
+  comparison overstates the case.
+- **The control.** Pooled all 72 experiments' peptides (315,078 distinct),
+  bucketed by how many of those experiments contain each one (a within-data proxy
+  for identification solidity, no annotation needed), and compared claimed
+  peptides only against others in the same bucket. Seen-in-one-experiment:
+  **others 28.9%, claimed 0.0%**. Overall **expected 44.4, observed 3,
+  P ~ 8e-16**. The selection effect does not explain it.
+- **Calibration also answers update 20's open item.** Whether PeptideAtlas ingested
+  the YPRC data: it covers it substantially - 30.1% of the YPRC cluster's peptides
+  are in the current main build, 32.9% across all 72. So absence is informative.
+- **WALK-BACK.** Update 20 leaned on "zero in any plasma build at any date",
+  including pre-paper builds. True but nearly empty: matched expectation for the
+  2010-05 plasma build is only **3.0**, so zero gives **P ~ 0.05 and settles
+  nothing**. Current plasma: expected 8.3, P ~ 2.5e-4, suggestive only. **The
+  result that holds is the current main build.** Older plasma builds are
+  consistent with the finding, not support for it.
+- **Still open.** The 17 peptides outside the 2010 search space are untested and
+  excluded rather than counted either way. The matched proxy controls for
+  reproducibility within this data, not for peptide-level physicochemical
+  detectability (length, charge, ionisation), which was not modelled.
