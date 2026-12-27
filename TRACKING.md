@@ -3577,3 +3577,53 @@ was installed in making this.
 - `shellcheck` is not installed, so the script has only been checked with
   `bash -n`. Worth adding to the machine baseline if shell scripts accumulate.
 - Everything open after update 34 remains open; this update touched no science.
+
+### 8 update 36 — the venv exists, and it cross-checked update 33 (2026-12-27)
+
+The user approved directly, so `bash scripts/setup.sh install` was run. It
+created `.venv` and installed 12 packages (4 declared, 8 transitive): `pypdf
+7.4.2`, `pdfplumber 0.11.11`, `gemmi 0.7.5`, `scipy 1.18.1`, plus numpy,
+pillow, cryptography, pdfminer-six, pypdfium2, cffi, pycparser and
+charset-normalizer. The apt half was NOT run here; it stays with
+workstation-setup's Plan and Apply, and this script never uses sudo.
+
+**Three things that were unverified in update 35 are now verified.** The `.venv`
+branch of `setup.sh` executed for the first time and all four of its checks
+pass, including the dry-run comparison against `requirements.txt`.
+`bitrate/ribosome_tools/contacts.py` now imports, closing the broken-module half
+of update 34. And the invariant held: the bitrate suite still passes at 786 on
+bare system `python3` with no venv, so the venv did not become load-bearing.
+
+**THE PAYOFF: update 33's numbers were independently re-extracted.** Yesterday's
+eleven Drake mutation rates were recovered by a hand-rolled parser
+(`pdftext.py`) that nobody has ever reviewed. `pypdf` is a wholly independent
+implementation, so re-running the extraction is a real check rather than a
+restatement. Result: **all eleven rates present, 11 of 11**, and `0.00238`
+appears exactly twice — which confirms the duplicate in `DRAKE_RATES` is a
+genuine pair of equal rates and not a transcription error, the single most
+likely way a hand transcription could have gone wrong. The probes `0.0033`,
+`2.5-fold`, `entire genome`, `nonfrivolous` and `3.12` are all present too.
+
+`pypdf` recovered 31,928 characters against the hand parser's 28,294 — about
+13% more, consistent with the known inter-word-space loss in `pdftext.py`
+rather than with missing content.
+
+So the −8.26-bit correction in `trials.py` now rests on two independent
+extractions of the same source, plus the paper's own internal consistency
+(recovered mean 0.00326 against Drake's stated 0.0033, spread 2.476x against his
+"approximately 2.5-fold").
+
+**Still open after this update:**
+- The cross-check cannot become a committed test: it needs the PDF, which lives
+  in a scratchpad that gets cleared and which may not be redistributed anyway.
+  It is recorded here instead, which is weaker.
+- `contacts.py` imports but has still never RUN, so the `gemmi`/`scipy` pins
+  remain known-installable rather than known-good, and the module still has no
+  test and no import guard.
+- The four apt binaries are still absent; nothing here needs them yet.
+- `shellcheck` was accepted onto the shared apt list by the user (reported by
+  the workstation-setup session), so it arrives with poppler-utils and
+  tesseract-ocr on the next Apply. Until then `scripts/setup.sh` has been
+  checked with `bash -n` only, and the open item from update 35 stands.
+- Everything else open after update 35 remains open; this update touched no
+  science, it only re-checked it.
