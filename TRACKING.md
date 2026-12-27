@@ -4059,3 +4059,69 @@ verified in a primary document by this session.
 - The three source searches were dispatched and their results are not yet
   verified at source; nothing from them is recorded in code.
 - Everything open after update 41 remains open.
+
+## Update 43 (2026-12-27): ancestral resurrection answers g_hist, and the answer is low
+
+New module `bitrate/resurrection.py`, 25 tests in `bitrate/test_resurrection.py`.
+Every quote below was fetched by this session and matched with `grep` against the
+primary document. The quote-and-pointer contract worked: 2 sources fully
+verified, 1 partially, and the gap is recorded rather than papered over.
+
+**THE RESULT GOES AGAINST THE ARGUMENT THIS REPOSITORY IS TESTING.** Where
+`g_hist` has actually been investigated, it is 1 or 2 — never 4 to 6.
+
+| machine | ancestor | today | ancestor worked | g_hist |
+| --- | --- | --- | --- | --- |
+| V-ATPase V0 ring | 2 paralogue types | 3 paralogue types | yes | 1 |
+| haemoglobin | homodimer | heterotetramer | yes | 2 |
+| Rubisco | L8 | L8S8 | yes | mechanism only |
+
+Finnigan et al. 2012 (PMC3979732), verified: *"We found that the ancestral
+two-subunit ring can functionally replace the three-subunit ring of extant
+yeast."* And: *"There is no need to invoke the acquisition of 'novel' functions
+caused by low-probability mutational combinations."*
+
+**THE CRITIC CONCEDES THE DECISIVE POINT.** Behe's published response does not
+dispute sequentiality — he states it (verified at evolutionnews.org): *"Notice
+that the two point mutations do not have to happen together. They are
+independent, and can happen in either order."* That is g_hist = 1 for this
+machine, granted by the other side. His objection moves to **rarity** — *"a total
+of one (that is, 1) time in the billion years"* — which is a different claim and
+is not about simultaneity. This module neither supports nor answers it.
+
+**ENTRENCHMENT IS THE MECHANISM, AND IT IS THE g_now/g_hist GAP DEMONSTRATED.**
+Schulz et al. 2024 (abstract verified via the bioRxiv API): *"Essentiality arises
+during co-evolution by the accumulation of changes that are tolerated in the
+complex state but would be deleterious for the standalone complex components."*
+A machine can therefore come to require every part — high `g_now`, looking
+irreducible today — without any step having required simultaneous arrival. That
+is exactly the distinction update 42 drew hours earlier, here demonstrated rather
+than argued.
+
+**WHAT SURVIVES FOR THE OTHER SIDE, AND IT IS THE USER'S PIANO-AND-PISTON POINT.**
+None of the three measured *the arrival of a novel interface between two
+previously unrelated proteins*. The V-ATPase ring and haemoglobin are complexes
+of **paralogues** — the ancestor already bound itself, so no new interface had to
+arise at all. The Rubisco work recapitulates how an already-recruited subunit
+became **essential**, not how its interface first arose. So the 19.9–33.2 bits
+per fit that `binderdensity.py` prices is untouched by all of this. The authors
+concede the restriction and claim generality through it: *"many such complexes
+are entirely or partially composed of paralogous proteins"*.
+
+**THE FIELD IS THIN**, in the lead authors' own words: *"We are aware of no other
+mechanistic analyses of a molecular machine's evolutionary trajectory, so the
+generality of our observations is unknown."*
+
+917 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- No case tested a novel interface between unrelated proteins. That is now the
+  sharpest open question in the whole project.
+- Doolittle 2012, the mainstream commentary on Finnigan, is unread (paywalled,
+  third-party copy would not download). No peer-reviewed critique of any of the
+  three papers was located.
+- Schulz 2024 body text is UNVERIFIED (bioRxiv rate-limited the full text with
+  `error code: 1015`); only the abstract is confirmed. Schulz 2022 *Science* full
+  text unobtained.
+- Three cases is not a sample, and reconstruction error cuts both ways.
+- Everything open after update 42 remains open.
