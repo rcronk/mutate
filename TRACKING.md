@@ -2705,3 +2705,33 @@ own emphasis from the same day.
   excluded rather than counted either way. The matched proxy controls for
   reproducibility within this data, not for peptide-level physicochemical
   detectability (length, charge, ionisation), which was not modelled.
+
+### 8 update 22 - the calibration redone exactly (2026-12-26)
+
+Update 21 had two faults, found when the 695 MB current-build search database
+finished downloading. **The correction makes the result stronger, so it gets more
+scrutiny, not less.**
+
+- **Fault one, mine: `grep -oF -f` reports NON-OVERLAPPING matches.** With 315,078
+  patterns, peptides nested inside other matching peptides are never printed, so
+  grep-based membership testing undercounts. grep: 148,719 pooled peptides in the
+  search space. Exact Aho-Corasick (pyahocorasick via uv, reports all overlaps):
+  **178,065**. A fifth more. The 2010 figure of 131 used whole-blob substring
+  tests, not grep, and is exact - it stands.
+- **Fault two: searchability was only checked for the 2010 database.** The strong
+  claim is against the CURRENT main build, whose search space holds **95 of the
+  148, not 131**. Update 21 left its own headline carrying the hole it had just
+  closed for 2010. These sequences are leaving the protein databases for the same
+  reason the annotation retired the genes.
+- **Redone, both groups restricted to the current search space, exact matching:**
+  seen-in-one-experiment **others 51.2%, claimed 0.0% of 81**. Overall
+  **expected 50.3, observed 3, among 95 searchable, P ~ 3e-18**.
+- **Restricting RAISED the baseline** (28.9% -> 51.2%) because about half of all
+  these experiments' peptides are unsearchable now too, diluting the old baseline.
+  So update 21's 44.4/3 was conservative, not inflated - but computed the wrong
+  way, and is superseded.
+- **Named ceiling on the claim.** Matched on reproducibility, NOT on
+  physicochemical detectability (length, charge, ionisation). The claimed
+  peptides run longer than average (median 17, max 46). A detectability-matched
+  control could shrink the gap and has not been run. Until it is, that is the
+  limit of what this supports.

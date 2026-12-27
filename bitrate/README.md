@@ -1908,3 +1908,52 @@ suggestive, not strong. **The result that actually holds is against the current
 main build**, which is where the bulk of the reprocessed evidence is. The older
 plasma builds are consistent with the finding, not support for it, and the
 earlier framing overstated them.
+
+### The calibration, redone exactly — and it got stronger
+
+When the current build's search database finished downloading, the section above
+turned out to have two faults. **The correction makes the result stronger, which
+is the direction that deserves the most suspicion here**, so both the method
+fault and the revised numbers are recorded rather than quietly swapped in.
+
+**Fault one, mine: `grep -oF -f patterns` reports non-overlapping matches.** With
+315,078 patterns, a peptide nested inside another matching peptide is never
+printed, so membership testing by grep silently *undercounts*. It placed 148,719
+pooled peptides in the search space; exact Aho-Corasick matching, which reports
+every overlapping hit, places **178,065** there — a fifth more. (The 2010 figure
+of 131 was computed by whole-blob substring tests, not grep, and is exact. It
+stands.)
+
+**Fault two: the search space was only ever checked for 2010.** The strong claim
+is against the *current* main build, whose database is a different and much
+smaller search space for these sequences — **95 of the 148, not 131**. So the
+previous section left its own headline comparison carrying exactly the hole it
+had just closed elsewhere. Part of the modern absence is simply that these
+sequences are no longer being looked for: they have been leaving the protein
+databases for the same reason the annotation retired their genes.
+
+Redone with both groups restricted to the current search space, exact matching:
+
+| seen in | other peptides | recovered | rate | claimed | recovered | rate |
+|---|---|---|---|---|---|---|
+| 1 experiment | 141,334 | 72,418 | **51.2%** | 81 | 0 | **0.0%** |
+| 2 | 23,410 | 13,937 | 59.5% | 10 | 2 | 20.0% |
+| 3–5 | 10,918 | 6,869 | 62.9% | 3 | 1 | 33.3% |
+| 6–10 | 1,836 | 1,364 | 74.3% | 0 | 0 | — |
+| 11+ | 472 | 432 | 91.5% | 1 | 0 | 0.0% |
+
+**Expected 50.3, observed 3, among 95 searchable claimed peptides** (P ≈ 3×10⁻¹⁸).
+Restricting *raised* the baseline rather than lowering it — from 28.9% to 51.2%
+for peptides seen once — because roughly half of all these experiments' peptides
+are unsearchable in the current database too, and the earlier unrestricted
+baseline was diluted by them. The earlier figure (expected 44.4, P ≈ 8×10⁻¹⁶) was
+therefore conservative rather than inflated, but it was computed the wrong way
+and is superseded.
+
+**What would overturn it.** The comparison still assumes that two peptides seen
+in the same number of the same experiments are comparably easy to redetect. It
+does not model length, charge or ionisation efficiency, and these claimed
+peptides run longer than average (median 17, up to 46 residues). A control
+matched on physicochemical detectability rather than on reproducibility could
+shrink the gap. That control has not been run, and until it is, this is the
+honest ceiling on the claim.

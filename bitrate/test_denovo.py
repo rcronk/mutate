@@ -588,3 +588,34 @@ class CalibrationTest(unittest.TestCase):
         self.assertLess(denovo.MATCHED_P_PLASMA_NOW, denovo.MATCHED_P_PLASMA_2010)
         self.assertGreater(denovo.MATCHED_EXPECTED_MAIN,
                            denovo.MATCHED_EXPECTED_PLASMA_2010)
+
+
+class ExactCalibrationTest(unittest.TestCase):
+    """The calibration redone with exact matching, 2026-12-26."""
+
+    def test_grep_had_undercounted_the_search_space(self):
+        bad, good, total, worse = denovo.the_grep_undercount()
+        self.assertEqual((bad, good, total), (148719, 178065, 315078))
+        self.assertTrue(worse)
+        self.assertLess(bad, good)
+
+    def test_the_search_space_shrank_around_these_sequences(self):
+        then, now = denovo.the_search_space_shrank_around_them()
+        self.assertEqual((then, now), (131, 95))
+        self.assertLess(now, then)
+
+    def test_the_restricted_comparison_is_the_one_to_quote(self):
+        expected, observed, pval, searchable = denovo.recovery_matched_and_restricted()
+        self.assertEqual((expected, observed, searchable), (50.3, 3, 95))
+        self.assertLess(pval, 1e-15)
+        self.assertLess(observed, expected)
+
+    def test_restricting_raised_the_baseline_rather_than_lowering_it(self):
+        self.assertGreater(denovo.EXACT_BASELINE_SEEN_ONCE,
+                           denovo.MATCHED_RATE_SEEN_ONCE)
+        self.assertGreater(denovo.EXACT_EXPECTED_MAIN, denovo.MATCHED_EXPECTED_MAIN)
+
+    def test_the_uncontrolled_confound_is_named(self):
+        what, controlled = denovo.what_would_overturn_this()
+        self.assertFalse(controlled)
+        self.assertIn('detectability', what)

@@ -390,6 +390,8 @@ def main():
     _print_databases()
     print()
     _print_calibration()
+    print()
+    _print_exact()
 
 
 
@@ -1407,6 +1409,101 @@ def _print_calibration():
     print(f'  contemporaneous plasma build: expected only '
           f'{MATCHED_EXPECTED_PLASMA_2010}, P = {MATCHED_P_PLASMA_2010} '
           f'- underpowered, claims nothing')
+
+
+# ---------------------------------------------------------------------------
+# REDOING THE CALIBRATION EXACTLY. Two faults in the section above, found when the
+# current build's search database finished downloading. This correction makes the
+# result STRONGER, which is the direction that deserves the most suspicion here,
+# so the method fault and the revised numbers are both written down.
+#
+# FAULT ONE, MINE: `grep -oF -f patterns` REPORTS NON-OVERLAPPING MATCHES. With
+# 315,078 patterns, a peptide nested inside another matching peptide is never
+# printed, so membership testing by grep silently UNDERCOUNTS. It put 148,719
+# pooled peptides in the search space; exact Aho-Corasick matching, which reports
+# overlapping hits, puts 178,065 there - a fifth more. The 2010 figure of 131 was
+# computed by whole-blob substring tests rather than grep and is exact; it stands.
+#
+# FAULT TWO: THE SEARCH SPACE WAS ONLY CHECKED FOR 2010. The strong claim is
+# against the CURRENT main build, and its database is a different and much smaller
+# search space for these sequences - 95 of the 148, not 131. The previous section
+# therefore left its own headline comparison with the hole it had just closed
+# elsewhere.
+GREP_UNDERCOUNT = 148719
+EXACT_POOLED_SEARCHABLE = 178065
+POOLED_TOTAL = 315078
+CLAIMED_SEARCHABLE_2010 = 131
+CLAIMED_SEARCHABLE_2026 = 95
+
+# Redone with both groups restricted to the current search space, exact matching.
+# The baseline rises sharply once unsearchable peptides are excluded from it,
+# because roughly half of all these experiments' peptides are unsearchable too.
+EXACT_BASELINE_SEEN_ONCE = 0.512
+EXACT_CLAIMED_SEEN_ONCE = 0.0
+EXACT_CLAIMED_SEEN_ONCE_N = 81
+EXACT_EXPECTED_MAIN = 50.3
+EXACT_OBSERVED_MAIN = 3
+EXACT_P_MAIN = 3.2e-18
+
+
+def the_grep_undercount():
+    """A measurement fault of mine, and how much it moved.
+
+    Membership testing with `grep -oF` is wrong for a large pattern set because
+    overlapping matches are suppressed. Corrected with an Aho-Corasick automaton,
+    which reports every hit.
+    """
+    return (GREP_UNDERCOUNT, EXACT_POOLED_SEARCHABLE, POOLED_TOTAL,
+            EXACT_POOLED_SEARCHABLE > GREP_UNDERCOUNT)
+
+
+def the_search_space_shrank_around_them():
+    """131 of 148 were searchable in 2010; 95 are searchable now.
+
+    The database the current build searches is largely UniProt's core proteome,
+    and these predicted ORFs have been leaving the protein databases for the same
+    reason the annotation retired their genes. So part of the modern absence is
+    the sequences no longer being looked for at all, and the comparison has to be
+    restricted to the 95 that still are.
+    """
+    return CLAIMED_SEARCHABLE_2010, CLAIMED_SEARCHABLE_2026
+
+
+def recovery_matched_and_restricted():
+    """The number to quote: expected 50.3, observed 3, among 95 searchable.
+
+    Both groups restricted to the current search space. Of the 81 claimed
+    peptides seen in exactly one of the 72 experiments, none is recovered, while
+    comparable peptides from the same experiments are recovered 51.2% of the time.
+    """
+    return (EXACT_EXPECTED_MAIN, EXACT_OBSERVED_MAIN, EXACT_P_MAIN,
+            CLAIMED_SEARCHABLE_2026)
+
+
+def what_would_overturn_this():
+    """Written down because the correction favoured this repository's position.
+
+    The comparison still assumes that being seen in the same number of the same
+    experiments makes two peptides comparably easy to redetect. It does not model
+    length, charge or ionisation efficiency, and the claimed peptides are longer
+    than average. A control matched on physicochemical detectability rather than
+    on reproducibility could shrink this gap, and has not been run.
+    """
+    return 'matched on reproducibility, not on detectability', False
+
+
+def _print_exact():
+    """Print the corrected calibration."""
+    print('Calibration redone exactly:')
+    print(f'  grep undercounted the search space: {GREP_UNDERCOUNT} -> '
+          f'{EXACT_POOLED_SEARCHABLE} of {POOLED_TOTAL}')
+    print(f'  claimed peptides searchable: {CLAIMED_SEARCHABLE_2010} in 2010, '
+          f'{CLAIMED_SEARCHABLE_2026} now')
+    print(f'  restricted baseline, seen once: {EXACT_BASELINE_SEEN_ONCE:.1%} others '
+          f'vs {EXACT_CLAIMED_SEEN_ONCE:.1%} of {EXACT_CLAIMED_SEEN_ONCE_N} claimed')
+    print(f'  expected {EXACT_EXPECTED_MAIN}, observed {EXACT_OBSERVED_MAIN}, '
+          f'P = {EXACT_P_MAIN:.1e}')
+    print(f'  not controlled for: {what_would_overturn_this()[0]}')
 
 
 if __name__ == '__main__':
