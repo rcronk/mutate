@@ -425,7 +425,7 @@ class TranslationTest(unittest.TestCase):
 
     def test_all_but_one_of_the_unannotated_loci_are_testable(self):
         loci, testable, peps = denovo.unannotated_loci_peptide_coverage()
-        self.assertEqual((loci, testable, peps), (26, 25, 51))
+        self.assertEqual((loci, testable, peps), (26, 25, 49))
         self.assertEqual(loci - testable, denovo.UNANNOTATED_WITH_NO_PEPTIDE_AT_ALL)
 
     def test_exactly_one_locus_has_no_peptide_in_the_supplement(self):
@@ -443,7 +443,7 @@ class TranslationTest(unittest.TestCase):
 
     def test_a_large_minority_of_peptides_match_nothing(self):
         nomatch, match, total = denovo.claimed_peptides_matching_nothing()
-        self.assertEqual((nomatch, match), (21, 30))
+        self.assertEqual((nomatch, match), (19, 30))
         self.assertEqual(nomatch + match, total)
         self.assertLess(nomatch, match)
 
@@ -477,3 +477,79 @@ class TranslationTest(unittest.TestCase):
         self.assertTrue(transcribed[1])
         self.assertFalse(translated[1])
         self.assertFalse(functional[1])
+
+
+class DirectDatabaseTest(unittest.TestCase):
+    """PRIDE and PeptideAtlas queried directly, 2026-12-26."""
+
+    def test_one_locus_rested_on_peptideatlas_and_fifty_nine_on_pride_alone(self):
+        atlas, pride_only, pride_all = denovo.which_database_actually_carried_the_claim()
+        self.assertEqual((atlas, pride_only, pride_all), (1, 59, 60))
+        self.assertEqual(atlas + pride_only, pride_all)
+        self.assertEqual(len(denovo.PEPTIDEATLAS_CITED_IDS), 2)
+        self.assertEqual(len(denovo.PEPTIDEATLAS_CITED_PEPTIDES), 2)
+
+    def test_every_pride_citation_is_accurate(self):
+        confirmed, claims, peptides = denovo.every_pride_claim_checks_out()
+        self.assertTrue(confirmed)
+        self.assertEqual(claims, 181)
+        self.assertEqual(peptides, 147)
+        self.assertEqual(denovo.PRIDE_CLAIMS_CONFIRMED, denovo.PRIDE_CLAIMS_CHECKED)
+
+    def test_the_archive_still_holds_every_cited_experiment(self):
+        kept, cited = denovo.pride_kept_every_cited_experiment()
+        self.assertTrue(kept)
+        self.assertEqual(cited, 72)
+        self.assertEqual(denovo.PRIDE_EXPERIMENTS_STILL_ARCHIVED, cited)
+
+    def test_no_plasma_build_contains_any_claimed_peptide(self):
+        plasma, loci, which = denovo.nothing_survives_uniform_reprocessing()
+        self.assertEqual(plasma, 0)
+        self.assertEqual(loci, 1)
+        self.assertEqual(which, 'ENSG00000214707')
+        self.assertEqual(denovo.PA_BUILDS_CHECKED, 11)
+
+    def test_the_two_questions_are_kept_apart(self):
+        first, reported, second, reproduced = denovo.submitted_is_not_reproduced()
+        self.assertEqual(first, 'reported')
+        self.assertTrue(reported)
+        self.assertIn('reproduced', second)
+        self.assertFalse(reproduced)
+
+    def test_the_evidence_is_plasma_and_unpublished(self):
+        covered, plasma, yprc, referenced = denovo.the_evidence_is_plasma_and_concentrated()
+        self.assertEqual(covered, 44)
+        self.assertEqual(plasma, 10)
+        self.assertEqual(yprc, 16)
+        self.assertFalse(referenced)
+
+    def test_eighteen_loci_rest_on_a_single_peptide(self):
+        one, one_each, rule = denovo.loci_below_peptideatlas_own_canonical_rule()
+        self.assertEqual((one, one_each), (18, 15))
+        self.assertLessEqual(one_each, one)
+        self.assertIn('two distinct', rule)
+
+    def test_no_peptide_belongs_to_a_better_candidate(self):
+        clean, nowhere, own = denovo.no_peptide_is_shared_with_a_known_protein()
+        self.assertTrue(clean)
+        self.assertEqual((nowhere, own), (42, 7))
+        self.assertEqual(nowhere + own, denovo.PEPTIDES_TESTED)
+        self.assertEqual(denovo.PEPTIDES_SHARED_ACROSS_PROTEINS, 0)
+
+    def test_the_supplement_substitutes_one_gene(self):
+        missing, extra = denovo.the_supplement_swaps_one_gene()
+        self.assertEqual(missing, 'ENSG00000227316')
+        self.assertEqual(extra, 'ENSG00000230891')
+        self.assertEqual(missing, denovo.PEPTIDELESS_LOCUS)
+
+    def test_the_third_parse_weakened_this_repositorys_own_number(self):
+        first, second, now, still_zero = denovo.the_second_parse_correction()
+        self.assertEqual((first, second, now), (49, 51, 49))
+        self.assertTrue(still_zero)
+        self.assertLess(denovo.PEPTIDES_MATCHING_NOTHING, 21)
+
+    def test_two_findings_went_against_this_repositorys_expectation(self):
+        confirmed, _, _ = denovo.every_pride_claim_checks_out()
+        clean, _, _ = denovo.no_peptide_is_shared_with_a_known_protein()
+        self.assertTrue(confirmed)
+        self.assertTrue(clean)

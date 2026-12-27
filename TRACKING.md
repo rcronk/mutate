@@ -2613,3 +2613,60 @@ OPEN from this step:
   transcriptional and proteomic evidences".
 - **Still open.** PRIDE and PeptideAtlas not queried directly; whether any peptide
   is uniquely assignable to its own locus was not checked sequence by sequence.
+
+### 8 update 20 - PRIDE and PeptideAtlas, asked directly (2026-12-26)
+
+The open item from update 19, closed. **Two findings go against this
+repository's position and one more correction is mine.**
+
+- **Parser fixed properly.** Datasets S3/S5 re-read with a Word 97 piece-table
+  reader (olefile) instead of `strings`. Recovered a truncated locus ID
+  (ENSG00000221972), a dropped 5-residue peptide (`IILEK`), and a
+  **misattribution** - two peptides filed under ENSG00000232330 belong to
+  ENSG00000221972, which is outside the 26. **Peptides for the 26: 51 -> 49.
+  Matching nothing: 21 -> 19.** Both misattributed peptides had matched nothing,
+  so this makes the case here slightly WEAKER. Locus counts, 14 entries and
+  PE 1 = 0 unchanged.
+- **Attribution.** PeptideAtlas supported **1** of the 60 (two peptides,
+  ENSG00000225917). The other **59 rest on PRIDE alone**. The paper's "two
+  proteomic databases" is one database and a footnote.
+- **PRIDE: all 181 claims confirmed.** All 72 cited experiments still in the
+  legacy archive as deposited 2010 XML; each downloaded, gzip-integrity checked,
+  identifications extracted; every (locus, experiment, peptide) claim looked up in
+  the experiment it names. **181 of 181, 147 of 147 distinct peptides, zero
+  citation errors.** Their bookkeeping is sound and that is worth stating.
+- **PeptideAtlas: nothing reproduces.** 11 builds checked (2 main, 9 plasma, the
+  oldest 2009-11, before the paper), each size-verified against Content-Length.
+  **Zero of 148 peptides in any plasma build at any date**, though the sources are
+  plasma datasets. One exception: ENSG00000214707, 3 peptides in the current main
+  build. `PAp00005606`, `PAp00377577` and `PAp00140670` absent from all 11.
+- **The real distinction: reported vs reproduced.** PRIDE holds what submitters
+  deposited at their own confidence; PeptideAtlas reprocesses raw files uniformly
+  at one threshold (FDR 0.0002 in 2016, 0.00008 now). The paper answers the first
+  question correctly for all 60. Nobody has answered the second for any of them.
+  Weaker than "the evidence was wrong", and what the data support.
+- **What the evidence is.** Top ten experiments cover 44 of 60 loci; all ten are
+  human blood plasma; nine are one submission, `Human Plasma Proteome
+  profile(YPRC)`, with **no publication reference**. 18 of 60 claimed on one
+  peptide, 15 of those on one peptide in one experiment. PeptideAtlas canonical
+  requires "two distinct, uniquely mapping peptides".
+- **Uniqueness closed, in the paper's favour.** 49 peptides vs 42,560 reviewed
+  human entries with isoforms: **42 in no reviewed protein, 7 in exactly one, and
+  in all seven it is the locus's own**. **0 shared with a different known
+  protein.**
+- **The peptideless locus is a supplement swap.** Table S1 and Dataset S3 are both
+  27 and are not the same 27: ENSG00000227316 is in S1 with no peptide row;
+  ENSG00000230891 has a peptide row and is not in S1.
+- **Method errors caught and fixed mid-task.** (1) The first PRIDE fetch accepted
+  truncated downloads silently - `curl | zcat | grep | sort` returns the exit
+  status of `sort`, so a 74MB-of-77MB stream looked like a clean zero-peptide
+  result. Redone with `--fail`, retries and `gzip -t` on every file. (2) The first
+  PeptideAtlas sweep searched all 148 peptides against the main build and found
+  nothing - but 146 of them were never claimed to be in PeptideAtlas, so that
+  statistic was close to meaningless until the attribution was parsed.
+- **Still open.** Whether PeptideAtlas ever ingested the specific YPRC raw files
+  is not established, so the absence cannot be attributed with certainty to
+  stricter reprocessing of the same data. The earliest downloadable *main* human
+  build is 2016-01, five years after the paper, so the 2010 main build the paper
+  searched cannot be inspected. PeptideAtlas was not asked whether these loci's
+  predicted proteins are "not observed" by name.

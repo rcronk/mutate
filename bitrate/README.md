@@ -1766,6 +1766,10 @@ Re-extracted with both encodings:
 | peptides matching nothing | 21 | 21 |
 | entries at **protein** level | **0** | **0** |
 
+*(A third pass with a proper `.doc` parser later moved these again, to 49
+tested and 19 matching nothing — see the next section. The entry count and
+the zero at protein level did not move.)*
+
 The two recovered peptides both match something, which *raises* the matched count.
 Both entries they match are themselves `Evidence at transcript level` and
 `Uncertain` (the latter carrying "Product of a dubious CDS prediction"), so the
@@ -1783,3 +1787,74 @@ already-deleted annotation — supported by a single cDNA clone, AK074445.1, and
 no peptide in either protein-evidence dataset in either encoding. The paper states
 each of the 60 "has both transcriptional and proteomic evidences supporting their
 functionality." For this one the proteomic half is not in the supplement.
+
+### Asking PRIDE and PeptideAtlas directly
+
+The open item above was that neither database had been queried — only UniProt's
+acceptance of their evidence. Both were queried on 2026-12-26. **Two of the four
+findings go against this repository's position, and one of the corrections is
+again mine.**
+
+**First, the parser.** Datasets S3 and S5 were re-read with a real Word 97
+piece-table reader instead of `strings`. Reading the piece table gives the
+document in order and handles both encodings by construction. It recovered a
+locus whose identifier `strings` had truncated mid-number, a 5-residue peptide it
+had dropped, and a **misattribution**: two peptides filed under ENSG00000232330
+actually belong to ENSG00000221972, which is not one of the 26 loci at all. So
+the count for the 26 goes from 51 back to **49**, and peptides-matching-nothing
+from 21 to **19**. Both of the misattributed peptides had matched nothing, so
+this correction makes the case here slightly *weaker*. The locus counts, the 14
+entries and the zero at protein level are unchanged.
+
+**Which database actually carried the claim.** The paper credits "two proteomic
+databases, PRIDE and PeptideAtlas". Counted per gene, PeptideAtlas contributed
+two peptides to **one** of the 60. The other **59 rest on PRIDE alone**.
+
+**PRIDE: every citation is accurate.** All 72 cited experiments are still in
+PRIDE's legacy archive as the per-experiment XML deposited in 2010. Each was
+downloaded, verified with a gzip integrity test, and its identifications
+extracted. Then every one of the **181** (locus, experiment, peptide) claims was
+looked up in the experiment it names. **All 181 confirmed — 147 of 147 distinct
+peptides, zero citation errors.** Whatever else is true of this paper, its
+bookkeeping for the proteomic evidence is sound, and saying so is part of
+checking it.
+
+**PeptideAtlas: none of it reproduces.** Eleven downloadable human builds were
+checked — two main builds and nine plasma builds, the oldest from November 2009,
+*before* the paper. Every file was size-verified against its `Content-Length`.
+Not one of the 148 claimed peptides appears in **any plasma build at any date**,
+although the source experiments are plasma datasets. One locus is the exception:
+ENSG00000214707 has three peptides in the current main build. The two peptides
+the paper itself cites to PeptideAtlas (`PAp00005606`, `PAp00377577`) are absent
+from every build, as is `PAp00140670` — the CLLU1 peptide these authors
+themselves reported had already dropped out.
+
+**So the distinction is not "right or wrong", it is reported versus reproduced.**
+PRIDE is a submission repository: it holds what a submitter deposited, at
+whatever confidence the submitter used. PeptideAtlas reprocesses raw files
+uniformly and keeps what clears one threshold (FDR 0.0002 in 2016, 0.00008 now).
+This paper answers "has a peptide been reported" for all sixty genes, correctly.
+Nobody has answered "has it been reproduced under uniform, FDR-controlled
+reanalysis" for any of them. That is weaker than saying the evidence was wrong,
+and it is what the data support.
+
+**What the evidence is made of.** The ten most-cited experiments cover 44 of the
+60 loci, and all ten are human blood plasma — the hardest matrix in proteomics.
+Nine of the ten are one submission labelled `Human Plasma Proteome profile(YPRC)`
+carrying **no publication reference** at all. Eighteen of the 60 are claimed on a
+single peptide, and fifteen of those on one peptide seen in one experiment.
+PeptideAtlas calls a protein canonical on "two distinct, uniquely mapping
+peptides"; eighteen of these are below that line. The paper never claimed
+canonical status, so this is a comparison to a stated standard, not a complaint.
+
+**Uniqueness: the worry does not hold.** All 49 peptides were matched against
+every reviewed human entry, isoforms included (42,560 sequences). **42 occur in
+no reviewed protein; 7 occur in exactly one — and in all seven that entry is the
+locus's own.** None is shared with a different, well-characterised protein, so no
+identification here is explained away by a better candidate. This closes the
+second open item, in the paper's favour.
+
+**And the peptideless locus has a mundane explanation.** Table S1 and Dataset S3
+are both 27 long and are not the same 27: ENSG00000227316 is in Table S1 with no
+peptide row anywhere, and ENSG00000230891 has a peptide row in S3 and is not in
+Table S1. That reads as one substitution while assembling the supplement.

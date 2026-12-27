@@ -386,6 +386,8 @@ def main():
     _print_the_search()
     print()
     _print_wu()
+    print()
+    _print_databases()
 
 
 
@@ -958,15 +960,22 @@ def transcription_was_never_the_question():
 # drops half an encoding would have quietly understated the evidence AGAINST this
 # repository's own position, and that is the direction an error is easiest to
 # miss.
+#
+# AND A THIRD PASS, same day, when the databases were queried directly. Datasets
+# S3 and S5 were re-read with a Word 97 piece-table parser rather than `strings`.
+# That moved the peptide count again, from 51 to 49, because two of the 51 were
+# filed under the wrong locus by the earlier pass and belong to a gene outside
+# these 26. Both had matched nothing, so this correction makes the case here
+# slightly weaker. See the_second_parse_correction at the end of this module.
 UNANNOTATED_LOCI = 26
 UNANNOTATED_WITH_PEPTIDES = 25
 UNANNOTATED_WITH_NO_PEPTIDE_AT_ALL = 1
 PEPTIDELESS_LOCUS = 'ENSG00000227316'
 PEPTIDELESS_LOCUS_TABLE = 'Table S1, the 27 drawn from current annotation'
 PEPTIDELESS_LOCUS_CLONE = 'AK074445.1'
-PEPTIDES_TESTED = 51
+PEPTIDES_TESTED = 49
 PEPTIDES_MATCHING_A_HUMAN_ENTRY = 30
-PEPTIDES_MATCHING_NOTHING = 21
+PEPTIDES_MATCHING_NOTHING = 19
 LOCI_WITH_A_SURVIVING_MATCH = 14
 LOCI_WITH_NO_MATCH = 11
 UNIPROT_ENTRIES_MATCHED = 14
@@ -974,6 +983,7 @@ UNIPROT_REVIEWED = 3
 UNIPROT_UNREVIEWED = 11
 FIRST_PARSE_LOCI = 23
 FIRST_PARSE_PEPTIDES = 49
+SECOND_PARSE_PEPTIDES = 51
 
 # UniProt's protein existence level is the curated verdict on whether the protein
 # is believed to exist. PE 1 is "evidence at protein level". Not one entry here
@@ -1009,12 +1019,17 @@ def the_one_locus_with_no_peptide_listed():
 def the_first_parse_was_wrong_and_here_is_the_difference():
     """My own error, kept visible rather than quietly overwritten.
 
-    First parse: 23 loci, 49 peptides, 12 entries. Corrected parse: 25 loci, 51
+    First parse: 23 loci, 49 peptides, 12 entries. Second parse: 25 loci, 51
     peptides, 14 entries. The cause was reading only the 8-bit strings out of a
     Word file that stores some of its text as UTF-16.
+
+    A third parse, with a real piece-table reader, later moved the peptide count
+    from 51 to 49 again by catching a misattribution the second parse had kept.
+    The pair recorded here is the UTF-16 fix alone; the_second_parse_correction
+    carries the rest.
     """
     return ((FIRST_PARSE_LOCI, FIRST_PARSE_PEPTIDES),
-            (UNANNOTATED_WITH_PEPTIDES, PEPTIDES_TESTED),
+            (UNANNOTATED_WITH_PEPTIDES, SECOND_PARSE_PEPTIDES),
             'the first extraction read only 8-bit strings and dropped the UTF-16 text')
 
 
@@ -1063,6 +1078,218 @@ def translation_stops_where_transcription_did():
     reached at all. Each step of the ladder loses the evidence of the step before.
     """
     return ('transcribed', True), ('translated', False), ('functional', False)
+
+
+# ---------------------------------------------------------------------------
+# ASKING THE TWO DATABASES THEMSELVES. The open item left by the translation
+# check was that PRIDE and PeptideAtlas had never been queried directly - only
+# UniProt's acceptance of their evidence had been tested. Both were queried on
+# 2026-12-26, and the answer is not the one this repository was expecting.
+#
+# FIRST, A METHOD FIX THAT MATTERED. Datasets S3 and S5 were re-extracted with a
+# real Word 97 piece-table parser instead of the `strings` utility. The parser
+# reads the document in order and handles both of the encodings Word mixes. It
+# recovered a locus whose identifier `strings` had truncated, a peptide it had
+# dropped, and - the part that mattered - a MISATTRIBUTION: two peptides that
+# `strings` had filed under ENSG00000232330 belong to ENSG00000221972, which is
+# not one of the 26 loci at all. See the_second_parse_correction below.
+PARSER_USED = 'the Word 97 piece table, read with olefile'
+PARSER_REPLACED = 'the strings utility, which cannot see document order'
+
+# WHICH DATABASE ACTUALLY CARRIED THE CLAIM. The paper says protein evidence came
+# from "two proteomic databases, PRIDE and PeptideAtlas". Counted per locus, that
+# is one database and a footnote.
+PA_LOCI_SUPPORTED = 1
+PRIDE_LOCI_SUPPORTED = 60
+PRIDE_ONLY_LOCI = 59
+PEPTIDEATLAS_LOCUS = 'ENSG00000225917'
+PEPTIDEATLAS_CITED_IDS = ('PAp00005606', 'PAp00377577')
+PEPTIDEATLAS_CITED_PEPTIDES = ('MQPGCAVPQSGR', 'QPLATTVSLLCR')
+
+# PRIDE, CHECKED AGAINST THE DEPOSITED DATA. Every experiment the datasets cite is
+# still in PRIDE's legacy archive as the per-experiment XML it was deposited as in
+# 2010. Each was downloaded, verified with a gzip integrity test, and its peptide
+# identifications extracted. Then every (locus, experiment, peptide) claim in the
+# supplement was looked up in the experiment it names.
+PRIDE_EXPERIMENTS_CITED = 72
+PRIDE_EXPERIMENTS_STILL_ARCHIVED = 72
+PRIDE_CLAIMS_CHECKED = 181
+PRIDE_CLAIMS_CONFIRMED = 181
+PRIDE_PEPTIDES_CONFIRMED = 147
+PRIDE_POOLED_PEPTIDES = 315078
+
+# PEPTIDEATLAS, CHECKED ACROSS EVERY DOWNLOADABLE HUMAN BUILD. Two main builds and
+# nine plasma builds, the oldest of them from November 2009 - before the paper.
+# Every file was size-verified against its Content-Length before use.
+PA_BUILDS_CHECKED = 11
+PA_MAIN_NOW_PEPTIDES = 5367334
+PA_MAIN_2016_PEPTIDES = 1166164
+PA_PLASMA_NOW_PEPTIDES = 288930
+PA_PLASMA_2009_PEPTIDES = 20709
+PA_FDR_NOW = 0.00008
+PA_FDR_2016 = 0.0002
+PA_PLASMA_BUILDS_WITH_A_HIT = 0
+PA_LOCI_WITH_ANY_PEPTIDE = 1
+PA_LOCUS_WITH_PEPTIDES = 'ENSG00000214707'
+PA_CANONICAL_RULE = 'two distinct, uniquely mapping peptides'
+
+# WHAT THE EVIDENCE IS MADE OF. The ten most-cited experiments cover 44 of the 60
+# loci, and all ten are human blood plasma. Nine are one unpublished submission.
+TOP_TEN_EXPERIMENTS_COVER = 44
+TOP_TEN_THAT_ARE_PLASMA = 10
+YPRC_LABEL = 'Human Plasma Proteome profile(YPRC)'
+YPRC_LOCI = 16
+YPRC_HAS_A_PUBLICATION_REFERENCE = False
+LOCI_ON_ONE_PEPTIDE = 18
+LOCI_ON_ONE_EXPERIMENT = 21
+LOCI_ON_ONE_PEPTIDE_ONE_EXPERIMENT = 15
+
+# IS EACH PEPTIDE ITS OWN? The second open item. Every claimed peptide was matched
+# against all reviewed human entries, isoforms included.
+REVIEWED_ENTRIES_SCANNED = 42560
+PEPTIDES_IN_NO_REVIEWED_PROTEIN = 42
+PEPTIDES_IN_ONE_REVIEWED_PROTEIN = 7
+PEPTIDES_SHARED_ACROSS_PROTEINS = 0
+
+# THE SUPPLEMENT'S OWN BOOKKEEPING. Table S1 and Dataset S3 are both 27 long, and
+# they are not the same 27.
+GENE_WITHOUT_A_PEPTIDE_ROW = 'ENSG00000227316'
+PEPTIDE_ROW_WITHOUT_A_GENE = 'ENSG00000230891'
+
+
+def which_database_actually_carried_the_claim():
+    """One locus rested on PeptideAtlas. Fifty-nine rested on PRIDE alone.
+
+    The paper credits two databases. Counted per gene, PeptideAtlas contributed
+    two peptides to one gene and nothing to the other fifty-nine.
+    """
+    return PA_LOCI_SUPPORTED, PRIDE_ONLY_LOCI, PRIDE_LOCI_SUPPORTED
+
+
+def every_pride_claim_checks_out():
+    """The citations are accurate. All 181 of them.
+
+    This went against what this repository expected to find. Every peptide the
+    supplement attributes to a numbered PRIDE experiment is in that experiment's
+    own deposited file. Not one citation is wrong, and the archive still holds
+    every experiment cited. Whatever else is true of this paper, its bookkeeping
+    for the proteomic evidence is sound, and saying so is part of checking it.
+    """
+    return (PRIDE_CLAIMS_CONFIRMED == PRIDE_CLAIMS_CHECKED,
+            PRIDE_CLAIMS_CHECKED, PRIDE_PEPTIDES_CONFIRMED)
+
+
+def pride_kept_every_cited_experiment():
+    """Nothing was lost at the repository end, so absence elsewhere is not decay."""
+    return (PRIDE_EXPERIMENTS_STILL_ARCHIVED == PRIDE_EXPERIMENTS_CITED,
+            PRIDE_EXPERIMENTS_CITED)
+
+
+def nothing_survives_uniform_reprocessing():
+    """Not one of the 148 peptides is in any PeptideAtlas plasma build, ever.
+
+    PRIDE is a submission repository: it holds what the submitter deposited, at
+    whatever confidence the submitter used. PeptideAtlas reprocesses raw files
+    uniformly and keeps what passes one stringent threshold. The claimed peptides
+    are all present in the first and almost absent from the second, across eleven
+    builds spanning 2009 to 2026 - including plasma builds predating the paper,
+    though the peptides come from plasma experiments.
+
+    One locus is the exception: ENSG00000214707 has three peptides in the current
+    main build.
+    """
+    return (PA_PLASMA_BUILDS_WITH_A_HIT, PA_LOCI_WITH_ANY_PEPTIDE,
+            PA_LOCUS_WITH_PEPTIDES)
+
+
+def submitted_is_not_reproduced():
+    """The distinction the whole check turns on.
+
+    "Has a peptide been reported" and "has a peptide been reproduced under
+    uniform, FDR-controlled reanalysis" are different questions. This paper
+    answers the first for all sixty genes, correctly. Nobody has answered the
+    second for any of them. That is the honest shape of the result, and it is
+    weaker than saying the evidence was wrong.
+    """
+    return 'reported', True, 'reproduced at stringent FDR', False
+
+
+def the_evidence_is_plasma_and_concentrated():
+    """Where the proteomic support comes from: blood, and not many runs of it."""
+    return (TOP_TEN_EXPERIMENTS_COVER, TOP_TEN_THAT_ARE_PLASMA,
+            YPRC_LOCI, YPRC_HAS_A_PUBLICATION_REFERENCE)
+
+
+def loci_below_peptideatlas_own_canonical_rule():
+    """PeptideAtlas calls a protein canonical on two distinct unique peptides.
+
+    Eighteen of the sixty are claimed on one peptide, and fifteen of those on one
+    peptide seen in one experiment. That is a comparison to a stated standard,
+    not a complaint: the paper never claimed canonical status.
+    """
+    return (LOCI_ON_ONE_PEPTIDE, LOCI_ON_ONE_PEPTIDE_ONE_EXPERIMENT,
+            PA_CANONICAL_RULE)
+
+
+def no_peptide_is_shared_with_a_known_protein():
+    """The uniqueness worry does not hold. This also went against expectation.
+
+    Of the 49 peptides claimed for the 26 abandoned loci, 42 occur in no reviewed
+    human protein and 7 occur in exactly one - and in every one of those seven the
+    entry is the locus's own. None is shared with a different, well-characterised
+    protein, so no identification here is explained away by a better candidate.
+    """
+    return (PEPTIDES_SHARED_ACROSS_PROTEINS == 0,
+            PEPTIDES_IN_NO_REVIEWED_PROTEIN, PEPTIDES_IN_ONE_REVIEWED_PROTEIN)
+
+
+def the_supplement_swaps_one_gene():
+    """Table S1 names a gene the peptide dataset does not, and the reverse.
+
+    ENSG00000227316 is in Table S1 with no peptide row anywhere in S3 or S5.
+    ENSG00000230891 has a peptide row in S3 and is not in Table S1. Both lists are
+    27 long, so this reads as one substitution in assembling the supplement, which
+    is also the whole explanation of the locus with no peptide.
+    """
+    return GENE_WITHOUT_A_PEPTIDE_ROW, PEPTIDE_ROW_WITHOUT_A_GENE
+
+
+def the_second_parse_correction():
+    """What the proper parser changed, including against this repository.
+
+    The count of peptides for the 26 abandoned loci was recorded here as 51. It
+    is 49. Two of the 51 were a misattribution by the earlier `strings` pass and
+    belong to a locus outside the 26. Both of them had matched nothing, so the
+    peptides-matching-nothing figure drops from 21 to 19 - a change that makes
+    the case here slightly WEAKER, which is the direction worth recording. The
+    locus counts, the entry count and the zero at protein level are unchanged.
+    """
+    return (FIRST_PARSE_PEPTIDES, SECOND_PARSE_PEPTIDES, PEPTIDES_TESTED,
+            PE_PROTEIN_LEVEL == 0)
+
+
+def _print_databases():
+    """Print what the two databases said when asked directly."""
+    print('Asked directly, 2026-12-26:')
+    print(f'  loci resting on PeptideAtlas: {PA_LOCI_SUPPORTED};  '
+          f'on PRIDE alone: {PRIDE_ONLY_LOCI}')
+    print(f'  PRIDE claims checked: {PRIDE_CLAIMS_CHECKED}, confirmed: '
+          f'{every_pride_claim_checks_out()[0]} ({PRIDE_PEPTIDES_CONFIRMED} peptides)')
+    print(f'  cited experiments still archived: {PRIDE_EXPERIMENTS_STILL_ARCHIVED} '
+          f'of {PRIDE_EXPERIMENTS_CITED}')
+    print(f'  PeptideAtlas builds checked: {PA_BUILDS_CHECKED}; '
+          f'plasma builds with a hit: {PA_PLASMA_BUILDS_WITH_A_HIT}')
+    print(f'  loci with any peptide in any build: {PA_LOCI_WITH_ANY_PEPTIDE} '
+          f'({PA_LOCUS_WITH_PEPTIDES})')
+    print(f'  claimed on a single peptide: {LOCI_ON_ONE_PEPTIDE}, of which '
+          f'single-experiment: {LOCI_ON_ONE_PEPTIDE_ONE_EXPERIMENT}')
+    print(f'  PeptideAtlas canonical needs {PA_CANONICAL_RULE}')
+    print(f'  peptides shared with a different known protein: '
+          f'{PEPTIDES_SHARED_ACROSS_PROTEINS} '
+          f'({PEPTIDES_IN_NO_REVIEWED_PROTEIN} in none, '
+          f'{PEPTIDES_IN_ONE_REVIEWED_PROTEIN} in their own)')
+    print(f'  supplement swap: {GENE_WITHOUT_A_PEPTIDE_ROW} has no peptide row, '
+          f'{PEPTIDE_ROW_WITHOUT_A_GENE} has no table row')
 
 
 if __name__ == '__main__':
