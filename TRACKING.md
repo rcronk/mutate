@@ -3756,3 +3756,94 @@ are not easily publishable."*
 - Blanco's PCCP volume and page come from the RSC listing; only the DOI was read
   off the document itself.
 - Everything open after update 37 remains open.
+
+### 8 update 39 — the cell-free control was run, and the number is real (2026-12-27)
+
+The user supplied the supporting information for Vinogradov, Bashiri and Suga
+2024 (`ja4c11013_si_001.pdf` and `ja4c11013_si_002.xlsx`). The article itself is
+still paywalled — ACS returned 403 and no gate was circumvented — but the SI is
+open, and it carries the methods, the statistics tables and the accessions.
+**The top open item from update 33 is now closed.**
+
+**THE SENTENCE.** Section 2.6, verbatim: *"Track 1 and 2 peptide lists (the
+results of the selection and antiselection experiments performed in the absence
+of a dhAAR enzyme) were utilized to train a denoiser model."* So a cell-free
+mRNA-display experiment ran two enzyme-free arms through five rounds alongside
+the enzyme arms, sequenced them, and deposited all six tracks under DDBJ
+DRA018924 (DRX560739-DRX560744). Table S4 lists the enzyme for tracks 1 and 2
+as a literal dash.
+
+**THE NUMBER, and it was NOT in the paper's prose or in any summary.** Table S5,
+"Denoiser statistics", read from the supplementary spreadsheet:
+
+| sample | enzyme | track | kind | unique seqs | kept | noise % |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mae_se_r5 | MaeJC | 3 | selection | 16,969,317 | 7,642,245 | **54.96%** |
+| Mae_an_r5 | MaeJC | 4 | antiselection | 5,310,793 | 5,307,572 | 0.0607% |
+| Wmn_se_r5 | WmnJC | 3 | selection | 28,833,763 | 1,840,218 | **93.62%** |
+| Wmn_n_r5 | WmnJC | 4 | antiselection | 7,237,326 | 7,232,449 | 0.0674% |
+
+Every stated percentage was recomputed from its own two counts and matches; a
+test asserts it. So the 93.6% the search summary offered is real, and it is
+**more specific than the summary said**: it is the share of unique sequences
+from the WmnJC *selection* arm at round five that a model trained on the
+*enzyme-free* arms classified as noise. The review that reported it rounded one
+case and omitted the other entirely — MaeJC's 55% never appeared in any summary.
+
+**THE INTERNAL CONTROL IS WHAT MAKES IT CREDIBLE.** A denoiser that simply
+labelled everything would flag the antiselection arms too. It does not: they
+come back at 0.06%, a factor of 815 below the selection arms, and both enzymes
+agree in direction. So the 93.6% is a property of the selection arm, not of the
+model's appetite.
+
+**THE MECHANISM NEEDS NO HOST, WHICH IS THE WHOLE POINT.** What enriched in the
+enzyme-free arms was chemistry: Figure S9a, *"Track 1 selection uncovered
+Sec(Me)-Pro and Sec(Me)-MeAla as dipeptide motifs resistant to oxidative
+elimination"*; Figure S10a, *"Dha-Xaa-Xaa-His-containing peptides enriched over
+the course of track 1 selection likely undergo an intramolecular Michael
+addition"*. Plessers' phage artifacts won by growing faster. These won by
+surviving the chemistry that defines the read-out, in a tube with no cells in
+it. And the authors state the simultaneity problem themselves: *"because a
+peptide can also be simultaneously enriched during selection via both
+pathways"*.
+
+**A CORRECTION TO UPDATE 38, recorded in the module and not only here.** Update
+38 said the cell-free evidence was weaker than the phage evidence. That was
+written before the primary source could be read and it is wrong. Five rounds,
+~1e7 reads per track, six deposited accessions, two independent enzymes and a
+working internal control are stronger, not weaker.
+`what_the_first_version_got_wrong()` returns that correction.
+
+**IT STILL DOES NOT IMPEACH WILSON 2001**, and the reason is now sharper than
+before. This is a SUBSTRATE selection whose artifacts are specific to its own
+chemistry. Wilson is an AFFINITY selection, and his affinities were measured
+off-platform by Kd. **The FORM of the finding crosses over to cell-free
+display; this MECHANISM does not.** What does cross over is the general claim:
+in a system with no host, no infection and no growth competition, a majority of
+what a five-round selection recovers can still be there for reasons other than
+the selection criterion. The host-biology explanation was never load-bearing for
+the conclusion, only for the mechanism.
+
+**New tool: `bitrate/proteomics_tools/xlsxtext.py`**, zero dependencies, reads a
+sheet out of an .xlsx with `zipfile` and `ElementTree`. It exists because the
+decisive figure was in a spreadsheet, and because the SI PDF's own caption for
+Table S5 had run together with the next section's prose during extraction, so
+the PDF alone was actively misleading about what that table contained. Its
+docstring records six limitations, including that archive sheet order is not
+guaranteed to match tab order.
+
+826 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- Every deposited sample is round five, so this is a parallel ENDPOINT
+  comparison, not a per-round trajectory. A frequency path across all five
+  rounds, as Plessers gave for phage, is still not in hand for any cell-free
+  selection.
+- The main article is still unread (403), so the authors' own framing of these
+  numbers is unknown; everything above comes from the SI.
+- No AFFINITY selection in a cell-free platform has been found with an
+  enzyme-free or target-free arm. That, not this, is the exact control Wilson
+  2001 lacks, and the search has not found one.
+- `github.com/avngrdv/4_track_mRNA_display` holds the denoiser code and weights
+  and has not been examined; the DDBJ reads have not been downloaded.
+- Everything open after update 38 remains open.
