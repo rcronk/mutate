@@ -396,6 +396,8 @@ def main():
     _print_detectability()
     print()
     _print_spectra()
+    print()
+    _print_bsc4_revisited()
 
 
 
@@ -1774,6 +1776,168 @@ def _print_spectra():
     print(f'    reaching a fifth of top peaks: {BAR20_CLAIMED} claimed, '
           f'{BAR20_CONTROL_RATE:.1%} of controls')
     print(f'  {the_confound_was_answered_backwards()}')
+
+
+# -----------------------------------------------------------------------------
+# BSC4 REVISITED, 2026-12-27. Step 1 of three the user asked for in sequence:
+# finish rung 5. BSC4 is this repository's own best candidate, scoring 2 of 3,
+# so the point of this slice was to attack it rather than defend it.
+#
+# THREE THINGS WERE FOUND AT SOURCE, and two of them weaken our own case.
+#
+# FIRST, the gene is named for stop-codon bypass, and this repository never
+# recorded that. Namy et al. 2003 searched the yeast genome for SORFs - two
+# ORFs separated by a single stop codon - and named the hits BSC, for Bypass of
+# Stop Codon. BSC4 is their YNL269W. Their table gives ORF1 = 396 bp, which is
+# exactly the 132 codons recorded here as BSC4's length, and ORF2 = 321 bp
+# beyond the stop. BSC4 alone among the BSC genes carries the STOP-CAA N(-A)A
+# context "very similar to the sequence first identified in the TMV virus", and
+# an 18 bp fragment of it alone gave 9% readthrough. So roughly a tenth of what
+# this locus makes is a longer protein running on through DNA that the 132-codon
+# figure does not include.
+#
+# SECOND, the half of the bar BSC4 PASSES is challenged, by an author
+# sympathetic to de novo genes. Weisman 2022, on the synthetic lethality that is
+# the whole of BSC4's function evidence: "It is not clear if BSC4, and not some
+# other feature captured by the deletion, is responsible for this phenotype."
+#
+# SGD's own curation, queried on the date below, shows exactly how thin that
+# evidence is. Every one of the 141 curated interaction records for BSC4 is
+# classified high-throughput. The two synthetic lethals are 2 records of 141,
+# both from one 2006 screen and from nothing since. And the only two PHYSICAL
+# records are Affinity Capture-RNA - pulldowns of the transcript. Nothing is
+# known to dock with the protein at all, twenty years on.
+#
+# THE CALL, and the reasoning matters more than the call. FUNCTION_DEMONSTRATED
+# is NOT flipped to false here, because Pan et al. confirmed both interactions
+# by random spore analysis within their own study and that is real evidence.
+# Flipping it would also be over-correcting in the direction that happens to
+# suit this repository's thesis, which is the bias this work is supposed to
+# guard against. It is recorded as CONTESTED instead, and both scores are
+# reported: 2 of 3 as scored, 1 of 3 if the attribution caveat stands.
+#
+# THIRD, the ancestral sequence may not even have been untranslated. Cai et al.
+# already established the orthologous noncoding sequences are transcribed.
+# Weisman adds ribosome-profiling signal at the S. paradoxus locus. Weight it
+# as weak: it is her own reanalysis, hedged, and near any profiling noise floor.
+# -----------------------------------------------------------------------------
+
+NAMY = 'Namy et al. 2003, Nucleic Acids Res 31:2289-2296, PMC154216'
+WEISMAN = 'Weisman 2022, J Mol Evol 90:244-257'
+BUNGARD = 'Bungard et al. 2017, Structure 25:1687-1696'
+SGD_RETRIEVED = '2026-12-27'
+
+BSC_STANDS_FOR = 'Bypass of Stop Codon'
+BSC4_SYSTEMATIC = 'YNL269W'
+NAMY_SORFS_FOUND = 58
+NAMY_SORFS_WITH_BYPASS = 8
+NAMY_BYPASS_RANGE = (0.03, 0.25)
+BSC4_ORF1_BP = 396
+BSC4_ORF2_BP = 321
+BSC4_READTHROUGH = 0.09
+BSC4_CONTEXT = 'STOP-CAA N(-A)A, as first identified in the TMV virus'
+NAMY_ERF3_DEPENDENT = ('IMP3', 'BSC4')
+
+# S. paradoxus ribosome profiling, as reported in a review, not by the data's
+# own authors. Recorded with that provenance attached.
+PARADOXUS_RPKM = 0.2
+PARADOXUS_SOURCE_DATA = 'McManus et al. 2014'
+PARADOXUS_REANALYSED_BY = 'the review author, with no methods given'
+PARADOXUS_HEDGE = "suggestive of ancestral 'leaky' translation"
+
+# SGD curated interactions for YNL269W, read from the REST API.
+SGD_RECORDS_TOTAL = 141
+SGD_RECORDS_HIGH_THROUGHPUT = 141
+SGD_GENETIC = 139
+SGD_PHYSICAL = 2
+SGD_PHYSICAL_EXPERIMENT = 'Affinity Capture-RNA'
+SGD_SYNTHETIC_LETHALS = 2
+SGD_SYNTHETIC_LETHAL_REFERENCE = 'Pan X, et al. (2006)'
+SGD_SYNTHETIC_LETHAL_NOTE = 'confirmed by RSA'
+SGD_COSTANZO_RECORDS = 131
+BSC4_PROTEIN_PARTNERS_KNOWN = 0
+
+# Bungard et al. 2017, abstract read at source; the Elsevier body is paywalled.
+BSC4_NATIVE_LIKE = ('soluble compact oligomers', 'high beta sheet content',
+                    'a hydrophobic core', 'cooperative reversible denaturation')
+BSC4_NON_NATIVE_LIKE = ('no specific quaternary state',
+                        'a continuous distribution of oligomer sizes',
+                        'binds dyes indicative of amyloid oligomers or molten globules')
+BSC4_FOLD_VERDICT = 'a rudimentary fold'
+
+BSC4_SCORE_AS_SCORED = 2
+BSC4_SCORE_IF_CAVEAT_STANDS = 1
+BSC4_FUNCTION_CONTESTED = True
+
+
+def the_gene_is_named_for_stop_codon_bypass():
+    """BSC means Bypass of Stop Codon. This was never recorded here before."""
+    return (BSC_STANDS_FOR, BSC4_SYSTEMATIC, BSC4_ORF1_BP, BSC4_ORF2_BP,
+            BSC4_READTHROUGH)
+
+
+def the_orf1_length_confirms_the_identity():
+    """396 bp is exactly the 132 codons recorded for BSC4. Same gene."""
+    return BSC4_ORF1_BP // 3 == BSC4_LENGTH_AA, BSC4_ORF1_BP // 3
+
+
+def the_function_half_is_contested():
+    """Weisman's caveat, and what SGD shows about the evidence behind it."""
+    return (BSC4_FUNCTION_CONTESTED, SGD_SYNTHETIC_LETHALS, SGD_RECORDS_TOTAL,
+            SGD_SYNTHETIC_LETHAL_REFERENCE)
+
+
+def every_curated_interaction_is_high_throughput():
+    """All 141 records, genetic and physical, by SGD's own classification."""
+    return SGD_RECORDS_HIGH_THROUGHPUT, SGD_RECORDS_TOTAL
+
+
+def nothing_is_known_to_dock_with_the_protein():
+    """Both physical records are RNA pulldowns of the transcript."""
+    return (BSC4_PROTEIN_PARTNERS_KNOWN, SGD_PHYSICAL, SGD_PHYSICAL_EXPERIMENT)
+
+
+def the_function_half_is_not_flipped_and_here_is_why():
+    """Report the reasoning, not just the verdict.
+
+    Pan et al. confirmed both interactions by random spore analysis inside
+    their own study, which is real evidence. Flipping the half would also be
+    over-correcting toward this repository's own thesis.
+    """
+    return (BSC4_SCORE_AS_SCORED, BSC4_SCORE_IF_CAVEAT_STANDS,
+            'contested, not flipped; both scores reported')
+
+
+def the_ancestor_may_have_been_translated_too():
+    """Weak, and labelled weak: a review author's own reanalysis."""
+    return (PARADOXUS_RPKM, PARADOXUS_SOURCE_DATA, PARADOXUS_REANALYSED_BY,
+            PARADOXUS_HEDGE)
+
+
+def what_the_product_actually_is():
+    """Both sides of Bungard: native-like properties and non-native-like ones."""
+    return BSC4_NATIVE_LIKE, BSC4_NON_NATIVE_LIKE, BSC4_FOLD_VERDICT
+
+
+def _print_bsc4_revisited():
+    """Print the attack on this repository's own best candidate."""
+    print('BSC4 REVISITED (attacking our own best case):')
+    print(f'  {BSC_STANDS_FOR}: {NAMY} named it from {NAMY_SORFS_FOUND} SORFs')
+    print(f'  {BSC4_SYSTEMATIC} ORF1 {BSC4_ORF1_BP} bp = {BSC4_ORF1_BP // 3} codons, '
+          f'matching the {BSC4_LENGTH_AA} aa recorded here')
+    print(f'  {BSC4_READTHROUGH:.0%} of the product reads on through a further '
+          f'{BSC4_ORF2_BP} bp')
+    print(f'  SGD {SGD_RETRIEVED}: {SGD_RECORDS_HIGH_THROUGHPUT} of '
+          f'{SGD_RECORDS_TOTAL} curated records are high-throughput')
+    print(f'    the function evidence is {SGD_SYNTHETIC_LETHALS} records from '
+          f'{SGD_SYNTHETIC_LETHAL_REFERENCE} and nothing since')
+    print(f'    proteins known to dock with Bsc4p: {BSC4_PROTEIN_PARTNERS_KNOWN} '
+          f'(both physical records are {SGD_PHYSICAL_EXPERIMENT})')
+    print(f'  structure: {BSC4_FOLD_VERDICT} ({BUNGARD}, abstract)')
+    print(f'  ancestor: ~{PARADOXUS_RPKM} RPKM in S. paradoxus, '
+          f'{PARADOXUS_HEDGE} - weak, {PARADOXUS_REANALYSED_BY}')
+    print(f'  score: {BSC4_SCORE_AS_SCORED} of {len(BAR)} as scored, '
+          f'{BSC4_SCORE_IF_CAVEAT_STANDS} of {len(BAR)} if the caveat stands')
 
 
 if __name__ == '__main__':

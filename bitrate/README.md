@@ -2086,3 +2086,84 @@ This does **not** undercut the earlier recovery calibration. That comparison
 pooled peptides from these same 72 experiments, so both arms share the missing
 raw data equally. Controls reach PeptideAtlas because *other* studies also saw
 them, not because these files carried spectra — neither group's did.
+
+## Attacking our own best case: BSC4 revisited
+
+BSC4 is this repository's highest-scoring candidate for a new part — 2 of 3 on
+the stated bar, and the only entry on rung 5 with any function evidence at all.
+The point of this slice was to attack it, not defend it. Three things were found
+at source, and two of them weaken our own case.
+
+### The gene is named for stop-codon bypass
+
+This was never recorded here. Namy et al. 2003 (*Nucleic Acids Res* **31**:2289,
+PMC154216) searched the yeast genome for **SORFs** — two open reading frames
+separated by a single stop codon — and named the hits **BSC, for Bypass of Stop
+Codon**. BSC4 is their YNL269W.
+
+Their table gives ORF1 = **396 bp**, which is exactly the **132 codons** this
+repository already recorded as BSC4's length — the same gene, confirmed
+independently — with a further **321 bp** beyond the stop. BSC4 alone among the
+BSC genes carries the `STOP-CAA N(-A)A` context "very similar to the sequence
+first identified in the TMV virus", and an 18 bp fragment of it alone gave **9%
+readthrough**. Only IMP3 and BSC4 responded to Sup35p depletion, making both
+bona fide eRF3-dependent readthrough.
+
+So roughly a tenth of what this locus produces is a longer protein, running on
+through DNA that the 132-codon figure does not include.
+
+### The half of the bar BSC4 passes is contested
+
+From Weisman 2022 (*J Mol Evol* **90**:244), an author sympathetic to de novo
+genes, on the synthetic lethality that is the whole of BSC4's function evidence:
+
+> It is not clear if BSC4, and not some other feature captured by the deletion,
+> is responsible for this phenotype.
+
+SGD's own curation, queried 2026-12-27 through its REST API, shows how thin that
+evidence is:
+
+| | |
+|---|---|
+| curated interaction records for YNL269W | 141 |
+| **classified high-throughput by SGD** | **141 of 141** |
+| genetic records | 139 (131 from Costanzo 2016 alone) |
+| synthetic lethals — the whole function case | **2**, both from Pan et al. 2006, nothing since |
+| physical records | 2, both **Affinity Capture-RNA** |
+| **proteins known to dock with Bsc4p** | **0** |
+
+Twenty years on, the entire function case is two records out of 141, from a
+single 2006 genome-wide screen, never replicated in a dedicated experiment — and
+the only physical evidence pulls down the *transcript*, not the protein.
+
+**The half is NOT flipped to failing, and the reasoning matters more than the
+call.** Pan et al. confirmed both interactions by random spore analysis inside
+their own study, which is real evidence. Flipping it would also be
+over-correcting in exactly the direction that suits this repository's thesis —
+the bias this work exists to guard against. It is recorded as **contested**, and
+both scores are reported: **2 of 3 as scored, 1 of 3 if the caveat stands.**
+
+### What the product actually is
+
+Bungard et al. 2017 (*Structure* **25**:1687, abstract at source; Elsevier body
+paywalled) did the structural work. Both sides belong in the record:
+
+- **Native-like:** soluble compact oligomers, high β-sheet content, a hydrophobic
+  core, cooperative reversible denaturation.
+- **Non-native-like:** no specific quaternary state, a continuous distribution of
+  oligomer sizes, binds dyes indicative of amyloid oligomers or molten globules.
+
+Their own summary: **"a rudimentary fold"**.
+
+### The ancestor may not even have been untranslated
+
+Cai et al. already established that the orthologous noncoding sequences in
+*S. paradoxus*, *S. mikatae* and *S. bayanus* are transcribed. Weisman adds
+ribosome-profiling signal at the *S. paradoxus* locus, ~0.2 RPKM, which she calls
+"suggestive of ancestral 'leaky' translation".
+
+Weight that as weak, and it is labelled weak here: it is the review author's own
+reanalysis of McManus et al. 2014, hedged, with no methods given, at a level near
+any profiling noise floor. It is not the data authors' own conclusion. But it
+points the same way as the transcription finding — the raw material was not inert
+DNA, and may not have been untranslated DNA either.

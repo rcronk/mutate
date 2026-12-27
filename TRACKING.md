@@ -2953,3 +2953,57 @@ names the author "Joseph Hannon", i.e. J. Hannon Bozorgmehr. Not a new item.
 - Finish the C22orf45 uniqueness test against PeptideAtlas's own database.
 - Decide, and record, whether Weisman's caveat drops BSC4 to 1 of 3.
 - Write the whole of (a) and (b) into `denovo.py` with tests.
+
+### 8 update 26 — step 1(b) finished: BSC4 attacked (2026-12-27)
+
+Second half of step 1. Target was this repository's own best candidate.
+
+**Namy et al. 2003, NAR 31:2289-2296, PMC154216, READ AT SOURCE.** BSC = Bypass
+of Stop Codon; BSC4 = YNL269W; 58 SORFs found, 8 with 3-25% bypass; ORF1 396 bp
+(= the 132 codons already recorded, confirming identity), ORF2 321 bp; the
+STOP-CAA N(-A)A / TMV-like context is in BSC4 and no other BSC; an 18 bp
+fragment gave 9% readthrough; IMP3 and BSC4 are the two eRF3-dependent cases.
+Never recorded here before.
+
+**SGD REST API, queried 2026-12-27** (`/backend/locus/YNL269W/interaction_details`):
+141 curated interaction records, **all 141 classified high-throughput**. 139
+genetic: 131 Costanzo 2016, 2 Pan 2006, 6 singletons. Experiment types: 127
+Negative Genetic, 7 Positive Genetic, 2 Synthetic Lethality, 1 each Dosage
+Growth Defect / Synthetic Growth Defect / Synthetic Rescue. The 2 synthetic
+lethals are DUN1 x BSC4 and RPN4 x BSC4, both `note: "confirmed by RSA"`, both
+`reference: Pan X, et al. (2006)`, `mutant_type: unspecified`. The 2 physical
+records are both **Affinity Capture-RNA** (Hasegawa 2008, Schenk 2012) - the
+transcript, not the protein. **Proteins known to dock with Bsc4p: zero.**
+
+**Weisman 2022, J Mol Evol 90:244-257, READ AT SOURCE.** The challenge to the
+half BSC4 passes: "It is not clear if BSC4, and not some other feature captured
+by the deletion, is responsible for this phenotype." Also the ancestral claim
+(~0.2 RPKM, S. paradoxus, her own reanalysis of McManus 2014, hedged).
+
+**Bungard et al. 2017, Structure 25:1687-1696, abstract READ AT SOURCE.** "A
+rudimentary fold": native-like (compact oligomers, high beta sheet, hydrophobic
+core, cooperative reversible denaturation) AND non-native-like (no specific
+quaternary state, continuous oligomer size distribution, amyloid/molten-globule
+dye binding). Both sides recorded.
+
+**Also checked and corrected:** Weisman cites "Li et al. 2010" alongside Pan
+2006 for the BSC4 phenotype, but Li et al. 2010 is the MDF1 paper. SGD confirms
+Pan 2006 is the sole source. Pan 2006 itself (Cell 124:1069-1081) is abstract
+only - a genome-wide SFL screen; body paywalled, no PMC copy.
+
+**THE CALL: contested, NOT flipped.** FUNCTION_DEMONSTRATED stays passing.
+Reasons: (1) Pan et al. confirmed both interactions by random spore analysis
+within their own study, which is real evidence; (2) flipping it would
+over-correct toward this repository's own thesis, which is the bias this work
+guards against. Both scores are reported in `denovo.py`: **2 of 3 as scored,
+1 of 3 if the caveat stands.** 685 tests, pylint 10.00/10.
+
+**Still open on BSC4:**
+- Pan et al. 2006's body and supplement (the actual screen data for BSC4) were
+  not obtained. The RSA confirmation is taken from SGD's note, not from the
+  paper.
+- Bungard 2017's body is paywalled; only the abstract was read.
+- Whether the 9% readthrough product has ever been detected as protein, or has
+  any phenotype of its own, was not searched.
+- Whether anyone has tested a clean BSC4-ORF-only deletion (as opposed to the
+  deletion-collection construct) was not searched.

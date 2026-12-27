@@ -738,3 +738,74 @@ class RawSpectraTest(unittest.TestCase):
         self.assertEqual(
             denovo.EXPERIMENTS_WITH_SPECTRA + denovo.EXPERIMENTS_WITH_NO_SPECTRA,
             denovo.CITED_EXPERIMENTS)
+
+
+class Bsc4RevisitedTest(unittest.TestCase):
+    """The attack on this repository's own best rung-5 candidate."""
+
+    def test_the_gene_is_named_for_stop_codon_bypass(self):
+        """BSC means Bypass of Stop Codon; 9% reads through."""
+        stands, systematic, orf1, orf2, through = (
+            denovo.the_gene_is_named_for_stop_codon_bypass())
+        self.assertEqual(stands, 'Bypass of Stop Codon')
+        self.assertEqual(systematic, 'YNL269W')
+        self.assertEqual((orf1, orf2), (396, 321))
+        self.assertGreater(through, 0.0)
+
+    def test_orf1_length_confirms_the_gene_identity(self):
+        """396 bp is exactly the 132 codons already recorded."""
+        matches, codons = denovo.the_orf1_length_confirms_the_identity()
+        self.assertTrue(matches)
+        self.assertEqual(codons, denovo.BSC4_LENGTH_AA)
+
+    def test_namy_found_both_readthrough_genes(self):
+        self.assertIn('BSC4', denovo.NAMY_ERF3_DEPENDENT)
+        self.assertEqual(denovo.NAMY_SORFS_WITH_BYPASS, 8)
+        self.assertLess(denovo.NAMY_SORFS_WITH_BYPASS, denovo.NAMY_SORFS_FOUND)
+
+    def test_the_function_half_is_contested(self):
+        """Two records of 141 carry the whole of BSC4's function evidence."""
+        contested, lethals, total, ref = denovo.the_function_half_is_contested()
+        self.assertTrue(contested)
+        self.assertEqual((lethals, total), (2, 141))
+        self.assertIn('Pan', ref)
+
+    def test_every_curated_record_is_high_throughput(self):
+        high, total = denovo.every_curated_interaction_is_high_throughput()
+        self.assertEqual(high, total)
+        self.assertEqual(total, denovo.SGD_RECORDS_TOTAL)
+
+    def test_nothing_docks_with_the_protein(self):
+        """Both physical records pull down the transcript, not the protein."""
+        partners, physical, experiment = (
+            denovo.nothing_is_known_to_dock_with_the_protein())
+        self.assertEqual(partners, 0)
+        self.assertEqual(physical, 2)
+        self.assertIn('RNA', experiment)
+
+    def test_the_half_is_contested_not_flipped(self):
+        """Guarding against over-correction toward our own thesis."""
+        scored, if_caveat, how = (
+            denovo.the_function_half_is_not_flipped_and_here_is_why())
+        self.assertEqual((scored, if_caveat), (2, 1))
+        self.assertIn('not flipped', how)
+        # the scorecard itself must still show the half as passing
+        card = denovo.bsc4_scorecard()
+        self.assertTrue(card[denovo.FUNCTION_DEMONSTRATED][0])
+
+    def test_the_ancestor_claim_is_labelled_weak(self):
+        """A review author's own reanalysis, hedged, near the noise floor."""
+        rpkm, data, who, hedge = denovo.the_ancestor_may_have_been_translated_too()
+        self.assertLess(rpkm, 1.0)
+        self.assertIn('McManus', data)
+        self.assertIn('no methods', who)
+        self.assertIn('leaky', hedge)
+
+    def test_both_sides_of_the_structure_are_reported(self):
+        """Bungard's native-like findings are reported, not only the caveats."""
+        native, non_native, verdict = denovo.what_the_product_actually_is()
+        self.assertTrue(native)
+        self.assertTrue(non_native)
+        self.assertEqual(verdict, 'a rudimentary fold')
+        self.assertTrue(any('hydrophobic core' in x for x in native))
+        self.assertTrue(any('molten globule' in x for x in non_native))
