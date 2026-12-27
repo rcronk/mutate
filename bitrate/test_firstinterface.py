@@ -82,7 +82,7 @@ class WallTest(unittest.TestCase):
         self.assertFalse(firstinterface.is_reachable(1e-15, optimistic=True))
 
     def test_the_experiment_is_reachable_at_the_implied_density(self):
-        """The uncomfortable answer: it is doable now and simply undone."""
+        """The scale is inside verified capacity - and was reached in 2001."""
         now, optimistic, bits = firstinterface.the_verdict()
         self.assertTrue(now)
         self.assertTrue(optimistic)
@@ -111,3 +111,74 @@ class AnchorTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class CorrectionTest(unittest.TestCase):
+    """ The 2026-12-27 correction: the scale WAS reached, against a pocket. """
+
+    def test_the_experiment_was_run_at_thirty_times_the_scale(self):
+        """Wilson 2001 used 1e13 where the specification asked for 3e11."""
+        source, library, residues, binders, met = firstinterface.it_was_actually_run()
+        self.assertIn('Wilson', source)
+        self.assertIn('PMC31124', source)
+        self.assertEqual(library, 1e13)
+        self.assertEqual(residues, 88)
+        self.assertEqual(binders, 20)
+        self.assertEqual(met, (1, 2, 4))
+
+    def test_no_scaffold_and_no_disulfides(self):
+        """Conditions 1 and 2 really are satisfied, in the authors' own words."""
+        self.assertFalse(firstinterface.WILSON_SCAFFOLD)
+        self.assertFalse(firstinterface.WILSON_DISULFIDES)
+
+    def test_the_condition_it_dodges_is_the_target(self):
+        """Condition 3 - an arbitrary surface, not a ligand pocket."""
+        loophole, targets, dodged = firstinterface.the_target_choice_is_the_loophole()
+        self.assertTrue(loophole)
+        self.assertEqual(dodged, 3)
+        self.assertEqual(targets, ('streptavidin', 'MDM2'))
+        self.assertNotIn(dodged, firstinterface.WILSON_CONDITIONS_MET)
+
+    def test_the_motif_was_already_known(self):
+        """HPQ came from earlier phage display, so it was rediscovered."""
+        self.assertTrue(firstinterface.WILSON_MOTIF_WAS_ALREADY_KNOWN)
+        self.assertEqual(firstinterface.WILSON_MOTIF, 'HPQ')
+        self.assertIn('biotin', firstinterface.WILSON_MOTIF_SITE)
+
+    def test_what_it_priced_is_stated_as_rediscovery(self):
+        """The density is real; what it measures is not blind complementarity."""
+        density, bits, measures = firstinterface.what_wilson_actually_priced()
+        self.assertAlmostEqual(density, 2e-12)
+        self.assertGreater(bits, 38.0)
+        self.assertLess(bits, 40.0)
+        self.assertIn('known motif', measures)
+
+    def test_the_denominator_is_unpublishable(self):
+        """Practitioners say in print that failed selections do not appear."""
+        publishable, source = firstinterface.the_denominator_is_unpublishable()
+        self.assertFalse(publishable)
+        self.assertIn('PMC13348032', source)
+
+    def test_five_reasons_ranked(self):
+        """Five, best evidenced first, each with its own evidence line."""
+        reasons = firstinterface.why_nobody_has_run_it()
+        self.assertEqual(len(reasons), 5)
+        self.assertEqual([r.rank for r in reasons], [1, 2, 3, 4, 5])
+        for item in reasons:
+            self.assertTrue(item.reason)
+            self.assertTrue(item.evidence)
+        self.assertIn('pocket', reasons[0].reason)
+
+    def test_the_module_no_longer_says_the_experiment_is_unrun(self):
+        """The original claim is gone from the file, not merely qualified."""
+        with open('bitrate/firstinterface.py', encoding='utf-8') as handle:
+            text = handle.read()
+        self.assertNotIn('the experiment is possible and nobody', text)
+        self.assertNotIn('reachable today and simply has not been run', text)
+        self.assertIn('CORRECTED 2026-12-27', text)
+        self.assertIn('THE ANSWER IS THAT SOMEBODY DID', text)
+
+    def test_wilson_is_an_anchor(self):
+        """The measured density joins the anchor table."""
+        names = [a.name for a in firstinterface.ANCHORS]
+        self.assertTrue(any('Wilson' in name for name in names))

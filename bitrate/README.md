@@ -2371,10 +2371,12 @@ targets in the best existing study gave nothing in 10¹⁰ trials *with* a desig
 scaffold, and an undesigned library must do worse than that.
 
 **At 10⁻¹¹, the experiment is reachable today.** A 3×10¹¹-member library is
-inside cell-free display's verified capacity. So the honest conclusion is not
-that the experiment is impossible — it is that **the experiment is possible and
-nobody has run it.** That is a finding about the field, not about biology, and it
-is reported that way.
+inside cell-free display's verified capacity. So the wall is not where the money
+runs out.
+
+*Correction, the same day.* The first draft of this section went on to say that
+the experiment was therefore "possible and nobody has run it." **That was wrong,
+and the next section says why.**
 
 What stops it is not money or materials: 10¹² molecules is about 1.7 picomole of
 DNA, a routine quantity. The binding constraint is carrying that many *distinct*
@@ -2396,3 +2398,85 @@ cell working together, trillions of differentiated cells in a body, organs with
 distinct functions, dependencies between them, or the signalling that connects
 them — and nothing about whether any of it fits the available time. A number here
 would close the smallest gap in the stack, not the stack.
+
+## Why nobody has run it — except that somebody did
+
+The user asked the obvious next question: *why has nobody run the 3×10¹¹ library
+experiment?* The first thing to do with a question like that is test whether its
+premise is true, and it is not. The premise came from this repository's own
+four-item interface table rather than from the literature.
+
+### Somebody ran it, at thirty times the scale, in 2001
+
+Wilson, Keefe & Szostak 2001 (*PNAS* 98:3750–3755, PMC31124, read at source)
+selected from about **10¹³ molecules of 88 contiguous random amino acids**,
+explicitly "without the aid of disulfide bridges or engineered scaffolds",
+against **streptavidin** — a protein target — and recovered **20 distinct
+binders** with dissociation constants down to **5 nM**.
+
+That is conditions 1 (no scaffold), 2 (no triage) and 4 (not a re-specification)
+satisfied, at **30×** the library size this module said was required. Implied
+density ≈ 2×10⁻¹², or **38.9 bits** — which lands almost exactly on the wall
+computed above, from the other direction.
+
+### What survives, and it is narrower and better
+
+Condition 3 is the one the study dodges, and it dodges it in the choice of
+target:
+
+- **Every one of the 20 binders carries an HPQ motif**, and the crystallographic
+  work the paper cites shows the HPQ motif inserting itself into the
+  **biotin-binding cleft**. The selection found a pocket, not a surface.
+- **Most carry two HPQ motifs**, spanning two of streptavidin's four biotin
+  sites. The tightest clones (SB1, `HPQ`–9–`HPQ`, *K*d 5.7 nM; SB2, 4.8 nM) owe
+  their nanomolar figures to **avidity on a tetramer**, not to one interface.
+- **HPQ was already known** from earlier phage display — it is the core of
+  Strep-tag II (`SNWSHPQFEK`, *K*d in the tens of micromolar). So the selection
+  **rediscovered** a known ligand-mimicking motif.
+- Context still matters enormously: a non-selected `HPQ`–9–`HPQ` construct bound
+  at only **0.16%** of SB1's level. The motif is necessary, not sufficient.
+
+So the experiment prices *rediscovery of a known motif in a deep, famous ligand
+pocket*. It does not price **complementarity to an arbitrary protein surface**,
+which is the thing thread 5 has never had a number for.
+
+### The other mega-library success is optimisation, not a first interface
+
+The MDM2 work (PMC3057987) also selects from large random libraries, but
+explicitly to improve on **DI**, a known phage-derived binder, at MDM2's known
+**p53-binding cleft**. Same pattern: a peptide-accommodating pocket, and a
+starting point that already bound. It fails condition 4 outright.
+
+### The denominator is unpublishable
+
+Even if the experiment were run against an arbitrary surface and found nothing,
+the result would likely never appear. Verified at source — Trifonov, Sames &
+McAllister 2026, *Biochemistry* 65:1998, PMC13348032: "It is likely that this is
+a much more common occurrence than is suggested by reports in the literature, as
+'failed selections' are not easily publishable."
+
+**This is the structural reason the number does not exist.** The field publishes
+hits. A frequency needs the misses.
+
+### And condition 5 is incompatible with ordinary good practice
+
+Selections are *tuned* — stringency, number of rounds, counter-selection — until
+enrichment appears. That is necessary to get anything at all, and it is exactly
+what makes the resulting hit count uninterpretable as a frequency. Condition 5
+(report the raw count at a stated N, tuned or not) asks experimentalists to do
+something that would make their own paper weaker. Nobody does it, and the reason
+is not conspiracy; it is incentive.
+
+### Where this leaves the thread
+
+| Was | Is |
+| --- | --- |
+| No experiment at this scale has been run | One has, at 10¹³, in 2001 |
+| The gap is scale | The gap is **target choice** and **the missing denominator** |
+| 3×10¹¹ would settle it | 3×10¹¹ against a *pocket-free* surface might |
+
+The specification in the previous section stands unchanged — all five conditions
+still name real dodges. What changed is which condition does the work. It is
+condition 3, not the library size, and the honest statement of thread 5's gap is
+now: **the scale is routine; the target has never been arbitrary, and the
+failures have never been counted.**

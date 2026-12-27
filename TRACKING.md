@@ -3177,3 +3177,68 @@ window. A number here closes the smallest gap in the stack.
   (a small-molecule binder and a short peptide with an engineered readout).
 - No cost in money was estimated; only molecule counts, which are derived from
   Avogadro and are not the binding constraint.
+
+### 8 update 30 — the premise was wrong: it was run in 2001 (2026-12-27)
+
+User: "Find out why nobody has run that 3e11 library experiment".
+
+**The first thing I did was test the premise, and it failed.** Update 29's claim
+that the experiment was "possible and nobody has run it" rested on this
+repository's own four-item interface table, not on a literature search. That is
+the same mistake the red team found in update 28 (a module contradicting its own
+table three lines apart), made again in a different direction.
+
+**Wilson, Keefe & Szostak 2001, *PNAS* 98:3750–3755, PMC31124 — read at source.**
+~1e13 molecules of **88 contiguous random amino acids**, "without the aid of
+disulfide bridges or engineered scaffolds", against **streptavidin**, yielding
+**20 distinct binders**, best *K*d **5 nM**. Conditions 1, 2 and 4 satisfied, at
+**30×** the 3e11 the specification asked for. Density ≈ 2e-12 ≈ **38.9 bits**,
+which sits on the computed wall from the other side.
+
+**What survives, and it is narrower:** condition 3 is the dodge, and it lives in
+the target.
+- Every hit carries **HPQ**; the structures show it "inserts itself into the
+  biotin-binding cleft". A pocket, not a surface.
+- Most carry **two** HPQ motifs spanning two of the tetramer's four biotin sites
+  (SB1 `HPQ`-19-`HPQ`, *K*d 5.7 nM; SB2 4.8 nM; SB5 110 nM) — the nanomolar
+  figures are **avidity**.
+- **HPQ was already known** from phage display (Strep-tag II `SNWSHPQFEK`, *K*d
+  13,000–72,000 nM), so the selection rediscovered a motif.
+- Context is not incidental: a non-selected `HPQ`-19-`HPQ` construct bound at
+  **0.16%** of SB1's level versus 86%.
+
+**The other scaffold-free mega-library success is optimisation.** The MDM2 work
+(PMC3057987) selects large random libraries explicitly to improve on **DI**, a
+known phage-derived binder, at MDM2's known p53-binding cleft. Fails condition 4.
+
+**The denominator is unpublishable — verified at source.** Trifonov, Sames &
+McAllister 2026, *Biochemistry* 65:1998, PMC13348032: "It is likely that this is
+a much more common occurrence than is suggested by reports in the literature, as
+'failed selections' are not easily publishable." This is the structural reason
+the number does not exist: the field publishes hits, and a frequency needs misses.
+
+**Condition 5 is incompatible with ordinary practice.** Selections are tuned
+until enrichment appears. That is necessary, and it is exactly what makes the hit
+count uninterpretable as a frequency.
+
+**Net effect on thread 5.** The specification stands; which condition does the
+work changed. Not library size — **target choice** and **the missing
+denominator**. Honest statement of the gap now: *the scale is routine; the target
+has never been arbitrary, and the failures have never been counted.*
+
+Code: `bitrate/firstinterface.py` gains `why_nobody_has_run_it`,
+`it_was_actually_run`, `what_wilson_actually_priced`,
+`the_target_choice_is_the_loophole`, `the_denominator_is_unpublishable`, the
+Wilson constants and a Wilson row in `ANCHORS`; `bitrate/test_firstinterface.py`
+gains `CorrectionTest` (9 tests), one of which asserts the old claim is gone from
+the file rather than merely qualified. 734 tests, pylint 10.00/10.
+
+**Still open after this update:**
+- Wilson 2001's supplementary material was not read; the 0.16% and 86% figures
+  and the per-clone *K*d table come from the main text.
+- No study was found that ran an undesigned mega-library against a target with
+  **no** known peptide-binding pocket. That absence is now the claim, and it
+  rests on a literature search, not on an exhaustive one.
+- The MDM2 paper was read at abstract and introduction level only.
+- Whether anyone has deposited raw round-by-round counts (which would supply the
+  denominator without a publishable negative) was not checked.
