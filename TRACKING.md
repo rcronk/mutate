@@ -4864,3 +4864,72 @@ the numbers that move.
   Koonin's "substantial difficulties" and one referee's concern about inferring
   ancient lineages from modern viruses.
 - Everything open after update 49 remains open.
+
+## Update 51 (2026-12-28) - access routes for the Qbeta papers checked
+
+User asked whether the Qbeta papers can be bought. Checked. No gate circumvented.
+
+**Mills, Peterson and Spiegelman 1967, PNAS 58:217-224** - identified as PMC335620
+via the NCBI esearch/esummary API, DOI 10.1073/pnas.58.1.217. Europe PMC's REST
+API reports `isOpenAccess: N` but `hasPDF: Y` with two fullTextUrl entries marked
+`"availability": "Free"` (europepmc.org HTML and `?pdf=render`). Automated fetches
+of the render route, of pnas.org/doi/..., and of the PMC `/pdf/` route all return
+a **Cloudflare managed challenge** ("Enable JavaScript and cookies to continue"),
+which is a bot check, not a paywall. Not circumvented. **Nothing needs to be
+bought here** - a person in a browser should get it free. Precedent: the Drake
+1991 PNAS scan the user already downloaded (pnas01066-0270.pdf) came from the same
+PMC route and carries real OCR text (Apex PDFWriter, 2007), so these old PNAS
+scans are not necessarily text-free once in hand.
+
+**Biebricher, Eigen and Gardiner, three Biochemistry papers** - DOIs resolved via
+Crossref:
+- 1983, Biochemistry 22:2544-2559, `10.1021/bi00279a036`, "Kinetics of ribonucleic acid replication"
+- 1984, Biochemistry 23:3186-3194, `10.1021/bi00309a012`, "plus-minus asymmetry and annealing"
+- 1985, Biochemistry 24:6550-6560, `10.1021/bi00344a037`, "competition and selection among self-replicating RNA species" (PubMed's record dates this one 1986)
+
+pubs.acs.org returns **403 to every automated client** (main thread and a
+web-fetch subagent, four URLs). Price not read at source. A search summary of an
+ACS membership page gives 48 USD non-member / 14 USD member per article
+**[summary, unverified]**.
+
+**The free PubMed abstracts make buying them look like a poor trade.** The 1985
+abstract does define a selection value "calculable from measurable kinetic
+parameters", and says that at enzyme excess "selection depends only on the
+fecundity of the species, i.e., their overall replication rates" - but it scopes
+the whole thing to "competition and selection among self-replicating RNA
+species". That is a ratio among templates that all replicate, the same category
+as Lincoln and Joyce, **not** the functional-versus-random ratio Eigen's `s`
+needs. The 1983 paper is a kinetic model; the 1984 paper is plus-minus asymmetry.
+Recorded in `fidelity.what_this_does_not_settle`.
+
+**New limit recorded against the whole Qbeta target.** Qbeta replicase is a
+template-specific protein enzyme - it copies Qbeta RNA and variants, not
+arbitrary sequence. Any functional-over-random advantage measured in that system
+is conferred by a pre-existing, highly specific protein no prebiotic process is
+known to supply, so the number would not transfer to a replicase-free world.
+This is a limit on the target, not a result.
+
+**Free route found for the best single item.** Biebricher 1983, "Darwinian
+Selection of Self-Replicating RNA Molecules", 52 pages, is **chapter 1, page 1**
+of *Evolutionary Biology* volume 16 (Plenum Press, 1983). Crossref
+`10.1007/978-1-4615-6971-8_1` confirms container, year and pp 1-52; a Springer
+listing confirms it is chapter 1. Internet Archive holds that exact volume:
+identifier `evolutionarybiol0000unse_a2e1`, ISBN 0306414082, 530 page images,
+collections `internetarchivebooks, inlibrary, printdisabled`,
+`access-restricted-item: true` - i.e. **free to borrow** with a free
+archive.org account under controlled digital lending. The item lists a
+`_djvu.txt` OCR file; it was **not** downloaded, because the lending restriction
+is the rights holder's gate and borrowing is the proper route.
+
+**Also surfaced, not yet pursued:** Biebricher, Eigen and Luce 1986, *Nature*
+321:89-91, "Template-free RNA synthesis by Qbeta replicase" (`10.1038/321089a0`).
+nature.com returns 503 to automated clients. Single-article price ~32 USD
+**[summary, unverified]** via Springer Nature Link / ReadCube.
+
+### Still open after this update
+- The functional-versus-random `s` is still unmeasured in any system, and the
+  Qbeta papers now look unlikely to close it.
+- Spiegelman 1967 body text: user action (browser) will close it.
+- Biebricher 1983 review: user action (archive.org borrow) will close it.
+- Interlibrary loan through a public library remains the untested cheap route
+  for the three ACS papers; no policy or price verified.
