@@ -4562,3 +4562,171 @@ pre-existing denovo.py messages.
   arrival, and ORIGINATION in paths.py says so.
 - Everything open after update 47 remains open, minus the two items this update
   closed (Leake obtained, Purcell verified).
+
+## Update 49 (2026-12-27): the two motor claims checked, and the argument moves off geometry
+
+Three new modules. The user asked two things: whether the flagellum's performance
+claims hold, and to look at the DNA replication machine, with the standing
+instruction to "turn this intuition of mine into experiments and math and
+simulation or whatever it takes to make it stick." Three source-finding
+subagents ran under the quote-and-pointer contract; 45 quotes were re-fetched
+and grep-matched by the main thread before anything was written.
+
+### motorclaims.py - one claim holds, one fails, two tracked gaps close
+
+**"100,000 rpm" HOLDS.** 1700 Hz is 102,000 rpm and it is real, but every
+qualifier is load-bearing: *Vibrio alginolyticus*, **sodium**-driven, 37 C,
+free-swimming, laser dark-field on a native filament. The organism every
+animation this project has audited actually depicts - proton-driven *E. coli* -
+runs 300 Hz at zero load, **18,000 rpm, 5.7x slower**. And bead assays put the
+same Vibrio motor's zero-torque speed at **700 Hz, not 1700**, a factor of 2.4 no
+located source reconciles. Magariyama 1994, the primary, was NOT read (HTTP 503,
+no Europe PMC abstract); the figure is verified in a review and two citing
+primaries.
+
+**"Reverses on a quarter turn" FAILS AS STATED - then lands near the mean.** The
+one experiment that resolved switching at ~1 degree and ~1 ms found durations
+from "less than 2 ms" to "more than 100 ms", modal 8 ms, mean ~20 ms, and states
+"Some switches require more than one revolution for completion". There is no
+reversal angle, only a distribution spanning a factor of fifty. BUT: Fig. 2D
+anchors a speed (78.4 ms took "almost one revolution", so ~12.8 Hz), and at that
+loading the mean switch is **0.26 turns against the claimed 0.25**. The claim is
+wrong as a statement about the motor and nearly exact as a description of one
+measurement's average. Every converted number is marked as OUR ARITHMETIC from a
+single figure caption; the paper states no speed in Hz anywhere.
+
+**EFFICIENCY, open since update 47, CLOSED - and it inverts.** Measured: **0.5 to
+0.9 near stall, 0.05 free-swimming** (Meister, Lowe and Berg 1987). The famous
+"nearly 100% efficient" is the stall limit, where output power is zero by
+definition and, under the tight coupling the authors assume, input power is too.
+At swimming speed it is **five percent**, and "This difference appears to be due
+to dissipation by processes internal to the motor". Stated with its load
+condition the efficiency talking point argues against the engineering reading.
+Also checked by grep: Sowa and Berry's 30-page review of this motor **never uses
+the word efficiency**.
+
+**INTERNAL DRAG, also open, CLOSED.** 0.10 +/- 0.01 pN nm rad-1 s-1, which the
+authors say "was never measured experimentally" before - and **five times** the
+previously modelled value, which had treated the rotor as a sphere in a lipid.
+Bearing-specific friction is still absent, now by quote rather than by failed
+searching: understanding the bushing "requires fully atomic molecular dynamics
+simulations of the rod rotation within the LP ring".
+
+One quote here **undercuts rotorstator.py** and is kept in place: the same
+structural paper proposes the 26-fold LP ring may supply potential minima, where
+rotorstator.py reports the ring mismatch as removing them. Recorded as a tension,
+not resolved.
+
+### fidelity.py - the argument that does not depend on shape
+
+Geometry has now lost four times in this project, so this module abandons it.
+Eigen's relation, nu_max = ln(s)/(1-q), restated in three peer-reviewed sources.
+The measured ladder spans **8.7 orders of magnitude**: non-enzymatic copying at
+best 0.063 per base, best ribozyme polymerase 0.034, base-pairing thermodynamics
+alone ~0.01, unproofread protein polymerase 1e-4, proofreading 2e-6, full
+replisome with mismatch repair **2.2e-10**.
+
+**THE CORE RESULT, two measured numbers and one relation: at the best fidelity
+any RNA polymerase ribozyme has been measured to achieve, the longest
+maintainable sequence is 68 nt. The smallest reported RNA polymerase ribozyme is
+165 nt. The machine is 2.4x longer than it can hold.**
+
+And the advantage cannot rescue it, because s enters logarithmically: sweeping s
+from 2 to 1000 moves the ceiling only tenfold. Selecting a ribozyme for speed
+made fidelity **worse**, 3.4% to 8.0%, in the only directed-evolution experiment
+located.
+
+**WHERE THE GAP IS, which narrows the claim usefully: NOT at the DNA stage.** An
+unproofread polymerase at 1e-4 already holds 23,000 nt, enough to encode itself.
+The entire difficulty is the **340-fold** fidelity jump between the best measured
+ribozyme and the worst measured protein polymerase.
+
+**What the critics broke, and what they did not.** Wilke 2005: the sharp
+threshold requires "the complete absense of lethal genotypes" (the misspelling is
+the journal's), and real landscapes have them; Bull et al.: back mutation
+destroys strictness, and "the empirical demonstration of an error
+threshold/catastrophe has not been achieved". **This module therefore does not
+claim a sharp threshold.** The answer comes from inside the critical camp -
+Takeuchi and Hogeweg grant the premise and say sharpness "is actually irrelevant
+to the conclusion that the amount of information that can be maintained by
+evolution is limited". The sharpness is gone; the ceiling stands.
+
+**The weakest link, corrected mid-session:** the selective advantage needed to
+close the central gap is about **273-fold**. A first draft called that absurd.
+It is not absurd, nobody has measured what advantage a polymerase ribozyme
+actually enjoys over random RNA, and if it exceeds 273 the comparison dissolves.
+Recorded in `this_cuts_against_us`.
+
+### replisome.py - four questions, two help, one hurts, one unknown
+
+**HELPS - the cascade.** O'Donnell's lab: "Semi-discontinuous replication
+requires a whole set of proteins just to accomplish replication of the
+discontinuous lagging strand, none of which were anticipated from the DNA
+structure", then names five, and adds clamps and clamp loaders as "Also
+unanticipated". This is a **logical** dependency, not a geometric one, which is
+why softness does not dissolve it: an absent activity is not made present by
+being compliant.
+
+**HURTS - and this kills the premise the argument needed.** There IS a templated
+3'-5' polymerase. The Thg1 family "catalyze an unprecedented reaction in
+biology", it is templated, multi-nucleotide, and present in all three domains.
+No impossibility claim exists anywhere - searched for specifically - and the
+field says the opposite: the same architecture does both directions, "an argument
+based purely on cell energetics does not explain the predominance of 5'-3'
+addition in biology", and Kunkel's lab says **"The polarity of replication may be
+an accident of evolution."** Only the *contingent* form of the cascade argument
+survives. The exception's own limits are recorded too: RNA 5' ends only, not
+processive, no reverse DNA replicase anywhere.
+
+**HELPS - provenance, and it is the most striking thing found.** The replicative
+polymerases of bacteria and archaea/eukaryotes are non-homologous while
+transcription and translation are deeply conserved - "This is in sharp contrast"
+- and Leipe, Aravind and Koonin conclude the last common ancestor "possessed DNA
+but did not replicate it the way extant cells do". Koonin 2020: the three domains'
+replicases "adopt different protein folds as their catalytic cores", while
+**"PolA, a distant homolog of PolB, is a bacterial repair polymerase"**. The
+cross-domain homology runs through the *repair* enzymes. The precise form matters
+and the module enforces it: clamps, clamp loaders, ligases and flap nucleases are
+replication components and ARE conserved, so the loose version overstates it.
+
+**UNKNOWN - the origin of discontinuous replication.** No paper is dedicated to
+the question; only proposals inside broader reviews, one with "A proposal:" in
+its own title.
+
+**And the parts count is a cautionary tale**: every textbook showed two
+polymerases until 2010, when live-cell counting found three - by the same group
+and method as the flagellar stator work. Still disputed. One component (SSB)
+varies 5 to 11 copies. No source gives a total for replisome plus maturation and
+the module refuses to publish one.
+
+**Self-reference is stated plainly as NOT an argument.** Von Neumann showed the
+logic is consistent, so astonishment proves nothing; the quantitative version
+lives in fidelity.py. No peer-reviewed bound on minimal self-replicator size was
+located - the circulating figures are from a preprint and are not recorded as
+facts.
+
+1307 tests (7 skipped, bare system python3), pylint 10.00/10 with only the two
+pre-existing denovo.py messages.
+
+**Still open after this update:**
+- Magariyama 1994 (1700 Hz primary) HTTP 503; Kun, Santos and Szathmary 2005,
+  the strongest rescue of the error threshold, HTTP 503; Wagner and Krall, the
+  mathematical result the critics rest on, not retrieved; Forterre 2013 and
+  Edgell and Doolittle 1997 not obtained; Molecular Biology of the Cell behind a
+  reCAPTCHA; Leipe 1999 body a 2.2 MB PDF not read. **No gate was circumvented.**
+- Eigen 1971 was read by OCR of a scan and the OCR mangles Greek letters and
+  numerals; his own 30-to-100-digit bound is weaker evidence than the modern
+  restatements, which were read from clean text.
+- The 165-nt smallest-ribozyme figure comes from a review, not its primary, so
+  the length side of fidelity.py's central comparison is weaker than the
+  fidelity side.
+- **The selective advantage of a polymerase ribozyme over random RNA has never
+  been measured.** fidelity.py's core result needs it below ~273. This is now
+  the single highest-value missing measurement in the project.
+- The error threshold has never been demonstrated experimentally, by the field's
+  own account. Bull et al. give a concrete protocol and name four confounds;
+  nobody has run it.
+- Three structural studies disagree on the direction and magnitude of the C-ring
+  rearrangement during a flagellar switch, and on whether its composition changes.
+- Everything open after update 48 remains open, minus efficiency and internal
+  drag, which this update closed.
