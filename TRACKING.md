@@ -4346,3 +4346,115 @@ own normaliser. The rule from update 45 held each time.
 - Zarrinpar 2003 and Vavouri 2009, the two best measured costs of losing negative
   design, are abstract-only here.
 - Everything open after update 45 remains open.
+
+## Update 47 (2026-12-27): the turning contact, and the animations
+
+The user pressed on the 3D fit: the animations show shafts spinning inside
+stators, walking motors and cargo carriers, and a part that does not fit its
+neighbour jams. New modules `bitrate/bearing.py` (26 tests), `bitrate/depiction.py`
+(20 tests), `bitrate/rotorstator.py` (30 tests) and `bitrate/softmachine.py` (27
+tests). Three source searches under the quote-and-pointer contract; 46 quotes
+fetched and grep-matched against sources by the main thread, 2 left UNVERIFIED
+and depended on by nothing.
+
+**PRICED ON ITS OWN TERMS, THE OBJECTION WINS, AND IT IS THE FIRST TERM IN THIS
+PROJECT THAT DOES.** A static interface mates in one pose; a bearing must mate at
+every angle, so its surface must be rotationally invariant. Blind search for that
+costs `K * (M - 1) * log2(A)` bits, which is 70 to 450 across the parameter range
+against a 121.3-bit budget. **9 of 12 combinations break the chain.** A turning
+contact is categorically dearer than a docking contact and the project was not
+capturing it.
+
+**THEN SYMMETRY COLLAPSES IT, AND THE COLLAPSE MAKES A FALSIFIABLE PREDICTION.** A
+ring of n copies of one subunit is n-fold symmetric by construction, and the jam
+condition goes with it: under n-fold symmetry a clash avoided at one angle is
+avoided at every angle, because those angles are the same configuration. 330 bits
+becomes 19.9. An asymmetric ring of distinct parts costs 219 bits at 11 parts and
+677 at 34, so **every asymmetric ring is unaffordable** - therefore a rotary
+bearing inside this budget must be repeated copies of one part. **The prediction
+holds:** the basal body is "173 protein molecules of 13 different types", the LP
+ring bearing "shows 26-fold rotational symmetry", and the C ring is a 33-to-36-mer.
+
+**THE TORQUE INTERFACE IS NOT GEOMETRIC, AND THE SHAPE HYPOTHESIS WAS TESTED AND
+REJECTED BY THE GROUP THAT DID THE MUTAGENESIS.** Torque passes through two or
+three charge pairs (MotA Glu-98 with FliG Arg-281, MotA Arg-90 with FliG Asp-289).
+Charge-preserving, shape-altering substitutions "allow good motor function; this
+would not be expected if these residues functioned primarily to maintain
+complementarity of interacting surfaces", and "no single electrostatic interaction
+is, by itself, critical to motor function".
+
+**THE SHAFT IS NOT EVEN IN CONTACT, AND THE SYMMETRIES ARE MISMATCHED ON PURPOSE.**
+The rod-to-LP-ring gap is "large enough to accommodate one or two layers of water
+molecules"; "the LP ring easily slips off the rod". The three concentric rings run
+at 26, 33 and 34 fold, and the authors say the mismatch is required: it allows
+"efficient rotation at high speed, which requires that there be no significant
+energy minima", and the wobble "could prevent an energetic minimum during
+flagellar rotation". **Meshing teeth would lock the motor.** The intuition is not
+merely unsupported here, it is backwards.
+
+**AND THE PARTS COME AND GO WHILE IT RUNS.** Stators dwell "an average of only
+30 s", "there is no evidence for fixed binding sites at the periphery of the
+rotor", binding "can occur continuously at any angular position on the ring", and
+at low load "one unit turns the motor as rapidly as many". The FliG C-terminal
+domain "is to a large extent interchangeable between species".
+
+**THE JAMMING ARGUMENT NEEDS INERTIA AND THERE IS NONE** - Purcell's coasting
+distance of about 0.1 angstrom, less than an atomic radius. BOTH PURCELL QUOTES ARE
+UNVERIFIED HERE: every scan located has no text layer (one downloaded at 974 kB
+yielding 2,888 characters) and nothing in the project depends on them.
+
+**THE SHAFT IS A SPRING, MEASURED.** The ATP synthase rotor twists **42 degrees**
+under its own working torque while the eccentric bearing twists under 2, and even
+that stiffest element jitters through about **7 degrees FWHM at room temperature
+while locked** - the jitter being how the stiffness was measured. The authors draw
+the conclusion themselves: elastic transmission "explains why the enzyme can work
+by the same principles with different gears (3:10-15) in different organisms and
+why it operates robustly even in structurally modified ... and in chimeric
+constructs with F O and F 1 taken from different sources". **The compliance is the
+tolerance budget**, and it is what makes the parts interchangeable - the direct
+inverse of "only a very few parts can fit".
+
+**THE ANIMATIONS SPLIT EXACTLY DOWN THE MIDDLE.** The shapes are real: "We derived
+the models from structural data (PDB)". The motion is not. The makers of *The
+Inner Life of the Cell* told a newspaper they "left out just about all the
+proteins", that "Real proteins, by contrast, are perpetually quivering", and that
+the parts "don't operate with the precise movements of the springs and gears of a
+clock". A 2024 paper by animators including the director of Harvard's
+visualisation programme states that "constraining molecular movements to
+macroscopic physics is not only factually incorrect but, more importantly,
+misleading to novice audiences", and lists "Proteins are not rigid bodies" among
+the principles its own field violates. A 2012 study of 131 undergraduates used
+"Proteins are inherently rigid structures" as a pretest item.
+
+**BOTH SIDES ARE RECORDED.** For the machine reading: MotA/B and the C ring "act
+like interlaced cogwheels" and the MotA interface is "perfectly positioned to
+grasp" the FliG torque helix; the compliant domain sits "where good mechanical
+engineering would have placed it"; and one site IS nearly intolerant - but
+chemically, not geometrically ("only the conservative-replacement D32E mutant
+retained any function", 1 of 15 at MotB Asp-32). The cogwheel paper's own figure
+legend then argues the cogwheels work because they change shape and are
+symmetry-mismatched.
+
+**THE HONEST LIMIT.** The same modellers who write that "nearly any form of
+interaction would be sufficient to explain the rotation of the BFM" also say the
+stator delivers "a steric push (i.e., a contact force)". **The parts do touch.**
+What the measurements deny is that the touching has to be precise.
+
+1179 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- Leake et al. 2006, the stator-turnover primary, was NOT obtained (lab PDF HTTP
+  404, journal paywalled) and two reviews disagree: 30 s against "minutes".
+- Purcell 1977 could not be grep-verified; no scan with a text layer was found.
+- Alberts 1998 and Nicholson 2019, the standard statements for and against the
+  machine metaphor, were both HTTP 403. Tompa and Fuxreiter 2008 on fuzzy
+  complexes is paywalled. Deme et al. 2020 (MotA5B2) was HTTP 429. No gate was
+  circumvented anywhere.
+- No animator statement specifically about FLAGELLUM animations was found; the
+  generalisation from molecular animation in general is flagged in the module.
+- No measured motor efficiency, no rod-to-ring friction coefficient, and no clean
+  room-temperature per-atom fluctuation amplitude was found in any page body.
+- Softness answers the tolerance objection but not the arrival question, which is
+  still g. It may make the assembly pathway harder rather than easier, and the
+  assembly pathway is priced nowhere.
+- Everything open after update 46 remains open.
