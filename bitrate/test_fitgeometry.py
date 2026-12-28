@@ -44,13 +44,13 @@ class PlacementTest(unittest.TestCase):
 
     def test_a_surface_holding_one_patch_costs_nothing(self):
         """ No choice, no bits. """
-        self.assertEqual(0.0, fg.site_bits(1000.0, 1000.0))
-        self.assertEqual(0.0, fg.site_bits(900.0, 1000.0))
+        self.assertEqual(0.0, fg.site_bits(1.0))
+        self.assertEqual(0.0, fg.site_bits(0.5))
 
-    def test_doubling_the_surface_adds_one_bit(self):
-        """ Patches scale with area. """
-        self.assertAlmostEqual(1.0, fg.site_bits(2000.0, 1000.0))
-        self.assertAlmostEqual(2.0, fg.site_bits(4000.0, 1000.0))
+    def test_doubling_the_patch_count_adds_one_bit(self):
+        """ Bits are the log of the alternatives. """
+        self.assertAlmostEqual(1.0, fg.site_bits(2.0))
+        self.assertAlmostEqual(2.0, fg.site_bits(4.0))
 
     def test_register_tightens_logarithmically(self):
         """ Halving the tolerance adds one bit. """
@@ -62,14 +62,14 @@ class PlacementTest(unittest.TestCase):
 
     def test_placement_counts_both_partners(self):
         """ The patch must be chosen on A and on B. """
-        both = fg.placement_bits(16000.0, 1000.0, 180.0)
-        self.assertAlmostEqual(2 * fg.site_bits(16000.0, 1000.0), both)
+        both = fg.placement_bits(16.0, 180.0)
+        self.assertAlmostEqual(2 * fg.site_bits(16.0), both)
 
-    def test_placement_range_is_single_digit_to_low_double(self):
-        """ The headline: roughly 6 to 14 bits. """
+    def test_placement_range_on_the_measured_patch_count(self):
+        """ The headline: 7.8 to 11.3 bits, from Janin's 6-12 patches. """
         low, high = fg.placement_range()
-        self.assertAlmostEqual(5.9, low, places=1)
-        self.assertAlmostEqual(14.1, high, places=1)
+        self.assertAlmostEqual(7.8, low, places=1)
+        self.assertAlmostEqual(11.3, high, places=1)
 
     def test_placement_is_smaller_than_affinity(self):
         """ Against the objection: placing a part costs less than sticking it. """
@@ -87,10 +87,9 @@ class PlacementTest(unittest.TestCase):
     def test_the_orientation_bound_is_not_added_to_placement(self):
         """ Choosing both patches already fixes two rotational degrees. """
         tol = fg.REGISTER_TOLERANCE_RANGE[0]
-        combined = fg.placement_bits(15000.0, 1500.0, tol)
+        combined = fg.placement_bits(12.0, tol)
         self.assertNotAlmostEqual(
-            combined, fg.placement_bits(15000.0, 1500.0, tol)
-            + fg.free_body_orientation_bits(tol))
+            combined, combined + fg.free_body_orientation_bits(tol))
 
 
 class ExclusionTest(unittest.TestCase):
@@ -144,7 +143,7 @@ class CapTest(unittest.TestCase):
         inside, mean, tightest = fg.the_cap_does_not_bite_on_average()
         self.assertTrue(inside)
         self.assertLess(mean, 2.0)
-        self.assertEqual(3, tightest)
+        self.assertEqual(6.0, tightest)
 
     def test_the_cap_uses_the_flagellum_count_from_scale(self):
         """ No new parts count is invented here. """
@@ -203,13 +202,14 @@ class DoubleCountTest(unittest.TestCase):
 class HonestyTest(unittest.TestCase):
     """ What the module admits. """
 
-    def test_the_areas_are_marked_unsourced(self):
-        """ No measured interface area has been read here. """
-        self.assertFalse(fg.AREAS_ARE_SOURCED)
+    def test_the_patch_count_is_sourced_and_the_register_is_not(self):
+        """ One input is measured, the other is an assumption, and both say so. """
+        self.assertTrue(fg.PATCHES_ARE_SOURCED)
+        self.assertFalse(fg.REGISTER_IS_SOURCED)
 
-    def test_the_unsettled_list_names_the_areas(self):
+    def test_the_unsettled_list_names_the_register(self):
         """ The weakest input is named first. """
-        self.assertIn('AREAS_ARE_SOURCED is False', fg.what_this_does_not_settle()[0])
+        self.assertIn('REGISTER_IS_SOURCED is False', fg.what_this_does_not_settle()[0])
 
     def test_a_moving_contact_is_admitted_unpriced(self):
         """ The rotor bearing is not covered by anything in the repository. """
@@ -225,6 +225,69 @@ class HonestyTest(unittest.TestCase):
         """ Two of five terms really are missing from our number. """
         missing, _, _ = fg.the_objection_holds_in_part()
         self.assertTrue(missing)
+
+
+class ExclusionEvidenceTest(unittest.TestCase):
+    """ The measured answer to the knife-edge. """
+
+    def test_every_exclusion_quote_is_verified(self):
+        """ Nothing here rests on a subagent summary. """
+        self.assertEqual(len(fg.EXCLUSION_QUOTES), len(fg.verified_exclusion_quotes()))
+
+    def test_every_exclusion_quote_has_a_url_and_a_locator(self):
+        """ The pointer is the point. """
+        for quote in fg.EXCLUSION_QUOTES:
+            self.assertTrue(quote.url.startswith('https://'), quote.source)
+            self.assertTrue(quote.locator, quote.source)
+
+    def test_the_measured_rate_comes_from_two_unselected_proteomes(self):
+        """ 1,583 interactions across 7,240 by 3,778 pairs. """
+        self.assertAlmostEqual(1583 / (7240 * 3778), fg.measured_spurious_rate())
+
+    def test_the_measured_rate_is_about_six_in_a_hundred_thousand(self):
+        """ The one empirical handle on spurious binding. """
+        self.assertLess(fg.measured_spurious_rate(), 1e-4)
+        self.assertGreater(fg.measured_spurious_rate(), 1e-5)
+
+    def test_the_knife_edge_resolves_against_the_objection(self):
+        """ A fraction of a bit, not 29 and not 304. """
+        cheap, bits, budget = fg.the_knife_edge_resolves_against_the_objection()
+        self.assertTrue(cheap)
+        self.assertLess(bits, 1.0)
+        self.assertGreater(budget, 100.0)
+
+    def test_the_measured_rate_is_a_floor_not_a_ceiling(self):
+        """ Two-hybrid false negatives mean the true rate is at least this. """
+        self.assertIn('floor on the rate', fg.measured_spurious_rate.__doc__)
+
+    def test_cells_tolerate_rather_than_exclude(self):
+        """ 22% of free yeast cytoplasmic protein sits in non-functional complexes. """
+        fraction, quote, caveat = fg.cells_tolerate_rather_than_exclude()
+        self.assertAlmostEqual(0.22, fraction)
+        self.assertIn('22%', quote.text)
+        self.assertIn('systematically disrupt', caveat.text)
+
+    def test_the_burden_has_never_been_directly_measured(self):
+        """ The authors of the best estimate say so themselves. """
+        self.assertIn('inferred', fg.NEVER_DIRECTLY_MEASURED.locator)
+
+    def test_the_register_requirement_is_standard_in_the_field(self):
+        """ Not an invention of this repository. """
+        quote = fg.the_register_requirement_is_not_ours()
+        self.assertIn('rotated or translated interfaces', quote.text)
+
+    def test_the_asymmetry_is_recorded(self):
+        """ N functional against almost N-squared nonfunctional opportunities. """
+        self.assertIn('almost N 2 nonspecific', fg.THE_ASYMMETRY.text)
+
+    def test_the_superscript_artifact_is_explained(self):
+        """ "N 2" is PMC markup, not the published form. """
+        self.assertIn('N-squared', fg.THE_ASYMMETRY.locator)
+
+    def test_exclusion_at_the_measured_rate_scales_with_partners(self):
+        """ Twice the partners, twice the bits, at a small rate. """
+        self.assertAlmostEqual(2 * fg.exclusion_at_the_measured_rate(1000),
+                               fg.exclusion_at_the_measured_rate(2000), places=4)
 
 
 if __name__ == '__main__':

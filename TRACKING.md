@@ -4243,3 +4243,106 @@ rejecting. Both artifacts are documented in the affected quotes' locators.
 - The four gated primaries remain unread and are the oldest unread sources in
   the project.
 - Everything open after update 44 remains open.
+
+## Update 46 (2026-12-27): the 3D fit, and the novel interface question
+
+The user's objection: a twelve-part machine needs twelve SPECIFIC parts that fit
+in three dimensions, not just at their contact points, so a binding frequency
+undercounts a fit. New modules `bitrate/fitgeometry.py` (38 tests, now 49),
+`bitrate/novelinterface.py` (24 tests) and `bitrate/complementarity.py` (24
+tests). Three source searches run under the quote-and-pointer contract; 39
+quotes fetched and grep-matched against primaries by the main thread.
+
+**THE OBJECTION IS CORRECT ABOUT THIS REPOSITORY.** `scale.py` prices a fit at
+19.9-33.2 bits and its own docstring admits it measures nothing about geometry or
+wrong partners. That sentence had been sitting there unpursued. Decomposing a fit
+into five terms splits the objection three ways:
+
+| term | question | status |
+| --- | --- | --- |
+| affinity | does A stick to B at all | priced, 19.9-33.2 bits |
+| placement | right patch, right way round | MISSING, 7.8-11.3 bits |
+| shape | does a complementary surface exist | priced TWICE, may not be combined |
+| exclusion | does A avoid the other proteins | MISSING, 0.17 bits measured |
+| surface budget | can one part host its contacts | a cap, and it does not bite |
+
+**THE SHAPE TERM WAS MEASURED, THREE INDEPENDENT WAYS, AND ALL THREE CAME BACK
+AGAINST THE OBJECTION.**
+
+1. Gao and Skolnick docked 244 "randomly generated, compact polyvaline
+   structures" in "random protein sequences" into 20,000 artificial complexes to
+   ask "whether the library of interfaces just reflects the physics of packing
+   bumpy protein structures or if evolution must be involved". About 83% of real
+   interfaces found a significant match among the random ones.
+2. Contacts formed by accident in crystal lattices reach the same shape
+   complementarity as real ones: a crystallographic contact at Sc = 0.69 and a
+   lattice dimer at Sc = 0.73, against the real CAR-JAML interface at Sc = 0.64
+   and ribosomal protein-protein interfaces averaging Sc = 0.56. Obligate and
+   transient interfaces differ by 0.037 at p > 0.4. Pure geometry separates real
+   binding regions from random patches of the same surface at ~72% accuracy.
+3. The interface is not specified residue by residue: ~9.5% of interface
+   residues are hot spots, 4 of 29 above 4.5 kcal/mol in the founding case, and
+   7 of 19 buried side chains carry ~75% of the binding energy.
+
+**EXCLUSION WAS THE ONE TERM THAT COULD HAVE BROKEN THE BUDGET, AND IT DID NOT.**
+The arithmetic showed it spans free to decisive over five orders of magnitude of
+the nonspecific binding rate: 0.00 bits at 1e-6, 29 bits at 1e-2, 304 bits at
+1e-1 against a 121.3-bit budget. Zhong et al. crossed 7,240 human against 3,778
+yeast proteins - two proteomes never selected against each other - and recovered
+1,583 interactions, a rate of 5.8e-5, putting exclusion at 0.17 bits. Cells also
+demonstrably tolerate rather than exclude: ~22% of yeast cytoplasmic protein
+molecules not in specific complexes sit in non-functional ones.
+
+**THE NOVEL INTERFACE QUESTION IS STILL OPEN, AND THE NEAR CASES CARRY A TWIST
+THAT HELPS THE OBJECTION.** No study reconstructs the origin of an interface
+between two non-homologous proteins. Both best-characterised de novo proteins
+that bind an ancient unrelated partner work by MIMICKING the interface of the
+partner they displace - QQS reproduces motifs from NF-YB, and Mdf1 "mimics Mata1
+in having a three-helix-domain". The nearest laboratory experiment used two
+copies of the same Z-domain scaffold, and found surfaces with no binding history
+have a "shallower energy landscape than natural binding sites".
+
+**A SELF-CONSISTENCY FAILURE WORTH MORE THAN ANY SINGLE SOURCE.** The same
+machine priced two ways disagrees by 10^100. The bits route gives 23 fits x 19.9
+bits = 458 bits against a 121.3-bit budget. The rate route uses a measured
+interface gain of 2-2.25e-8 per protein per year and supplies the flagellum's 46
+interface ends in under 0.1 Gyr. Both cannot be right. The reconciliation is that
+the bits route prices g = 23 and the rate route assumes g = 1, so the factor of
+10^100 IS the g question, in different units, for the third time.
+
+**A CORRECTION TO THE OBJECTION'S ARITHMETIC.** One in 10^77 is 255.8 bits. It is
+already `scaling.py`'s 'Axe 2004, low end' row, already classified EXTRAPOLATED,
+and it already exceeds the budget by 134.5 bits unaided. Geometry cannot decide a
+case decided before geometry is mentioned. And a whole-sequence improbability may
+not be multiplied by a geometry factor at all, because the sequence determines the
+structure and the shape is therefore already priced; `may_be_multiplied` refuses
+that pair.
+
+**A TRAP CAUGHT.** A 2025 Nature Genetics review states "Over 83% of de novo
+proteins in rice were observed to form new protein complexes". The source has no
+pull-down, no co-IP and no structure: partners were chosen by "highly correlated
+expression pattern" and the complexes are AlphaFold2-Multimer models.
+"Observed" is the review's word, not the data's.
+
+**PROTOCOL.** Three greps failed this session and all three were markup or
+normalisation artifacts, not fabrications: PMC's U+2010 hyphens, an en dash in
+"2-2.25", and a superscript rendered as "N 2". The en dash case was caused by my
+own normaliser. The rule from update 45 held each time.
+
+1076 tests (7 skipped bare), pylint 10.00/10.
+
+**Still open after this update:**
+- The novel interface between two previously unrelated proteins has still never
+  been observed arising. Unchanged since update 42.
+- No peer-reviewed critique of Gao and Skolnick 2010 was located, and that result
+  is now load-bearing against the objection.
+- Lawrence and Colman 1993 is unread (Elsevier); its per-class Sc ranges are
+  second-hand here. Bahadur et al. 2004, holding the systematic homodimer-versus-
+  crystal-packing comparison, is subscription-only. No gate was circumvented.
+- No measured angular tolerance for a protein-protein contact was found, so the
+  register term remains an assumption. REGISTER_IS_SOURCED is False.
+- Nothing anywhere prices a MOVING contact, which is the flagellum's actual case.
+- Li et al. 2010 (MDF1 primary) returned HTTP 503 and is unread.
+- Zarrinpar 2003 and Vavouri 2009, the two best measured costs of losing negative
+  design, are abstract-only here.
+- Everything open after update 45 remains open.

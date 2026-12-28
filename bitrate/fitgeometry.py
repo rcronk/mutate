@@ -75,37 +75,55 @@ TERMS = (
     Term('affinity', 'does A stick to B at all', IN_OUR_NUMBER,
          'measured: 19.9 to 33.2 bits for the easy targets, unbounded for 42 of 96'),
     Term('placement', 'does A stick at the right patch, the right way round', IN_NEITHER,
-         'arithmetic: roughly 6 to 14 bits'),
+         'arithmetic on a measured patch count: 7.8 to 11.3 bits'),
     Term('shape', 'does a complementary surface exist on A at all', IN_BOTH,
          'not separable; already priced, twice over, by two incompatible methods'),
     Term('exclusion', 'does A avoid the other proteins in the cell', IN_NEITHER,
-         'unmeasured here; set by the nonspecific binding rate'),
+         '0.17 bits at the one measured rate; up to 304 if proteins are sticky'),
     Term('surface budget', 'can one part host every interface it needs', NOT_A_PROBABILITY,
-         'a cap of roughly 3 to 18 interfaces per part'),
+         'a measured 6 to 12 interface-sized patches per protein'),
 )
 
 UNPRICED = tuple(t for t in TERMS if t.where == IN_NEITHER)
 
 # ---------------------------------------------------------------------------
-# Geometry inputs. THESE ARE NOT SOURCED. They are plausible ranges written down
-# so the arithmetic can be run and its sensitivity seen; every function that
-# uses them takes them as arguments and every printed figure says so. Replacing
-# them with measured interface areas is an open item, not a finished one.
+# Geometry inputs. The patch count is MEASURED; the register tolerance is not.
+#
+# Janin et al. 2007 report that crystal-packing interfaces average 570 square
+# angstroms and that "each protein molecule makes 6-12 such interfaces". That is
+# a measured count of how many interface-sized patches a protein surface
+# presents, which is exactly the quantity the site term needs, so the division of
+# a guessed surface area by a guessed interface area has been replaced by it.
+# Two caveats carried in the code: the count is for 570-square-angstrom crystal
+# contacts, not for the 1900-square-angstrom biological ones in the same table,
+# and Janin 2007 attributes it to Janin and Rodier 1995, which is unread here.
+#
+# No measured angular tolerance for a protein-protein contact was found, so the
+# register term remains a stated assumption and is reported as one.
 
-AREAS_ARE_SOURCED = False
+PATCHES_ARE_SOURCED = True
+REGISTER_IS_SOURCED = False
 
-SURFACE_AREA_RANGE = (8000.0, 25000.0)      # square angstroms, whole protein
-INTERFACE_AREA_RANGE = (800.0, 2500.0)      # square angstroms, one side of a contact
-REGISTER_TOLERANCE_RANGE = (10.0, 30.0)     # degrees about the contact normal
+PATCHES_PER_PROTEIN = (6.0, 12.0)           # Janin et al. 2007, via Janin and Rodier 1995
+REGISTER_TOLERANCE_RANGE = (10.0, 30.0)     # degrees about the contact normal, ASSUMED
+
+# Interface areas, Janin et al. 2007 Table 1, square angstroms buried in total by
+# both components. Carried for the record and for the surface cap; the CAR-JAML
+# structure confirms the convention first-hand, reporting 1460 total as 740 plus 720.
+INTERFACE_AREAS = (('crystal packing, all', 570.0),
+                   ('crystal packing, large', 1510.0),
+                   ('electron transfer', 1190.0),
+                   ('protein-protein complexes, all', 1900.0),
+                   ('homodimers', 3900.0))
+STANDARD_SIZE_RANGE = (1200.0, 2000.0)
 
 
-def site_bits(surface_area, interface_area):
+def site_bits(patches):
     """ :return: Bits to choose the correct interface-sized patch on one partner.
 
-    The surface divides into surface/interface patches of the right size; one is
-    correct. This is a count of alternatives, not a measurement of anything.
+    A protein surface presents `patches` patches of interface size; one of them
+    is the correct one. Janin et al. 2007 measure the count at 6 to 12.
     """
-    patches = surface_area / interface_area
     return math.log2(patches) if patches > 1 else 0.0
 
 
@@ -126,17 +144,15 @@ def free_body_orientation_bits(tolerance_deg):
     return -math.log2((t - math.sin(t)) / math.pi)
 
 
-def placement_bits(surface_area, interface_area, tolerance_deg):
+def placement_bits(patches, tolerance_deg):
     """ :return: Bits for the right patch on each partner plus the right register. """
-    return 2 * site_bits(surface_area, interface_area) + register_bits(tolerance_deg)
+    return 2 * site_bits(patches) + register_bits(tolerance_deg)
 
 
 def placement_range():
     """ :return: (low, high) bits for placement across the input ranges. """
-    low = placement_bits(SURFACE_AREA_RANGE[0], INTERFACE_AREA_RANGE[1],
-                         REGISTER_TOLERANCE_RANGE[1])
-    high = placement_bits(SURFACE_AREA_RANGE[1], INTERFACE_AREA_RANGE[0],
-                          REGISTER_TOLERANCE_RANGE[0])
+    low = placement_bits(PATCHES_PER_PROTEIN[0], REGISTER_TOLERANCE_RANGE[1])
+    high = placement_bits(PATCHES_PER_PROTEIN[1], REGISTER_TOLERANCE_RANGE[0])
     return low, high
 
 
@@ -181,6 +197,139 @@ def exclusion_is_rate_limited(partners=2000):
 
 
 # ---------------------------------------------------------------------------
+# Exclusion, measured. Added after the source search of 2026-12-27; every quote
+# below was fetched and grep-matched against the primary by this session.
+
+Quote = collections.namedtuple('Quote', 'text source locator url verified')
+
+THE_ASYMMETRY = Quote(
+    'there are on the order of N specific interactions, but almost N 2 nonspecific ones',
+    'Johnson and Hummer 2011, PNAS 108:603',
+    'Discussion, first paragraph. The published form is N-squared; PMC renders '
+    'the superscript as a separate token, hence "N 2"',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC3021073/', True)
+
+ROTATION_COUNTS_AS_FAILURE = Quote(
+    'Binding with rotated or translated interfaces is thus considered '
+    'nonspecific in all cases',
+    'Johnson and Hummer 2011, PNAS 108:603',
+    'Results, "Model". The 3D-register requirement is explicit in the '
+    'literature, not an invention of this repository',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC3021073/', True)
+
+A_PROTEOME_CEILING = Quote(
+    'on the order of 1,000 distinct proteins can be accommodated in a cellular '
+    'compartment',
+    'Johnson and Hummer 2011, PNAS 108:603',
+    'Results, "Nonspecific Binding in a Yeast Interactome Fragment"; the '
+    'condition given is "< 10% of proteins trapped in nonspecific complexes"',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC3021073/', True)
+
+CELLS_TOLERATE_IT = Quote(
+    'about 22% of proteins that are not in specific complexes are bound in '
+    'non-functional complexes',
+    'Zhang, Maslov and Shakhnovich 2008, Mol Syst Biol 4:210',
+    'Results, "Fraction of proteins wasted in non-functional complexes"; yeast '
+    'cytoplasm',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC2538908/', True)
+
+NEVER_DIRECTLY_MEASURED = Quote(
+    'it will be necessary to systematically disrupt each interaction',
+    'Zhang, Maslov and Shakhnovich 2008, Mol Syst Biol 4:210',
+    'Box 2; the authors concede that the non-functional set has not been '
+    'measured, only inferred from two-hybrid affinity distributions',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC2538908/', True)
+
+STICKINESS_CONSTRAINS_EVOLUTION = Quote(
+    'are 35%, 65%, and 12% freer to evolve than residues in stickier environments',
+    'Levy, De and Teichmann 2012, PNAS 109:20461',
+    'Results, "Surface Stickiness Is an Evolutionary Constraint"; the three '
+    'figures are E. coli, S. cerevisiae and H. sapiens',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC3528536/', True)
+
+TWO_PROTEOMES_MIXED = Quote(
+    'ruling out models where the number of inter',
+    'Zhong et al. 2016, Mol Syst Biol 12:865',
+    'Results, "A yeast-human inter-interactome network". Full sentence: "Thus, '
+    'intra- and inter-species networks appear to have similar size, ruling out '
+    'models where the number of inter-species interactions would either be '
+    'extremely small due to the lack of selection for functional interactions, '
+    'or extremely large due to the lack of selection against deleterious '
+    'interactions." PMC uses U+2010 hyphens in "inter-species"',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC4848758/', True)
+
+THE_MEASURED_PAIRS = Quote(
+    'We identified 1,583 inter',
+    'Zhong et al. 2016, Mol Syst Biol 12:865',
+    'Results. Full sentence continues "-species interactions between 566 yeast '
+    'and 471 human proteins, including 284 pairs for which neither protein was '
+    'conserved between the two species"',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC4848758/', True)
+
+EXCLUSION_QUOTES = (THE_ASYMMETRY, ROTATION_COUNTS_AS_FAILURE, A_PROTEOME_CEILING,
+                    CELLS_TOLERATE_IT, NEVER_DIRECTLY_MEASURED,
+                    STICKINESS_CONSTRAINS_EVOLUTION, TWO_PROTEOMES_MIXED,
+                    THE_MEASURED_PAIRS)
+
+# Zhong et al. crossed 7,240 human against 3,778 yeast proteins - two proteomes
+# that have never been selected against each other - and recovered 1,583
+# interactions. That is the closest thing to a measured spurious-pair rate.
+ZHONG_HUMAN = 7240
+ZHONG_YEAST = 3778
+ZHONG_INTERACTIONS = 1583
+
+TOLERATED_FRACTION = 0.22
+
+
+def measured_spurious_rate():
+    """ :return: Interactions per unselected protein pair, from Zhong et al. 2016.
+
+    A two-hybrid assay has false negatives, so this is a floor on the rate and
+    therefore a floor on the exclusion cost. It is not a ceiling.
+    """
+    return ZHONG_INTERACTIONS / (ZHONG_HUMAN * ZHONG_YEAST)
+
+
+def exclusion_at_the_measured_rate(partners=2000):
+    """ :return: Bits to avoid `partners` at the one measured rate available. """
+    return exclusion_bits(partners, measured_spurious_rate())
+
+
+def the_knife_edge_resolves_against_the_objection(partners=2000):
+    """ :return: (True if exclusion is cheap at the measured rate, bits, budget).
+
+    exclusion_is_rate_limited shows the term spans free to budget-breaking over
+    five orders of magnitude of the rate. The one measured rate puts it at the
+    free end: a fraction of a bit. This goes AGAINST the objection that prompted
+    the module.
+    """
+    bits = exclusion_at_the_measured_rate(partners)
+    budget = weakest.budget_bits()
+    return bits < 1.0, bits, budget
+
+
+def cells_tolerate_rather_than_exclude():
+    """ :return: (the tolerated fraction, the quote, the authors' own caveat).
+
+    The second reason exclusion is not a barrier, and it is independent of the
+    rate: cells do not achieve exclusion, they absorb the cost. About 22% of
+    yeast cytoplasmic protein molecules not in specific complexes are sitting in
+    non-functional ones, and the cell works anyway.
+    """
+    return TOLERATED_FRACTION, CELLS_TOLERATE_IT, NEVER_DIRECTLY_MEASURED
+
+
+def the_register_requirement_is_not_ours():
+    """ :return: The quote showing the 3D-register point is standard in the field. """
+    return ROTATION_COUNTS_AS_FAILURE
+
+
+def verified_exclusion_quotes():
+    """ :return: Exclusion quotes fetched and grep-matched by this session. """
+    return tuple(q for q in EXCLUSION_QUOTES if q.verified)
+
+
+# ---------------------------------------------------------------------------
 # The surface budget: a cap, not a cost.
 
 def surface_cap(surface_area, interface_area):
@@ -197,13 +346,13 @@ def the_cap_does_not_bite_on_average(fits=None, parts=24):
     """ :return: (True if the mean part is well inside the cap, mean, tightest cap).
 
     Also against the objection. The flagellum core averages under two interface
-    ends per part, and the tightest cap in the input range is three, so the
-    surface budget is not a constraint on the machine as a whole. It can still
-    bite on an individual hub subunit, which this does not rule out.
+    ends per part against a measured 6 to 12 patches per protein, so the surface
+    budget is not a constraint on the machine as a whole. It can still bite on an
+    individual hub subunit, which this does not rule out.
     """
     fits = scale.FITS[0][1] if fits is None else fits
     mean = interface_ends_per_part(fits, parts)
-    tightest = surface_cap(SURFACE_AREA_RANGE[0], INTERFACE_AREA_RANGE[1])
+    tightest = PATCHES_PER_PROTEIN[0]
     return mean < tightest, mean, tightest
 
 
@@ -250,8 +399,13 @@ def geometry_cannot_rescue_an_estimate(bits=255.8, cells=None):
 def what_this_does_not_settle():
     """ :return: Lines naming what the arithmetic here cannot reach. """
     return (
-        'The interface and surface areas used are plausible ranges, not measured '
-        'values read at a source. AREAS_ARE_SOURCED is False.',
+        'The patch count is measured, but the angular tolerance of the register '
+        'term is a stated assumption. REGISTER_IS_SOURCED is False.',
+        'The measured patch count is for 570-square-angstrom crystal contacts. '
+        'Biological interfaces average 1900, so a surface presents fewer of them '
+        'and the site term is, if anything, smaller than stated here.',
+        'Exclusion treats the other proteins as independent and co-localised. '
+        'Compartments and non-overlapping expression both reduce the real cost.',
         'Placement is priced as a choice among rigid alternatives. That assumes a '
         'complementary surface exists to choose a placement for, which is the '
         'shape term, which is not separable.',
@@ -283,8 +437,8 @@ def _print_terms(out):
 def _print_placement(out):
     """ Writes the placement arithmetic and the orientation bound. """
     low, high = placement_range()
-    out.write(f'\nPlacement (UNSOURCED areas: sourced={AREAS_ARE_SOURCED}): '
-              f'{low:.1f} to {high:.1f} bits\n')
+    out.write(f'\nPlacement (patches measured: {PATCHES_ARE_SOURCED}, register '
+              f'assumed: {not REGISTER_IS_SOURCED}): {low:.1f} to {high:.1f} bits\n')
     for tol in REGISTER_TOLERANCE_RANGE:
         out.write(f'  free-body orientation to +/-{tol:.0f} deg would be '
                   f'{free_body_orientation_bits(tol):.1f} bits (upper bound, not added)\n')
