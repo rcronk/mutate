@@ -4933,3 +4933,87 @@ nature.com returns 503 to automated clients. Single-article price ~32 USD
 - Biebricher 1983 review: user action (archive.org borrow) will close it.
 - Interlibrary loan through a public library remains the untested cheap route
   for the three ACS papers; no policy or price verified.
+
+## Update 52 (2026-12-28) - the 1986 template-free paper, chased and not bought
+
+User asked to chase Biebricher, Eigen and Luce 1986, *Nature* 321:89-91,
+"Template-free RNA synthesis by Qbeta replicase" (`10.1038/321089a0`). New
+module `bitrate/qbeta.py` (491 lines, 22 quotes) and `bitrate/test_qbeta.py`
+(30 tests). No gate circumvented.
+
+**Verdict: do not buy it. Its central claim was overturned.**
+
+The dispute, assembled from publisher-deposited author abstracts via the NLM
+E-utilities API (no body text read for any of these):
+
+1. **Sumper and Luce 1975**, PNAS 72:162-166, PMC432262 - claim de novo
+   self-replicating RNA from template-free mixtures, "Contamination of the
+   enzyme by traces of RNA templates was ruled out by the following
+   experimental results" (five numbered grounds), including RNAs "adapted to
+   the particular incubation conditions" and even "addicted to the drug".
+2. **Hill and Blumenthal 1983**, Nature 301:350-352 - remove ribosomal protein
+   S1 with low-urea chromatography; "the resulting highly purified enzyme will
+   not synthesize detectable RNA in the absence of added template", and the
+   reaction is restored by "a heat-stable, alkali-labile component" (i.e. RNA).
+   Conclude it is "replicating previously undetected contaminating RNA".
+3. **Biebricher, Eigen and Luce 1986**, Nature 321:89-91 - the paper in
+   question. Answer that Hill and Blumenthal's own preparation also does de
+   novo synthesis. Their abstract opens by conceding standard preparations are
+   contaminated, and claims kinetics "excluded an assumption of
+   self-replicating RNA contamination".
+4. **Chetverin, Chetverina and Munishkin 1991**, J Mol Biol 222:3-9 - the
+   settlement: "we show that this spontaneous RNA synthesis by Q beta replicase
+   **is template directed. The immediate source of template RNA can be the
+   laboratory air**".
+5. **Chetverin 2018**, Biochemistry (Moscow) 83:S19-S32 - his own review lists
+   "uncovering the nature of the 'template-free' RNA synthesis by Qbeta
+   replicase" among the group's results. **The scare quotes are his.**
+
+The claim stood 16 years and survived 3 published rounds before it fell.
+
+**This cuts against us and the module says so first.** Chasing the
+contamination, Munishkin et al. 1991 (J Mol Biol 221:463-472) sequenced a
+"spontaneous" product: **RQ135, 135 nt, whose sequence "consists entirely of
+segments that are homologous to ribosomal 23 S RNA and the phage lambda origin
+of replication"**, unrelated to the Qbeta genome, and which "is replicated in
+vitro at a rate equal to the most efficient of the known Q beta RNA variants."
+Their conclusion: "the structural properties that ensure recognition of an RNA
+template by Qbeta replicase are not confined to viral RNA, but can appear as a
+result of recombination among other RNAs that usually occur in cells." A
+maximally efficient template assembled from two unrelated pre-existing
+sequences by recombination. **Recorded as the strongest single item against
+this project that the session found, and placed first in the reading list.**
+
+Limits recorded with it: RQ135 is a *template*, not a catalyst - being
+"efficient" means being recognised by a pre-existing highly specific protein
+enzyme; it catalyses and constructs nothing. Its donors (23S rRNA, lambda ori)
+are themselves evolved sequence, so this is not recombination from random
+sequence. Also: this project has priced point mutation, not recombination,
+which searches a different space the arithmetic does not cover.
+
+Also recorded: Biebricher, Eigen and Luce were not careless - they answered a
+published objection with new experiments, and calling the episode a scandal
+would be dishonest. And the 1986 paper's *other* claim, that Qbeta replicase
+"condenses nucleoside triphosphates to more or less random oligonucleotides",
+was **not** what Chetverin overturned.
+
+**One more measured fitness surfaced:** McCaskill and Bauer 1993, PNAS
+90:4191-4195 (PMC46472, front matter + page images only) - travelling
+replication waves whose velocity "provides an accurate (+/- 0.1%) noninvasive
+measure of fitness". Same category limit as Biebricher and Lincoln and Joyce:
+a ratio among RNA species that all replicate.
+
+**Access checked via OpenAlex (no email sent to any service):** 1986 Nature,
+both 1991 J Mol Biol papers and the 2018 review are `oa_status: closed`.
+Chetverin et al. 1997 Cell 88:503-513 is `oa_status: bronze` with a free PDF at
+cell.com, but the automated fetch returned a **Cloudflare managed challenge**;
+likewise Europe PMC's free PDF routes for PMC432262 and PMC46472. Not
+circumvented - a person in a browser should get all three free.
+
+### Still open after this update
+- Bodies of both 1991 Chetverin/Munishkin papers (closed, Elsevier). The RQ135
+  paper is now the highest-value remaining fetch in this line.
+- Whether recombination should be priced in this project at all, given RQ135.
+- Carried: functional-versus-random `s` still unmeasured in any system.
+- Carried: Spiegelman 1967 body text and the Biebricher 1983 review chapter,
+  both closable by the user in a browser / archive.org.
