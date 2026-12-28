@@ -39,13 +39,39 @@ is the floor for any unassisted chemistry: about 0.01. A protein polymerase with
 its proofreading knocked out: 1e-4. The same polymerase proofreading: 2e-6. The
 whole replisome with mismatch repair, in a living cell: 2.2e-10.
 
-AND HERE IS THE ARITHMETIC, WHICH IS THE POINT OF THE MODULE. At the best
-fidelity any RNA polymerase ribozyme has ever been measured to achieve, the
-longest maintainable sequence is about 68 nucleotides. The smallest RNA
-polymerase ribozyme anyone has reported is 165 nucleotides. The machine is about
-two and a half times longer than the longest sequence it is able to maintain.
-That is not an analogy or an intuition; it is two measured numbers and one
-peer-reviewed relation. See `the_machine_exceeds_its_own_ceiling`.
+AND HERE IS THE ARITHMETIC, REVISED 2026-12-28 AND NOW IN ITS ONLY HONEST FORM.
+The first version of this module compared the ceiling at the BEST measured
+ribozyme fidelity (68 nt) against the length of the SHORTEST reported ribozyme
+(165 nt) and called the 2.4x gap the core result. That was wrong twice over.
+The 165 came from a review, was flagged here as not read at source, and was
+obsolete: Gianni et al. reported QT45, a 45-nucleotide polymerase ribozyme, in
+Science in February 2026. And 45 is SHORTER than 68, so the old pairing does not
+merely weaken - it inverts. It was also a mismatched pair, since the shortest
+ribozyme is not the most accurate one.
+
+The right test holds fidelity and length to the SAME molecule: can a given
+ribozyme maintain a sequence as long as itself? Every one of the six with a
+sourced fidelity fails that test, and the margin is worst for the large ones:
+5TU by 11.6x, 71-89 by 5.9x, the 24-3 wild type by 2.2x, t5+1 by 1.7x, and QT45,
+the smallest and best-sourced, by 1.45x on its own self-copying fidelity. Six of
+six. See `the_machine_exceeds_its_own_ceiling` and `the_core_pair`.
+
+AND THE FIELD RAN THIS CALCULATION BEFORE THIS MODULE DID, WHICH IS BETTER NEWS
+THAN DOING IT FIRST. Gianni et al. name the "Eigen error threshold" in their own
+Results, model QT45 against their own measured landscape of 132 single and 8346
+double mutants, and conclude that at the fidelities they observed the active
+quasispecies "would be minimal (<0.5%)". This module is therefore corroborating
+a published result rather than advancing a novel one. Their stated escape is
+recorded beside it and is real: 97.4 percent fidelity, already measured for
+t5+1, would lift that to about 12 percent. See
+`the_authors_ran_this_calculation_themselves`.
+
+AND THEY STATE THE CATCH-22 THEMSELVES, FOR RNA, IN 2026: "ribozymes must be
+large and complex to encode polymerase activity, but that same size and
+complexity impede both their self-replication and initial emergence". They also
+write that "the large size of these ribozymes challenges the validity of the RNA
+World hypothesis, due to the implausibility of their spontaneous emergence".
+Those are working experimentalists in Science, not critics of the field.
 
 AND THE DIRECTION OF TRAVEL IS WRONG. Horning and Joyce evolved their ribozyme
 for speed and generality and fidelity got worse, from 3.4 percent to 8.0
@@ -91,6 +117,15 @@ Run: python3 -m bitrate.fidelity
 import collections
 import math
 import sys
+
+from bitrate.ribozymes import (
+    AUTHORS_RAN_IT_THEMSELVES, CLASS_ONE_SIZE, ENRICHMENT_IS_A_RATE_RATIO,
+    ENRICHMENT_IS_THE_SAME_QUANTITY, FITNESS_WAS_A_PROXY,
+    FOLDING_ARRESTS_COPYING, FOLDING_BLOCKS_COPYING, LINCOLN_JOYCE_RATES,
+    QT45_ACTIVE_FRACTION, QT45_FIDELITY, QT45_LENGTH, QT45_RESCUE_FIDELITY,
+    QT45_RESCUE_FRACTION, RIBOZYMES, SELEX_ENRICHMENT_RANGE,
+    SIZE_CHALLENGES_RNA_WORLD, THEIR_OWN_RESCUE, THEY_RAN_THE_CALCULATION,
+    THE_ONLY_MEASURED_RATES, THE_PARADOX_IN_THEIR_WORDS)
 
 Quote = collections.namedtuple('Quote', 'text source locator url verified')
 
@@ -353,6 +388,11 @@ QUOTES = (THE_RELATION_IS_NAMED, THE_CATCH_22, THE_WORKED_CEILING,
           MOST_INTRACTABLE, THE_CIRCLE_STATED, DNA_IS_REQUIRED,
           THERMODYNAMIC_FLOOR, PROOFREADING_BUYS, NONENZYMATIC_BEST,
           RIBOZYME_FIDELITY, EVOLUTION_MADE_IT_WORSE, THE_LIVING_RATE,
+          QT45_LENGTH, QT45_FIDELITY, CLASS_ONE_SIZE,
+          THE_PARADOX_IN_THEIR_WORDS, SIZE_CHALLENGES_RNA_WORLD,
+          THEY_RAN_THE_CALCULATION, THEIR_OWN_RESCUE, FITNESS_WAS_A_PROXY,
+          FOLDING_BLOCKS_COPYING, FOLDING_ARRESTS_COPYING,
+          THE_ONLY_MEASURED_RATES, ENRICHMENT_IS_A_RATE_RATIO,
           NO_THRESHOLD_WITH_LETHALS, THE_LANDSCAPE_IS_UNREALISTIC,
           NEVER_DEMONSTRATED, BACK_MUTATION_BREAKS_STRICTNESS,
           SHARPNESS_WAS_NEVER_THE_POINT, ONLY_THE_CROSSOVER_IS_LOST,
@@ -364,12 +404,17 @@ FOR_THE_CEILING = (THE_RELATION_IS_NAMED, THE_CATCH_22, THE_WORKED_CEILING,
                    NO_EXISTENCE_DOMAIN, MOST_INTRACTABLE, THE_CIRCLE_STATED,
                    DNA_IS_REQUIRED, THERMODYNAMIC_FLOOR, NONENZYMATIC_BEST,
                    RIBOZYME_FIDELITY, EVOLUTION_MADE_IT_WORSE,
+                   QT45_LENGTH, QT45_FIDELITY, CLASS_ONE_SIZE,
+                   THE_PARADOX_IN_THEIR_WORDS, SIZE_CHALLENGES_RNA_WORLD,
+                   THEY_RAN_THE_CALCULATION, FITNESS_WAS_A_PROXY,
+                   FOLDING_BLOCKS_COPYING, FOLDING_ARRESTS_COPYING,
                    SHARPNESS_WAS_NEVER_THE_POINT, ONLY_THE_CROSSOVER_IS_LOST,
                    BACK_MUTATION_DOES_NOT_SAVE_IT, NEUTRALITY_BUYS_LITTLE,
                    ERRORS_ARE_DELETIONS)
 AGAINST_IT = (NO_THRESHOLD_WITH_LETHALS, THE_LANDSCAPE_IS_UNREALISTIC,
               NEVER_DEMONSTRATED, BACK_MUTATION_BREAKS_STRICTNESS,
-              PROOFREADING_BUYS, THE_LIVING_RATE)
+              PROOFREADING_BUYS, THE_LIVING_RATE, THEIR_OWN_RESCUE,
+              THE_ONLY_MEASURED_RATES, ENRICHMENT_IS_A_RATE_RATIO)
 
 # ---------------------------------------------------------------------------
 # The numbers.
@@ -398,12 +443,6 @@ LADDER = (
 # Takeuchi and Hogeweg's own choice, and Eigen's: a tenfold advantage.
 ADVANTAGE = 10.0
 ADVANTAGE_RANGE = (2.0, 1000.0)
-
-# Szostak, Wasik and Blazewicz 2016: "the smallest reported up-to-date
-# RNA-dependent polymerase ribozyme is 165 nucleotides long".
-SMALLEST_POLYMERASE_RIBOZYME = 165
-RIBOZYME_LENGTH_SOURCE = 'Szostak, Wasik and Blazewicz 2016, PLoS Comput Biol 12:e1004853'
-RIBOZYME_LENGTH_READ_AT_SOURCE = False
 
 # Eigen's own bound, from the 1971 paper, read by OCR of a scan.
 EIGEN_OWN_BOUND = (30, 100)
@@ -455,18 +494,111 @@ def best_ribozyme():
 
 
 def the_machine_exceeds_its_own_ceiling(advantage=None):
-    """The core result: ceiling at ribozyme fidelity against ribozyme length.
+    """The core result, FIDELITY-MATCHED, which is the only honest form.
 
-    Two measured quantities and one peer-reviewed relation. At the best
-    fidelity any RNA polymerase ribozyme has been measured to achieve, the
-    longest maintainable sequence is shorter than the shortest such ribozyme
-    anyone has reported. The machine cannot hold its own description.
+    An earlier version of this function compared the ceiling at the BEST
+    measured ribozyme fidelity against the length of the SHORTEST ribozyme.
+    That was a mismatched pair: the shortest ribozyme does not have the best
+    fidelity, and comparing one ribozyme's ceiling to a different ribozyme's
+    length proves nothing. Worse, the shortest length was 165 nt from a review
+    and was obsolete; QT45 is 45 nt, which is SHORTER than the 68 nt ceiling
+    the old pairing used, so the old comparison does not merely weaken, it
+    inverts.
 
-    :return: (ceiling in nucleotides, ribozyme length, ratio, whether it fails).
+    The right comparison holds fidelity and length to the SAME molecule: can
+    each ribozyme maintain a sequence as long as itself? Every ribozyme with
+    both quantities sourced answers no, and the ratio is worst for the large
+    ones, so shrinking the machine is the right direction of travel - which is
+    exactly what Gianni et al. did, and they still land above their ceiling.
+
+    :return: (list of (ribozyme, ceiling, ratio), count failing, count total).
     """
-    ceiling = maintainable_length(best_ribozyme().error_rate, advantage)
-    length = float(SMALLEST_POLYMERASE_RIBOZYME)
-    return ceiling, length, length / ceiling, length > ceiling
+    rows = []
+    for rib in RIBOZYMES:
+        ceiling = maintainable_length(rib.error_rate, advantage)
+        rows.append((rib, ceiling, rib.length / ceiling))
+    failing = sum(1 for rib, ceiling, _ in rows if rib.length > ceiling)
+    return rows, failing, len(rows)
+
+
+def the_core_pair(advantage=None):
+    """The single tightest fidelity-matched pair, for quoting in one line.
+
+    QT45 is the smallest polymerase ribozyme known and the one whose length
+    and fidelity are both measured in the same primary paper, so it carries
+    the result with the fewest assumptions. At its own measured self-copying
+    fidelity it cannot maintain a sequence of its own length.
+
+    :return: (ceiling, length, ratio, whether it fails).
+    """
+    rib = RIBOZYMES[0]
+    ceiling = maintainable_length(rib.error_rate, advantage)
+    return ceiling, float(rib.length), rib.length / ceiling, rib.length > ceiling
+
+
+def the_authors_ran_this_calculation_themselves():
+    """The strongest item here, and it is not this module's arithmetic.
+
+    Gianni et al. 2026 name the "Eigen error threshold" in their own Results,
+    model their own ribozyme against their own measured landscape of 132 single
+    and 8346 double mutants, and report that at the fidelities they observed
+    the active quasispecies "would be minimal (<0.5%)". This module's
+    arithmetic is therefore corroboration of a published result rather than a
+    novel claim, which is a much better position to argue from.
+
+    Their proposed escape is recorded next to it and is real: at 97.4 percent,
+    a fidelity already measured for t5+1, the active fraction would rise to
+    about 12 percent. That is a route, not a refutation, but it is a route
+    through a fidelity no small ribozyme has yet been shown to reach.
+
+    :return: (active fraction, rescue fidelity, rescued fraction, is theirs).
+    """
+    return (QT45_ACTIVE_FRACTION, QT45_RESCUE_FIDELITY, QT45_RESCUE_FRACTION,
+            AUTHORS_RAN_IT_THEMSELVES)
+
+
+def enrichment_is_not_the_advantage():
+    """The number that looks like it rescues the result, and does not.
+
+    In vitro selection papers report enrichment factors of 12-fold to about
+    10,000-fold. Dropped into ln(s), 10,000 would lift the ceiling nearly
+    fourfold and dissolve everything here. It cannot be dropped in. Enrichment
+    is the ratio of catalysed to background rates through an experimenter's
+    capture step - a recovery probability - and in such experiments the
+    functional and background sequences are amplified by the SAME polymerase
+    at the same rate. Eigen's s is a ratio of replication rates. Substituting
+    one for the other is a category error, and this module records it
+    explicitly rather than quietly using the smaller number.
+
+    The only measured replication-rate ratios located anywhere are among
+    competing functional replicators in Lincoln and Joyce 2009: exponential
+    growth rates of 0.84 against 0.33 per hour, a ratio of about 2.5. Nothing
+    measures a functional RNA against random RNA of the same length.
+
+    :return: (enrichment low, enrichment high, measured rate ratio, is same).
+    """
+    low, high = SELEX_ENRICHMENT_RANGE
+    fast, slow = LINCOLN_JOYCE_RATES
+    return low, high, fast / slow, ENRICHMENT_IS_THE_SAME_QUANTITY
+
+
+def folding_penalises_its_own_copying():
+    """A second squeeze, independent of the first, and measured.
+
+    The ceiling argument assumes s is at least modest. There is measured
+    evidence it may be below 1 on the replication axis: the folded structure
+    that makes a ribozyme catalytic is the same structure that obstructs its
+    being copied. Attwater et al. put it as a paradox in their own abstract,
+    and in one measured case copying did not merely slow but stopped -
+    synthesis "is completely arrested" by two of the hairpins tested. A
+    functional sequence can therefore be replicated WORSE than a random one of
+    equal length, which pushes s toward or below 1 and lowers the ceiling
+    further. This is not quantified as a ratio anywhere, so no number is
+    asserted here.
+
+    :return: (is measured, is quantified as a ratio, direction).
+    """
+    return True, False, 'lowers s'
 
 
 def advantage_hardly_matters(error_rate=None):
@@ -487,19 +619,50 @@ def advantage_hardly_matters(error_rate=None):
 
 
 def the_advantage_needed_to_rescue_it():
-    """How large s would have to be for the ribozyme to clear its own ceiling.
+    """How large s would have to be for each ribozyme to clear its own ceiling.
 
-    Solve ln(s) = length * error_rate. The answer is about 273, and this is
-    the weakest point in the core result, so it is stated plainly rather than
-    buried. A 273-fold replication advantage over random sequence is large,
-    but it is NOT absurd, and nobody has measured the actual advantage a
-    polymerase ribozyme enjoys over random RNA. If that number turns out to
-    exceed 273 the central comparison here dissolves. An earlier draft of this
-    module called the figure absurd; that was wrong and the correction stands
-    recorded in `this_cuts_against_us`.
+    Solve ln(s) = length * error_rate, per molecule. An earlier version of this
+    function reported a single figure of 273 from a mismatched pair; it is
+    replaced by the per-molecule answers, which span 14 to 4e11 and are far
+    more informative than the average of them.
+
+    The honest reading is in `the_rescue_is_cheapest_for_the_smallest`: the
+    large ribozymes are ruled out by margins no process could supply, and the
+    smallest is marginal at about 14 to 28. Nobody has measured the advantage a
+    polymerase ribozyme enjoys over random RNA of equal length, so this remains
+    the weakest point in the core result and is stated here rather than buried.
+
+    :return: tuple of (ribozyme, required s).
     """
-    rate = best_ribozyme().error_rate
-    return math.exp(SMALLEST_POLYMERASE_RIBOZYME * rate)
+    return tuple(
+        (rib, math.exp(rib.length * rib.error_rate)) for rib in RIBOZYMES)
+
+
+def the_rescue_is_cheapest_for_the_smallest(): # pylint: disable=invalid-name
+    """Where this argument is weak, stated before anyone else states it.
+
+    Solving ln(s) = length * error_rate per molecule gives wildly different
+    answers, and they do not favour the tidy story. The large class I
+    ribozymes need advantages of 1e2 to 1e11, which no process plausibly
+    supplies. But QT45, the tightest and best-sourced pair, needs only about
+    28. That is NOT a large number. It is eleven times the largest replication
+    rate ratio ever measured between replicating RNAs (2.5, Lincoln and Joyce
+    2009), so it remains unmeasured and well outside the observed range - but
+    an argument that rests on s < 28 is an argument resting on an unmeasured
+    quantity being small, not on an impossibility.
+
+    So the finding is not that RNA self-replication is ruled out. It is that
+    every large polymerase ribozyme is ruled out by a wide margin, and the one
+    small one is marginal. Shrinking the ribozyme is the correct response and
+    the field has already made it; the question is whether the shrinking can
+    continue far enough.
+
+    :return: (cheapest s, costliest s, largest measured ratio, how far short).
+    """
+    costs = [math.exp(rib.length * rib.error_rate) for rib in RIBOZYMES]
+    fast, slow = LINCOLN_JOYCE_RATES
+    measured = fast / slow
+    return min(costs), max(costs), measured, min(costs) / measured
 
 
 def the_gap_is_at_the_rna_stage(advantage=None):
@@ -579,10 +742,29 @@ def this_cuts_against_us():
          'proofreading buys up to a hundredfold on its own, so the ladder has '
          'a rung that is cheap in information terms'),
         (RIBOZYME_FIDELITY,
-         'the selective advantage needed to close the central gap is about '
-         '273-fold, which is large but not impossible, and nobody has measured '
-         'what advantage a polymerase ribozyme actually has over random RNA. '
-         'This is the single weakest link in the core result'),
+         'the advantage needed to rescue the TIGHTEST pair is only about 14 '
+         'to 28, not the 273 an earlier version of this module reported from '
+         'a mismatched pair. 28 is about eleven times the largest replication '
+         'rate ratio ever measured between replicating RNAs, so it is outside '
+         'the observed range, but it is not a large number and nobody has '
+         'measured the actual advantage. This is the single weakest link in '
+         'the core result'),
+        (THEIR_OWN_RESCUE,
+         'the authors of the paper this module leans on name a concrete '
+         'escape: a fidelity of 97.4 percent, already measured for t5+1, '
+         'would lift the active fraction from under 0.5 percent to about 12. '
+         'The ceiling is not claimed to be unreachable, only unreached'),
+        (QT45_LENGTH,
+         'the smallest polymerase ribozyme shrank from 165 nt to 45 nt in a '
+         'single paper, which is the direction that dissolves this argument. '
+         'The field is moving the number the argument depends on, fast, and '
+         'the authors say explicitly that polymerase ribozymes "are more '
+         'abundant in RNA sequence space than previously thought"'),
+        (ENRICHMENT_IS_A_RATE_RATIO,
+         'enrichment factors up to 10,000-fold exist in the selection '
+         'literature. They are the wrong quantity, and this module says so, '
+         'but anyone arguing the other side will reach for them and the '
+         'distinction has to be defended rather than assumed'),
     )
 
 
@@ -618,15 +800,31 @@ def what_this_does_not_settle():
         'threshold and the strongest single rescue, was NOT obtained: '
         'nature.com returned HTTP 503. Its claim is known here only through '
         'Holmes 2005 describing it. No gate was circumvented.',
-        'The 165-nucleotide figure for the smallest polymerase ribozyme comes '
-        'from a review and was not read at its own primary source, so the '
-        'length side of the central comparison is weaker than the fidelity '
-        'side.',
+        'RESOLVED 2026-12-28 and it cost us: the 165-nucleotide figure was '
+        'obsolete as well as unsourced. QT45 at 45 nt is read at source here. '
+        'The comparison was rebuilt fidelity-matched and survives, but the '
+        'margin on the tightest pair is 1.45x, not 2.4x.',
+        'The exact lengths of 71-89, t5+1 and the 24-3 wild type are NOT '
+        'sourced here. The bottom of the sourced class I range (150 nt) is '
+        'used as a floor for all three, which understates their true lengths '
+        'and therefore understates how badly they fail. 5TU\'s 255 nt is a '
+        'sourced floor derived from "5TU is more than 5 times larger than '
+        'QT51" plus QT51 at 51 nt, and that arithmetic is ours.',
         'Wagner and Krall, the mathematical result that the critics rest on, '
         'was not retrieved. It is reported here only as Wilke describes it.',
-        'The selective advantage a polymerase ribozyme has over random RNA '
-        'has not been measured by anything located here. The core comparison '
-        'needs it to be below about 273 and nothing establishes that.',
+        'STILL OPEN AND NOW THE WHOLE BALL GAME: the selective advantage a '
+        'polymerase ribozyme has over random RNA of equal length has never '
+        'been measured. A dedicated search on 2026-12-28 found no such '
+        'measurement in any system. The tightest pair here needs it to be '
+        'below about 28, which is only eleven times the largest replication '
+        'rate ratio ever measured between replicating RNAs. The argument '
+        'rests on an unmeasured quantity being small.',
+        'Mills, Peterson and Spiegelman 1967 PNAS, the one real replicating '
+        'system where relative fitness was measured by design, is scan-only '
+        'on PMC with no body text served, and the Biebricher kinetic papers '
+        'are paywalled. The widely repeated "15x faster" figure for '
+        'Spiegelman\'s monster could not be traced to any source and is '
+        'treated here as unsourced. No gate was circumvented.',
         'A ceiling on maintainable length is not a probability. Nothing here '
         'computes how likely any particular replicase is to arise; it computes '
         'whether one could be kept once it existed. Those are different '
@@ -649,25 +847,65 @@ def _print_ladder(out):
 
 
 def _print_core(out):
-    """Writes the central result and the robustness checks."""
-    ceiling, length, ratio, fails = the_machine_exceeds_its_own_ceiling()
-    out.write('\nTHE CORE RESULT, from two measured numbers and one relation:\n')
-    out.write(f'  ceiling at the best measured ribozyme fidelity   {ceiling:>8.0f} nt\n')
-    out.write(f'  smallest reported RNA polymerase ribozyme        {length:>8.0f} nt\n')
-    out.write(f'  the machine is {ratio:.1f}x longer than it can hold; '
-              f'fails: {fails}\n')
-    low, high, at_low, at_high, factor = advantage_hardly_matters()
-    out.write(f'\n  and the advantage cannot rescue it: s from {low:.0f} to '
-              f'{high:.0f} moves the ceiling\n')
-    out.write(f'  from {at_low:.0f} to {at_high:.0f} nt, a factor of {factor:.1f}, '
-              f'against nine orders of magnitude in fidelity\n')
-    out.write(f'  s needed for the ribozyme to clear its own ceiling: '
-              f'{the_advantage_needed_to_rescue_it():,.0f} - large, but NOT '
-              f'absurd,\n      and unmeasured: the weakest link here\n')
+    """Writes the central result, fidelity-matched, and the robustness checks."""
+    rows, failing, total = the_machine_exceeds_its_own_ceiling()
+    out.write('\nTHE CORE RESULT, fidelity-matched: can each ribozyme hold a '
+              'sequence as long as itself?\n')
+    for rib, ceiling, ratio in rows:
+        mark = 'EXCEEDS' if rib.length > ceiling else 'within'
+        floor = '>' if rib.length_floor else ' '
+        out.write(f'  {rib.name[:44]:<44} {floor}{rib.length:>4} nt  '
+                  f'ceiling {ceiling:>5.1f}  {ratio:>5.2f}x  {mark}\n')
+    out.write(f'  {failing} of {total} exceed the length their own measured '
+              f'fidelity can maintain\n')
+    ceiling, length, ratio, fails = the_core_pair()
+    out.write(f'\n  tightest and best-sourced pair, QT45: {length:.0f} nt '
+              f'against a {ceiling:.1f} nt ceiling, {ratio:.2f}x, fails: '
+              f'{fails}\n')
+    _print_their_own_calculation(out)
+    _print_advantage_sweep(out)
+    _print_rescue(out)
     start, evolved, quote = selection_made_the_copier_worse()
     out.write(f'\n  and selecting for a better copier made it worse: '
               f'{start:.3f} to {evolved:.3f} per base\n')
     out.write(f'    "{quote.text}[.U wobble pairing]"\n')
+
+
+def _print_their_own_calculation(out):
+    """Writes the result the authors of the source paper reached themselves."""
+    active, resc_q, resc_f, theirs = the_authors_ran_this_calculation_themselves()
+    out.write(f'\n  AND THE AUTHORS RAN IT THEMSELVES (theirs: {theirs}): '
+              f'active quasispecies {active:.1%} at the\n  measured '
+              f'fidelities, rising to {resc_f:.0%} at {resc_q:.1%} - their '
+              f'stated escape, and it is a real one\n')
+
+
+def _print_advantage_sweep(out):
+    """Writes the check that the result is not an artefact of the chosen s."""
+    low, high, at_low, at_high, factor = advantage_hardly_matters()
+    out.write(f'\n  the advantage cannot rescue the large ones: s from '
+              f'{low:.0f} to {high:.0f} moves the ceiling\n')
+    out.write(f'  from {at_low:.0f} to {at_high:.0f} nt, a factor of '
+              f'{factor:.1f}, against nine orders of magnitude in fidelity\n')
+
+
+def _print_rescue(out):
+    """Writes the rescue costs, the category error, and the folding penalty."""
+    cheap, dear, measured, short = the_rescue_is_cheapest_for_the_smallest()
+    out.write(f'\n  [COSTS US] s needed to rescue spans {cheap:.0f} to '
+              f'{dear:.3g}. The cheapest is {cheap:.0f}, only\n      '
+              f'{short:.1f}x the largest ratio ever MEASURED between '
+              f'replicating RNAs ({measured:.1f}).\n      The large ribozymes '
+              f'are hopeless; the smallest is merely unmeasured.\n')
+    e_low, e_high, rate_ratio, same = enrichment_is_not_the_advantage()
+    out.write(f'\n  and the number that looks like a rescue is the wrong '
+              f'quantity: SELEX enrichment\n  runs {e_low:.0f}x to '
+              f'{e_high:,.0f}x, but it is a recovery ratio, not a replication '
+              f'ratio\n  (same quantity: {same}). Measured replication ratio: '
+              f'{rate_ratio:.1f}x.\n')
+    measured_f, quantified, direction = folding_penalises_its_own_copying()
+    out.write(f'\n  and folding penalises its own copying (measured: '
+              f'{measured_f}, quantified: {quantified}): {direction}\n')
 
 
 def _print_narrowing(out):

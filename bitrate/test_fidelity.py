@@ -3,6 +3,7 @@
 import unittest
 
 from bitrate import fidelity as fy
+from bitrate import ribozymes as rz
 
 
 class QuoteTest(unittest.TestCase):
@@ -11,7 +12,7 @@ class QuoteTest(unittest.TestCase):
     def test_every_quote_is_verified(self):
         """ No second-hand quote carries weight here. """
         self.assertEqual(len(fy.QUOTES), len(fy.verified_quotes()))
-        self.assertEqual(24, len(fy.QUOTES))
+        self.assertEqual(36, len(fy.QUOTES))
 
     def test_each_quote_names_its_locator_and_url(self):
         """ The delegation contract. """
@@ -117,24 +118,58 @@ class LadderTest(unittest.TestCase):
 class CoreResultTest(unittest.TestCase):
     """ The machine is longer than it can hold. """
 
-    def test_the_machine_exceeds_its_own_ceiling(self):
-        """ 68 nt held against a 165 nt machine. """
-        ceiling, length, ratio, fails = fy.the_machine_exceeds_its_own_ceiling()
-        self.assertAlmostEqual(68.0, ceiling, delta=1.0)
-        self.assertEqual(165.0, length)
-        self.assertGreater(ratio, 2.0)
+    def test_every_ribozyme_exceeds_its_own_ceiling(self):
+        """ Fidelity-matched: six of six cannot hold their own length. """
+        rows, failing, total = fy.the_machine_exceeds_its_own_ceiling()
+        self.assertEqual(6, total)
+        self.assertEqual(6, failing)
+        for rib, ceiling, ratio in rows:
+            self.assertGreater(rib.length, ceiling, rib.name)
+            self.assertGreater(ratio, 1.0, rib.name)
+
+    def test_the_comparison_holds_fidelity_and_length_to_one_molecule(self):
+        """ The old mismatched pair is gone; each row is one ribozyme. """
+        rows, _, _ = fy.the_machine_exceeds_its_own_ceiling()
+        for rib, ceiling, ratio in rows:
+            expected = fy.maintainable_length(rib.error_rate)
+            self.assertAlmostEqual(expected, ceiling, places=9, msg=rib.name)
+            self.assertAlmostEqual(rib.length / expected, ratio, places=9)
+
+    def test_the_core_pair_is_the_best_sourced_one(self):
+        """ QT45: 45 nt against a 31 nt ceiling, both from one paper. """
+        ceiling, length, ratio, fails = fy.the_core_pair()
+        self.assertEqual(45.0, length)
+        self.assertAlmostEqual(31.1, ceiling, delta=0.5)
+        self.assertAlmostEqual(1.45, ratio, delta=0.02)
         self.assertTrue(fails)
 
     def test_the_result_survives_the_whole_plausible_advantage_range(self):
-        """ The ribozyme fails to hold itself at s = 2 and at s = 1000. """
-        for advantage in (2.0, 10.0, 100.0, 273.0):
-            _, _, _, fails = fy.the_machine_exceeds_its_own_ceiling(advantage)
+        """ The tightest pair fails across the plausible range of s. """
+        for advantage in (2.0, 10.0, 27.0):
+            _, _, _, fails = fy.the_core_pair(advantage)
             self.assertTrue(fails, advantage)
 
     def test_a_large_enough_advantage_does_dissolve_it(self):
         """ Stated honestly: the result is not unconditional. """
-        _, _, _, fails = fy.the_machine_exceeds_its_own_ceiling(1000.0)
+        _, _, _, fails = fy.the_core_pair(1000.0)
         self.assertFalse(fails)
+
+    def test_the_authors_reached_the_same_conclusion_first(self):
+        """ Their own Eigen model on their own landscape: under 0.5 percent. """
+        active, rescue_q, rescue_f, theirs = (
+            fy.the_authors_ran_this_calculation_themselves())
+        self.assertTrue(theirs)
+        self.assertLess(active, 0.01)
+        self.assertGreater(rescue_f, active)
+        self.assertAlmostEqual(0.974, rescue_q, places=3)
+
+    def test_the_old_mismatched_headline_is_recorded_as_wrong(self):
+        """ 165 was obsolete and the pairing inverted, and both are stated. """
+        doc = fy.the_machine_exceeds_its_own_ceiling.__doc__
+        self.assertIn('mismatched', doc)
+        self.assertIn('inverts', doc)
+        self.assertEqual(165, rz.SUPERSEDED_LENGTH)
+        self.assertEqual(45, rz.SMALLEST_POLYMERASE_RIBOZYME)
 
     def test_the_advantage_barely_moves_the_ceiling(self):
         """ 500-fold in s buys 10-fold in length. """
@@ -145,17 +180,54 @@ class CoreResultTest(unittest.TestCase):
         # A 500-fold sweep in s buys only a 10-fold sweep in length.
         self.assertGreater((high / low) / factor, 40.0)
 
-    def test_the_rescuing_advantage_is_large_but_not_absurd(self):
-        """ 273-fold, and the module says so rather than overclaiming. """
+    def test_the_rescuing_advantage_is_reported_per_molecule(self):
+        """ 14 to 4e11, not one averaged figure. """
         needed = fy.the_advantage_needed_to_rescue_it()
-        self.assertAlmostEqual(273.0, needed, delta=2.0)
-        self.assertIn('NOT absurd', fy.the_advantage_needed_to_rescue_it.__doc__)
+        self.assertEqual(len(fy.RIBOZYMES), len(needed))
+        values = [s for _, s in needed]
+        self.assertLess(min(values), 30.0)
+        self.assertGreater(max(values), 1.0e9)
+
+    def test_the_cheapest_rescue_is_admitted_to_be_small(self):
+        """ The weakness is stated in the module, not left for a critic. """
+        cheap, dear, measured, short = (
+            fy.the_rescue_is_cheapest_for_the_smallest())
+        self.assertLess(cheap, 30.0)
+        self.assertGreater(dear, 1.0e9)
+        self.assertAlmostEqual(2.55, measured, delta=0.05)
+        self.assertGreater(short, 1.0)
+        doc = fy.the_rescue_is_cheapest_for_the_smallest.__doc__
+        self.assertIn('not that RNA self-replication is ruled out', doc)
+
+    def test_enrichment_is_refused_as_a_substitute_for_s(self):
+        """ The number that looks like a rescue is the wrong quantity. """
+        low, high, rate_ratio, same = fy.enrichment_is_not_the_advantage()
+        self.assertFalse(same)
+        self.assertFalse(fy.ENRICHMENT_IS_THE_SAME_QUANTITY)
+        self.assertGreaterEqual(high, 10000.0)
+        self.assertLess(rate_ratio, high / 100.0)
+        self.assertIn('category error',
+                      fy.enrichment_is_not_the_advantage.__doc__)
+        self.assertGreater(low, 0.0)
+
+    def test_no_measured_advantage_exists(self):
+        """ The quantity the whole result turns on is unmeasured. """
+        self.assertFalse(rz.MEASURED_S_EXISTS)
+
+    def test_folding_is_recorded_as_lowering_the_advantage(self):
+        """ Measured, unquantified, and in the direction that helps us. """
+        measured, quantified, direction = fy.folding_penalises_its_own_copying()
+        self.assertTrue(measured)
+        self.assertFalse(quantified)
+        self.assertIn('lowers', direction)
 
     def test_the_weakest_link_is_named_in_the_contrary_findings(self):
         """ The unmeasured advantage is listed against the module's own case. """
         reasons = ' '.join(why for _, why in fy.this_cuts_against_us())
-        self.assertIn('273-fold', reasons)
         self.assertIn('weakest link', reasons)
+        self.assertIn('nobody has measured the actual advantage', reasons)
+        self.assertIn('165 nt to 45 nt', reasons)
+        self.assertIn('10,000-fold', reasons)
 
     def test_selection_for_speed_made_fidelity_worse(self):
         """ The only directed evolution result went the wrong way. """
@@ -246,7 +318,11 @@ class HonestyTest(unittest.TestCase):
 
     def test_the_length_side_is_marked_weaker_than_the_fidelity_side(self):
         """ 165 nt comes from a review, not its primary. """
-        self.assertFalse(fy.RIBOZYME_LENGTH_READ_AT_SOURCE)
+        self.assertTrue(rz.RIBOZYME_LENGTH_READ_AT_SOURCE)
+        self.assertEqual(165, rz.SUPERSEDED_LENGTH)
+        unsettled = ' '.join(fy.what_this_does_not_settle())
+        self.assertIn('obsolete as well as unsourced', unsettled)
+        self.assertIn('are NOT', unsettled)
         joined = ' '.join(fy.what_this_does_not_settle())
         self.assertIn('165-nucleotide figure', joined)
 

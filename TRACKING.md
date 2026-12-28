@@ -4730,3 +4730,137 @@ pre-existing denovo.py messages.
   rearrangement during a flagellar switch, and on whether its composition changes.
 - Everything open after update 48 remains open, minus efficiency and internal
   drag, which this update closed.
+
+## Update 50 - 2026-12-28 - the headline number was wrong, and the field had already run our calculation
+
+The user asked two things: chase the unmeasured selective advantage, and answer
+the bootstrapping question (the copier is encoded in what it copies - did a
+different copier come first?). Two source-finding subagents ran under the
+quote-and-pointer contract. 36 quotes were re-fetched and grep-matched by the
+main thread before any code was written.
+
+**The core result in `fidelity.py` was wrong and is corrected.** It compared the
+ceiling at the BEST measured ribozyme fidelity (68 nt) against the length of the
+SHORTEST reported ribozyme (165 nt). Two faults. The 165 came from a review and
+was flagged `RIBOZYME_LENGTH_READ_AT_SOURCE = False`; the flag earned its keep,
+because the figure was obsolete. Gianni et al. reported **QT45, a 45-nucleotide
+polymerase ribozyme**, in Science in February 2026. 45 is shorter than 68, so
+the old pairing does not weaken - it inverts. It was also a mismatched pair, the
+shortest ribozyme not being the most accurate one.
+
+**Rebuilt fidelity-matched, and it is now stronger and more general.** Holding
+fidelity and length to the same molecule: six of six polymerase ribozymes with a
+sourced fidelity exceed the length their own fidelity can maintain. 5TU by
+11.6x, 71-89 by 5.9x, 24-3 by 2.2x, t5+1 by 1.7x, QT45 by 1.45x. Not one
+cherry-picked pair.
+
+**And the authors ran this calculation before we did, which is better than doing
+it first.** Gianni et al. name the "Eigen error threshold" in their own Results,
+model QT45 against their own measured landscape of 132 single and 8346 double
+mutants, and report the active quasispecies "would be minimal (<0.5%)". They
+also state the catch-22 for RNA themselves - "ribozymes must be large and
+complex to encode polymerase activity, but that same size and complexity impede
+both their self-replication and initial emergence" - and that "the large size of
+these ribozymes challenges the validity of the RNA World hypothesis". Their
+stated escape is recorded and is real: 97.4 percent fidelity, already measured
+for t5+1, would lift the active fraction to about 12 percent.
+
+**The weakest link got weaker, and it is recorded.** The rescuing advantage is
+not 273. Per molecule it spans 14 to 4e11: the large ribozymes are hopeless, but
+QT45 needs only ~14-28, which is 5.6x the largest replication-rate ratio ever
+measured between replicating RNAs (2.5, Lincoln and Joyce 2009). The finding is
+NOT that RNA self-replication is ruled out; it is that every large polymerase
+ribozyme is ruled out by a wide margin and the one small one is marginal.
+
+**The dedicated search for a measured `s` found none.** No measurement of a
+functional RNA's replication rate against random RNA of equal length exists in
+any system. SELEX enrichment factors (12x to 10,000x) are the wrong quantity - a
+recovery-probability ratio through a capture step, where both functional and
+background sequences are amplified by the same polymerase. Using one as `s`
+would be a category error; `enrichment_is_not_the_advantage` says so explicitly
+rather than quietly using the smaller number.
+
+**A second squeeze, measured, in our favour:** folded structure obstructs
+copying. Attwater et al. state the paradox in their own abstract, and in one
+case synthesis "is completely arrested" by two hairpins. A functional sequence
+can be copied WORSE than a random one, pushing `s` toward or below 1. Not
+quantified anywhere, so no number is asserted.
+
+**`fidelity.py` passed 1000 lines, so the data was split into `ribozymes.py`.**
+Data only; all computation stays in `fidelity.py`, which imports from it. The
+dependency runs one way. The reason it deserves its own file is that these are
+the numbers that move.
+
+**New module `bootstrap.py` answers the user's question directly.** 19 quotes,
+18 verified at source.
+
+- The user's guess is the field's proposal. The prior copier is named: Koonin's
+  group has replicative DNA polymerases and RNA polymerases descending from "a
+  common ancestor that functioned as an RNA-dependent RNA polymerase in the
+  RNA-protein world that predated the advent of DNA replication."
+- The chain is 2 of 6 links hard evidence. Both hard links describe what the
+  machinery IS (replicase non-homology; the built protoribosome forming peptide
+  bonds at the bench). Every link that fills the historical gap is labelled
+  scenario by its own authors, often in the same sentence - "We assume ...
+  probably, via a reverse transcription stage."
+- **Self-reference is refused as the objection**, first, before anything else.
+  Von Neumann settled it: the description is both read as instructions and
+  copied blind as structure. An astonishment argument loses to that.
+- **But the defence is conceded loose, in a footnote.** Walker and Davies: "The
+  mapping between extant life and a von Neumann automaton is rather loose. In
+  particular, the relevant UC here (i.e. the ribosome) is not included in the
+  universality class it operates on and it therefore does not directly construct
+  itself." The clean logical answer is not instantiated by the machine in
+  question. Strongest single item here for the user.
+- **The only published quantitative treatment is Koonin's own.** 1.5e61 RNA
+  molecules per observable-universe region, so blind chance reaches ~102 nt; a
+  coupled replication-translation system priced at 1800 nt (1000 + 300 + 500,
+  arithmetic reproduced); result **P < 10^-1018**, exponent confirmed against
+  raw markup. His budget is 203.2 bits, **81.9 bits more generous than this
+  repo's 121.3**, and he still gets that. His three caveats travel with it: toy
+  model, "deliberate, gross over-estimate", "not supposed to be realistic by any
+  account" - plus a referee: "I am very skeptical that toy probability
+  calculations can prove decisive."
+- **He concedes the 100 nt replicase**, which costs us: spontaneous origin of a
+  ~100 nt ribozyme replicase "cannot be ruled out in this toy model". That is
+  exactly where `fidelity.py` bites - chance reaches 102 nt, error cannot hold
+  it. The two results are complementary, not competing.
+- The admissions, by proponents: Forterre's theory "cannot be easily falsified"
+  and its best test is impossible because "there is no longer an RNA cell
+  wandering around"; reviewing Koonin he says the ordering "will remain
+  speculative forever"; Koonin concedes "perhaps, 'forever'", grants the RNA
+  world "faces its own hard problems as ribozyme-catalyzed RNA replication
+  remains a hypothesis", and goes further - an RNA world "might have never
+  existed."
+
+### Still open after this update
+
+- **The measured selective advantage remains the whole ball game.** The tightest
+  pair needs s below ~28; nothing measures it. Highest-value target in the
+  project.
+- Mills, Peterson and Spiegelman 1967 PNAS is scan-only on PMC with no body text
+  served, and the Biebricher kinetic papers are paywalled. This is the one real
+  replicating system where relative fitness was measured by design. The widely
+  repeated "15x faster" figure for Spiegelman's monster could not be traced to
+  any source and is treated as unsourced. **A human with library access could
+  close this.**
+- QT45 is a triplet polymerase at ~0.2 percent yield over 72 days, not a
+  mononucleotide one, so it is not a like-for-like replacement for the class I
+  figures. The exact lengths of 71-89, t5+1 and 24-3 are unsourced here; the
+  bottom of the class I range (150 nt) is used as a floor for all three, which
+  understates how badly they fail.
+- No peer-reviewed paper frames the replisome's self-encoding as a distinct
+  unsolved problem. A dedicated search looked. The field treats it as a sub-case
+  of the replication-translation chicken-and-egg.
+- Koonin's 10^-1018 is for replication-translation, NOT the replisome. Nobody has
+  put a number on the arrival of a DNA replication system. Transferring his
+  figure would be our error.
+- Gated, none circumvented: jbc.org 403; PMC335620 and PMC389702 scan-only;
+  Biebricher 1985; Eigen, McCaskill and Schuster 1988; OUP 403; Springer 503;
+  the PMC PDF route for Leipe 1999 serves a JavaScript proof-of-work challenge;
+  Forterre 2002 and 2013, Moreira and Lopez-Garcia 2009 and Orgel 2004 read as
+  open abstracts only.
+- No detailed published rebuttal of the viral origin of DNA was located beyond
+  Koonin's "substantial difficulties" and one referee's concern about inferring
+  ancient lineages from modern viruses.
+- Everything open after update 49 remains open.
