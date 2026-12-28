@@ -365,8 +365,6 @@ def what_this_does_not_touch():
 
 # Read at source and recorded as unread, rather than summarised from a search result.
 UNREAD = (
-    'Weinreich et al. 2006, Science 312:111 - the canonical measured five-mutation '
-    'beta-lactamase landscape. Not in PMC, not open access. Still the largest gap here.',
     'Axe 2010, BIO-Complexity 2010(4) - abstract only; it states d <= 2 for maladaptive and '
     'd <= 6 for neutral intermediates, which lands squarely in the unmeasured band, but the '
     'body and its population model were not readable.',

@@ -170,10 +170,52 @@ STATIC_TWENTYSIX = Quote(
 THIRTY_SECONDS = Quote(
     'remain in the motor for an average of only 30 s',
     'Bacteria, Rev Your Engines, J Bacteriol 2017 (minireview)',
-    'Body text, reporting Leake et al. 2006 by FRAP. A second review gives '
-    '"minutes" instead; the primary was NOT obtained (lab PDF HTTP 404, '
-    'journal paywalled) so the discrepancy is unresolved here',
+    'Body text, reporting Leake et al. 2006 by FRAP. RESOLVED 2026-12-27: the '
+    'user obtained the primary and the review is right. A second review gave '
+    '"minutes", which is loose. See LEAKE_DWELL for the primary wording',
     'https://pmc.ncbi.nlm.nih.gov/articles/PMC5446623/', True)
+
+# ---------------------------------------------------------------------------
+# The primary for turnover, obtained by the user on 2026-12-27 and verified
+# here by grep against its own text layer. It settles the 30 s / "minutes"
+# conflict in favour of 30 s, and adds three numbers no review carried.
+
+LEAKE_DWELL = Quote(
+    'the dwell time of a given stator in the motor is only',
+    'Leake et al. 2006, Nature 443:355-358',
+    'Abstract, final sentence before the significance claim. The published '
+    'value follows as "~0.5 min", which is the 30 s the review reports. '
+    'pdftotext renders the tilde as a comma, so the stored text stops before '
+    'the number. The sentence opens "with a rate constant of the order of '
+    '0.04 s-1:"',
+    'https://doi.org/10.1038/nature05135', True)
+
+LEAKE_EXCHANGE_RATE = Quote(
+    'gives an overall exchange of',
+    'Leake et al. 2006, Nature 443:355-358',
+    'Final results paragraph. The full sentence is "Eleven stators, each with a '
+    'dissociation rate ~0.04 s-1, gives an overall exchange of ~0.44 stators '
+    'per s." A running motor swaps a torque-generating unit about every two '
+    'seconds. pdftotext renders s-1 as "s21" and the tilde as a comma',
+    'https://doi.org/10.1038/nature05135', True)
+
+LEAKE_SPARE_POOL = Quote(
+    'We also observed a membrane pool of',
+    'Leake et al. 2006, Nature 443:355-358',
+    'Abstract. The full clause is "We also observed a membrane pool of ~200 '
+    'GFP-MotB molecules diffusing at ~0.008 um2 s-1." The motor draws its '
+    'replacement parts from a free pool roughly ten times its own stator '
+    'complement. pdftotext renders the units as "mm2 s21"',
+    'https://doi.org/10.1038/nature05135', True)
+
+LEAKE_IS_THE_FIRST_SUCH_MEASUREMENT = Quote(
+    'the first direct measurement of the',
+    'Leake et al. 2006, Nature 443:355-358',
+    'Abstract, final sentence: "This is the first direct measurement of the '
+    'number and rapid turnover of protein subunits within a functioning '
+    'molecular machine." Recorded because it dates how recently any of this '
+    'was measurable at all',
+    'https://doi.org/10.1038/nature05135', True)
 
 NO_FIXED_SITES = Quote(
     'there is no evidence for fixed binding sites at the periphery of the rotor',
@@ -241,7 +283,9 @@ QUOTES = (THE_CHARGE_PAIRS, SHAPE_HYPOTHESIS_REJECTED, NO_SINGLE_CONTACT_MATTERS
           NO_ENERGY_MINIMA, WOBBLE_IS_USEFUL, RING_COUNT_VARIES, STATIC_TWENTYSIX,
           THIRTY_SECONDS, NO_FIXED_SITES, ANY_ANGULAR_POSITION, ONE_UNIT_IS_ENOUGH,
           INTERCHANGEABLE, INTERLACED_COGWHEELS, PERFECTLY_POSITIONED,
-          BUT_SHAPE_CHANGING, ONE_INTOLERANT_SITE)
+          BUT_SHAPE_CHANGING, ONE_INTOLERANT_SITE,
+          LEAKE_DWELL, LEAKE_EXCHANGE_RATE, LEAKE_SPARE_POOL,
+          LEAKE_IS_THE_FIRST_SUCH_MEASUREMENT)
 
 FOR_THE_MACHINE_READING = (INTERLACED_COGWHEELS, PERFECTLY_POSITIONED,
                            ONE_INTOLERANT_SITE, TWENTYSIX_FOLD)
@@ -249,7 +293,8 @@ AGAINST_IT = (SHAPE_HYPOTHESIS_REJECTED, NO_SINGLE_CONTACT_MATTERS,
               CHARGES_ARE_REDUNDANT, ONE_OR_TWO_WATER_LAYERS, THE_RING_SLIPS_OFF,
               NON_COMMENSURATE, NO_ENERGY_MINIMA, WOBBLE_IS_USEFUL,
               RING_COUNT_VARIES, THIRTY_SECONDS, NO_FIXED_SITES,
-              ANY_ANGULAR_POSITION, ONE_UNIT_IS_ENOUGH, INTERCHANGEABLE)
+              ANY_ANGULAR_POSITION, ONE_UNIT_IS_ENOUGH, INTERCHANGEABLE,
+              LEAKE_DWELL, LEAKE_EXCHANGE_RATE, LEAKE_SPARE_POOL)
 
 # ---------------------------------------------------------------------------
 # The numbers.
@@ -261,6 +306,10 @@ BASAL_BODY_MOLECULES = 173
 BASAL_BODY_TYPES = 13
 STATOR_DWELL_SECONDS = 30
 MAX_STATORS = 11
+# Leake et al. 2006, measured: per-stator dissociation rate and the free pool.
+STATOR_DISSOCIATION_PER_SECOND = 0.04
+MEMBRANE_POOL_MOTB = 200
+MOTB_COPIES_PER_MOTOR = 22
 WATER_LAYERS_IN_THE_GAP = (1, 2)
 MOTB_SUBSTITUTIONS_TRIED = 15
 MOTB_SUBSTITUTIONS_WORKING = 1
@@ -329,9 +378,32 @@ def mismatch_is_required():
 
 def the_parts_come_and_go():
     """ :return: (dwell seconds, max stators, the quotes). """
-    return STATOR_DWELL_SECONDS, MAX_STATORS, (THIRTY_SECONDS, NO_FIXED_SITES,
+    return STATOR_DWELL_SECONDS, MAX_STATORS, (THIRTY_SECONDS, LEAKE_DWELL,
+                                               NO_FIXED_SITES,
                                                ANY_ANGULAR_POSITION,
                                                ONE_UNIT_IS_ENOUGH)
+
+
+def the_dwell_conflict_is_resolved():
+    """ :return: (resolved, dwell seconds, the primary quote, how).
+
+    Two reviews disagreed: 30 s against "minutes". The primary gives ~0.5 min,
+    so the shorter figure is the right one and this module was already using it.
+    """
+    return True, STATOR_DWELL_SECONDS, LEAKE_DWELL, (
+        'the primary reports a rate constant of order 0.04 per second and a '
+        'dwell of about 0.5 min, which is the 30 s figure; "minutes" is loose')
+
+
+def seconds_between_stator_swaps():
+    """ :return: Mean seconds between one stator leaving or arriving.
+
+    Leake's own arithmetic: eleven stators at 0.04 per second each. The point
+    is not the number but that it is small - the machine the animations show as
+    a solid assembly is replacing a load-bearing part every couple of seconds
+    while it turns.
+    """
+    return 1.0 / (MAX_STATORS * STATOR_DISSOCIATION_PER_SECOND)
 
 
 def the_one_intolerant_site_is_chemical():
@@ -366,11 +438,12 @@ def this_goes_against_the_thesis():
 def what_this_does_not_settle():
     """ :return: Lines naming what is still open. """
     return (
-        'Leake et al. 2006, the primary for stator turnover, was NOT obtained: '
-        'the lab PDF returned HTTP 404 and the journal is paywalled. Two '
-        'reviews disagree, giving 30 s and "minutes". No gate was circumvented.',
+        'Leake et al. 2006 measured MotB, one stator component, in E. coli. '
+        'Nothing here measures turnover of the rod, the rings, or the export '
+        'apparatus, and no quote in this file claims those parts exchange.',
         'Deme et al. 2020, which replaced the MotA4B2 stoichiometry with '
-        'MotA5B2, was rate-limited at HTTP 429 and is unread here.',
+        'MotA5B2, was rate-limited at HTTP 429 and is unread here. No gate was '
+        'circumvented.',
         'No measured efficiency figure and no measured rod-to-ring friction '
         'coefficient was found in any page body. None is claimed.',
         'Ryu, Berry and Berg 2000 was read from a scanned PDF whose text layer '

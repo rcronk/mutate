@@ -43,11 +43,29 @@ class DiscriminationTest(unittest.TestCase):
         self.assertGreater(comp.LATTICE_DIMER_FITS_BETTER.text.count('0.73'), 0)
         self.assertGreater(comp.THE_REAL_ONE_FITS_WORSE.text.count('0.64'), 0)
 
-    def test_both_accidents_reach_the_biological_range(self):
-        """ 0.69 and 0.73 against a quoted range starting at 0.64. """
-        floor = min(low for _, low, _ in comp.LAWRENCE_COLMAN_SECOND_HAND)
+    def test_every_accident_reaches_the_biological_range(self):
+        """ 0.69, 0.73 and 0.64 against a measured range starting at 0.64. """
+        floor = min(low for _, low, _ in comp.LAWRENCE_COLMAN_RANGES)
         for item in comp.unselected_scores():
-            self.assertGreater(item.score, floor, item.what)
+            self.assertGreaterEqual(item.score, floor, item.what)
+        self.assertEqual(3, len(comp.unselected_scores()))
+
+    def test_one_accident_is_in_the_founding_table_itself(self):
+        """ Same authors, same statistic, same table as the real complexes. """
+        score, area, quote, ties = comp.an_accident_sits_in_their_own_table()
+        self.assertEqual(0.64, score)
+        self.assertGreater(area, 1400.0)
+        self.assertIn('Lawrence', quote.source)
+        self.assertIn('ties the bottom', ties)
+
+    def test_the_coevolution_premium_is_small(self):
+        """ Co-evolved against never-met, by the founders' own classes. """
+        coevolved, never_met, gap, quote = comp.the_coevolution_premium()
+        self.assertIn('oligomeric', coevolved[0])
+        self.assertIn('antibody', never_met[0])
+        self.assertAlmostEqual(0.07, gap, places=2)
+        self.assertLess(gap, 0.1)
+        self.assertIn('not been seen previously', quote.text)
 
     def test_the_ribosome_is_the_worst_fitting_real_interface(self):
         """ Permanent machine interfaces are not the tightest. """
@@ -127,22 +145,36 @@ class HonestyTest(unittest.TestCase):
         """ Reported, not buried. """
         self.assertTrue(comp.this_goes_against_the_thesis())
 
-    def test_the_founding_paper_is_unread(self):
-        """ Lawrence and Colman is second-hand and says so. """
+    def test_the_founding_paper_is_now_read_at_source(self):
+        """ Second-hand until 2026-12-27; the numbers did not move. """
         ranges, at_source, gate = comp.the_founding_numbers_are_second_hand()
-        self.assertFalse(at_source)
+        self.assertTrue(at_source)
         self.assertEqual(2, len(ranges))
-        self.assertIn('Lawrence', gate[0])
+        self.assertNotIn('Lawrence', gate[0])
+        self.assertEqual(comp.LAWRENCE_COLMAN_RANGES,
+                         comp.LAWRENCE_COLMAN_SECOND_HAND)
+
+    def test_the_ocr_route_is_disclosed(self):
+        """ OCR of a 1993 scan is not a text layer and the file says so. """
+        joined = ' '.join(comp.what_this_does_not_settle())
+        self.assertIn('read by OCR', joined)
+        for quote in (comp.THE_PER_CLASS_RANGES, comp.ANTIBODIES_HAVE_NOT_CO_EVOLVED,
+                      comp.THE_CRYSTAL_ROW):
+            self.assertIn('VERIFIED 2026-12-27', quote.locator)
+
+    def test_the_interpunct_artifact_is_recorded(self):
+        """ 1993 house style sets decimals as interpuncts; OCR gives hyphens. """
+        self.assertIn('0-70', comp.THE_PER_CLASS_RANGES.locator)
 
     def test_no_gate_was_circumvented(self):
-        """ Three gated sources, none worked around. """
+        """ Two gated sources remain, neither worked around. """
         self.assertTrue(comp.NO_GATE_WAS_CIRCUMVENTED)
-        self.assertEqual(3, len(comp.GATED))
+        self.assertEqual(2, len(comp.GATED))
 
     def test_the_unsettled_list_names_the_unread_primary_first(self):
         """ The weakest link in the evidence is stated first. """
-        self.assertIn('Lawrence and Colman 1993 is unread',
-                      comp.what_this_does_not_settle()[0])
+        self.assertIn('Bahadur et al. 2004', comp.what_this_does_not_settle()[0])
+        self.assertIn('not a distribution', comp.what_this_does_not_settle()[0])
 
     def test_the_moving_contact_is_admitted_unmeasured(self):
         """ The flagellum's actual case is not covered. """

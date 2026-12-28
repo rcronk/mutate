@@ -38,12 +38,33 @@ failure because "its binding mode deviated notably from the design model". The
 register term in fitgeometry.py is real. What the numbers deny is that it is
 large.
 
-AND THE FOUNDING NUMBERS ARE SECOND-HAND. Lawrence and Colman 1993 defined Sc
-and its per-class ranges, and its full text is behind an Elsevier subscription.
-The 0.70-0.76 and 0.64-0.68 ranges quoted everywhere, including here, are read
-from a citing paper, not from the source. Bahadur et al. 2004, which holds the
-systematic comparison of homodimers against 188 crystal-packing pairs, is also
-subscription-only. No gate was circumvented.
+THE FOUNDING NUMBERS ARE NOW FIRST-HAND, AND THEY SAY MORE THAN THE RANGES.
+Lawrence and Colman 1993 defined Sc and its per-class ranges. Until 2026-12-27
+the 0.70-0.76 and 0.64-0.68 figures quoted everywhere, including here, were
+read from a citing paper. The user bought the paper, and because the 1993 scan
+has no text layer it was read by rendering the pages at 300 dpi and running
+tesseract - the PDF's own permissions allow copying, and no gate was
+circumvented. Two things in it were not in the second-hand version:
+
+  THE AUTHORS' OWN EXPLANATION OF THE GAP IS CO-EVOLUTION. They attribute the
+  poorer antibody/antigen fit to "the property of antibodies to bind to antigens
+  that have not been seen previously during the evolutionary history of the
+  vertebrate immune system". So their two classes are exactly the comparison
+  this repository wants: interfaces that have been optimised against each other
+  for a very long time, against interfaces whose partners have never met. The
+  measured gap between those two conditions is about 0.07 in Sc. See
+  `the_coevolution_premium`. That is the size of the shape-optimisation premium,
+  measured by the people who invented the statistic, and it is small.
+
+  AND THEIR OWN TABLE 1 CONTAINS AN ACCIDENT THAT SCORES IN RANGE. The row
+  "Uncomplexed NC41 Fab crystal interface" is a crystal-packing contact over
+  1431 square angstroms at Sc = 0.64, measured with the same method in the same
+  table as the real complexes, and their footnote says "the crystal exhibits 2
+  Fabs interacting extensively with each other via their complementarity-
+  determining regions". It ties the bottom of the antibody/antigen range. This
+  substitutes in part for Bahadur et al. 2004, which holds the systematic
+  comparison of homodimers against 188 crystal-packing pairs and is still
+  subscription-only and unread. No gate was circumvented.
 
 Run: python3 -m bitrate.complementarity
 """
@@ -63,6 +84,47 @@ CRYSTAL_CONTACT_IN_RANGE = Quote(
     'Sc = 0.69; the full sentence continues "-inhibitor complexes (0.70-0.76) '
     'and antibody-antigen complexes (0.64-0.68) (Lawrence & Colman, 1993)"',
     'https://pmc.ncbi.nlm.nih.gov/articles/PMC4048058/', True)
+
+# ---------------------------------------------------------------------------
+# Lawrence and Colman 1993 at source. The scan has no text layer; the pages
+# were rendered at 300 dpi and read with tesseract. The 1993 J Mol Biol house
+# style sets decimal points as interpuncts, which OCR returns as hyphens, so
+# "0.70" appears as "0-70" and Sc appears as "S," throughout. Every stored text
+# below is the published form; the locator names the artifact.
+
+THE_PER_CLASS_RANGES = Quote(
+    'ranges from 0.70 to 0.76, whereas for antibody',
+    'Lawrence and Colman 1993, J Mol Biol 234:946-950',
+    'Page 946, right column, first paragraph of results, continuing across the '
+    'page break to "antigen interfaces, Sc ranges from 0.64 to 0.68, i.e. the '
+    'antibody/antigen interfaces have significantly poorer shape '
+    'complementarity than those of oligomeric or protein/protein inhibitor '
+    'complexes". VERIFIED 2026-12-27 by OCR of the copy the user bought. The '
+    'decimal points are interpuncts and OCR returns them as hyphens: the line '
+    'reads "ranges from 0-70 to 0-76"',
+    'https://doi.org/10.1006/jmbi.1993.1648', True)
+
+ANTIBODIES_HAVE_NOT_CO_EVOLVED = Quote(
+    'that have not been seen previously during the evolutionary history of',
+    'Lawrence and Colman 1993, J Mol Biol 234:946-950',
+    'Page 948, the first interpretation offered for the gap. The full sentence '
+    'is "Firstly, it may reflect the property of antibodies to bind to antigens '
+    'that have not been seen previously during the evolutionary history of the '
+    'vertebrate immune system." The abstract puts the same point as "the '
+    'fundamentally different evolutionary history of particular '
+    'antibody/antigen associations". VERIFIED 2026-12-27 by OCR',
+    'https://doi.org/10.1006/jmbi.1993.1648', True)
+
+THE_CRYSTAL_ROW = Quote(
+    'the crystal exhibits 2 Fabs interacting extensively with each other',
+    'Lawrence and Colman 1993, J Mol Biol 234:946-950',
+    'Page 948, Table 1 footnote, describing the row "Uncomplexed NC41 Fab '
+    'crystal interface", which scores Sc = 0.64 over 1431 square angstroms at '
+    '3.0 A resolution. The footnote continues "via their complementarity-'
+    'determining regions". VERIFIED 2026-12-27 by OCR; the footnote breaks '
+    '"complementarity-determining" across lines, so OCR returns '
+    '"complementarity -determining"',
+    'https://doi.org/10.1006/jmbi.1993.1648', True)
 
 LATTICE_DIMER_FITS_BETTER = Quote(
     'shape complementarity (Sc=0.73) within the range of typical '
@@ -176,7 +238,8 @@ DESIGNS_PER_SITE = Quote(
     'of the 13 target sites"',
     'https://pmc.ncbi.nlm.nih.gov/articles/PMC9117152/', True)
 
-QUOTES = (CRYSTAL_CONTACT_IN_RANGE, LATTICE_DIMER_FITS_BETTER, THE_REAL_ONE_FITS_WORSE,
+QUOTES = (THE_PER_CLASS_RANGES, ANTIBODIES_HAVE_NOT_CO_EVOLVED, THE_CRYSTAL_ROW,
+          CRYSTAL_CONTACT_IN_RANGE, LATTICE_DIMER_FITS_BETTER, THE_REAL_ONE_FITS_WORSE,
           RIBOSOME_FITS_WORSE_STILL, OBLIGATE_AND_TRANSIENT_ALIKE,
           GEOMETRY_BARELY_DISCRIMINATES, PACKING_IS_LOOSER_THOUGH,
           CRYSTAL_INTERFACES_ARE_SMALLER, STANDARD_SIZE, HOT_SPOT_FRACTION,
@@ -191,6 +254,7 @@ Measured = collections.namedtuple('Measured', 'what score selected')
 SC_VALUES = (
     Measured('crystallographic contact, 10 kDa protein', 0.69, False),
     Measured('lattice dimer, relevance unestablished', 0.73, False),
+    Measured('uncomplexed NC41 Fab crystal interface', 0.64, False),
     Measured('CAR-JAML signalling interface', 0.64, True),
     Measured('ribosomal protein-protein interfaces, mean', 0.56, True),
     Measured('obligatory interfaces, mean', 0.686, True),
@@ -202,14 +266,17 @@ GEOMETRY_AUC = 0.80
 COMPLEXES_TESTED = 4600
 HOT_SPOT_FRACTION_VALUE = 0.095
 
-# Lawrence and Colman's own per-class ranges, as quoted by a citing paper.
-LAWRENCE_COLMAN_SECOND_HAND = (('proteinase-inhibitor', 0.70, 0.76),
-                               ('antibody-antigen', 0.64, 0.68))
-LAWRENCE_COLMAN_READ_AT_SOURCE = False
+# Lawrence and Colman's own per-class ranges, read at source 2026-12-27.
+LAWRENCE_COLMAN_RANGES = (('proteinase-inhibitor and oligomeric', 0.70, 0.76),
+                          ('antibody-antigen', 0.64, 0.68))
+LAWRENCE_COLMAN_SECOND_HAND = LAWRENCE_COLMAN_RANGES   # kept: same numbers
+LAWRENCE_COLMAN_READ_AT_SOURCE = True
 
-GATED = (('Lawrence and Colman 1993, J Mol Biol 234:946',
-          'Elsevier subscription; its per-class Sc ranges are second-hand here'),
-         ('Bahadur et al. 2004, J Mol Biol 336:943',
+# The accident inside their own Table 1.
+NC41_CRYSTAL_SC = 0.64
+NC41_CRYSTAL_AREA = 1431.0
+
+GATED = (('Bahadur et al. 2004, J Mol Biol 336:943',
           'subscription required; holds the systematic homodimer-versus-crystal '
           'comparison, so the decisive distribution is unread'),
          ('Jones and Thornton 1996, PNAS 93:13',
@@ -283,8 +350,50 @@ def binding_mode_is_a_separate_test():
 
 
 def the_founding_numbers_are_second_hand():
-    """ :return: (the ranges, whether read at source, the gate). """
-    return LAWRENCE_COLMAN_SECOND_HAND, LAWRENCE_COLMAN_READ_AT_SOURCE, GATED[0]
+    """ :return: (the ranges, whether read at source, the remaining gate).
+
+    Kept under its original name because the name records the history. The
+    answer flipped on 2026-12-27 when the user bought the paper; the numbers
+    themselves did not move, which is the useful part of the check.
+    """
+    return LAWRENCE_COLMAN_RANGES, LAWRENCE_COLMAN_READ_AT_SOURCE, GATED[0]
+
+
+def _midpoint(row):
+    """Centre of one (label, low, high) range row."""
+    return (row[1] + row[2]) / 2.0
+
+
+def the_coevolution_premium():
+    """ :return: (co-evolved range, never-met range, the gap, the quote).
+
+    Lawrence and Colman's two classes differ in exactly the variable this
+    repository cares about, and they say so themselves. Proteinase-inhibitor
+    and oligomeric interfaces have been selected against their partners for a
+    very long time. Antibody/antigen interfaces bind partners the immune system
+    has never seen. The difference in shape complementarity between those two
+    conditions is the premium that selection on shape actually buys.
+
+    It is 0.07 in Sc, about 10 percent of the co-evolved midpoint. The objection this module was
+    built to test - that only a very few parts can fit - predicts a large
+    premium. The founders of the statistic measured a small one.
+    """
+    coevolved = LAWRENCE_COLMAN_RANGES[0]
+    never_met = LAWRENCE_COLMAN_RANGES[1]
+    return coevolved, never_met, _midpoint(coevolved) - _midpoint(never_met), \
+        ANTIBODIES_HAVE_NOT_CO_EVOLVED
+
+
+def an_accident_sits_in_their_own_table():
+    """ :return: (Sc, buried area, the quote, what it ties).
+
+    Not a later paper's crystal contact compared across methods, but a crystal
+    contact measured by the same authors with the same statistic in the same
+    table as the real complexes.
+    """
+    return NC41_CRYSTAL_SC, NC41_CRYSTAL_AREA, THE_CRYSTAL_ROW, (
+        'it ties the bottom of their antibody/antigen range, over a larger '
+        'buried area than any antibody complex in the table')
 
 
 def verified_quotes():
@@ -300,11 +409,16 @@ def this_goes_against_the_thesis():
 def what_this_does_not_settle():
     """ :return: Lines naming the limits of this module. """
     return (
-        'Lawrence and Colman 1993 is unread. Its per-class Sc ranges, which '
-        'everything here is compared against, are quoted from a citing paper.',
         'Bahadur et al. 2004 holds the systematic comparison of real dimers '
         'against 188 crystal-packing pairs and is subscription-only, so the '
-        'decisive distribution is unread.',
+        'decisive distribution is still unread. Lawrence and Colman Table 1 '
+        'contains one crystal contact, not a distribution of them.',
+        'The 0.07 co-evolution premium is a difference of midpoints between two '
+        'small hand-picked sets, nine interfaces against six. It is not a '
+        'fitted effect size and it has no error bar here.',
+        'Lawrence and Colman was read by OCR, not from a text layer. Every '
+        'quote was checked against the rendered page image, but OCR of a 1993 '
+        'scan is not the same standard of evidence as a text layer.',
         'Sc is one statistic. A high Sc does not mean a contact binds in '
         'solution, and crystal contacts demonstrably do not.',
         'The 9.5% hot-spot figure is a review citing its own reference, which '
@@ -320,6 +434,19 @@ def _print_scores(out):
     for item in SC_VALUES:
         mark = 'selected' if item.selected else 'ACCIDENT'
         out.write(f'  Sc = {item.score:.3f}  {mark:<10}{item.what}\n')
+
+
+def _print_premium(out):
+    """ Writes the co-evolution premium and the accident in Table 1. """
+    coevolved, never_met, gap, quote = the_coevolution_premium()
+    out.write('\nThe co-evolution premium, by the founders of the statistic:\n')
+    out.write(f'  {coevolved[0]:<36} Sc {coevolved[1]} to {coevolved[2]}\n')
+    out.write(f'  {never_met[0]:<36} Sc {never_met[1]} to {never_met[2]}\n')
+    out.write(f'  gap, co-evolved minus never-met:   {gap:.3f} in Sc\n')
+    out.write(f'  their own reason: "{quote.text}..."\n')
+    score, area, _, ties = an_accident_sits_in_their_own_table()
+    out.write(f'  and inside their own Table 1: a crystal contact at Sc = {score} '
+              f'over {area:.0f} square angstroms,\n      {ties}\n')
 
 
 def _print_hot_spots(out):
@@ -344,6 +471,7 @@ def main():
     out.write(f'  geometry alone separates real from random patches at '
               f'{accuracy:.0%} (AUC {auc:.2f}) over {tested} complexes\n')
 
+    _print_premium(out)
     _print_hot_spots(out)
 
     quote, survives = binding_mode_is_a_separate_test()

@@ -12,9 +12,12 @@ then released coasts about 0.1 angstrom - less than the radius of one atom -
 before it stops, and Purcell's conclusion is that "Inertia plays no role
 whatsoever." Nothing in a cell can overshoot, be flung, or carry momentum into a
 collision. A part cannot jam the way a crankshaft jams, because jamming is an
-inertial event. See `jamming_requires_inertia`. NOTE: the Purcell quotes are
-marked UNVERIFIED here; the scans found have no text layer and the download of
-one with an OCR layer did not complete, so nothing in this module depends on them.
+inertial event. See `jamming_requires_inertia`.
+
+RESOLVED 2026-12-27: the user obtained the paper and all three Purcell quotes
+are now grep-matched against its own text layer. The two figures that were the
+most rhetorically useful in this file and the least verified are verified. No
+quote in this module is unverified any longer.
 
 THE SHAFT IS A SPRING, AND THE MEASUREMENT IS UNAMBIGUOUS. The rotor of ATP
 synthase twists through 42 degrees under its own working torque. Even the
@@ -60,24 +63,43 @@ import sys
 Quote = collections.namedtuple('Quote', 'text source locator url verified')
 
 # ---------------------------------------------------------------------------
-# No inertia. Reported but NOT grep-verified here; nothing depends on it.
+# No inertia. Verified at source 2026-12-27 from the copy the user obtained.
 
 COASTING_DISTANCE = Quote(
     'far will it coast before it slows down? The answer is, about 0.1 A',
     'Purcell 1977, Am J Phys 45:3, "Life at low Reynolds number"',
-    'Page 4, left to right column. UNVERIFIED HERE: the scans located have no '
-    'text layer and a fetch of one carrying an OCR layer did not complete, so '
-    'this was not grep-matched. The printed text uses an angstrom symbol. The '
-    'paper also carries an internal discrepancy, giving 0.6 microseconds in the '
-    'body and 0.3 in Fig. 4',
-    'https://doi.org/10.1119/1.10903', False)
+    'Page 4, left column bottom to right column top. VERIFIED 2026-12-27 by '
+    'grep against the user copy. Three rendering artifacts: the angstrom symbol '
+    'comes out as a bare "A", the full stop in "slows down" renders as '
+    '"slows.down", and a line break falls before "0.1". The setup sentence is '
+    '"If I have to push that animal to move it, and suddenly I stop pushing, how '
+    'far will it coast before it slows down?". The internal discrepancy is real '
+    'and was confirmed at source: the body gives 0.6 microseconds, while the '
+    'handwritten transparency reproduced as Fig. 3 gives 0.3. The figures are '
+    'photographs of the talk slides, so the figure value is reachable only by '
+    'OCR, not from the text layer',
+    'https://doi.org/10.1119/1.10903', True)
 
 NO_INERTIA = Quote(
     'Inertia plays no role whatsoever',
     'Purcell 1977, Am J Phys 45:3, "Life at low Reynolds number"',
-    'Page 4, right column. UNVERIFIED HERE for the same reason as the coasting '
-    'distance',
-    'https://doi.org/10.1119/1.10903', False)
+    'Page 4, right column, the sentence immediately after the 0.1 angstrom '
+    'figure. VERIFIED 2026-12-27 by grep against the user copy. It continues '
+    '"If you are at very low Reynolds number, what you are doing at the moment '
+    'is entirely determined by the forces that are exerted on you at that '
+    'moment, and by nothing in the past." That clause is the one this module '
+    'actually leans on: no memory means no momentum means no jam',
+    'https://doi.org/10.1119/1.10903', True)
+
+INERTIA_IRRELEVANT = Quote(
+    'but they could scarcely care less',
+    'Purcell 1977, Am J Phys 45:3, "Life at low Reynolds number"',
+    'Page 4, left column. VERIFIED 2026-12-27 by grep against the user copy. '
+    'The full sentence pair is "For these animals inertia is totally '
+    'irrelevant. We know that F = ma, but they could scarcely care less." '
+    'pdftotext renders "ma" as "rna", so the stored text stops short of it. '
+    'Purcell gives the Reynolds number for these animals as 1e-4 to 1e-5',
+    'https://doi.org/10.1119/1.10903', True)
 
 # ---------------------------------------------------------------------------
 # The shaft is a spring.
@@ -166,7 +188,8 @@ CONTACT_IS_PARTIAL = Quote(
     'of the rotor"',
     'https://arxiv.org/pdf/1501.02883', True)
 
-QUOTES = (COASTING_DISTANCE, NO_INERTIA, THE_ROTOR_TWISTS, EVEN_THE_STIFF_PART_JITTERS,
+QUOTES = (COASTING_DISTANCE, NO_INERTIA, INERTIA_IRRELEVANT,
+          THE_ROTOR_TWISTS, EVEN_THE_STIFF_PART_JITTERS,
           COMPLIANCE_BUYS_INTERCHANGE, GOOD_ENGINEERING, ATP_IS_TWENTY_KT,
           ANIMATIONS_MISLEAD, INTERFACES_HOLD_WATER, ANY_INTERACTION_SUFFICES,
           CONTACT_IS_PARTIAL)
@@ -189,7 +212,7 @@ def jamming_requires_inertia():
     The jamming objection is an inertial argument. A part jams when momentum
     carries it into a place it does not fit. At this scale there is no momentum
     to carry it: motion stops in under an atomic radius when the force stops.
-    Both quotes are UNVERIFIED here and nothing depends on them.
+    Both quotes were verified at source on 2026-12-27.
     """
     return COASTING_DISTANCE, NO_INERTIA, (
         'jamming is an inertial event; with no inertia, a part that does not '
@@ -258,13 +281,24 @@ def unverified_quotes():
 
 
 def nothing_depends_on_the_unverified():
-    """ :return: True while every unverified quote is Purcell's.
+    """ :return: True while no unverified quote carries any weight here.
 
-    The Purcell figures are the most rhetorically useful in the file and the
-    least verified, which is exactly the combination to be careful about. The
-    argument stands on the ATP synthase measurement without them.
+    Until 2026-12-27 this guarded the two Purcell figures, which were the most
+    rhetorically useful in the file and the least verified - exactly the
+    combination to be careful about. The user obtained the paper and they are
+    verified, so the guarded set is now empty and the guard is trivially
+    satisfied. It is kept because the next unverified quote added to this
+    module should trip it rather than slip in.
     """
     return all('Purcell' in q.source for q in unverified_quotes())
+
+
+def every_quote_is_verified():
+    """ :return: True once no quote in this module is second-hand.
+
+    False for most of this module's life. True since 2026-12-27.
+    """
+    return not unverified_quotes()
 
 
 def this_goes_against_the_thesis():
@@ -275,8 +309,11 @@ def this_goes_against_the_thesis():
 def what_this_does_not_settle():
     """ :return: Lines naming the limits. """
     return (
-        'The Purcell figures were not grep-matched here. The scans found have '
-        'no text layer and a fetch of an OCR copy did not complete.',
+        'Purcell says a bacterium cannot coast. He does not say a protein '
+        'cannot be pushed into a place it does not fit - only that it will not '
+        'arrive there carrying momentum, and will not stay there. Whether a '
+        'misfitting part blocks a cycle is a separate question this module does '
+        'not answer.',
         'Alberts 1998 and Nicholson 2019, the two standard statements for and '
         'against the machine metaphor, were both gated at HTTP 403 and are '
         'unread. No gate was circumvented.',
@@ -311,9 +348,10 @@ def main():
     out = sys.stdout
     coast, inertia, why = jamming_requires_inertia()
     out.write(f'Jamming requires inertia: {why}\n')
-    out.write(f'  "{coast.text}" [UNVERIFIED HERE]\n')
-    out.write(f'  "{inertia.text}" [UNVERIFIED HERE]\n')
-    out.write(f'  nothing depends on these: {nothing_depends_on_the_unverified()}\n\n')
+    out.write(f'  "{coast.text}" [verified at source]\n')
+    out.write(f'  "{inertia.text}" [verified at source]\n')
+    out.write(f'  "{INERTIA_IRRELEVANT.text}" [verified at source]\n')
+    out.write(f'  every quote in this module verified: {every_quote_is_verified()}\n\n')
 
     _print_numbers(out)
 

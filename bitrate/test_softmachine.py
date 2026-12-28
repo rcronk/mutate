@@ -19,15 +19,34 @@ class QuoteTest(unittest.TestCase):
         """ Nine of eleven were grep-matched here. """
         self.assertGreater(len(sm.verified_quotes()), len(sm.unverified_quotes()))
 
-    def test_only_purcell_is_unverified(self):
-        """ The most quotable figures are the least verified, and are flagged. """
+    def test_nothing_unverified_remains(self):
+        """ Purcell was the last gap and the user closed it on 2026-12-27. """
         self.assertTrue(sm.nothing_depends_on_the_unverified())
-        self.assertEqual(2, len(sm.unverified_quotes()))
+        self.assertTrue(sm.every_quote_is_verified())
+        self.assertEqual(0, len(sm.unverified_quotes()))
 
     def test_the_unverified_quotes_say_so_in_their_locator(self):
         """ The flag travels with the quote, not just with the list. """
         for quote in sm.unverified_quotes():
             self.assertIn('UNVERIFIED HERE', quote.locator)
+
+    def test_every_purcell_quote_records_how_it_was_verified(self):
+        """ A verified claim names the date and the artifact that nearly hid it. """
+        purcell = [q for q in sm.QUOTES if 'Purcell' in q.source]
+        self.assertEqual(3, len(purcell))
+        for quote in purcell:
+            self.assertTrue(quote.verified)
+            self.assertIn('VERIFIED 2026-12-27', quote.locator)
+
+    def test_the_rendering_artifacts_are_recorded_not_hidden(self):
+        """ Three greps nearly failed on markup; the reasons are in the file. """
+        self.assertIn('slows.down', sm.COASTING_DISTANCE.locator)
+        self.assertIn('angstrom symbol', sm.COASTING_DISTANCE.locator)
+        self.assertIn('renders "ma" as "rna"', sm.INERTIA_IRRELEVANT.locator)
+
+    def test_the_clause_the_argument_leans_on_is_quoted_in_the_locator(self):
+        """ No memory means no momentum means no jam. """
+        self.assertIn('nothing in the past', sm.NO_INERTIA.locator)
 
     def test_the_arxiv_version_is_distinguished_from_the_journal(self):
         """ The preprint was read, the version of record was not. """
@@ -153,10 +172,11 @@ class LimitTest(unittest.TestCase):
         """ Reported, not buried. """
         self.assertTrue(sm.this_goes_against_the_thesis())
 
-    def test_the_unverified_purcell_is_named_first(self):
-        """ The weakest point is stated first. """
-        self.assertIn('Purcell figures were not grep-matched',
-                      sm.what_this_does_not_settle()[0])
+    def test_the_limit_of_purcell_is_named_first(self):
+        """ Verified does not mean load-bearing for more than it says. """
+        first = sm.what_this_does_not_settle()[0]
+        self.assertIn('He does not say a protein', first)
+        self.assertIn('separate question', first)
 
     def test_softness_is_not_claimed_to_answer_the_origin(self):
         """ Tolerance is not arrival. """

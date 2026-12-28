@@ -55,15 +55,43 @@ activity before the full complement of Dd2 mutations was attained." That is the
 regime where the square root in waiting.py's neutral formula disappears.
 
 PATH ACCESSIBILITY, ENUMERATED ONCE. Weinreich, Delaney, DePristo and Hartl
-2006, Science 312:111 - ABSTRACT ONLY, via Europe PMC, PMID 16601193; the body
-was not obtained. Five point mutations in a beta-lactamase allele, 120 orderings
-linking the alleles, and "we demonstrate that 102 trajectories are inaccessible
-to Darwinian selection and that many of the remaining trajectories have
-negligible probabilities of realization, because four of these five mutations
-fail to increase drug resistance in some combinations." Their own conclusion
-runs the other way from this repository's interest - they read it as evidence
-that "the protein tape of life may be largely reproducible and even
+2006, Science 312:111, READ IN FULL 2026-12-27 from the copy the user bought;
+the abstract alone was all this module had until then. Five point mutations in a
+beta-lactamase allele jointly raise cefotaxime resistance about 100,000-fold,
+120 orderings link the endpoints, and "we demonstrate that 102 trajectories are
+inaccessible to Darwinian selection and that many of the remaining trajectories
+have negligible probabilities of realization, because four of these five
+mutations fail to increase drug resistance in some combinations." Their own
+conclusion runs the other way from this repository's interest - they read it as
+evidence that "the protein tape of life may be largely reproducible and even
 predictable" - and that is recorded here because it is their paper.
+
+THE BODY SHARPENS IT IN BOTH DIRECTIONS, AND BOTH ARE RECORDED.
+
+  SHARPER FOR THIS REPOSITORY: 18 of 120 climbable overstates what is actually
+  walked. The probability is concentrated inside those 18. "half of all
+  evolutionary realizations will follow just four and two trajectories,
+  respectively, under the equal and correlated fixation probability models",
+  and the top ten carry "È90% and È99% of the probability density". The authors
+  add that "some correlation between a mutation_s effect on resistance and its
+  probability of fixation is likely", which selects the lower figure, so the
+  effective number of routes actually taken is nearer two than eighteen. See
+  `effective_route_count`.
+
+  SHARPER AGAINST IT: the individual steps are mostly uphill. Their Table 2
+  reports each mutation's effect across the 16 backgrounds, and 59 of the 80
+  mutation-background pairs are positive - 74 percent. One mutation, G238S, is
+  positive on all 16 with a mean proportional increase of about 1000-fold.
+  There is no shortage of uphill steps here; what is short is uphill
+  *sequences*. See `steps_are_uphill_but_paths_are_not`.
+
+AND THE ARITHMETIC OF THAT PAIR IS THE POINT. If the 74 percent were
+independent, 0.74^5 = 22 percent of orderings would be climbable. 15 percent
+are. The closure is not mostly a matter of how many bad steps exist; it is a
+matter of which ones sit where, which is sign epistasis, and the authors name it
+as such. An independence assumption applied to this landscape would be close to
+right on the path count and would still miss the concentration inside it
+entirely - the same failure mode fitgeometry.py refuses for the product form.
 
 WHAT THE ASSAYS ARE WORTH. The oocyte measurement is not a loose proxy: Summers
 et al. plotted it against the in vitro chloroquine resistance index of the
@@ -192,11 +220,34 @@ EPISTASIS = (
     Epistasis('I356L', 'TD', 3, 2, 0),
 )
 
-# Weinreich et al. 2006, Science 312:111 - abstract only.
+# Weinreich et al. 2006, Science 312:111 - read in full 2026-12-27.
 WEINREICH = 'Weinreich et al. 2006, Science 312:111'
+WEINREICH_READ_AT_SOURCE = True
 TRAJECTORIES_TOTAL = 120
 TRAJECTORIES_INACCESSIBLE = 102
 MUTATIONS_ENUMERATED = 5
+RESISTANCE_FOLD_INCREASE = 1.0e5
+
+# Concentration inside the accessible set, from the body. Trajectories holding
+# half the probability density, under the equal and the correlated fixation
+# model; the authors say the correlated model is the biologically relevant one.
+TRAJECTORIES_HOLDING_HALF = (4, 2)
+CORRELATED_IS_PREFERRED = True
+TOP_TEN_DENSITY = (0.90, 0.99)
+
+# Table 2: effect of each mutation across the 16 allelic backgrounds, and its
+# mean proportional increase in cefotaxime resistance.
+Effect = collections.namedtuple('Effect',
+                                'mutation positive negative negligible mean_increase')
+
+WEINREICH_TABLE_TWO = (
+    Effect('g4205a', 8, 2, 6, 1.4),
+    Effect('A42G', 12, 0, 4, 5.9),
+    Effect('E104K', 15, 1, 0, 9.7),
+    Effect('M182T', 8, 3, 5, 2.8),
+    Effect('G238S', 16, 0, 0, 1.0e3),
+)
+BACKGROUNDS_PER_MUTATION = 16
 
 # waiting.py's divisor, for the comparison this module exists to make.
 ASSUMED_K = (2.0e5, 2.0e6)
@@ -218,7 +269,12 @@ FINDINGS = (
     Finding('orderings to the full Dd2 haplotype without a dip', ACCESSIBILITY, 0.0, SUMMERS,
             'every path from D16 lost about 20% transiently'),
     Finding('trajectories inaccessible to selection', ACCESSIBILITY, 102.0, WEINREICH,
-            'of 120 enumerated; abstract only, body not obtained'),
+            'of 120 enumerated; read in full 2026-12-27'),
+    Finding('trajectories holding half the probability density', ACCESSIBILITY, 2.0,
+            WEINREICH,
+            'of the 18 accessible, under the fixation model the authors prefer'),
+    Finding('mutation-background pairs that are uphill', ACCESSIBILITY, 59.0, WEINREICH,
+            'of 80 in Table 2; the steps are mostly fine, the sequences are not'),
 )
 
 Unaddressed = collections.namedtuple('Unaddressed', 'question why')
@@ -261,6 +317,67 @@ def accessibility_fraction():
     """Fraction of enumerated orderings that selection can climb."""
     accessible, total = accessible_trajectories()
     return accessible / total
+
+
+def effective_route_count(correlated=None):
+    """Trajectories carrying half the probability density, not merely climbable.
+
+    The count of climbable orderings is the wrong divisor for a waiting-time
+    argument, because the climbable set is not walked uniformly. Weinreich et
+    al. report that half of all realizations follow just four orderings under
+    the equal fixation model and just two under the correlated one, and say the
+    correlated figure is the biologically relevant one.
+
+    18 of 120 is the accessibility fraction. 2 is what the population actually
+    does. A waiting-time argument that divides by 18 divides by a number nine
+    times too large.
+    """
+    equal, corr = TRAJECTORIES_HOLDING_HALF
+    use_correlated = CORRELATED_IS_PREFERRED if correlated is None else correlated
+    return corr if use_correlated else equal
+
+
+def steps_are_uphill_but_paths_are_not():
+    """Table 2 across 16 backgrounds: uphill pairs, total, step share, path share.
+
+    This is the half of the result that runs against this repository's interest
+    and it is reported on purpose: most individual steps in this landscape are
+    improvements. What closes the paths is where the bad steps sit, not how
+    many there are.
+    """
+    uphill = sum(row.positive for row in WEINREICH_TABLE_TWO)
+    total = len(WEINREICH_TABLE_TWO) * BACKGROUNDS_PER_MUTATION
+    return uphill, total, uphill / total, accessibility_fraction()
+
+
+def independence_would_have_been_close_and_still_wrong():
+    """The independence assumption applied here, against the measured landscape.
+
+    Raise the per-step uphill fraction to the fifth power and compare it with
+    the measured path fraction. It lands near enough to look vindicated, and it
+    still gets the thing that matters wrong, because a uniform product cannot
+    produce a distribution in which two of eighteen routes carry half the
+    density. Being close on the count is not being right about the landscape.
+
+    :return: (predicted path fraction, observed, (climbable, effective)).
+    """
+    _, _, step_fraction, path_fraction = steps_are_uphill_but_paths_are_not()
+    predicted = step_fraction ** MUTATIONS_ENUMERATED
+    accessible, _ = accessible_trajectories()
+    return predicted, path_fraction, (accessible, effective_route_count())
+
+
+def one_mutation_is_unconditionally_beneficial():
+    """G238S: positive on all 16 backgrounds, mean increase near 1000-fold.
+
+    Recorded because it is the strongest counterexample in this module to the
+    claim that a beneficial mutation needs a context to be beneficial. Here is
+    one that does not.
+
+    :return: (the Table 2 row, whether no background resists it).
+    """
+    row = max(WEINREICH_TABLE_TWO, key=lambda r: r.mean_increase)
+    return row, row.negative == 0 and row.negligible == 0
 
 
 def solutions_combine():
@@ -386,6 +503,27 @@ def _print_epistasis():
     print(f'  effect depends on what preceded it: {effect_depends_on_background()}')
 
 
+def _print_accessibility():
+    """Write the enumerated accessibility, and both ways the body sharpens it."""
+    accessible, total = accessible_trajectories()
+    print(f'Accessibility, enumerated ({WEINREICH}): {accessible} of {total} climbable '
+          f'({accessibility_fraction():.1%})')
+    print(f'  but climbable is not walked: {effective_route_count()} of those '
+          f'{accessible} carry half the probability density')
+    uphill, pairs, step_share, path_share = steps_are_uphill_but_paths_are_not()
+    print(f'  and the steps themselves are mostly uphill: {uphill} of {pairs} '
+          f'mutation-background pairs ({step_share:.1%}), against only '
+          f'{path_share:.1%} of paths')
+    predicted, observed, _ = independence_would_have_been_close_and_still_wrong()
+    print(f'  independence would predict {predicted:.1%} of paths climbable against '
+          f'{observed:.1%} measured -')
+    print('      close on the count, and blind to the concentration inside it')
+    row, unconditional = one_mutation_is_unconditionally_beneficial()
+    print(f'  against all of that: {row.mutation} is positive on all '
+          f'{row.positive} backgrounds at about {row.mean_increase:,.0f}x '
+          f'(unconditional: {unconditional})')
+
+
 def main():
     """Print the two quantities and what neither of them covers."""
     print('Two quantities that get confused, and must not be:')
@@ -404,9 +542,7 @@ def main():
     _print_origins()
     _print_epistasis()
     print()
-    accessible, total = accessible_trajectories()
-    print(f'Accessibility, enumerated ({WEINREICH}): {accessible} of {total} climbable '
-          f'({accessibility_fraction():.1%})')
+    _print_accessibility()
     print()
     low, high = gap_against_assumed_k()
     print(f'Assumed divisor exceeds the measured route count by {low:,.0f}x to {high:,.0f}x')

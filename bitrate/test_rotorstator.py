@@ -24,14 +24,15 @@ class QuoteTest(unittest.TestCase):
         """ The scanned PDF's text layer is called out on the quote itself. """
         self.assertIn('character-exact', rs.ONE_UNIT_IS_ENOUGH.locator)
 
-    def test_the_turnover_discrepancy_is_flagged_in_place(self):
-        """ 30 s against "minutes", with the primary unobtained. """
-        self.assertIn('discrepancy', rs.THIRTY_SECONDS.locator)
+    def test_the_turnover_resolution_is_flagged_in_place(self):
+        """ The review was in doubt; the primary cleared it, and says so here. """
+        self.assertIn('RESOLVED', rs.THIRTY_SECONDS.locator)
+        self.assertIn('LEAKE_DWELL', rs.THIRTY_SECONDS.locator)
 
     def test_every_quote_is_sorted_onto_one_side(self):
         """ No quote is collected and then left out of the tally. """
         for_it, against = rs.both_sides_are_recorded()
-        self.assertEqual(len(rs.QUOTES), len(for_it) + len(against) + 4)
+        self.assertEqual(len(rs.QUOTES), len(for_it) + len(against) + 5)
 
 
 class PredictionTest(unittest.TestCase):
@@ -127,6 +128,38 @@ class DynamicsTest(unittest.TestCase):
         self.assertIn('no evidence for fixed binding sites', joined)
         self.assertIn('any angular position', joined)
 
+    def test_the_dwell_conflict_is_resolved_by_the_primary(self):
+        """ Two reviews said 30 s and "minutes"; Leake says ~0.5 min. """
+        resolved, dwell, quote, how = rs.the_dwell_conflict_is_resolved()
+        self.assertTrue(resolved)
+        self.assertEqual(rs.STATOR_DWELL_SECONDS, dwell)
+        self.assertIn('Leake', quote.source)
+        self.assertIn('loose', how)
+
+    def test_the_review_locator_records_the_resolution(self):
+        """ The correction travels with the quote that was in doubt. """
+        self.assertIn('RESOLVED 2026-12-27', rs.THIRTY_SECONDS.locator)
+
+    def test_a_running_motor_swaps_a_stator_every_few_seconds(self):
+        """ Leake's own arithmetic: 11 stators at 0.04 per second. """
+        seconds = rs.seconds_between_stator_swaps()
+        self.assertAlmostEqual(1.0 / 0.44, seconds, places=6)
+        self.assertLess(seconds, 5.0)
+
+    def test_the_spare_pool_dwarfs_the_installed_complement(self):
+        """ The motor is not a closed assembly; it draws on a free pool. """
+        self.assertGreater(rs.MEMBRANE_POOL_MOTB, 5 * rs.MOTB_COPIES_PER_MOTOR)
+
+    def test_the_stoichiometry_is_two_motb_per_stator(self):
+        """ 22 copies, 11 stators; the primary's own consistency check. """
+        self.assertEqual(rs.MOTB_COPIES_PER_MOTOR, 2 * rs.MAX_STATORS)
+
+    def test_the_leake_quotes_record_the_pdftotext_artifacts(self):
+        """ Three tildes and a superscript nearly hid these greps. """
+        self.assertIn('renders the tilde as a comma', rs.LEAKE_DWELL.locator)
+        self.assertIn('s21', rs.LEAKE_EXCHANGE_RATE.locator)
+        self.assertIn('mm2 s21', rs.LEAKE_SPARE_POOL.locator)
+
     def test_one_unit_drives_the_motor(self):
         """ At low load, one of eleven is enough. """
         _, _, quotes = rs.the_parts_come_and_go()
@@ -176,10 +209,12 @@ class HonestyTest(unittest.TestCase):
     def test_the_unobtained_primary_is_named_first(self):
         """ The turnover primary is the weakest point. """
         self.assertIn('Leake et al. 2006', rs.what_this_does_not_settle()[0])
+        self.assertIn('one stator component', rs.what_this_does_not_settle()[0])
 
     def test_no_gate_was_circumvented(self):
-        """ 404 and paywall reported, not worked around. """
-        self.assertIn('No gate was circumvented', rs.what_this_does_not_settle()[0])
+        """ A rate limit was reported, not worked around. """
+        joined = ' '.join(rs.what_this_does_not_settle())
+        self.assertIn('No gate was circumvented', joined)
 
     def test_the_cost_is_relocated_not_removed(self):
         """ Electrostatic does not mean free. """

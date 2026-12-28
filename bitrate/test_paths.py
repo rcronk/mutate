@@ -167,8 +167,59 @@ class OriginationTest(unittest.TestCase):
         self.assertIn('THE ELEPHANT', paths.__doc__)
         self.assertIn('REWIRING CONNECTION POINTS', paths.__doc__)
 
-    def test_the_weinreich_body_is_marked_as_not_obtained(self):
-        self.assertIn('ABSTRACT ONLY', paths.__doc__)
+    def test_the_weinreich_body_is_now_read_at_source(self):
+        self.assertTrue(paths.WEINREICH_READ_AT_SOURCE)
+        self.assertIn('READ IN FULL 2026-12-27', paths.__doc__)
+        self.assertNotIn('ABSTRACT ONLY', paths.__doc__)
+
+    def test_the_effective_route_count_is_below_the_climbable_count(self):
+        """ Climbable is not walked; two of eighteen carry half the density. """
+        accessible, _ = paths.accessible_trajectories()
+        self.assertEqual(18, accessible)
+        self.assertEqual(2, paths.effective_route_count())
+        self.assertEqual(4, paths.effective_route_count(correlated=False))
+        self.assertLess(paths.effective_route_count(), accessible)
+
+    def test_the_half_density_quote_is_in_the_docstring(self):
+        self.assertIn('will follow just four', paths.__doc__)
+
+    def test_most_individual_steps_are_uphill(self):
+        """ The half of the result that runs against this repository. """
+        uphill, total, step_share, path_share = \
+            paths.steps_are_uphill_but_paths_are_not()
+        self.assertEqual(59, uphill)
+        self.assertEqual(80, total)
+        self.assertGreater(step_share, 0.7)
+        self.assertLess(path_share, 0.2)
+        self.assertGreater(step_share, path_share)
+
+    def test_table_two_rows_sum_to_the_background_count(self):
+        """ Each mutation was tested on every one of the 16 backgrounds. """
+        for row in paths.WEINREICH_TABLE_TWO:
+            self.assertEqual(paths.BACKGROUNDS_PER_MUTATION,
+                             row.positive + row.negative + row.negligible,
+                             row.mutation)
+
+    def test_independence_is_close_on_the_count_and_wrong_on_the_shape(self):
+        """ Being nearly right about 15% is not being right about the landscape. """
+        predicted, observed, (climbable, effective) = \
+            paths.independence_would_have_been_close_and_still_wrong()
+        self.assertLess(abs(predicted - observed), 0.1)
+        self.assertGreater(predicted, observed)
+        self.assertLess(effective, climbable / 5)
+
+    def test_the_unconditionally_beneficial_mutation_is_recorded(self):
+        """ G238S resists the module's own thesis and is kept anyway. """
+        row, unconditional = paths.one_mutation_is_unconditionally_beneficial()
+        self.assertEqual('G238S', row.mutation)
+        self.assertTrue(unconditional)
+        self.assertEqual(paths.BACKGROUNDS_PER_MUTATION, row.positive)
+
+    def test_the_resistance_gain_is_recorded_as_a_real_improvement(self):
+        """ 100,000-fold, measured, on an existing enzyme's existing job. """
+        self.assertEqual(1.0e5, paths.RESISTANCE_FOLD_INCREASE)
+        self.assertIn('beta-lactamase came from',
+                      ' '.join(u.question for u in paths.ORIGINATION))
 
     def test_the_authors_own_opposite_conclusion_is_recorded(self):
         self.assertIn('reproducible and even', paths.__doc__)

@@ -4458,3 +4458,107 @@ What the measurements deny is that the touching has to be precise.
   still g. It may make the assembly pathway harder rather than easier, and the
   assembly pathway is priced nowhere.
 - Everything open after update 46 remains open.
+
+## Update 48 (2026-12-27): four gated primaries bought and read, and one of them lands against us
+
+The user obtained four of the five documents from the ranked request. All four
+were read here, not summarised: Leake et al. 2006 and Weinreich et al. 2006 from
+their own text layers, Purcell 1977 from a text layer plus OCR of one
+handwritten figure, and Lawrence and Colman 1993 entirely by OCR at 300 dpi
+because the 1999 Acrobat scan carries no text layer. The PDF's own permissions
+allow copying. No gate was circumvented for any of the four.
+
+**LEAKE 2006 SETTLES THE 30 s CONFLICT, IN FAVOUR OF 30 s.** Two reviews
+disagreed; the primary says "the dwell time of a given stator in the motor is
+only ~0.5 min", with "a rate constant of the order of 0.04 s-1". The module was
+already using the right figure, which is worth recording as a case where the
+flagged discrepancy turned out not to matter. Three numbers no review carried:
+~22 copies of GFP-MotB per motor (11 stators x 2), a free membrane pool of ~200
+more, and the authors' own arithmetic that "Eleven stators, each with a
+dissociation rate ~0.04 s-1, gives an overall exchange of ~0.44 stators per s".
+**A running motor replaces a load-bearing part about every 2.3 seconds.** The
+paper also dates the field: "This is the first direct measurement of the number
+and rapid turnover of protein subunits within a functioning molecular machine."
+
+**PURCELL 1977 IS VERIFIED AND THE LAST UNVERIFIED QUOTE IN softmachine.py IS
+GONE.** "far will it coast before it slows down? The answer is, about 0.1 A" and
+"Inertia plays no role whatsoever" both grep-matched. The internal discrepancy
+previously recorded on hearsay is real and was confirmed: the body gives 0.6
+microseconds, the handwritten transparency reproduced as Fig. 3 gives 0.3, and
+the figure value is reachable only by OCR. A third quote was added - "For these
+animals inertia is totally irrelevant. We know that F = ma, but they could
+scarcely care less." The clause the module actually leans on is the one after
+the figure: motion is "entirely determined by the forces that are exerted on you
+at that moment, and by nothing in the past". No memory, no momentum, no jam.
+The limit is now stated in place of the old verification caveat: **Purcell says
+a bacterium cannot coast, not that a protein cannot be pushed somewhere it does
+not fit.** Whether a misfitting part blocks a cycle is a separate question this
+repository still does not answer.
+
+**LAWRENCE AND COLMAN 1993 GAVE TWO THINGS THE SECOND-HAND VERSION DID NOT.**
+The ranges match exactly what was quoted from the citing paper - 0.70 to 0.76
+and 0.64 to 0.68 - so nothing moved. But:
+
+- **Their own explanation of the gap is co-evolution**, which makes their two
+  classes the precise comparison this repository wants. They attribute the
+  poorer antibody fit to "the property of antibodies to bind to antigens that
+  have not been seen previously during the evolutionary history of the
+  vertebrate immune system". Co-evolved interfaces against never-met
+  interfaces. **The measured gap is 0.07 in Sc, about 10 percent.** That is the
+  shape-optimisation premium, measured by the people who invented the
+  statistic, and it is small. The objection that only a very few parts can fit
+  predicts a large one.
+- **Their Table 1 contains an accident that scores in range.** "Uncomplexed
+  NC41 Fab crystal interface", Sc = 0.64 over 1431 square angstroms - a larger
+  buried area than any real antibody complex in the same table - with the
+  footnote "the crystal exhibits 2 Fabs interacting extensively with each other
+  via their complementarity-determining regions". Same authors, same statistic,
+  same table as the real complexes. This substitutes in part for Bahadur et al.
+  2004, which is still unread; one crystal contact is not a distribution of
+  them, and that limit is recorded in the module.
+
+**WEINREICH 2006 SHARPENS IN BOTH DIRECTIONS AND BOTH ARE RECORDED.**
+
+- **For us:** 18 of 120 climbable overstates what is walked. The probability
+  concentrates inside the accessible set - "half of all evolutionary
+  realizations will follow just four and two trajectories, respectively, under
+  the equal and correlated fixation probability models", with the top ten
+  carrying 90 and 99 percent. The authors prefer the correlated model. **The
+  effective route count is nearer 2 than 18**, so a waiting-time argument that
+  divides by 18 divides by a number nine times too large.
+- **Against us:** Table 2 reports each mutation across all 16 backgrounds and
+  **59 of 80 mutation-background pairs are uphill, 74 percent**. G238S is
+  positive on all 16 with a mean effect near 1000-fold - an unconditionally
+  beneficial mutation, which is the strongest single counterexample in the
+  repository to the claim that a beneficial mutation needs a context.
+- **And the arithmetic of that pair is the real lesson.** If the 74 percent
+  were independent, 0.74^5 = 21.8 percent of orderings would be climbable. 15.0
+  percent are. **The independence assumption is nearly right about the count
+  and blind to the concentration inside it** - two of eighteen routes carrying
+  half the density is not something a uniform product can produce. Being close
+  on a number is not being right about a landscape. This is the same failure
+  mode fitgeometry.py refuses for the product form, now with a measured case.
+
+1199 tests (7 skipped, bare system python3), pylint 10.00/10 with only the two
+pre-existing denovo.py messages.
+
+**Still open after this update:**
+- Bahadur et al. 2004 is the one item from the ranked list the user did not buy,
+  and it is still the decisive distribution for "do accidents fit as well as
+  real interfaces". Lawrence and Colman's single crystal row narrows the need
+  but does not remove it.
+- Lawrence and Colman was read by OCR of a scan, not from a text layer. Every
+  quote was checked against the rendered page image, but that is a weaker
+  standard than every other verified quote in this repository and the modules
+  say so.
+- The 0.07 co-evolution premium is a difference of midpoints between two small
+  hand-picked sets, nine interfaces against six. No error bar.
+- Leake measured MotB, one stator component, in E. coli. Nothing measures
+  turnover of the rod, the rings, or the export apparatus.
+- Alberts 1998, Nicholson 2019, Tompa and Fuxreiter 2008 and Deme et al. 2020
+  remain gated and unread. No gate was circumvented.
+- Weinreich is five point mutations making an existing enzyme about 100,000-fold
+  better at a job it already performed. It is survival of the fittest, not
+  arrival, and ORIGINATION in paths.py says so.
+- Everything open after update 47 remains open, minus the two items this update
+  closed (Leake obtained, Purcell verified).
