@@ -192,11 +192,124 @@ NULL_MAY_SWALLOW_THE_RESULT = True
 Dataset = collections.namedtuple(
     'Dataset', 'name parents chimeras assayed functional rate '
                'disruption_range bits_per_disruption source url note')
-RESULTS = ()
+# --- Measured -----------------------------------------------------------------
+# ONE dataset qualified. Falsifier F4 (a spread above 3x across datasets) is
+# therefore UNTESTED, not passed, and no claim here rests on agreement between
+# datasets. A second candidate could not be checked: the fetch of the virus
+# capsid SCHEMA library was stopped by a content safeguard, and it was not
+# worked around. It is recorded in UNCHECKED, not in EXCLUDED, because no rule
+# was applied to it.
+RESULTS = (
+    Dataset('P450 heme domain, SCHEMA', 3, 6561, 628, 293, 293/628,
+            (0, 64), 0.0166,
+            'Otey et al. 2006, PLoS Biology 4(5):e112',
+            'https://journals.plos.org/plosbiology/article'
+            '?id=10.1371/journal.pbio.0040112',
+            'rate is the authors\' own first sample of 628 sequenced clones; '
+            'their 955-sequence Table S1 is ENRICHED for folded clones by '
+            'design and its 620/955 is not a rate'),
+)
+UNCHECKED = (
+    ('virus capsid SCHEMA chimeras', 'https://pmc.ncbi.nlm.nih.gov/articles/'
+     'PMC3932147/', 'fetch stopped by a content safeguard; no rule applied, '
+     'so it is neither admitted nor excluded'),
+)
 EXCLUDED = ()
-NULL_RESULTS = ()
-RATE_SPREAD = None
-RECOMBINATION_BOUNDS_U = None
+
+# --- The qualifying dataset, in detail ----------------------------------------
+PARENTS = ('CYP102A1', 'CYP102A2', 'CYP102A3')
+PARENT_IDENTITY = 0.65           # "share ~65% amino acid identity"
+BLOCKS = 8
+CROSSOVERS = 7
+CROSSOVER_SITES = (64, 122, 166, 216, 268, 328, 404)   # last residue, A1
+LIBRARY_SIZE = 6561              # 3 ** 8
+SEQUENCED_FIRST_SAMPLE = 628
+FOLDED_FIRST_SAMPLE = 293
+TABLE_S1_SEQUENCES = 955
+TABLE_S1_FOLDED = 620
+TABLE_S1_IS_ENRICHED_FOR_FOLDED = True
+ACTIVITY_ASSAYED = 441
+ACTIVITY_ACTIVE = 134
+# Authors' own thresholds, quoted from the Table S1 footnotes:
+FOLDING_CRITERION = 'Soret peak at 450 nm in CO difference spectroscopy'
+ACTIVITY_CRITERION = ('at least 25% of total product formed by A1 in 30 '
+                      'minutes')
+ACTIVITY_MINIMUM = '500 nM P450 concentration'
+
+FOLDING_RATE = FOLDED_FIRST_SAMPLE / SEQUENCED_FIRST_SAMPLE       # 0.467
+ACTIVE_GIVEN_FOLDED = ACTIVITY_ACTIVE / ACTIVITY_ASSAYED          # 0.304
+FOLDED_AND_ACTIVE = FOLDING_RATE * ACTIVE_GIVEN_FOLDED            # 0.142
+
+# --- Our independent reconstruction -------------------------------------------
+# Every m in Table S1 was recomputed from the authors' own parent alignment
+# (Table S2) plus the crossover sites named in their Results text. All 955
+# agreed exactly, which is what licenses the rest of this analysis.
+M_VALUES_REPRODUCED = 955
+M_VALUES_TOTAL = 955
+# E, the count of broken structural contacts, was recomputed from PDB 2HPD
+# (CYP102A1 heme domain, 2.0 A) at a 4.5 A heavy-atom cutoff, 1785 residue
+# contacts. Compared with the authors' own group averages:
+E_RECONSTRUCTION = (
+    # (group, ours, theirs)
+    ('folded', 29.6, 29.5),
+    ('not folded', 36.8, 34.8),
+    ('active', 27.2, 26.3),
+    ('inactive', 31.4, 31.4),
+)
+E_RANGE = (0, 64)
+
+# --- The step function the library was designed on ----------------------------
+# Otey et al. modelled P(fold) as a step function falling from 1 to 0 at E = 30,
+# fitted to 17 earlier chimeras, used it to pick this library out of 3,432
+# candidates, and then never regressed their own 955 measurements against E.
+# Doing that regression refutes the step in BOTH directions, and both
+# directions survive the folded-enrichment, because each is a statement about
+# sequences that exist rather than about a rate:
+ASSUMED_STEP_AT_E = 30
+FOLD_ABOVE_THE_STEP = 297        # chimeras with E > 30 that fold; model said 0
+TOTAL_ABOVE_THE_STEP = 548
+FAIL_BELOW_THE_STEP = 84         # chimeras with E <= 30 that do not fold
+TOTAL_BELOW_THE_STEP = 407
+STEP_FUNCTION_HOLDS = False
+# A logistic fit in place of the step. Levels are inflated by the enrichment;
+# the slope and the half-point are the readable part.
+LOGISTIC_E50 = 42.6
+LOGISTIC_SLOPE_PER_CONTACT = -0.0166
+# Activity decays about tenfold across the measured E range, and the cost per
+# broken contact is small but never zero: 0.05 to 0.13 bits.
+BITS_PER_BROKEN_CONTACT = (0.05, 0.13)
+
+# --- The library was selected for foldability ---------------------------------
+# Pre-registered as the survivorship risk, and the authors state it plainly.
+CANDIDATE_LIBRARIES_EVALUATED = 3432
+LIBRARY_CHOSEN_FOR_PREDICTED_FOLDING = True
+PREDICTED_FRACTION_FOLDED_OF_THE_CHOSEN_LIBRARY = 0.40
+
+# --- Null ---------------------------------------------------------------------
+# The frozen block-shuffle null, run as written: re-assign which parent supplies
+# each block at random, holding each block's parent composition across the
+# library fixed, recompute m from the real sequences, 300 draws.
+NULL_RESULTS = (
+    # (subset, n, observed mean m, null mean, null sd, z, draws at or below)
+    ('all 955 sequenced', 955, 74.29, 75.89, 0.50, -3.2, 0),
+    ('folded only', 620, 72.54, 75.86, 0.62, -5.4, 0),
+    ('active only', 134, 69.87, 77.62, 1.33, -5.8, 0),
+)
+NULL_SWALLOWED_THE_RESULT = False
+# The null did not eat it, and it points one way: the chimeras that fold, and
+# more so the ones that work, sit CLOSER to a parent than their own block
+# composition predicts. Which particular blocks are combined matters, over and
+# above how often each parent appears at each position.
+
+# --- Verdicts -----------------------------------------------------------------
+RATE_SPREAD = None               # one dataset; F4 untested, not passed
+RECOMBINATION_BOUNDS_U = False   # the section 4 prediction held
+# Why it held, unchanged from the prediction: all 7 junctions in every chimera
+# are between blocks that exist in the parents, so no interface in this library
+# was ever searched while its partner was absent. There are no novel junctions
+# anywhere in the 6,561, by construction.
+NOVEL_JUNCTIONS_IN_THE_LIBRARY = 0
+F5_FIRED = True                  # parents are one enzyme family at 65% identity
 
 
 Evidence = collections.namedtuple(
@@ -281,6 +394,103 @@ def what_this_cannot_do():
     )
 
 
+def what_the_chimeras_show():
+    """ :return: Numbered findings from the one qualifying dataset. """
+    return (
+        'Recombining three P450s that already work gives a folded enzyme '
+        '47 per cent of the time, and of those folded chimeras 30 per cent '
+        'are active on the tested substrate - 14 per cent of the library '
+        'both folds and works. By the bands frozen before looking, that is '
+        'INTERMEDIATE: it does not show recombination to be cheap, and it '
+        'does not show it to be costly either.',
+        'The step function the library was designed on is wrong in both '
+        'directions. Otey et al. modelled folding as certain below 30 broken '
+        'contacts and impossible above it, and picked this library out of '
+        '3,432 candidates on that basis. Their own measurements contain 297 '
+        'chimeras above 30 that fold, where the model predicted none, and 84 '
+        'below 30 that do not, where it predicted none. Both statements are '
+        'about sequences that exist, so neither depends on the sampling.',
+        'In place of the step there is a shallow decline: a logistic fit puts '
+        'the half-point at 42.6 broken contacts, falling about 1.7 per cent '
+        'per additional broken contact. Fifty broken contacts still leaves '
+        'four chimeras in ten folding. Structural interfaces are far more '
+        'forgiving than an all-or-nothing picture of fit allows, and that '
+        'counts against this project.',
+        'Activity is the stricter readout and it decays about tenfold across '
+        'the measured range, costing 0.05 to 0.13 bits per broken contact. '
+        'The cost of moving a part into a new context is small but it is '
+        'never zero, and it accumulates.',
+        'The frozen block-shuffle null did not swallow the result, and it '
+        'points one way. Chimeras that fold, and more strongly those that '
+        'work, sit closer to a parent than their own block composition '
+        'predicts (z = -5.4 and -5.8, with none of 300 shuffles reaching the '
+        'observed value). Which particular blocks are combined matters over '
+        'and above how often each parent appears at each position. Parts are '
+        'not interchangeable even among three close relatives.',
+        'Falsifier F5 fired. The parents are one enzyme family sharing about '
+        '65 per cent of their sequence and catalysing the same reaction. This '
+        'measures how well variants of one machine shuffle, not whether a '
+        'machine can be built from parts that were doing something else. It '
+        'belongs in the headline, which is where the frozen rules put it.',
+        'The prediction in section 4 held, and it was recorded before any '
+        'data: recombination does NOT bound u. All seven junctions in every '
+        'one of the 6,561 chimeras lie between blocks present in the parents, '
+        'so not one interface in this library was ever searched while its '
+        'partner was absent. The count of novel junctions is zero by '
+        'construction. The gap contactgraph.py left open is still open.',
+        'Only one dataset qualified, so the spread falsifier F4 is UNTESTED '
+        'rather than passed, and nothing here rests on datasets agreeing. A '
+        'virus capsid library that might have been a second was not checked, '
+        'because the attempt to fetch it was stopped by a content safeguard '
+        'and was not worked around.',
+    )
+
+
+def this_cuts_against_us():
+    """ :return: What this dataset takes away from the project's position. """
+    return (
+        'Forty-seven per cent folding is not a small number. On the naive '
+        'version of the piano-and-piston objection it should have been near '
+        'zero, and it is not.',
+        'Fifty broken structural contacts still leaves four in ten folding. '
+        'Whatever specification an interface carries, it is not a '
+        'requirement that every contact be exactly right.',
+        'We independently reproduced the authors\' own E averages to within '
+        'about one contact, and all 955 of their m values exactly. There is '
+        'no measurement error here to appeal to: the tolerant result is real.',
+        'The one measured cost - 0.05 to 0.13 bits per broken contact - is '
+        'far below anything that would make recombination prohibitive at this '
+        'scale.',
+    )
+
+
+def what_this_does_not_settle():
+    """ :return: Questions left open, listed with the answer in hand. """
+    return (
+        'Where the three parents came from. Every chimera starts from enzymes '
+        'that already fold and already catalyse; nothing here prices the '
+        'arrival of the first one.',
+        'u, the number of interfaces that must be found with nothing testable '
+        'along the way. Still unmeasured in any system, and chimera libraries '
+        'cannot measure it even in principle.',
+        'Whether any of this transfers to parents that do different jobs. '
+        'F5 fired, so the honest answer is that it has not been shown to.',
+        'The absolute folding level in Table S1. The 955-sequence table is '
+        'enriched for folded clones by the authors\' own account, so only the '
+        'first 628-clone sample gives a rate, and only statements about which '
+        'sequences exist are safe from the enrichment.',
+        'Whether the shallow decline continues past 64 broken contacts, the '
+        'most this library reaches. The library was chosen from 3,432 '
+        'candidates to keep disruption low, so the high-disruption regime is '
+        'barely sampled by design.',
+        'Mechanical fit. Force transmission and register remain unmeasured '
+        'for any part, here as everywhere else in this project.',
+        'Everything above level 1 of 6. This is one enzyme domain. It says '
+        'nothing about thousands of parts per cell, differentiated cells, '
+        'organs, dependencies between them, or signalling.',
+    )
+
+
 def main():
     """ Print the frozen rules, and results once they exist. """
     print('Recombination priced as a region of the modularity space. Rules '
@@ -308,6 +518,41 @@ def main():
         print()
         print_numbered('WHAT THIS CANNOT DO', what_this_cannot_do())
         return 0
+    for data in RESULTS:
+        print(f'  {data.name}: {data.parents} parents, {data.chimeras} in the '
+              f'library, {data.assayed} assayed')
+        print(f'    folded {data.functional}/{data.assayed} = '
+              f'{data.rate:.3f}  >>> {verdict_for_rate(data.rate)}')
+        print(f'    source: {data.source}')
+    print(f'  active | folded: {ACTIVITY_ACTIVE}/{ACTIVITY_ASSAYED} = '
+          f'{ACTIVE_GIVEN_FOLDED:.3f}')
+    print(f'  folded AND active: {FOLDED_AND_ACTIVE:.3f}')
+    print(f'\n  our reconstruction: {M_VALUES_REPRODUCED}/{M_VALUES_TOTAL} '
+          f'm values reproduced exactly')
+    print('    <E> group      ours  theirs')
+    for group, ours, theirs in E_RECONSTRUCTION:
+        print(f'    {group:14} {ours:5.1f}  {theirs:5.1f}')
+    print(f'\n  the assumed step at E = {ASSUMED_STEP_AT_E} is refuted both '
+          'ways:')
+    print(f'    {FOLD_ABOVE_THE_STEP} of {TOTAL_ABOVE_THE_STEP} above it fold '
+          '(model predicted none)')
+    print(f'    {FAIL_BELOW_THE_STEP} of {TOTAL_BELOW_THE_STEP} below it do '
+          'not (model predicted none)')
+    print(f'    logistic instead: E50 = {LOGISTIC_E50}, '
+          f'{LOGISTIC_SLOPE_PER_CONTACT} per contact')
+    print(f'    cost per broken contact: {BITS_PER_BROKEN_CONTACT} bits')
+    print('\n  frozen block-shuffle null:')
+    for subset, n, obs, mean, sd, z, le in NULL_RESULTS:
+        print(f'    {subset:20} n={n:4d}  <m> {obs:6.2f} vs null '
+              f'{mean:6.2f}+/-{sd:4.2f}  z {z:5.1f}  {le}/300 at or below')
+    print(f'\n  recombination bounds u: {RECOMBINATION_BOUNDS_U} '
+          f'(predicted {RECOMBINATION_BOUNDS_U_PREDICTED}), '
+          f'novel junctions: {NOVEL_JUNCTIONS_IN_THE_LIBRARY}')
+    print(f'  F5 fired: {F5_FIRED}; F4 untested, spread = {RATE_SPREAD}')
+    print_numbered('WHAT THE CHIMERAS SHOW', what_the_chimeras_show())
+    print_numbered('THIS CUTS AGAINST US', this_cuts_against_us())
+    print_numbered('WHAT THIS DOES NOT SETTLE', what_this_does_not_settle())
+    print_numbered('WHAT THIS CANNOT DO', what_this_cannot_do())
     return 0
 
 

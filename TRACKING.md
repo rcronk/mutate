@@ -5895,3 +5895,87 @@ relabelling cannot change the graph. Undefined is not passed.
 - Two items closable in a browser: Spiegelman 1967 at
   `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
   borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
+
+## Update 63 - recombination priced, and a design assumption refuted (2026-12-29)
+
+Rules, falsifiers and null frozen first (`d7923ac`, `bitrate/recombination.py`,
+`RESULTS` empty), values in this commit. One dataset qualified under the frozen
+rules: Otey et al. 2006, three cytochrome P450 heme domains recombined at seven
+crossovers into 6,561 chimeras, PLoS Biology, open access with per-chimera
+supplementary tables.
+
+**The measured rate is intermediate, by bands set before looking.** 293 of 628
+sequenced clones fold (0.467); 134 of 441 folded chimeras are active (0.304);
+14 per cent of the library both folds and works. Not cheap, not costly.
+Their 955-sequence Table S1 gives 620/955 = 0.649, but the authors built it by
+"Additional sequencing of folded P450s", so that is not a rate and is never
+used as one here.
+
+**We reproduced their numbers independently before using them.** All 955 `m`
+values recomputed exactly from the authors' own parent alignment (Table S2)
+plus the seven crossover sites named in their Results text. `E`, the count of
+broken structural contacts, recomputed from PDB 2HPD at 4.5 A: our group means
+are 29.6 / 36.8 / 27.2 / 31.4 against their published 29.5 / 34.8 / 26.3 /
+31.4. Three within about one contact, one exact.
+
+**The step function the library was designed on is refuted in both
+directions.** Otey et al. modelled folding as certain below E = 30 and
+impossible above it, fitted that to 17 earlier chimeras, and chose this library
+from 3,432 candidates on that basis - then never regressed their own 955
+measurements against E. Doing it: **297 chimeras above E = 30 fold, where the
+model predicted none, and 84 below it do not, where it predicted none.** Both
+are statements about sequences that exist, so neither depends on the enriched
+sampling. In place of the step there is a shallow logistic decline, half-point
+at E = 42.6, about 1.7 per cent per additional broken contact.
+
+**What cuts against this project.** Fifty broken structural contacts still
+leaves four chimeras in ten folding. Interfaces are far more forgiving than an
+all-or-nothing picture of fit allows, and we verified the authors' numbers
+ourselves, so there is no measurement error to appeal to. The measured cost of
+moving a part into a new context is 0.05 to 0.13 bits per broken contact - real,
+but nowhere near prohibitive at this scale.
+
+**What cuts for it.** The frozen block-shuffle null did not swallow the result
+and it points one way: chimeras that fold, and more strongly those that work,
+sit closer to a parent than their own block composition predicts (z = -3.2 all,
+-5.4 folded, -5.8 active; none of 300 shuffles reached the observed value).
+Which particular blocks are combined matters over and above how often each
+parent appears at each position - parts are not interchangeable even among
+three close relatives.
+
+**Falsifier F5 fired**, and the frozen rules put it in the headline rather than
+a footnote: the parents are one enzyme family at about 65 per cent identity
+catalysing the same reaction. This measures how well variants of one machine
+shuffle, not whether a machine can be built from parts that were doing
+something else.
+
+**The prediction about u held, and it was on record before any data.**
+Recombination does not bound u. All seven junctions in every one of the 6,561
+chimeras lie between blocks present in the parents, so not one interface in
+this library was ever searched while its partner was absent; novel junctions
+number zero by construction. The gap `contactgraph.py` left open is still open.
+
+**Falsifier F4 is untested, not passed.** Only one dataset qualified, so
+nothing here rests on datasets agreeing. A virus capsid SCHEMA library that
+might have been a second was not checked: the fetch was stopped by a content
+safeguard and was not worked around. It is recorded in `UNCHECKED`, not
+`EXCLUDED`, because no rule was applied to it.
+
+### Still open after this update
+- `u`, the untestable interface count: unmeasured, and now shown to be
+  unmeasurable by chimera libraries even in principle. Needs a different
+  instrument.
+- A second qualifying recombination dataset, to test falsifier F4: the capsid
+  library is the open candidate.
+- Whether anything here transfers to parents doing different jobs - F5 fired.
+- Mechanical fit - force transmission, register - unmeasured for any part.
+- The selective advantage `s` of a functional over a random sequence:
+  unmeasured in any system.
+- The copying-error threshold: never demonstrated experimentally; a test that
+  can actually fail has not been designed.
+- Munishkin et al. 1991 body (`10.1016/0022-2836(91)80067-5`): ILL is the route.
+- Axe 2010 body unread; eight quoted papers not yet grep-matched.
+- `REGISTER_IS_SOURCED = False`.
+- Two items closable in a browser: Spiegelman 1967 at
+  `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
+  borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
