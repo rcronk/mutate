@@ -6,9 +6,16 @@ The 23S tests assert the negative result stays labelled a discrepancy and not a
 refutation.
 """
 
+import collections
+import random
 import unittest
 
 from bitrate import rq135 as rq
+
+
+def _dinucs(seq):
+    """Dinucleotide counts, the quantity the shuffle must preserve."""
+    return collections.Counter(a + b for a, b in zip(seq, seq[1:]))
 
 
 class SequenceTest(unittest.TestCase):
@@ -160,9 +167,18 @@ class RrnaTest(unittest.TestCase):
         self.assertIn('more likely a limitation of',
                       ' '.join(rq.this_cuts_against_us()))
 
-    def test_only_one_reference_was_tested_and_it_says_so(self):
-        """Seven rRNA operons exist; one was tried."""
-        self.assertIn('seven rRNA', ' '.join(rq.what_this_does_not_settle()))
+    def test_all_seven_operons_were_tested(self):
+        """The one-reference caveat is resolved, and recorded as resolved."""
+        joined = ' '.join(rq.what_this_does_not_settle())
+        self.assertIn('RESOLVED 2026-12-28', joined)
+        self.assertIn('All seven E. coli 23S genes', joined)
+        self.assertNotIn('no other operon', joined)
+
+    def test_what_is_still_untested_is_named(self):
+        """Non-E. coli 23S and structural comparison remain open."""
+        joined = ' '.join(rq.what_this_does_not_settle())
+        self.assertIn('outside E. coli', joined)
+        self.assertIn('secondary structure', joined)
 
     def test_the_gap_becomes_a_question_for_the_paper(self):
         """The point of the exercise is a specific thing to look up."""
@@ -179,9 +195,11 @@ class HonestyTest(unittest.TestCase):
         self.assertIn('strengthens Munishkin, not us',
                       ' '.join(rq.this_cuts_against_us()))
 
-    def test_the_match_length_is_admitted_to_be_weak_alone(self):
-        """A 12-mer is expected by chance in 48 kb."""
-        self.assertIn('expected by chance', ' '.join(rq.this_cuts_against_us()))
+    def test_the_old_guess_about_chance_is_recorded_as_too_generous(self):
+        """The guess was replaced by a measurement that went against us."""
+        joined = ' '.join(rq.this_cuts_against_us())
+        self.assertIn('too generous to us', joined)
+        self.assertIn('p = 0.0033', joined)
 
     def test_the_body_was_not_read_and_it_says_so(self):
         """One sentence of an abstract was tested, not an argument."""
@@ -197,6 +215,145 @@ class HonestyTest(unittest.TestCase):
         """Level 1 of 6, and below it."""
         self.assertIn('level 1 of 6',
                       ' '.join(rq.what_this_does_not_settle()))
+
+
+
+class ControlTest(unittest.TestCase):
+    """The controls that decide whether either half means anything."""
+
+    def test_every_operon_gives_the_same_negative(self):
+        """Seven 23S genes, seven operons, zero matches each."""
+        genes, each, seed, swe, operons, opx = (
+            rq.the_negative_holds_across_all_seven_operons())
+        self.assertEqual(len(genes), 7)
+        self.assertEqual(genes, tuple(sorted(genes)))
+        self.assertEqual(each, 0)
+        self.assertEqual(seed, 9)
+        self.assertEqual(operons, 7)
+        self.assertEqual(opx, 0)
+        self.assertLess(swe, rq.RRNA_PERFECT_SW_SCORE / 2)
+
+    def test_the_background_rate_was_measured_not_guessed(self):
+        """38 hits in 4.64 Mb, none of them in an rRNA operon."""
+        acc, glen, hits, inside, rate, lam, exp, enr = rq.the_background_rate()
+        self.assertEqual(acc, 'NC_000913.3')
+        self.assertEqual(glen, 4641652)
+        self.assertEqual(hits, 38)
+        self.assertEqual(inside, 0)
+        self.assertAlmostEqual(rate, hits / (glen / 1e6), places=1)
+        self.assertAlmostEqual(exp, rate * (rq.LAMBDA_LENGTH / 1e6), places=1)
+        self.assertAlmostEqual(enr, lam / exp, places=0)
+
+    def test_the_enrichment_arithmetic_is_internally_consistent(self):
+        """The reported tenfold is what the reported counts give."""
+        _, _, _, _, _, lam, exp, enr = rq.the_background_rate()
+        self.assertGreater(enr, 5.0)
+        self.assertLess(exp, 1.0)
+        self.assertEqual(lam, rq.LAMBDA_HITS_12)
+        self.assertEqual(lam, len(rq.CONFIRMED_MATCHES))
+
+    def test_the_iteron_core_is_lambda_specific(self):
+        """144 times denser in lambda than in the whole E. coli genome."""
+        inl, dl, ine, de, ratio = (
+            rq.the_core_is_a_lambda_motif_not_a_common_one())
+        self.assertGreater(dl, de)
+        self.assertGreater(ratio, 100)
+        self.assertAlmostEqual(ratio, dl / de, places=0)
+        self.assertLessEqual(ine, inl)
+
+    def test_the_lambda_null_was_never_reached(self):
+        """Zero of 300 shuffles matched the observed count."""
+        n, obs, mean, mx, ge, pval = rq.the_lambda_match_beats_its_own_null()
+        self.assertEqual(n, 300)
+        self.assertEqual(ge, 0)
+        self.assertLess(mx, obs)
+        self.assertLess(mean, obs)
+        self.assertAlmostEqual(pval, (ge + 1) / (n + 1), places=4)
+        self.assertLess(pval, 0.05)
+
+    def test_the_rrna_null_beats_the_real_sequence(self):
+        """Shuffled RQ135 finds 23S better than real RQ135 does."""
+        n, obs, mean, mx, zeros, pval = (
+            rq.the_rrna_match_is_worse_than_its_own_null())
+        self.assertEqual(obs, 0)
+        self.assertGreater(mean, obs)
+        self.assertGreater(mx, obs)
+        self.assertAlmostEqual(pval, zeros / n, places=2)
+
+    def test_the_rrna_trend_is_not_called_significant(self):
+        """p is about 0.09 and the module refuses to dress it up."""
+        _, _, _, _, _, pval = rq.the_rrna_match_is_worse_than_its_own_null()
+        self.assertGreater(pval, 0.05)
+        self.assertIn('not significant',
+                      rq.the_rrna_match_is_worse_than_its_own_null.__doc__)
+        self.assertIn('trend, not a finding',
+                      ' '.join(rq.what_this_does_not_settle()))
+
+    def test_the_shuffle_null_is_admitted_not_to_test_history(self):
+        """Divergence can erase a real descent and no shuffle sees that."""
+        self.assertIn('composition, not history',
+                      ' '.join(rq.what_this_does_not_settle()))
+
+
+class ShuffleTest(unittest.TestCase):
+    """The shuffle itself, run live on the embedded sequence."""
+
+    def _shuffled(self, seed=1):
+        rng = random.Random(seed)
+        out = rq.dinucleotide_shuffle(rq.RQ135, rng)
+        self.assertIsNotNone(out)
+        return out
+
+    def test_it_preserves_dinucleotide_counts_exactly(self):
+        """The whole point of using Euler rather than a plain shuffle."""
+        shuffled = self._shuffled()
+        self.assertEqual(_dinucs(shuffled), _dinucs(rq.RQ135))
+
+    def test_it_preserves_base_counts_and_length(self):
+        """A weaker property that must also hold."""
+        shuffled = self._shuffled()
+        self.assertEqual(collections.Counter(shuffled),
+                         collections.Counter(rq.RQ135))
+        self.assertEqual(len(shuffled), len(rq.RQ135))
+
+    def test_it_keeps_the_first_and_last_base(self):
+        """An Euler path starts and ends where the original did."""
+        shuffled = self._shuffled()
+        self.assertEqual(shuffled[0], rq.RQ135[0])
+        self.assertEqual(shuffled[-1], rq.RQ135[-1])
+
+    def test_it_actually_changes_the_sequence(self):
+        """A shuffle that returns its input is no control at all."""
+        differing = sum(1 for s in range(8)
+                        if self._shuffled(s) != rq.RQ135)
+        self.assertGreaterEqual(differing, 7)
+
+    def test_shuffling_destroys_the_iteron_match(self):
+        """Live demonstration of what the null measures."""
+        real = rq.count_distinct_matches(rq.RQ135, rq.LAMBDA_ORI_WINDOW, 12)
+        self.assertEqual(real, len(rq.CONFIRMED_MATCHES))
+        rng = random.Random(7)
+        hits = [rq.count_distinct_matches(
+            rq.dinucleotide_shuffle(rq.RQ135, rng),
+            rq.LAMBDA_ORI_WINDOW, 12) for _ in range(40)]
+        self.assertLess(sum(hits) / len(hits), real)
+
+    def test_count_distinct_matches_sums_both_strands(self):
+        """Its contract: forward count plus reverse-complement count."""
+        subject = rq.LAMBDA_ORI_WINDOW
+        fwd = len(rq.maximal_exact_matches(rq.RQ135, subject, 12))
+        rev = len(rq.maximal_exact_matches(
+            rq.RQ135, rq.reverse_complement(subject), 12))
+        self.assertEqual(rq.count_distinct_matches(rq.RQ135, subject, 12),
+                         fwd + rev)
+        self.assertGreater(fwd, 0)
+
+    def test_a_reverse_only_match_is_not_missed(self):
+        """A sequence absent forward but present reversed is still found."""
+        probe = 'TTTTTTTTTTTTGA'
+        subject = 'CCCC' + rq.reverse_complement(probe) + 'CCCC'
+        self.assertEqual(rq.maximal_exact_matches(probe, subject, 12), ())
+        self.assertGreater(rq.count_distinct_matches(probe, subject, 12), 0)
 
 
 if __name__ == '__main__':

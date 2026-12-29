@@ -5110,3 +5110,90 @@ inferred, since a 12-mer is expected by chance roughly once in 48 kb.
 - Whether recombination should be priced in this project at all.
 - Carried: functional-versus-random `s` unmeasured; Spiegelman 1967 and the
   Biebricher 1983 review chapter both closable by the user in a browser.
+
+## Update 54 (2026-12-28) - the 23S scan extended, and five controls added
+
+User asked to extend the 23S scan to all seven E. coli rRNA operons and the
+spacer regions. Done, plus three controls that were missing and that change how
+both halves of the Munishkin claim should be read. `bitrate/rq135.py` grew from
+343 to 575 lines; `bitrate/test_rq135.py` from 27 to 43 tests.
+
+**Data, all free:** NC_000913.3 (E. coli K-12 MG1655, 4,641,652 bp) fetched via
+E-utilities, plus its feature table (`rettype=ft`), from which all 22 rRNA gene
+coordinates were parsed (rrsA-H, rrlA-H, rrfA-H). Seven 23S genes and seven full
+operon spans (16S + internal transcribed spacers + 23S + 5S) extracted locally.
+
+### Control 1 - every operon, not just rrnB
+
+| gene | length | exact >=12 | exact >=9 | best SW |
+|---|---|---|---|---|
+| rrlA | 2905 bp | 0 | 0 | 89/270 |
+| rrlB | 2904 bp | 0 | 0 | 89/270 |
+| rrlC | 2904 bp | 0 | 0 | 89/270 |
+| rrlD | 2904 bp | 0 | 0 | 89/270 |
+| rrlE | 2904 bp | 0 | 0 | 89/270 |
+| rrlG | 2904 bp | 0 | 0 | 89/270 |
+| rrlH | 2904 bp | 0 | 0 | 89/270 |
+
+All seven full operons with spacers: **0 exact matches >=12 nt**. So rrnB was not
+a lucky pick. (Note: an ungapped identity check reported rrlA at only 56.6% vs
+rrlB - that is an artifact of rrlA being one base longer, which shifts every
+downstream position. The others run 99.3-100%. The exact-match result is
+unaffected and identical for all seven.)
+
+### Control 2 - the background, measured instead of guessed
+
+Update 53 hand-waved that "a 12-mer is expected by chance roughly once in 48 kb"
+and called the lambda match suggestive. **That guess was too generous to us.**
+Measured: RQ135 has **38 exact matches >=12 nt across the 4.64 Mb E. coli
+genome** (8.19 per Mb, longest 13 nt, zero at 14 nt). At that rate a genome of
+lambda's size predicts **0.40** hits. Four were observed: **10.1x enrichment**.
+
+**And none of the 38 E. coli hits falls inside an rRNA operon.** That is the
+single cleanest statement of the 23S negative.
+
+### Control 3 - is the iteron core a generic motif?
+
+`ATCCCTCAAA`, both strands: **3 copies in 48,502 bp of lambda (61.85 per Mb)**
+vs **2 copies in the whole 4,641,652 bp E. coli genome (0.43 per Mb)**. **144x
+denser in lambda.** It is a lambda motif concentrated at the origin, not a
+common one.
+
+### Controls 4 and 5 - composition-matched nulls
+
+Implemented a proper **Altschul-Erickson Euler-path dinucleotide shuffle** in
+the module (a mononucleotide shuffle would have understated the null for a
+GC-rich repeat-bearing sequence). Sanity-checked in tests: dinucleotide counts,
+base counts, length and terminal bases all preserved, sequence changed.
+
+- **vs lambda, >=12 nt, 300 shuffles:** null mean 0.53, max 3. Observed 4.
+  **0/300 shuffles reached the observed count -> p = 0.0033.** The lambda match
+  is above chance.
+- **vs rrlB, >=9 nt, 300 shuffles:** null mean 2.48, max 7. Observed **0**.
+  Shuffled RQ135 finds 23S *better* than real RQ135 does. **But 28/300 shuffles
+  also scored zero, so p is about 0.09 - a trend, not a finding**, and the
+  module refuses to call it significant or to say "anti-correlated".
+
+### Net effect
+
+**The lambda half is now statistically confirmed** (10x enrichment, p = 0.0033,
+motif 144x lambda-specific, landing on annotated ori iterons 1 and 3). That
+strengthens Munishkin, not this project, and the module still says so first.
+
+**The 23S half has no sequence signal at all** at any seed down to 9 nt, in any
+of the seven operons or their spacers, and real RQ135 does no better than its
+own scrambled self.
+
+Two stale statements in update 53 were corrected rather than left standing, and
+two tests failed on them first, which is what they were for.
+
+### Still open after this update
+- Any 23S **outside E. coli**, and any **secondary-structure** rather than
+  sequence comparison. The shuffle null tests composition, not history: descent
+  from 23S followed by enough divergence would leave no sequence match and no
+  control here can exclude it.
+- Body of Munishkin et al. 1991, now with a sharper question: the paper must be
+  using a far weaker criterion than sequence identity, or a different reference.
+- Carried: functional-versus-random `s` unmeasured; whether recombination should
+  be priced in this project at all; Spiegelman 1967 and the Biebricher 1983
+  review chapter both closable by the user in a browser.

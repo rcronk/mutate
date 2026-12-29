@@ -22,9 +22,19 @@ genome at positions 39032-39043 and 39077-39089. Those are not anywhere in
 lambda. GenBank annotates four tandem 18 bp features in exactly that window with
 /bound_moiety="ori iteron 1(O" through "ori iteron 4(O" - the O-protein binding
 iterons that are the lambda replication origin. The first match overlaps iteron
-1 (39034-39051) and the second overlaps iteron 3 (39078-39095). All four
-iterons 1, 3 and 4 share the core ATCCCTCAAA (iteron 2 reads
-ATCCCCTAAAA), and RQ135 contains that core twice.
+1 (39034-39051) and the second overlaps iteron 3 (39078-39095). Iterons 1, 3
+and 4 share the core ATCCCTCAAA (iteron 2 reads ATCCCCTAAAA), and RQ135
+contains that core twice.
+
+Three controls say that is not luck. First, the background: a 12-mer of RQ135
+hits the 4.64 Mb E. coli genome 38 times, 8.19 per Mb, which predicts 0.40 hits
+in a genome of lambda's size; four were seen, a tenfold enrichment, and not one
+of those 38 E. coli hits falls inside an rRNA operon. Second, the null: across
+300 dinucleotide-preserving shuffles of RQ135 against lambda the mean is 0.53
+and the maximum is 3, so none reached the observed 4, giving p = 0.0033. Third,
+the motif: ATCCCTCAAA occurs 3 times in 48 kb of lambda and only twice in the
+whole 4.64 Mb E. coli genome, 144 times denser, so it is a lambda motif rather
+than a generic one.
 
 That also explains something visible in the sequence before any donor is
 consulted: RQ135 contains a 27-nucleotide exact internal direct repeat at
@@ -33,10 +43,17 @@ iterons, so a recombinant that took segments from it inherits repeat structure
 from a repeat donor. The repeat is not evidence of design and this module does
 not present it as such; it is evidence of where the segment came from.
 
-THE 23S HALF DOES NOT REPRODUCE. Against V00331 there are zero exact matches at
-12, 11, 10 or even 9 nucleotides, on either strand, and the best Smith-Waterman
-local alignment scores 89 at 57 percent identity over 142 columns with heavy
-gapping, which is background for DNA.
+THE 23S HALF DOES NOT REPRODUCE, AND THE CONTROLS MAKE IT WORSE. Against
+V00331 there are zero exact matches at 12, 11, 10 or even 9 nucleotides, on
+either strand, and the best Smith-Waterman local alignment scores 89 at 57
+percent identity over 142 columns with heavy gapping, which is background for
+DNA. That held for all seven E. coli 23S genes and all seven full operons with
+their internal transcribed spacers, so rrnB was not a lucky pick. Worse for the
+claim: 300 dinucleotide shuffles of RQ135 average 2.48 hits against rrlB at a
+nine nucleotide seed, and real RQ135 scores zero - it matches 23S slightly less
+well than its own scrambled self does. That is a trend and not a finding, since
+28 of the 300 shuffles also scored zero, so p is about 0.09, and the module
+says so wherever it reports it.
 
 That is a discrepancy, not a refutation, and the difference matters. "Homologous"
 in 1991 did not mean "exactly matching", and a weaker similarity criterion, a
@@ -120,6 +137,45 @@ RRNA_PERFECT_SW_SCORE = 270
 RRNA_CLAIM_REPRODUCED = False
 LAMBDA_CLAIM_REPRODUCED = True
 COMPARISON_RUN_ON = '2026-12-28'
+
+# All seven E. coli rRNA operons, not just rrnB. Coordinates read from the
+# NC_000913.3 feature table; sequences extracted from the genome.
+RRL_GENES = ('rrlA', 'rrlB', 'rrlC', 'rrlD', 'rrlE', 'rrlG', 'rrlH')
+RRL_EXACT_MATCHES_EACH = 0
+RRL_SEED_TRIED = 9
+RRL_BEST_SW_EACH = 89
+OPERONS_WITH_SPACERS_TESTED = 7
+OPERON_EXACT_MATCHES_12 = 0
+
+# The background: how often a 12-mer of RQ135 hits a real genome of similar
+# composition anyway.
+ECOLI_ACCESSION = 'NC_000913.3'
+ECOLI_LENGTH = 4641652
+ECOLI_HITS_12 = 38
+ECOLI_HITS_INSIDE_RRN_OPERONS = 0
+ECOLI_RATE_PER_MB = 8.19
+LAMBDA_LENGTH = 48502
+LAMBDA_HITS_12 = 4
+LAMBDA_EXPECTED_12 = 0.40
+LAMBDA_ENRICHMENT = 10.1
+
+# Is the iteron core a generic motif, or a lambda one?
+ITERON_CORE_IN_LAMBDA = 3
+ITERON_CORE_IN_ECOLI = 2
+ITERON_CORE_PER_MB_LAMBDA = 61.85
+ITERON_CORE_PER_MB_ECOLI = 0.43
+
+# Dinucleotide-shuffle nulls, seed 20261228, Altschul-Erickson Euler method.
+SHUFFLES = 300
+LAMBDA_NULL_MEAN = 0.53
+LAMBDA_NULL_MAX = 3
+LAMBDA_SHUFFLES_GE_OBSERVED = 0
+LAMBDA_P = 0.0033
+RRL_NULL_MEAN = 2.48
+RRL_NULL_MAX = 7
+RRL_SHUFFLES_AT_ZERO = 28
+RRL_P_BELOW_CHANCE = 0.093
+CONTROLS_RUN_ON = '2026-12-28'
 
 COMPLEMENT = str.maketrans('ACGTU', 'TGCAA')
 
@@ -231,10 +287,13 @@ def this_cuts_against_us():
         'functional template really was built from pre-existing sequence by '
         'recombination, and one of its two named donors is now independently '
         'verified from free data.',
-        'A 12 or 13 nucleotide exact match is weak evidence of ancestry on '
-        'its own. In 48502 bases of lambda a 12-mer is expected by chance '
-        'roughly once, so the match count here is suggestive, not decisive, '
-        'and the iteron overlap is what makes it interesting.',
+        'The earlier version of this list guessed that a 12-mer would turn '
+        'up in 48 kb by chance about once, and called the match suggestive '
+        'rather than decisive. That guess has now been measured and it was '
+        'too generous to us: the real background predicts 0.40 hits in a '
+        'genome of lambda\'s size, four were observed, and no shuffle of '
+        'RQ135 in 300 reached four. The lambda match is above chance at '
+        'p = 0.0033, so this caveat no longer softens anything.',
         'The 23S half failing to reproduce is more likely a limitation of '
         'this module\'s method than an error in a peer-reviewed paper, and '
         'presenting it the other way round would be dishonest.')
@@ -246,16 +305,125 @@ def what_this_does_not_settle():
         'The paper\'s body was not read. Everything here tests one sentence '
         'from its abstract against public sequence, which is not the same as '
         'checking its argument.',
-        'Only one 23S reference was tested. E. coli carries seven rRNA '
-        'operons, and although 23S is highly conserved among them, no other '
-        'operon and no precursor or spacer region was tried.',
+        'RESOLVED 2026-12-28. All seven E. coli 23S genes were tested, and '
+        'all seven full operons including their internal transcribed '
+        'spacers. Every one gives zero exact matches at a nine nucleotide '
+        'seed and the same best local alignment score. rrnB was not a lucky '
+        'pick. What remains untested is any 23S outside E. coli and any '
+        'comparison of secondary structure rather than sequence.',
         'RQ135 is a template, not a catalyst. Matching the lambda origin '
         'means carrying a sequence a protein enzyme recognises. It does not '
         'mean the molecule does anything by itself.',
         'Nothing here speaks to how Qbeta replicase, 23S rRNA or the lambda '
         'origin arose. All three are taken as given, as they are in the paper.',
+        'The 23S result is a trend, not a finding. Observing zero where '
+        'the null expects 2.48 is striking, but 28 of 300 shuffles also '
+        'scored zero, so p is about 0.09. Calling RQ135 anti-correlated '
+        'with 23S would be overclaiming and this module does not do it.',
+        'The shuffle null tests composition, not history. A sequence can '
+        'descend from 23S rRNA and retain no detectable sequence match after '
+        'enough divergence, and no shuffle control can rule that out.',
         'This is still level 1 of 6, and below it: one template is not one '
         'functional part.')
+
+
+def dinucleotide_shuffle(seq, rng, tries=60):
+    """Shuffle a sequence keeping its exact dinucleotide counts.
+
+    The Altschul-Erickson Euler-path method. Dinucleotides are edges on the
+    four bases; for every vertex but the last base's we pick one outgoing edge
+    to use last, retrying until those picks form a tree rooted at that vertex,
+    then permute the rest and walk the Eulerian path. Returns None if no valid
+    arborescence turned up within tries, which the caller must handle.
+
+    A mononucleotide shuffle would have been the easy choice and the wrong one:
+    RQ135 is GC-rich and repeat-bearing, so preserving only base counts would
+    understate how often a 12-mer of it lands somewhere by chance.
+    """
+    edges = {}
+    for first, second in zip(seq, seq[1:]):
+        edges.setdefault(first, []).append(second)
+    last = seq[-1]
+    verts = list(edges)
+    for _ in range(tries):
+        chosen = {v: rng.choice(edges[v]) for v in verts if v != last}
+        if not _is_arborescence(chosen, last):
+            continue
+        pools = {}
+        for vert in verts:
+            pool = list(edges[vert])
+            if vert in chosen:
+                pool.remove(chosen[vert])
+                rng.shuffle(pool)
+                pool.append(chosen[vert])
+            else:
+                rng.shuffle(pool)
+            pools[vert] = pool
+        out, cur = [seq[0]], seq[0]
+        for _ in range(len(seq) - 1):
+            cur = pools[cur].pop(0)
+            out.append(cur)
+        return ''.join(out)
+    return None
+
+
+def _is_arborescence(chosen, root):
+    """Do the chosen last-edges all lead to root without a cycle?"""
+    for vert in chosen:
+        seen, cur = {vert}, vert
+        while cur != root:
+            cur = chosen.get(cur)
+            if cur is None or cur in seen:
+                return False
+            seen.add(cur)
+    return True
+
+
+def count_distinct_matches(query, subject, minlen):
+    """How many distinct maximal exact matches, counting both strands."""
+    total = 0
+    for target in (subject, reverse_complement(subject)):
+        total += len(maximal_exact_matches(query, target, minlen))
+    return total
+
+
+def the_negative_holds_across_all_seven_operons():
+    """rrnB was not a lucky pick: every operon gives the same answer."""
+    return (RRL_GENES, RRL_EXACT_MATCHES_EACH, RRL_SEED_TRIED,
+            RRL_BEST_SW_EACH, OPERONS_WITH_SPACERS_TESTED,
+            OPERON_EXACT_MATCHES_12)
+
+
+def the_background_rate():
+    """A 12-mer of RQ135 hits a real genome this often anyway."""
+    return (ECOLI_ACCESSION, ECOLI_LENGTH, ECOLI_HITS_12,
+            ECOLI_HITS_INSIDE_RRN_OPERONS, ECOLI_RATE_PER_MB,
+            LAMBDA_HITS_12, LAMBDA_EXPECTED_12, LAMBDA_ENRICHMENT)
+
+
+def the_core_is_a_lambda_motif_not_a_common_one():
+    """Density of the iteron core in each genome, both strands."""
+    ratio = ITERON_CORE_PER_MB_LAMBDA / ITERON_CORE_PER_MB_ECOLI
+    return (ITERON_CORE_IN_LAMBDA, ITERON_CORE_PER_MB_LAMBDA,
+            ITERON_CORE_IN_ECOLI, ITERON_CORE_PER_MB_ECOLI, ratio)
+
+
+def the_lambda_match_beats_its_own_null():
+    """Shuffle control against lambda: significant."""
+    return (SHUFFLES, LAMBDA_HITS_12, LAMBDA_NULL_MEAN, LAMBDA_NULL_MAX,
+            LAMBDA_SHUFFLES_GE_OBSERVED, LAMBDA_P)
+
+
+def the_rrna_match_is_worse_than_its_own_null():
+    """Shuffle control against 23S: below chance, but only as a trend.
+
+    RQ135 finds nothing in rrlB at a nine nucleotide seed while shuffled
+    versions of it average 2.48 hits. That is the opposite of homology. It is
+    not significant - 28 of 300 shuffles also scored zero, so p is about 0.09 -
+    and this module does not call it significant.
+    """
+    return (SHUFFLES, 0, RRL_NULL_MEAN, RRL_NULL_MAX, RRL_SHUFFLES_AT_ZERO,
+            RRL_P_BELOW_CHANCE)
 
 
 def _print_sequences():
@@ -303,6 +471,69 @@ def _print_lambda():
     print()
 
 
+def _print_operon_control():
+    """Control 1: every operon, not just rrnB."""
+    genes, each, seed, swe, operons, opx = (
+        the_negative_holds_across_all_seven_operons())
+    print('CONTROL 1: ALL SEVEN rRNA OPERONS, NOT JUST rrnB')
+    print(f'  {len(genes)} 23S genes {genes}')
+    print(f'  every one: {each} exact matches at a {seed} nt seed, '
+          f'best SW {swe}/{RRNA_PERFECT_SW_SCORE}')
+    print(f'  {operons} full operons with their spacers: {opx} matches >=12 nt')
+    print()
+
+
+def _print_background_control():
+    """Control 2: the real background rate, measured not guessed."""
+    acc, glen, hits, inside, rate, lam, exp, enr = the_background_rate()
+    print('CONTROL 2: HOW OFTEN A 12-MER HITS A REAL GENOME ANYWAY')
+    print(f'  {acc} ({glen:,} bp): {hits} matches >=12 nt = {rate} per Mb')
+    print(f'  of those {hits}, the number inside an rRNA operon: {inside}')
+    print(f'  lambda ({LAMBDA_LENGTH:,} bp): {lam} observed, '
+          f'{exp} expected at that rate -> {enr}x enrichment')
+    print()
+
+
+def _print_motif_control():
+    """Control 3: is the core a lambda motif or a generic one?"""
+    inl, dens_l, ine, dens_e, ratio = (
+        the_core_is_a_lambda_motif_not_a_common_one())
+    print('CONTROL 3: IS THE ITERON CORE JUST A COMMON MOTIF?')
+    print(f'  {ITERON_CORE} in lambda:  {inl} copies = {dens_l} per Mb')
+    print(f'  {ITERON_CORE} in E. coli: {ine} copies = {dens_e} per Mb')
+    print(f'  {ratio:.0f}x denser in lambda, so it is a lambda motif, '
+          f'not a generic one')
+    print()
+
+
+def _print_shuffle_controls():
+    """Controls 4 and 5: the composition-matched nulls."""
+    runs, obs, mean, top, ge, pval = the_lambda_match_beats_its_own_null()
+    print('CONTROL 4: DINUCLEOTIDE SHUFFLE OF RQ135 vs LAMBDA')
+    print(f'  {runs} shuffles: null mean {mean}, max {top}')
+    print(f'  observed {obs}; shuffles >= observed: {ge} -> p = {pval}')
+    print('  the lambda match is above chance')
+    print()
+
+    runs, obs, mean, top, zeros, pval = (
+        the_rrna_match_is_worse_than_its_own_null())
+    print('CONTROL 5: THE SAME SHUFFLE vs 23S, AT A 9 nt SEED')
+    print(f'  {runs} shuffles: null mean {mean}, max {top}')
+    print(f'  observed {obs}; shuffles also scoring zero: {zeros} '
+          f'-> p = {pval}')
+    print('  RQ135 matches 23S no better than chance, and if anything worse')
+    print('  NOT significant, and this module does not claim it is')
+    print()
+
+
+def _print_controls():
+    """All five controls, in order."""
+    _print_operon_control()
+    _print_background_control()
+    _print_motif_control()
+    _print_shuffle_controls()
+
+
 def _print_rrna():
     """The half that did not reproduce."""
     reproduced, acc, exact, seed, score, ident = the_rrna_half_does_not()
@@ -330,6 +561,7 @@ def main():
     _print_repeat()
     _print_lambda()
     _print_rrna()
+    _print_controls()
     sections = (('THIS CUTS AGAINST US', this_cuts_against_us()),
                 ('WHAT THIS DOES NOT SETTLE', what_this_does_not_settle()))
     for header, items in sections:
