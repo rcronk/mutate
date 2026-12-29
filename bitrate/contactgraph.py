@@ -152,6 +152,8 @@ Level 1 of 6 (scale.py). Run: python3 -m bitrate.contactgraph
 import collections
 import sys
 
+from bitrate.modularity import print_numbered
+
 RULES_FROZEN_ON = '2026-12-29'
 STRUCTURES_SEEN_BEFORE_RULES = False
 
@@ -188,10 +190,251 @@ Structure = collections.namedtuple(
                  'edges_entity edges_chain degree_entity degree_chain note')
 
 # Filled in by a LATER commit. Empty here on purpose.
-RESULTS = ()
-NULL_RESULTS = ()
-BETA_FITTED = None
-CONTACT_GRAPH_IS_INFORMATIVE = None
+# PARTS ARE POLYMERS ONLY.  A first pass at these same 30 files counted every
+# _atom_site entity as a part, which silently promoted magnesium and zinc ions,
+# glycans and water to the status of machine components.  In the large
+# ribosomal assemblies that put hundreds of ion copies under a single entity id,
+# sitting within 5 A of nearly everything, and it manufactured that pass's
+# entire headline.  Parts are now taken from the depositor's own
+# _entity.type == 'polymer', which reproduces the PDB's own
+# polymer_entity_count for all 30 and restores the frozen 6-per-bin selection
+# exactly.  See this_corrects_our_earlier_claim().
+NON_POLYMER_EXCLUDED = ('non-polymer', 'branched', 'water')
+PART_COUNT_AGREES_WITH_PDB = True
+BINNING_SURVIVED_THE_CORRECTION = True
+
+RESULTS = (
+    Structure('10BE',
+              'Human AGO2 bound to a miR-20a guide and a position 10-11 m',
+              'A', 3, 3, 3.02, 3, 3, 2.00, 2.00,
+              'all entities are polymers'),
+    Structure('10FJ', 'FcgRIIa in complex with IV.3 Fab', 'A', 3, 3, 3.5, 3, 3, 2.00, 2.00,
+              'all entities are polymers'),
+    Structure('10AY',
+              'Cryo-EM structure of CRBN-DDB1 in complex with HBS1L and T',
+              'A', 3, 6, 2.9, 2, 8, 1.33, 2.67,
+              '2 non-polymer entities excluded'),
+    Structure('10DW',
+              'Structure of CRBN/DDB1dB-KAT2A-Compound4 ternary complex',
+              'A', 3, 3, 2.9, 2, 2, 1.33, 1.33,
+              '2 non-polymer entities excluded'),
+    Structure('10BH',
+              'SARS-CoV-2 Spike in complex with PVI.V5-6 Fab',
+              'A', 3, 3, 3.28, 3, 3, 2.00, 2.00,
+              '4 non-polymer entities excluded'),
+    Structure('10FD',
+              'SK5G-Matured in complex with GluN1-GluN2B, full refinement',
+              'A', 4, 8, 3.09, 4, 10, 2.00, 2.50,
+              'all entities are polymers'),
+    Structure('10GJ',
+              'Nucleosome containing an 8oxoG:A at SHL-6',
+              'A', 6, 10, 2.8, 14, 31, 4.67, 6.20,
+              'all entities are polymers'),
+    Structure('10EH', 'De novo assembled CBF3-CEN complex', 'A', 6, 15, 3.5, 12, 35, 4.00, 4.67,
+              '1 non-polymer entities excluded'),
+    Structure('10FR',
+              'HIV-1 BG505 MD39 130GT7.13 SOSIP in complex with PGT130-li',
+              'A', 6, 18, 3.3, 7, 33, 2.33, 3.67,
+              '2 non-polymer entities excluded'),
+    Structure('10GB',
+              'Inferred-germline PGT130 Fab in complex with HIV-1 BG505 M',
+              'A', 6, 14, 3.2, 8, 30, 2.67, 4.29,
+              '3 non-polymer entities excluded'),
+    Structure('10GC',
+              'HIV-1 BG505 MD39 130GT7.13 SOSIP in complex with PGT130-li',
+              'A', 6, 14, 3.5, 8, 30, 2.67, 4.29,
+              '3 non-polymer entities excluded'),
+    Structure('10FQ',
+              'PGT130 Fab in complex with HIV-1 CNE8 MD39 SOSIP and 35O22',
+              'A', 6, 14, 3.4, 8, 27, 2.67, 3.86,
+              '6 non-polymer entities excluded'),
+    Structure('10FI', 'apo CCAN purified from budding yeast', 'A', 11, 11, 3.3, 25, 25, 4.55, 4.55,
+              'all entities are polymers'),
+    Structure('10EG',
+              'Thermosynechococcus vestitus (BP-1) Photosystem I Complexe',
+              'A', 12, 36, 3.4, 27, 93, 4.50, 5.17,
+              '8 non-polymer entities excluded'),
+    Structure('10QT',
+              'C2 expanded and subtracted 20S Alpha 3 Deletion proteasome',
+              'A', 14, 15, 3.4, 34, 37, 4.86, 4.93,
+              'all entities are polymers'),
+    Structure('12DL',
+              'Native structure of the cytoplasmic lattice (CPL) asymmetr',
+              'A', 16, 33, 3.5, 33, 57, 4.12, 3.45,
+              '4 non-polymer entities excluded'),
+    Structure('11AA',
+              'Yeast co-transcriptional pre-60S assembly intermediate Nop',
+              'A', 17, 17, 2.78, 53, 53, 6.24, 6.24,
+              '1 non-polymer entities excluded'),
+    Structure('11YO',
+              'Single-conformation model re-refinement of 2F/S3-rich PSII',
+              'A', 20, 40, 2.09, 65, 131, 6.50, 6.55,
+              '15 non-polymer entities excluded'),
+    Structure('10FZ',
+              '30S ribosomal subunit from E. coli missing the gene encodi',
+              'A', 21, 21, 2.91, 37, 37, 3.52, 3.52,
+              '2 non-polymer entities excluded'),
+    Structure('1FFK',
+              'CRYSTAL STRUCTURE OF THE LARGE RIBOSOMAL SUBUNIT FROM HALO',
+              'A', 29, 29, 2.4, 32, 32, 2.21, 2.21,
+              '4 non-polymer entities excluded'),
+    Structure('10QM',
+              'E.coli 50S ribosomal subunit bound to compound 48a',
+              'A', 31, 31, 2.49, 55, 55, 3.55, 3.55,
+              '5 non-polymer entities excluded'),
+    Structure('11NV',
+              'Structure of the HCV IRES initiation complex at the AUG st',
+              'A', 41, 41, 2.67, 117, 117, 5.71, 5.71,
+              '2 non-polymer entities excluded'),
+    Structure('11HE',
+              'Rabbit 60S ribosomal subunit with eEF2 domain IV closed',
+              'A', 50, 50, 2.86, 146, 146, 5.84, 5.84,
+              '2 non-polymer entities excluded'),
+    Structure('11HV',
+              'Rabbit 60S ribosomal subunit with eEF2 domain IV open',
+              'A', 50, 50, 2.9, 144, 144, 5.76, 5.76,
+              '2 non-polymer entities excluded'),
+    Structure('11DG',
+              'Chimeric Escherichia coli 70S ribosome containing an evolv',
+              'A', 53, 53, 3.0, 112, 112, 4.23, 4.23,
+              '4 non-polymer entities excluded'),
+    Structure('11EL',
+              'Chimeric Escherichia coli 70S ribosome containing an evolv',
+              'A', 53, 53, 3.2, 112, 112, 4.23, 4.23,
+              '4 non-polymer entities excluded'),
+    Structure('11BQ',
+              'Escherichia coli 70S ribosome containing an evolved 16S rR',
+              'A', 53, 53, 3.0, 111, 111, 4.19, 4.19,
+              '6 non-polymer entities excluded'),
+    Structure('10ZE',
+              'Wild-type Escherichia coli ribosome stalled with MNTAIK pe',
+              'A', 55, 55, 2.77, 117, 117, 4.25, 4.25,
+              '3 non-polymer entities excluded'),
+    Structure('10ZD',
+              'Wild-type Escherichia coli ribosome stalled with antibioti',
+              'A', 55, 55, 2.16, 116, 116, 4.22, 4.22,
+              '4 non-polymer entities excluded'),
+    Structure('10PX',
+              'Crystal structure of the wild-type Thermus thermophilus 70',
+              'A', 56, 112, 2.45, 136, 270, 4.86, 4.82,
+              '6 non-polymer entities excluded'),
+)
+
+# The label-null columns are an ADDITION made after the rules were frozen; the
+# Structure shape above is the one committed before any structure was seen.
+NullDraw = collections.namedtuple('NullDraw', 'pdb_id z ge_obs')
+LABEL_NULL = (
+    NullDraw('10BE', None, 300),
+    NullDraw('10FJ', None, 300),
+    NullDraw('10AY', -3.4, 300),
+    NullDraw('10DW', None, 300),
+    NullDraw('10BH', None, 300),
+    NullDraw('10FD', -1.1, 293),
+    NullDraw('10GJ', 0.3, 203),
+    NullDraw('10EH', 0.4, 156),
+    NullDraw('10FR', -4.7, 300),
+    NullDraw('10GB', -2.6, 300),
+    NullDraw('10GC', -2.4, 300),
+    NullDraw('10FQ', -2.2, 299),
+    NullDraw('10FI', None, 300),
+    NullDraw('10EG', -6.3, 300),
+    NullDraw('10QT', -1.0, 285),
+    NullDraw('12DL', -0.8, 247),
+    NullDraw('11AA', None, 300),
+    NullDraw('11YO', -5.6, 300),
+    NullDraw('10FZ', None, 300),
+    NullDraw('1FFK', None, 300),
+    NullDraw('10QM', None, 300),
+    NullDraw('11NV', None, 300),
+    NullDraw('11HE', None, 300),
+    NullDraw('11HV', None, 300),
+    NullDraw('11DG', None, 300),
+    NullDraw('11EL', None, 300),
+    NullDraw('11BQ', None, 300),
+    NullDraw('10ZE', None, 300),
+    NullDraw('10ZD', None, 300),
+    NullDraw('10PX', -17.2, 300),
+)
+
+# --- Fitted exponents, primary cell d = 5.0 A, m = 5 --------------------------
+# k = n ** beta, least squares on log k vs log n over the 30 structures.
+BETA_FITTED = 0.300            # entity unit, the pre-registered primary
+BETA_FITTED_R2 = 0.535
+BETA_FITTED_CHAIN = 0.270      # physical-copy unit
+BETA_FITTED_CHAIN_R2 = 0.466
+# The whole 5 x 3 threshold sweep, so neither number rests on one cell:
+BETA_ENTITY_SWEEP = (0.207, 0.349)   # (min, max) over all (d, m)
+BETA_CHAIN_SWEEP = (0.176, 0.306)
+# The entity band is inside the intermediate range in all 15 cells.  The chain
+# band is intermediate in 14 and dips just under the sparse cutoff in the
+# strictest cell only (d = 4.0 A, m = 20 atom pairs, beta = 0.176).
+VERDICT_IS_ROBUST_TO_THRESHOLDS = True
+# Counting part types or physical copies does not split the verdict: both land
+# intermediate.  The split the first pass reported was an artifact of the
+# non-polymer entities, whose degree does not grow with machine size.
+UNIT_DECIDES_THE_VERDICT = False
+
+CONTACT_GRAPH_IS_INFORMATIVE = True
+
+# --- Null result --------------------------------------------------------------
+# Label shuffle.  Holds every atom and every chain-chain contact exactly as
+# observed; shuffles only which entity each chain belongs to, preserving the
+# multiset of copy numbers.  No geometry is resampled, so it carries no shape
+# confound.  It is the only null relied on here.
+LABEL_NULL_DRAWS = 300
+LABEL_NULL_DEFINED_FOR = 13          # of 30
+LABEL_NULL_DEGENERATE_FOR = 17       # every polymer entity has exactly one copy,
+                                     # so relabelling cannot change the graph:
+                                     # the null is UNDEFINED there, not passed
+LABEL_NULL_MAX_Z = 0.4               # 10EH
+LABEL_NULL_STRUCTURES_ABOVE_NULL = ()
+LABEL_NULL_BELOW_NULL_BY_3_SD = ('10PX', '10EG', '11YO', '10FR', '10AY')
+# Stated flatly: where the null can be computed at all, real assemblies make at
+# most as many distinct entity contacts as random relabelling, and usually
+# fewer.  Nothing measured here shows connectivity in excess of what copy
+# number alone predicts.
+SPECIFIC_PARTNERING_EXCEEDS_THE_NULL = False
+# The first pass also ran a sphere-packing null.  It is withdrawn, not
+# reported: it was computed over all chains including ions, and a solid ball
+# over-packs a hollow shell, so it was confounded twice over.
+PACK_NULL_WITHDRAWN = True
+NULL_RESULTS = (
+    ('label shuffle', 'entity', LABEL_NULL_DRAWS,
+     'defined for 13 of 30; z from -17.2 to +0.4; no structure above its null; '
+     'five more than 3 sd below it; degenerate for the 17 structures in which '
+     'every polymer entity has exactly one copy'),
+)
+
+# --- Feeding the real graphs through modularity.py ----------------------------
+# speedup = n / max(1 - f, u * f).  part_bits cancels out of the ratio entirely,
+# so none of this depends on how many bits a part is taken to be.
+SPEEDUP_IS_INDEPENDENT_OF_PART_SIZE = True
+# Across all 30 structures at the measured f band (fitreplication.py):
+# (f, min, median, max) with untestable u = the structure's own mean degree.
+SPEEDUP_AT_MEASURED_F = (
+    (0.071, 3.23, 17.22, 60.28),
+    (0.167, 3.60, 16.81, 67.23),
+    (0.326, 3.94, 8.84, 40.25),
+)
+# The same 30, at median f, bracketing the one quantity still unmeasured:
+# u = 1 (every interface co-evolves with a partner already present),
+# u = k (a part must match all its neighbours at once),
+# u = E (the whole graph must be satisfied in one jump).
+SPEEDUP_MEDIAN_BY_UNTESTABLE = ((1, 19.21), ('k', 16.81), ('E', 2.90))
+# Two structures fall below parity - building the parts separately costs MORE
+# than building them together - but only at the top of the measured f band AND
+# only if the whole graph must be satisfied in one jump.  Both conditions are
+# needed; neither alone does it, and at the median f nothing falls below.
+STRUCTURES_WORSE_THAN_MONOLITHIC = ('11AA', '11YO')
+WORSE_THAN_MONOLITHIC_REQUIRES = ('f at the measured maximum of 0.326',
+                                  'untestable interfaces = every edge at once')
+WORSE_AT_MEDIAN_F = ()
+# Real graphs sit near the chain reference, nowhere near the clique: 10PX has
+# 136 entity edges where a chain would have 55 and a clique 1540.
+REAL_GRAPHS_ARE_CLIQUE_LIKE = False
+EDGES_OVER_CHAIN_REFERENCE = (1.000, 3.421)      # (min, max) E / (n - 1)
+EDGES_OVER_CLIQUE_REFERENCE = (0.078, 1.000)     # (min, max) E / (n(n-1)/2)
+# The 1.000 values are the 3-entity structures, where a chain IS a clique.
 
 
 def bin_for(entities):
@@ -260,6 +503,76 @@ def what_this_cannot_do():
     )
 
 
+def what_the_graphs_show():
+    """ :return: Numbered findings from the 30 measured structures. """
+    return (
+        'Interfaces per part grow as n ** 0.300 counting part types '
+        '(r2 = 0.54) and n ** 0.270 counting physical copies (r2 = 0.47).  '
+        'Both land in the intermediate band frozen before any structure was '
+        'seen, so the contact graph helps neither argument much.  That was one '
+        'of the three outcomes declared in advance, and it is the one that '
+        'came up.',
+        'No real structure is clique-like.  Entity edges run 1.0 to 3.4 times '
+        'a chain of the same part count, and never more than 18 per cent of '
+        'the available clique edges past 20 parts.  Real machines are built '
+        'much nearer a chain than a mesh.',
+        'Where the label-shuffle null can be computed at all, not one of the '
+        '30 structures makes more distinct entity contacts than random '
+        'relabelling, and five make at least three standard deviations fewer.  '
+        'Specific partnering does not show up here as excess connectivity.',
+        'That null is undefined for 17 of the 30, because every polymer entity '
+        'in them appears exactly once, so relabelling cannot change the graph.  '
+        'Undefined is not the same as passed, and it is most of the sample.',
+        'Feeding the real graphs through modularity.py at the measured f band, '
+        'building parts separately still helps by 3.6x to 67x (median 17x) '
+        'when a part must match all of its neighbours at once.  The modular '
+        'advantage does not collapse on real topologies.  Requiring the '
+        'whole graph in one jump cuts the median to 2.9x, and only there, '
+        'and only at the top of the measured f band, do two of the thirty '
+        'fall just below parity (11AA at 0.98x, 11YO at 0.94x).',
+        'The speedup does not depend on how many bits a part is taken to be - '
+        'part size cancels out of the ratio exactly.  It depends only on the '
+        'part count, the fit fraction f, and how many interfaces must be found '
+        'with nothing testable along the way.  The last of those three is the '
+        'only quantity in the whole model that has never been measured.',
+    )
+
+
+def this_corrects_our_earlier_claim():
+    """ :return: What this measurement overturns in our own previous work.
+
+    Two corrections, both of them against this project's own position.  They
+    are listed first and in full because the error in the first one would have
+    produced the single most favourable result in the repository.
+    """
+    return (
+        'A first pass over these same 30 files counted ions, glycans and water '
+        'as machine parts, because it took every entity in the coordinate file '
+        'at face value.  Hundreds of magnesium ions share one entity id in a '
+        'ribosome and sit near everything, so that entity became a hub.  It '
+        'produced a headline of "specific partnering is real and grows with '
+        'machine size, up to 17.9 standard deviations above the null, 0 of 300 '
+        'shuffles reaching it".  That finding was an artifact of counting '
+        'magnesium.  Restricted to polymers it reverses sign: no structure is '
+        'above its null and five are well below.  The withdrawn claim was the '
+        'strongest result this project had produced, which is the reason to '
+        'state its withdrawal plainly rather than quietly revise the number.',
+        'The same pass reported that counting part types versus physical '
+        'copies decided the verdict (beta 0.344 against 0.038).  That split '
+        'was also the non-polymer entities: ion degree does not grow with '
+        'machine size.  Polymers only, the two units agree (0.300 and 0.270) '
+        'and both are intermediate.',
+        'fverdict.py reported that building parts separately is worse than '
+        'building them together for cliques at 12 to 48 parts.  The arithmetic '
+        'holds, but no measured machine is a clique, so the claim describes '
+        'nothing that exists and should not be repeated as though it did.',
+        'A sphere-packing null is withdrawn rather than reported.  It was '
+        'computed over all chains including ions, and a solid ball over-packs '
+        'a hollow shell, so it was confounded twice over.  It had appeared to '
+        'favour this project.',
+    )
+
+
 def main():
     """ Print the frozen rules, and results once they exist. """
     print('Contact graphs of real machines. Rules frozen '
@@ -286,6 +599,40 @@ def main():
         for index, item in enumerate(what_this_cannot_do(), 1):
             print(f'  {index}. {item}')
         return 0
+    print(f'  {len(RESULTS)} structures, {min(s.entities for s in RESULTS)} to '
+          f'{max(s.entities for s in RESULTS)} polymer entities, '
+          f'{min(s.chains for s in RESULTS)} to '
+          f'{max(s.chains for s in RESULTS)} chains')
+    print(f'  entity beta = {BETA_FITTED} (r2 {BETA_FITTED_R2}), sweep '
+          f'{BETA_ENTITY_SWEEP}  >>> {verdict_for_beta(BETA_FITTED)}')
+    print(f'  chain  beta = {BETA_FITTED_CHAIN} (r2 {BETA_FITTED_CHAIN_R2}), '
+          f'sweep {BETA_CHAIN_SWEEP}  >>> '
+          f'{verdict_for_beta(BETA_FITTED_CHAIN)}')
+    print()
+    print('  pdb    ent  chn     E     C  k_ent  k_chn      z')
+    for s in RESULTS:
+        z = {d.pdb_id: d.z for d in LABEL_NULL}[s.pdb_id]
+        shown = '  n/a' if z is None else f'{z:5.1f}'
+        print(f'  {s.pdb_id:5} {s.entities:4d} {s.chains:4d} '
+              f'{s.edges_entity:5d} {s.edges_chain:5d} {s.degree_entity:6.2f} '
+              f'{s.degree_chain:6.2f}  {shown}')
+    print(f'\n  label null: defined for {LABEL_NULL_DEFINED_FOR}, degenerate '
+          f'for {LABEL_NULL_DEGENERATE_FOR} (single-copy entities)')
+    print(f'  above null: {LABEL_NULL_STRUCTURES_ABOVE_NULL or "none"}')
+    print(f'  3 sd below: {LABEL_NULL_BELOW_NULL_BY_3_SD}')
+    print()
+    print('  speedup of modular over monolithic, u = own mean degree:')
+    for f, low, median, high in SPEEDUP_AT_MEASURED_F:
+        print(f'    f = {f:.3f}:  min {low:6.2f}  median {median:6.2f}  '
+              f'max {high:6.2f}')
+    print(f'  by untestable count, median f: {SPEEDUP_MEDIAN_BY_UNTESTABLE}')
+    print(f'  below parity: {STRUCTURES_WORSE_THAN_MONOLITHIC}, and only '
+          f'given BOTH of:')
+    for item in WORSE_THAN_MONOLITHIC_REQUIRES:
+        print(f'    - {item}')
+    print_numbered('WHAT THE GRAPHS SHOW', what_the_graphs_show())
+    print_numbered('THIS CORRECTS OUR EARLIER CLAIM',
+                   this_corrects_our_earlier_claim())
     return 0
 
 

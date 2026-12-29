@@ -5822,3 +5822,76 @@ this project.** Recorded because the direction matters.
 - Carried: mechanical fit unmeasured; functional-versus-random `s`;
   recombination pricing; Munishkin body; Spiegelman 1967 and Biebricher 1983
   closable by the user in a browser.
+
+## Update 62 - contact graphs measured, and a headline withdrawn (2026-12-29)
+
+Thirty rule-selected PDB assemblies, downloaded and contact-mapped in full
+(`bitrate/contactgraph.py`, rules frozen in `14d7f23` before any file was
+opened). 3 to 56 polymer entities, 3 to 112 chains, every one inside the
+frozen 3.5 A cap, six per bin exactly as the rule required.
+
+**The pre-registered verdict came out intermediate, which was one of the three
+declared outcomes.** Interfaces per part grow as n^0.300 counting part types
+(r2 0.54) and n^0.270 counting physical copies (r2 0.47). The entity band stays
+inside 0.2-0.5 in all fifteen threshold cells; the chain band dips just under
+0.2 in the single strictest cell. The contact graph helps neither side much.
+
+**A result was withdrawn, and it was ours and in our favour.** A first pass
+counted every entity in the coordinate file as a part, which made magnesium
+ions, zinc ions, glycans and water into machine components. Hundreds of Mg
+copies share one entity id in a ribosome and sit within 5 A of nearly
+everything, so that entity became a hub. It produced "specific partnering is
+real and grows with machine size, z up to 17.9, 0 of 300 shuffles reaching
+observed" - the strongest result this project had produced. Restricted to the
+depositors' own `_entity.type == polymer`, it reverses sign: **no structure is
+above its null and five are more than 3 sd below it.** The polymer-only counts
+reproduce the PDB's own `polymer_entity_count` for all 30 and restore the
+frozen 6-per-bin selection exactly, which is what confirms the correction
+rather than the error.
+
+Also withdrawn: the claim that counting part types versus copies decides the
+verdict (that split was the ions too), and a sphere-packing null that was both
+computed over ions and confounded by assembly shape.
+
+**What the graphs do establish.** No real machine is clique-like: entity edges
+run 1.0 to 3.4 times a chain of the same part count, and never above 18 per
+cent of the available clique edges past 20 parts. Real machines are built much
+nearer a chain than a mesh. This removes the real-structure support for
+`fverdict.py`'s "worse than building together" claim - the arithmetic for
+cliques still holds, but nothing measured is a clique.
+
+Run through `modularity.py` at the measured f band (0.071 / 0.167 / 0.326),
+building parts separately still helps by 3.6x to 67x, median 17x, when a part
+must match all its neighbours at once. Only if the entire graph must be
+satisfied in one jump does the median fall to 2.9x, and only there and only at
+the top of the f band do two of thirty fall just below parity (11AA 0.98x,
+11YO 0.94x).
+
+**The one quantity left.** The speedup is `n / max(1 - f, u * f)`. Part size
+cancels exactly, so it never mattered how many bits a part is. Part count is
+measured, f is measured across eleven systems, and `u` - how many interfaces
+must be found with nothing testable along the way - has never been measured in
+any system. It is now the only free parameter in the whole model, and it is the
+same question as "a flagellum is only selectable in a cell that already
+divides", reached from the arithmetic side.
+
+**A limit that is most of the sample.** The label-shuffle null is undefined for
+17 of the 30, because every polymer entity in them appears exactly once, so
+relabelling cannot change the graph. Undefined is not passed.
+
+### Still open after this update
+- `u`, the untestable interface count: unmeasured in any system, and now the
+  only free parameter in the modularity model.
+- Mechanical fit - force transmission, register - unmeasured for any part.
+- Only the *testable* interface case has ever been measured, for f or anything.
+- The selective advantage `s` of a functional over a random sequence:
+  unmeasured in any system.
+- Recombination pricing, as a region of the modularity space: not done.
+- The copying-error threshold: never demonstrated experimentally; a test that
+  can actually fail has not been designed.
+- Munishkin et al. 1991 body (`10.1016/0022-2836(91)80067-5`): ILL is the route.
+- Axe 2010 body unread; eight quoted papers not yet grep-matched.
+- `REGISTER_IS_SOURCED = False`.
+- Two items closable in a browser: Spiegelman 1967 at
+  `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
+  borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
