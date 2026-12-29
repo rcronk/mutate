@@ -164,6 +164,55 @@ EXCLUDED = (
 # has an obligate complex. Recorded as a failure to test, not as a null result.
 OBLIGATE_TESTED = False
 
+# The obligate search, run 2026-12-29 at the orchestrator's request, under the
+# same frozen rules. 2167 MaveDB experiments were searched in three passes:
+# 213 named both a binding and an abundance readout, 82 named an obligate-type
+# assembly with an abundance or stability readout, and 15 matched all three of
+# obligate assembly, explicit binding readout and abundance readout. Every one
+# of the 15 was examined and every one failed rule 1.
+OBLIGATE_SEARCH_RUN_ON = '2026-12-29'
+EXPERIMENTS_SEARCHED = 2167
+OBLIGATE_CANDIDATES_EXAMINED = 15
+OBLIGATE_QUALIFYING = 0
+
+OBLIGATE_NEAR_MISSES = (
+    ('BRCA1 RING - BARD1 heterodimer (urn:mavedb:00000093)',
+     'A genuine obligate heterodimer, and the best candidate found. One score '
+     'set only: heterodimerization with BARD1 by mammalian two-hybrid. No '
+     'abundance readout, so rule 1 excludes it.'),
+    ('Ribosomal protein proteolysis scans (S15, L20, rpsS, rplI and variants, '
+     'psaE, bchB, Cops4)',
+     'Subunits of obligate assemblies, and stability IS measured. But only '
+     'stability: there is no binding readout to a named partner, so rule 1 '
+     'excludes them from the other side.'),
+    ('LMNA in cardiomyocytes (urn:mavedb:00001333)',
+     'Five abundance readouts across cell types plus a fitness readout. '
+     'Fitness is not binding to a partner; rule 1 excludes it.'),
+    ('hTpoR (urn:mavedb:00001214)',
+     'Surface presentation plus ligand response. Activation is signalling, '
+     'not binding, and a receptor-ligand pair is not obligate anyway.'),
+    ('PYL1 (urn:mavedb:00001287..00001300)',
+     'Has both stability and dose-response binding to ABI1, so it may qualify '
+     'on rules 1 to 5 - but the interaction is hormone-dependent and '
+     'TRANSIENT, not obligate. It would add a transient point, not the '
+     'missing one. Left for a later pass rather than counted here.'),
+    ('alpha-synuclein (urn:mavedb:00001249); GPR68 (urn:mavedb:00001207)',
+     'Aggregation and signalling readouts respectively, not binding to a '
+     'named partner. Rule 1.'),
+)
+
+# WHY THE GAP IS STRUCTURAL AND NOT AN ACCIDENT OF WHAT HAS BEEN DEPOSITED.
+# The decomposition needs three populations at a site: all substitutions N,
+# those still folded and present F, and those folded AND bound B. It charges
+# log2(N/F) to the fold and log2(F/B) to the partner. That requires F - FOLDED
+# BUT NOT NECESSARILY BOUND - to be a population that can actually exist.
+# For a strictly obligate subunit it cannot: the subunit does not fold or stay
+# stable without its partner, so any abundance readout already depends on the
+# partner and the two measurements collapse into one. For the case that matters
+# most to the machine-parts objection, f as defined here is not merely
+# unmeasured but may be UNDEFINED, and would need a different formulation.
+OBLIGATE_MAY_BE_UNDEFINED = True
+
 
 def qualifies(sites, has_both_readouts, publicly_downloadable, author_deposited):
     """ :return: True if a candidate dataset meets the frozen inclusion rules. """
@@ -293,6 +342,46 @@ def _print_groups():
     print()
 
 
+def the_sample_is_biased_towards_low_f():
+    """ :return: True - and the bias runs against the user, which is why it is here.
+
+    Every measurable system is one where the part has an autonomous existence
+    to measure, because that is what the decomposition requires. Parts with no
+    autonomous existence - the ones whose specification is most entangled with
+    a partner, and the closest analogue of a machine component - are exactly
+    the ones excluded by the method. So the measured range 0.071 to 0.326
+    samples the regime where f is low BY CONSTRUCTION, and the true
+    distribution over all interfaces is very likely wider at the top than this
+    one. That favours the user's side of the argument and is not a correction
+    this project can apply, only one it can declare.
+    """
+    return OBLIGATE_MAY_BE_UNDEFINED and not OBLIGATE_TESTED
+
+
+def _print_obligate_search():
+    """ Print the obligate search and why it came back empty. """
+    print(f'  searched {EXPERIMENTS_SEARCHED} MaveDB experiments on '
+          f'{OBLIGATE_SEARCH_RUN_ON}, three passes')
+    print(f'  candidates matching obligate + binding + abundance: '
+          f'{OBLIGATE_CANDIDATES_EXAMINED}')
+    print(f'  qualifying under the frozen rules: {OBLIGATE_QUALIFYING}')
+    print()
+    for name, reason in OBLIGATE_NEAR_MISSES:
+        print(f'  {name}')
+        print(f'      {reason}')
+    print()
+    print('  The gap is STRUCTURAL. The decomposition needs a folded-but-'
+          'unbound')
+    print('  population to charge bits against. A strictly obligate subunit '
+          'has none,')
+    print('  so f as defined here may be undefined for exactly the case the')
+    print('  machine-parts objection cares about - and the measured range '
+          'therefore')
+    print('  samples the low-f regime by construction, which favours the '
+          'other side.')
+    print()
+
+
 def _print_excluded():
     """ Print what was excluded and under which rule. """
     for name, reason in EXCLUDED:
@@ -319,6 +408,8 @@ def main():
     print()
     print('By interface type, classified before computing:')
     _print_groups()
+    print('The obligate search, run at the orchestrator\'s request:')
+    _print_obligate_search()
     print('Excluded, each citing a rule:')
     _print_excluded()
     for header, items in (

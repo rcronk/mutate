@@ -168,6 +168,52 @@ class HonestyTest(unittest.TestCase):
         self.assertIn('LEVEL 1 OF 6', ' '.join(fr.what_this_does_not_settle()))
 
 
+class ObligateSearchTest(unittest.TestCase):
+    """ The search for the missing interface type, and its empty result. """
+
+    def test_the_search_found_nothing_qualifying(self):
+        self.assertEqual(fr.OBLIGATE_QUALIFYING, 0)
+        self.assertFalse(fr.OBLIGATE_TESTED)
+        self.assertEqual(fr.EXPERIMENTS_SEARCHED, 2167)
+        self.assertGreater(fr.OBLIGATE_CANDIDATES_EXAMINED, 0)
+
+    def test_every_near_miss_says_why_it_failed(self):
+        self.assertGreaterEqual(len(fr.OBLIGATE_NEAR_MISSES), 5)
+        for name, reason in fr.OBLIGATE_NEAR_MISSES:
+            self.assertTrue(name)
+            self.assertTrue(reason)
+
+    def test_the_best_candidate_is_named_and_its_failure_is_rule_one(self):
+        best = fr.OBLIGATE_NEAR_MISSES[0]
+        self.assertIn('BRCA1', best[0])
+        self.assertIn('obligate heterodimer', best[1])
+        self.assertIn('rule 1', best[1])
+
+    def test_the_ribosomal_scans_are_recorded_as_failing_the_other_side(self):
+        joined = ' '.join(reason for _, reason in fr.OBLIGATE_NEAR_MISSES)
+        self.assertIn('only stability', joined.lower())
+
+    def test_a_transient_candidate_is_not_counted_as_the_missing_one(self):
+        joined = ' '.join(f'{n} {r}' for n, r in fr.OBLIGATE_NEAR_MISSES)
+        self.assertIn('PYL1', joined)
+        self.assertIn('not obligate', joined)
+
+    def test_the_gap_is_recorded_as_structural_not_accidental(self):
+        self.assertTrue(fr.OBLIGATE_MAY_BE_UNDEFINED)
+        source = fr.__file__
+        with open(source, encoding='utf-8') as handle:
+            text = handle.read()
+        self.assertIn('may be UNDEFINED', text)
+        self.assertIn('FOLDED\n# BUT NOT NECESSARILY BOUND', text)
+
+    def test_the_sampling_bias_is_declared_and_runs_against_us(self):
+        self.assertTrue(fr.the_sample_is_biased_towards_low_f())
+        doc = fr.the_sample_is_biased_towards_low_f.__doc__
+        self.assertIn('BY CONSTRUCTION', doc)
+        self.assertIn("favours the user's side", doc)
+        self.assertIn('only one it can declare', doc)
+
+
 class GroupTest(unittest.TestCase):
     """ Grouping by interface type. """
 

@@ -5503,3 +5503,82 @@ done. Recorded in the module with that reasoning.
   from update 56 survive all ten measurements untouched.
 - Carried: functional-versus-random `s`; recombination pricing; Munishkin body;
   Spiegelman 1967 and Biebricher 1983 closable by the user in a browser.
+
+## Update 58 (2026-12-29) - the obligate search came back empty, for a reason
+
+Two items, both requested through the orchestrator session.
+
+### 1. A rank error in update 57, corrected (commit `2d596bb`)
+
+Update 57 said in prose that f = 0.116 was "the lowest of the ten" and that
+"nine of ten are higher". **Both wrong.** Sorted, 0.116 is **rank 2 of 10**:
+eight are higher and one, INSR-mAb83-14 at 0.071, is lower.
+
+Worth recording how it happened. The test beside the prose asserted the correct
+rank - `values.index(rbd) == 1` - while the sentence next to it said something
+else, and the prose test asserted the wrong string, so nothing caught the
+disagreement. A test now asserts that the prose rank agrees with the sorted
+data, so the two cannot drift apart again. Five places in the repo were fixed.
+The substance is unchanged: 0.116 still sits near the favourable end, the median
+is still 0.177, the falsifier still fired at 4.59x.
+
+### 2. The obligate-complex search: 2167 experiments, nothing qualified
+
+Three passes over the MaveDB experiment index. 213 experiments name both a
+binding and an abundance readout; 82 name an obligate-type assembly with an
+abundance or stability readout; **15 match all three of obligate assembly,
+explicit binding readout and abundance readout. Every one of the 15 fails
+rule 1.** The near misses, each with its reason, are recorded in the module:
+
+- **BRCA1 RING-BARD1** (`urn:mavedb:00000093`) - a genuine obligate
+  heterodimer and the best candidate found. **One score set only**:
+  heterodimerization with BARD1 by mammalian two-hybrid. No abundance readout.
+- **Ribosomal protein proteolysis scans** (S15, L20, rpsS, rplI and five
+  variants, psaE, bchB, Cops4) - subunits of obligate assemblies, and stability
+  **is** measured, but *only* stability. No binding readout to a named partner.
+  They fail rule 1 from the opposite side.
+- **LMNA** - five abundance readouts plus a fitness readout; fitness is not
+  binding. **hTpoR** - surface presentation plus ligand *activation*, which is
+  signalling, not binding, and not obligate anyway. **alpha-synuclein**,
+  **GPR68** - aggregation and signalling.
+- **PYL1** (`urn:mavedb:00001287..1300`) - has both stability and dose-response
+  binding to ABI1 and may well qualify on rules 1-5, **but the interaction is
+  hormone-dependent and transient.** It would add a transient point, not the
+  missing one. Left for a later pass rather than counted.
+
+### Why the gap is structural, which is the real finding
+
+The decomposition needs three populations at a site: all substitutions N, those
+still folded and present F, and those folded **and** bound B. It charges
+`log2(N/F)` to the fold and `log2(F/B)` to the partner. **That requires F -
+folded but not necessarily bound - to be a population that can actually
+exist.**
+
+For a strictly obligate subunit it cannot. The subunit does not fold or stay
+stable without its partner, so any abundance readout already depends on the
+partner and the two measurements collapse into one. **For the case that matters
+most to the machine-parts objection, f as defined here may be not merely
+unmeasured but undefined,** and would need a different formulation.
+
+### And this biases the whole result in a direction that favours the objection
+
+Every measurable system is one where the part has an autonomous existence to
+measure, because that is what the decomposition requires. Parts with no
+autonomous existence - the ones whose specification is most entangled with a
+partner, and the closest analogue of a machine component - are **exactly the
+ones the method excludes.** So the measured range 0.071 to 0.326 samples the
+low-f regime **by construction**, and the true distribution over all interfaces
+is very likely wider at the top than this one.
+
+That favours the user's side. It is not a correction this project can apply,
+only one it can declare, and it is now declared in code with a test on it.
+
+### Still open after this update
+- **f for an obligate interface**, which now needs either a dataset nobody has
+  deposited or a reformulation of the quantity for parts with no unbound state.
+  The reformulation is the more interesting of the two and has not been
+  attempted.
+- PYL1 would add an eleventh point in the transient class, cheaply. Not done.
+- Still not mechanical fit; still only the testable case; still three proteins.
+- Carried: functional-versus-random `s`; recombination pricing; Munishkin body;
+  Spiegelman 1967 and Biebricher 1983 closable by the user in a browser.
