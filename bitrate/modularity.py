@@ -320,8 +320,8 @@ def _print_bands(parts, limit):
     print()
 
 
-def _print_list(header, items):
-    """ Print a numbered list under a header. """
+def print_numbered(header, items):
+    """ Print a numbered list under a header. Shared with fitfraction.py. """
     print(header)
     for index, item in enumerate(items, 1):
         print(f'  {index}. {item}')
@@ -343,7 +343,7 @@ def main():
     for header, items in (('This cuts against us:', this_cuts_against_us()),
                           ('Not settled here:', what_this_does_not_settle()),
                           ('To verify at source:', what_to_verify())):
-        _print_list(header, items)
+        print_numbered(header, items)
     return 0
 
 

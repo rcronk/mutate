@@ -5293,3 +5293,116 @@ interfaces are testable.
 - Carried: functional-versus-random `s` unmeasured; recombination pricing (the
   original next step, now better framed and not yet done); Munishkin body;
   Spiegelman 1967 and Biebricher 1983 closable by the user in a browser.
+
+## Update 56 (2026-12-29) - f measured, and the answer is 0.12
+
+Update 55 said `f` - the fraction of a part's specification fixed by what it
+must mate with - had never been measured and was the highest-value measurable
+the project had identified. It is now measured, from primary data rather than
+from a citation, and **the answer goes against this project's position.**
+
+`bitrate/fitfraction.py` (new, 300 lines), `bitrate/test_fitfraction.py` (new,
+27 tests, 2 of them re-running the real computation).
+
+### The data
+
+The per-mutation table from the deep mutational scan of the SARS-CoV-2 receptor
+binding domain against ACE2. It is the right instrument because it assays every
+single substitution at every position for **two things separately**: whether the
+protein is still expressed, and whether it still binds. Two independent readouts
+make the partition possible **without a model**.
+
+    repository   jbloomlab/SARS-CoV-2-RBD_DMS  (BSD-3-Clause, public)
+    file         results/single_mut_effects/single_mut_effects.csv
+    git-lfs oid  sha256:45cb4e14db40d9e1bc4873710a5c4af481557ea1a01cc8598fb068ff152ba608
+    size         269319 bytes, sha256 verified against the LFS pointer
+    retrieved    2026-12-29
+
+Retrieved through the public git-lfs batch API after the plain raw URL returned a
+131-byte LFS pointer. The repo is 181 MB so it was not cloned; only the one
+263 KB file was taken. **The paper itself was not read and is not quoted** -
+only the authors' deposited data was used, and the module records that.
+
+### The decomposition
+
+At a site with N substitutions assayed, F those that keep the protein expressed,
+B those that keep expression AND binding:
+
+    fold bits    = log2(N / F)    what it takes to be a part at all
+    partner bits = log2(F / B)    the extra the partner demands on top
+    f            = partner / (fold + partner)
+
+Summed over 201 sites and 3998 usable substitutions, with the tolerance set from
+the measured replicate noise (bind sd 0.314, expr sd 0.331, so 0.6):
+
+| | bits |
+|---|---|
+| fold | **344.2** |
+| partner | **45.4** |
+| **f** | **0.116** |
+
+Stable from 0.112 to 0.150 across tolerances 0.4 to 1.5 - no cutoff in that
+range makes it large. Expression explains only 43% of binding-score variance,
+which is why the two readouts carry separable information at all.
+
+**A check that could have rescued us did not.** The worry was that counting
+positions would understate f, since a partner-determined position might tolerate
+fewer residues than a fold-determined one. Weighting by bits gives 0.116 against
+0.129 by position count: it moved the answer **the wrong way for us.**
+
+### Independent corroboration, with the hedge against it kept
+
+Otwinowski (arXiv:1802.08744) fits a three-state model to GB1 binding IgG-Fc and
+finds the same shape in an unrelated protein. Seven quotes fetched and
+**grep-matched against the body by this session**, including the two that
+matter: "The three most sensitive sites to binding are at the interface of the
+two proteins" and "but many other sites at the interface are not sensitive."
+Also kept, because it argues against leaning on that paper: a two-state model
+without the folding/binding split "fits the data similarly well", so its
+partition is weakly identified. The RBD measurement does not have that problem.
+
+Note: the search engine's summary attributed this paper to "Faure et al." The
+arXiv record lists **Jakub Otwinowski** alone. The wrong attribution was caught
+by the subagent and did not enter the code.
+
+### What f = 0.116 does to the argument
+
+| parts | topology | speedup | best possible | retained |
+|---|---|---|---|---|
+| 3 | chain | 3.39x | 3.00x | **113%** |
+| 12 | chain | 9.40x | 12.00x | 78% |
+| 24 | chain | 9.00x | 24.00x | 38% |
+| 12 | clique | 1.57x | 12.00x | 13% |
+| 24 | clique | **0.75x** | 24.00x | 3% - **worse than all at once** |
+
+**The user is wrong at the scale of his own analogy and right at the scale of a
+molecular machine.** A piston, a rod and a crank really can be built separately -
+at f = 0.116 a three-part train does *better* than one with generic parts. But
+the autonomous term does not grow with part count while the interface term grows
+with the number of interfaces, so by 24 densely-joined parts, building
+separately is worse than building all at once. That is his own standing point
+about scale, turned around and applied to his own argument.
+
+### The limit that matters most
+
+**This is not mechanical fit.** The RBD binds a receptor; it transmits no force,
+holds no rotational register, and occupies no place in an assembly whose
+geometry matters. The objection being tested is about parts of a machine, and an
+affinity is the cheapest kind of fit there is. Also: **the partner already
+existed** in every measurement here, which is exactly the TESTABLE case from
+update 55 - it says nothing about an interface searched with no partner to test
+against, which is what the whole argument turns on.
+
+### Still open after this update
+- **f for a mechanical part has never been measured.** No number exists for a
+  part that transmits force or holds a register. This is now the sharpest
+  remaining question and it is a harder one than the affinity case.
+- f for an interface searched with **no partner present** - the untestable case.
+  Every measurement available is of the testable case.
+- Epistasis: single substitutions only, so a requirement that appears only in
+  combination is invisible. The GB1 data has 536k double substitutions and was
+  not used here.
+- Two systems is not a distribution, and neither of them is a machine component.
+- Carried: functional-versus-random `s` unmeasured; recombination pricing (now
+  reframed as a region of modularity.py and still not done); Munishkin body;
+  Spiegelman 1967 and Biebricher 1983 closable by the user in a browser.
