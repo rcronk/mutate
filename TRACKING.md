@@ -5197,3 +5197,99 @@ two tests failed on them first, which is what they were for.
 - Carried: functional-versus-random `s` unmeasured; whether recombination should
   be priced in this project at all; Spiegelman 1967 and the Biebricher 1983
   review chapter both closable by the user in a browser.
+
+## Update 55 (2026-12-29) - what modularity buys, as a function of fit
+
+The user raised this against OUR proposed next step, not against the literature.
+Before pricing recombination he asked whether we were about to adopt an
+assumption running the other way: the modularity-speedup argument says building
+an engine part by part turns `A**(n*L)` into `n*(A**L)`, but that accounting
+assumes the parts are GENERIC. If the parts must be specific to one another -
+*the* piston for that bore, that rod journal, that stroke - the information
+specifying the fit has been MOVED, not removed. His words: "the complexity of
+the entire system is still the same, whether you create the parts individually
+or together, because the parts have to match and be specific to that
+functionality to fit together."
+
+He is right, and it is provable. `bitrate/modularity.py` (new, 330 lines),
+`bitrate/test_modularity.py` (new, 38 tests).
+
+### The model
+
+Split a part's specification into the fraction that makes it work standing
+alone and the fraction fixed by what it must mate with; call the second `f`.
+The split is a claim about TESTABILITY: the autonomous portion can be assayed
+on the part alone so a search retains it and it ratchets, while the interface
+portion cannot be assayed on a lone part, so it is paid at assembly, all at
+once, because what cannot be tested cannot be kept.
+
+    joint block = max( (1-f) * part_bits , untestable_interfaces * f * part_bits )
+
+### The result, which is his argument exactly
+
+| f | chain of 12, speedup over all-at-once |
+|---|---|
+| 0.00 | 12.00x |
+| 0.25 | 4.36x |
+| 0.50 | 2.18x |
+| 0.75 | 1.45x |
+| 1.00 | **1.09x** |
+
+**The speedup runs from n down to n/(n-1).** At full fit specificity, building
+separately buys essentially nothing, and the standard argument evaluates this
+curve at f = 0 without saying so. For a clique of 5 at f = 1 the speedup is
+**0.5x - building separately is WORSE than building together**, which is
+stronger than the user's claim rather than weaker.
+
+### Where the objection is too strong, recorded first in the module
+
+1. **Our own measurement contradicts part of it.** complementarity.py found
+   shape fit does not discriminate: a crystallographic contact at Sc = 0.69 and
+   an irrelevant lattice dimer at 0.73 both beat the real CAR-JAML interface at
+   0.64. If accidental contacts fit as well as functional ones, the geometric
+   component of f is small and modularity keeps most of its advantage.
+2. **Co-evolution is a legitimate answer, not an evasion.** An interface
+   searched while its partner exists IS testable and does ratchet.
+3. **Some fit specificity HELPS,** and this falls out of the model rather than
+   being put in. The two terms move oppositely and cross at `1/(1+untestable)`;
+   at that point the machine is cheaper than at f = 0 (13.09x vs 12.00x for a
+   chain of 12), because specification carried in the interface is
+   specification each part no longer carries alone.
+4. **RQ135 sits in the cheapest corner:** one interface, no fold or mating
+   surface required, both donors already in the pool. f near 0 with a test
+   available. So the corner is not empty.
+5. **The partition is itself a modelling choice.** Real residues can serve fold
+   and binding at once, which makes the portions overlap rather than partition,
+   and overlap favours modularity.
+
+### An assumption of OURS that this corrects
+
+`machine.py` adds interface bits as an EXTRA per part (0, 10, 20). Under an
+additive model the total always divides by the part count, so building
+separately always helps. That is **generous to modularity in a way nobody
+flagged**, and the figures were our choice, not a measurement. This module does
+not inherit them.
+
+### The dispute reduces to one countable thing
+
+**How many interfaces must be satisfied with no selectable test at the time they
+are searched.** Testable interfaces ratchet; untestable ones are paid in full.
+That is the same question as "a flagellum is only selectable in a cell that
+already divides", reached from the arithmetic side. For a 24-part chain at
+f = 0.5, the joint block fits the 133-bit blind-trial limit only once 22 of 23
+interfaces are testable.
+
+### Still open after this update
+- **`f` has never been measured** for any machine interface, and **the
+  untestable interface count has never been established** for any machine. Both
+  sides of this argument assert that number instead of counting it. It is now
+  the single highest-value measurable the project has identified.
+- Whether anyone has published a measurement of what fraction of an interface
+  residue set is fixed by the partner rather than by the fold. Not yet searched.
+- The 1962 watchmaker parable usually cited for the modularity speedup is
+  **marked UNVERIFIED and deliberately not cited**; nothing in the module
+  depends on it. To be fetched and grep-matched before any publication.
+- Real contact-graph topologies; assembly order; part reuse - all unpriced.
+- Carried: functional-versus-random `s` unmeasured; recombination pricing (the
+  original next step, now better framed and not yet done); Munishkin body;
+  Spiegelman 1967 and Biebricher 1983 closable by the user in a browser.
