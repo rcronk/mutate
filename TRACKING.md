@@ -5017,3 +5017,96 @@ circumvented - a person in a browser should get all three free.
 - Carried: functional-versus-random `s` still unmeasured in any system.
 - Carried: Spiegelman 1967 body text and the Biebricher 1983 review chapter,
   both closable by the user in a browser / archive.org.
+
+## Update 53 (2026-12-28) - RQ135 claim half-verified from free sequence
+
+User asked what it would take to get Munishkin et al. 1991, J Mol Biol
+221:463-472 (`10.1016/0022-2836(91)80067-5`), the RQ135 paper. **It turned out
+the paper's central claim is testable without the paper.** New module
+`bitrate/rq135.py` and `bitrate/test_rq135.py` (27 tests). No gate
+circumvented.
+
+**Access first.** OpenAlex: `oa_status: closed`, `any_repository_has_fulltext:
+false`, only two locations (the Elsevier DOI and the PubMed record). No
+repository copy exists anywhere. sciencedirect.com returns **403 to automated
+clients**; linkinghub.elsevier.com returns 200 but only a 2.7 KB redirect stub.
+Elsevier publishes no per-article price for JMB - the shop page lists only
+institutional subscriptions and "request a quote". The only figure found is a
+**forum comment citing $32 [summary, unverified, not even journal-specific]**.
+Interlibrary loan remains the sensible route.
+
+**But the authors deposited the sequences themselves, and GenBank serves them
+free.** `esearch db=nuccore term=RQ135` returns two records, both citing this
+exact paper, both submitted 1990-08-21 from the Institute of Protein Research,
+Pushchino:
+- **X54509** - RQ135, 135 bp
+- **X54283** - RQ135-1, 134 bp (a subspecies of X54509 per the record COMMENT)
+
+Both carry `COMMENT  RQ135 RNA was isolated from the products of spontaneous RNA
+synthesis in an in vitro Q-beta replicase reaction.`
+
+The two named donors are free too: **V00331** (E. coli rrnB, the 23S rRNA gene,
+2904 bp) and **J02459** (phage lambda complete genome, 48502 bp). So the claim
+that RQ135's "sequence consists entirely of segments that are homologous to
+ribosomal 23 S RNA and the phage lambda origin of replication" was tested
+directly, with a maximal-exact-match scan plus Smith-Waterman local alignment,
+both strands, written in pure Python (no numpy on bare system python3).
+
+### The lambda half is CONFIRMED, more precisely than the paper's sentence
+
+Four exact matches of 12-13 nt, all clustered at lambda 39032-39043 and
+39077-39089. Those are not arbitrary positions. The GenBank feature table for
+that window annotates four tandem 18 bp features:
+
+```
+39034-39051  ATCCCTCAAAACGAGGGA  /bound_moiety="ori iteron 1(O"
+39054-39071  ATCCCCTAAAACGAGGGA  /bound_moiety="ori iteron 2(O"
+39078-39095  ATCCCTCAAATTGGGGGA  /bound_moiety="ori iteron 3(O"
+39101-39118  ATCCCTCAAAACAGGGGG  /bound_moiety="ori iteron 4(O"
+```
+
+The matches overlap **iteron 1 and iteron 3**. Iterons 1, 3 and 4 share the core
+`ATCCCTCAAA` (iteron 2 reads `ATCCCCTAAAA`, so the module says three of four,
+not all four), and **RQ135 carries that core twice**.
+
+That also explains a feature visible in RQ135 before any donor is consulted: a
+**27 nt exact internal direct repeat** at 47-73 and 92-118,
+`CGGGGGATGCCTAGGCATCCCTCAAAT`. Lambda ori is itself a tandem array of
+near-identical iterons, so a recombinant taking segments from it inherits repeat
+structure from a repeat donor. Recorded explicitly as **not** evidence of design.
+
+### The 23S half does NOT reproduce
+
+Against V00331: **zero exact matches at 12, 11, 10 or 9 nt, on either strand.**
+Best Smith-Waterman local alignment scores 89 of a possible 270, at 81/142
+identities (57%) with heavy gapping - background for DNA.
+
+**Recorded as a discrepancy, not a refutation.** "Homologous" in 1991 did not
+mean exact matching, and a weaker criterion, a different 23S reference, or a
+structural comparison would all explain it. The module states that a failure
+here is more likely a limitation of its own method than an error in a
+peer-reviewed paper.
+
+**This converts a vague wish to own the paper into four specific questions**
+(`what_to_look_up_in_the_paper`): which 23S reference and region at what
+stringency; whether the 23S segment belongs to RQ135 or RQ135-1; whether the
+paper reports the iteron overlap at all; and how the recombination junction was
+inferred, since a 12-mer is expected by chance roughly once in 48 kb.
+
+### Recorded against us
+- Confirming the lambda donor **strengthens Munishkin, not this project**. One
+  of the two named donors of a real, maximally efficient recombinant template is
+  now independently verified from free data.
+- A 12-13 nt exact match is weak evidence of ancestry on its own; the iteron
+  overlap is what makes it interesting.
+- RQ135 remains a *template*, not a catalyst - carrying a sequence a protein
+  enzyme recognises, not doing anything itself. Still level 1 of 6 and below it.
+
+### Still open after this update
+- Body of Munishkin et al. 1991, now with four specific questions to ask of it.
+  ILL is the route; no verified price exists.
+- Only one 23S reference tested. E. coli has seven rRNA operons; no other
+  operon, precursor or spacer region was tried. Cheap to extend.
+- Whether recombination should be priced in this project at all.
+- Carried: functional-versus-random `s` unmeasured; Spiegelman 1967 and the
+  Biebricher 1983 review chapter both closable by the user in a browser.
