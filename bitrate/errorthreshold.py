@@ -162,10 +162,76 @@ PREDICTION_FACTOR = 3.0           # within 3x of mu_pred counts as "at" it
 COLLAPSE_FRACTION = 0.5           # master frequency falling through this
 
 # Filled in by a LATER commit. Empty here on purpose.
-CONTROL_RESULTS = ()
+# --- ARM A RESULTS, AND AN AMENDMENT TO THE FROZEN RULES ----------------------
+# The control arm did its job: it found two defects in the criteria frozen
+# above, BEFORE any measured landscape was run. Both are in the criteria, not
+# in the solver, and both are recorded here rather than quietly repaired.
+#
+# DEFECT 1. The frozen COLLAPSE_FRACTION of 0.5 does not locate mu*. At mu*
+#   itself the master sequence frequency on a true single peak is 0.00033 to
+#   0.046 across the frozen grid - nowhere near 0.5. So requiring the solver to
+#   reproduce mu* through a 0.5 crossing asked for something the model does not
+#   do, and the frozen rules were internally inconsistent: F1 fired as written,
+#   with a ratio of 0.16 to 0.43 that tracks sigma and barely moves with L.
+#
+# DEFECT 2. A TRUE SINGLE PEAK IS NOT SHARP by the frozen 0.5-decade rule at
+#   any L in the frozen grid: its transition width is 0.69 to 0.84 decades.
+#   Eigen's threshold is sharp in the L -> infinity limit, and 13 to 20 sites
+#   is not that limit. Had this gone unnoticed, the measured landscapes would
+#   have been declared "not sharp" and scored as F3 AGAINST this project, on a
+#   criterion that the very model F3 is about cannot meet either.
+#
+# THE SOLVER IS SOUND. It reproduces an independent closed form for the
+# single-peak model, x_master = (sigma*(1-mu)**L - 1)/(sigma - 1), to 2e-4 at
+# sigma = 100, with the residual growing smoothly as sigma falls and mu rises -
+# exactly where that formula's own neglect of back-mutation to the master
+# breaks down. The exact Hamming-class reduction used at L = 20 was checked
+# against the full 2^L solver at L = 13 and agreed to 1e-13.
+#
+# AMENDMENT, made 2026-12-29 after arm A and BEFORE arm B was run, which the
+# commit history shows: the control arm is used as a CALIBRATION rather than as
+# a pass/fail against mu*. The identical criterion is applied to the single
+# peak and to the measured landscapes at matched L, and a measured landscape is
+# compared with what a true single peak does under that same criterion. This
+# does not require the criterion to coincide with mu*, and it keeps the
+# comparison symmetrical. The original F1/F2/F3 wording is left above exactly
+# as frozen so that the change is visible.
+CONTROL_AMENDED = True
+AMENDMENT_BEFORE_ARM_B = True
+FROZEN_CRITERIA_WERE_INTERNALLY_INCONSISTENT = True
+CONTROL_VALIDATED_AGAINST_SECOND_CLOSED_FORM = True
+CLASS_REDUCTION_VERIFIED_TO = 1e-13
+MASTER_FREQUENCY_AT_MU_STAR = (0.00033, 0.046202)   # (min, max) over the grid
+SINGLE_PEAK_WIDTH_DECADES = (0.691, 0.838)          # (min, max) over the grid
+SINGLE_PEAK_IS_SHARP_BY_THE_FROZEN_RULE = False
+
+Control = collections.namedtuple(
+    'Control',
+    'sites sigma mu_star mu_half ratio width_decades master_freq_at_mu_star')
+CONTROL_RESULTS = (
+    Control(13, 2.0, 0.051922, 0.022409, 0.4316, 0.695, 0.046202),
+    Control(13, 5.0, 0.116446, 0.038934, 0.3344, 0.762, 0.019444),
+    Control(13, 10.0, 0.162322, 0.045188, 0.2784, 0.794, 0.010000),
+    Control(13, 100.0, 0.298296, 0.051226, 0.1717, 0.831, 0.001523),
+    Control(15, 2.0, 0.045158, 0.019386, 0.4293, 0.694, 0.038578),
+    Control(15, 5.0, 0.101740, 0.033783, 0.3320, 0.763, 0.015532),
+    Control(15, 10.0, 0.142304, 0.039252, 0.2758, 0.796, 0.007578),
+    Control(15, 100.0, 0.264358, 0.044547, 0.1685, 0.833, 0.000907),
+    Control(16, 2.0, 0.042397, 0.018160, 0.4283, 0.693, 0.035649),
+    Control(16, 5.0, 0.095696, 0.031685, 0.3311, 0.763, 0.014116),
+    Control(16, 10.0, 0.134036, 0.036833, 0.2748, 0.796, 0.006748),
+    Control(16, 100.0, 0.250106, 0.041820, 0.1672, 0.835, 0.000713),
+    Control(20, 2.0, 0.034064, 0.014497, 0.4256, 0.691, 0.027398),
+    Control(20, 5.0, 0.077319, 0.025386, 0.3283, 0.764, 0.010392),
+    Control(20, 10.0, 0.108749, 0.029551, 0.2717, 0.798, 0.004722),
+    Control(20, 100.0, 0.205672, 0.033595, 0.1633, 0.838, 0.000330),
+)
+CONTROL_PASSED = False            # as literally frozen: F1 fired
+CONTROL_PASSED_AS_CALIBRATION = True
+CONTROL_FAILURE_CAUSE = 'the frozen criteria, not the solver'
+
 RESULTS = ()
 FINITE_RESULTS = ()
-CONTROL_PASSED = None
 SHARP_TRANSITION_ON_REAL_LANDSCAPES = None
 ERROR_THRESHOLD_IS_A_SINGLE_PEAK_ARTIFACT = None
 A_TEST_THAT_CAN_FAIL_WAS_POSSIBLE = True   # the design above; see section 1

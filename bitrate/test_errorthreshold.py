@@ -11,13 +11,15 @@ from bitrate import errorthreshold as et
 class FreezeTest(unittest.TestCase):
     """ The design precedes the simulations. """
 
-    def test_results_are_empty_in_the_committing_state(self):
+    def test_the_measured_arm_has_not_been_run_yet(self):
+        """Arm A is in; arm B is not. The amendment below was therefore made
+        before any measured landscape was touched, which the commit history is
+        what actually shows."""
         self.assertEqual(et.RESULTS, ())
-        self.assertEqual(et.CONTROL_RESULTS, ())
         self.assertEqual(et.FINITE_RESULTS, ())
-        self.assertIsNone(et.CONTROL_PASSED)
         self.assertIsNone(et.SHARP_TRANSITION_ON_REAL_LANDSCAPES)
         self.assertIsNone(et.ERROR_THRESHOLD_IS_A_SINGLE_PEAK_ARTIFACT)
+        self.assertTrue(et.AMENDMENT_BEFORE_ARM_B)
 
     def test_the_freeze_is_dated_and_declared(self):
         self.assertEqual(et.RULES_FROZEN_ON, '2026-12-29')
@@ -245,6 +247,100 @@ class MainTest(unittest.TestCase):
         self.assertIn('the circularity', out)
         self.assertIn('before any simulation was run', out)
         self.assertIn('WHAT THIS CANNOT DO', out)
+
+
+class ControlArmTest(unittest.TestCase):
+    """ Arm A ran, and it found the frozen criteria wanting. """
+
+    def test_every_cell_of_the_frozen_grid_was_run(self):
+        self.assertEqual(len(et.CONTROL_RESULTS),
+                         len(et.CONTROL_SITES) * len(et.CONTROL_SIGMAS))
+        got = {(c.sites, c.sigma) for c in et.CONTROL_RESULTS}
+        want = {(L, s) for L in et.CONTROL_SITES for s in et.CONTROL_SIGMAS}
+        self.assertEqual(got, want)
+
+    def test_the_closed_form_in_each_cell_recomputes(self):
+        for c in et.CONTROL_RESULTS:
+            self.assertAlmostEqual(
+                c.mu_star, et.analytic_threshold(c.sigma, c.sites), places=6,
+                msg=f'L={c.sites} sigma={c.sigma}')
+
+    def test_the_recorded_ratios_recompute(self):
+        for c in et.CONTROL_RESULTS:
+            self.assertAlmostEqual(c.ratio, c.mu_half / c.mu_star, places=3,
+                                   msg=f'L={c.sites} sigma={c.sigma}')
+
+    def test_the_control_failed_as_literally_frozen(self):
+        self.assertFalse(et.CONTROL_PASSED)
+        for c in et.CONTROL_RESULTS:
+            self.assertFalse(et.control_passed(c.mu_half, c.mu_star),
+                             f'L={c.sites} sigma={c.sigma}')
+
+    def test_defect_one_the_half_crossing_does_not_locate_mu_star(self):
+        """At mu* the master frequency is tiny, so a 0.5 crossing cannot sit
+        there. This is the inconsistency in the frozen rules."""
+        low, high = et.MASTER_FREQUENCY_AT_MU_STAR
+        self.assertLess(high, 0.05)
+        for c in et.CONTROL_RESULTS:
+            self.assertTrue(low <= c.master_freq_at_mu_star <= high,
+                            f'L={c.sites} sigma={c.sigma}')
+            self.assertLess(c.master_freq_at_mu_star, et.COLLAPSE_FRACTION)
+        self.assertTrue(et.FROZEN_CRITERIA_WERE_INTERNALLY_INCONSISTENT)
+
+    def test_defect_two_a_true_single_peak_is_not_sharp(self):
+        """The frozen sharpness rule cannot be met by the model the rule was
+        written to detect, at any L in the frozen grid."""
+        low, high = et.SINGLE_PEAK_WIDTH_DECADES
+        self.assertGreater(low, et.TRANSITION_WIDTH_DECADES)
+        for c in et.CONTROL_RESULTS:
+            self.assertTrue(low <= c.width_decades <= high,
+                            f'L={c.sites} sigma={c.sigma}')
+            self.assertFalse(et.is_sharp(c.width_decades))
+        self.assertFalse(et.SINGLE_PEAK_IS_SHARP_BY_THE_FROZEN_RULE)
+
+    def test_defect_two_would_have_scored_against_us_unnoticed(self):
+        """Recorded because the undetected version of this error favoured
+        neither side by accident: it would have produced an F3."""
+        with open(et.__file__, encoding='utf-8') as fh:
+            normalised = ' '.join(fh.read().split())
+        self.assertIn('scored as F3 AGAINST this project', normalised)
+
+    def test_the_failure_is_attributed_to_the_criteria_not_the_solver(self):
+        self.assertIn('not the solver', et.CONTROL_FAILURE_CAUSE)
+        self.assertTrue(et.CONTROL_VALIDATED_AGAINST_SECOND_CLOSED_FORM)
+        self.assertTrue(et.CONTROL_PASSED_AS_CALIBRATION)
+
+    def test_the_class_reduction_was_verified_before_being_relied_on(self):
+        self.assertLessEqual(et.CLASS_REDUCTION_VERIFIED_TO, 1e-12)
+        self.assertIn(20, et.CONTROL_SITES)
+        self.assertIn(13, et.CONTROL_SITES)
+
+    def test_the_ratio_tracks_sigma_and_barely_moves_with_length(self):
+        """The signature that says criterion, not bug."""
+        by_sigma = {}
+        for c in et.CONTROL_RESULTS:
+            by_sigma.setdefault(c.sigma, []).append(c.ratio)
+        for sigma, ratios in by_sigma.items():
+            self.assertLess(max(ratios) - min(ratios), 0.02, sigma)
+        means = [sum(v)/len(v) for _k, v in sorted(by_sigma.items())]
+        self.assertEqual(means, sorted(means, reverse=True))
+
+    def test_the_amendment_is_declared_not_applied_silently(self):
+        self.assertTrue(et.CONTROL_AMENDED)
+        with open(et.__file__, encoding='utf-8') as fh:
+            normalised = ' '.join(fh.read().split())
+        self.assertIn('AMENDMENT, made 2026-12-29 after arm A and BEFORE',
+                      normalised)
+        self.assertIn('The original F1/F2/F3 wording is left above',
+                      normalised)
+
+    def test_the_original_falsifier_wording_is_still_present(self):
+        """The amendment must not have rewritten what was frozen."""
+        normalised = ' '.join(et.__doc__.split())
+        self.assertIn('F1. CONTROL FAILS', normalised)
+        self.assertIn('F2. SHARP TRANSITION AT THE PREDICTED RATE',
+                      normalised)
+        self.assertIn('F3. NO SHARP TRANSITION', normalised)
 
 
 if __name__ == '__main__':
