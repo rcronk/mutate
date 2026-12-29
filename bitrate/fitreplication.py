@@ -94,6 +94,7 @@ Dataset = collections.namedtuple(
 MAVEDB = 'MaveDB, api.mavedb.org'
 KRAS_URL = 'https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00000115-a-{n}/scores'
 INSR_URL = 'https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00001239-a-{n}/scores'
+PYL1_URL = 'https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00001292-a-1/scores'
 RBD_URL = 'https://github.com/jbloomlab/SARS-CoV-2-RBD_DMS'
 
 # AMENDMENT TO RULE 7, made 2026-12-29 BEFORE any f was computed, and recorded
@@ -132,8 +133,24 @@ RESULTS = (
     Dataset('INSR-mAb83-07', 'insulin receptor', 'mAb 83-07', DESIGNED, MAVEDB,
             INSR_URL, 835, 242.9, 48.8, 0.167, 0.6, 'replicate columns present'),
     Dataset('INSR-mAb83-14', 'insulin receptor', 'mAb 83-14', DESIGNED, MAVEDB,
-            INSR_URL, 840, 254.8, 19.4, 0.071, 0.6, 'lowest of the ten'),
+            INSR_URL, 840, 254.8, 19.4, 0.071, 0.6, 'lowest of the eleven'),
+    Dataset('PYL1-ABI1', 'PYL1', 'ABI1', TRANSIENT, MAVEDB,
+            PYL1_URL, 177, 555.3, 67.3, 0.108, 3.4,
+            'added 2026-12-29 after it was wrongly excluded on a reason the '
+            'frozen rules do not contain; value at the pre-stated saturating '
+            'condition, but see PYL1_DOSE_CURVE - within this one pair f runs '
+            '0.066 to 0.261 across hormone dose'),
 )
+
+# PYL1 is the only system in the set measured across a dose series, and it
+# shows that f is not even a constant for ONE protein against ONE partner.
+# (dose label, f at the frozen tolerance)
+PYL1_DOSE_CURVE = (('0 nM', 0.261), ('9.06 nM', 0.261), ('31.72 nM', 0.261),
+                   ('111.02 nM', 0.261), ('388.57 nM', 0.261),
+                   ('1.36 uM', 0.261), ('4.76 uM', 0.255), ('16.66 uM', 0.234),
+                   ('58.31 uM', 0.220), ('204.08 uM', 0.077),
+                   ('714.29 uM', 0.066), ('2500 uM', 0.108))
+PYL1_WITHIN_SYSTEM_SPREAD = 0.261 / 0.066
 
 # Looked at and excluded, each citing the rule. An exclusion decided by a rule
 # before seeing f is legitimate; one decided after would not be.
@@ -189,13 +206,17 @@ OBLIGATE_NEAR_MISSES = (
      'Five abundance readouts across cell types plus a fitness readout. '
      'Fitness is not binding to a partner; rule 1 excludes it.'),
     ('hTpoR (urn:mavedb:00001214)',
-     'Surface presentation plus ligand response. Activation is signalling, '
-     'not binding, and a receptor-ligand pair is not obligate anyway.'),
-    ('PYL1 (urn:mavedb:00001287..00001300)',
-     'Has both stability and dose-response binding to ABI1, so it may qualify '
-     'on rules 1 to 5 - but the interaction is hormone-dependent and '
-     'TRANSIENT, not obligate. It would add a transient point, not the '
-     'missing one. Left for a later pass rather than counted here.'),
+     'rule 1: surface presentation is an abundance readout, but the other '
+     'readout is ligand-induced activation, which is signalling rather than '
+     'binding. The exclusion rests on that rule alone.'),
+    ('PYL1 (urn:mavedb:00001287..00001300) - WRONGLY SET ASIDE, NOW COUNTED',
+     'It was left out because its class was already covered, which is NOT one '
+     'of the frozen rules. A peer session caught that. Rechecked against '
+     'rules 1 to 5: measured stability AND measured dose-response binding to '
+     'ABI1, 177 usable sites, public, author-deposited. It QUALIFIES and is '
+     'now in RESULTS. Setting a qualifying dataset aside on a reason outside '
+     'the rules is the exact failure the pre-registration exists to prevent, '
+     'and it happened anyway.'),
     ('alpha-synuclein (urn:mavedb:00001249); GPR68 (urn:mavedb:00001207)',
      'Aggregation and signalling readouts respectively, not binding to a '
      'named partner. Rule 1.'),
@@ -262,12 +283,14 @@ def the_falsifier_fired():
 def what_the_first_measurement_got_wrong():
     """ :return: How fitfraction.py's headline reads after ten measurements. """
     return (
-        'f = 0.116 WAS THE SECOND-LOWEST OF TEN: eight are higher and one, '
-        'INSR-mAb83-14 at 0.071, is lower. The median is 0.177, about 1.5 '
-        'times the figure this project published earlier the same day, and '
-        'the maximum is 0.326, nearly three times it. CORRECTED 2026-12-29 '
-        'after a peer session caught this module calling 0.116 the lowest '
-        'in prose while the test beside it correctly asserted rank 2.',
+        'f = 0.116 WAS THE THIRD-LOWEST OF ELEVEN: eight are higher and two, '
+        'INSR-mAb83-14 at 0.071 and PYL1-ABI1 at 0.108, are lower. The '
+        'median is 0.167, about 1.4 times the figure this project published '
+        'earlier the same day, and the maximum is 0.326, nearly three times '
+        'it. CORRECTED TWICE on 2026-12-29: first from "lowest" to '
+        '"second-lowest of ten" after a peer caught the prose disagreeing '
+        'with the test beside it, then to "third-lowest of eleven" when '
+        'PYL1 was added. The drift-guard test caught the second one.',
         'IT WAS n = 1 AND IT LANDED ON THE FAVOURABLE END. The single system '
         'first measured happened to give the value most favourable to the '
         'modularity argument, which is the direction AGAINST the user. Had the '
@@ -289,6 +312,17 @@ def what_the_first_measurement_got_wrong():
 def what_this_does_not_settle():
     """ :return: What ten measurements still do not establish. """
     return (
+        'f IS NOT CONSTANT EVEN WITHIN ONE PROTEIN-PARTNER PAIR. PYL1-ABI1 is '
+        'the only system here measured across a dose series, and f runs from '
+        '0.261 at low hormone to 0.066 at high - a 3.95x spread inside ONE '
+        'pair, nearly as wide as the 4.59x across all eleven. Whatever f is, '
+        'it is a property of a measurement condition as much as of a pair, '
+        'and the other ten were each measured at one condition only. This is '
+        'the strongest single argument against quoting any f at all.',
+        'THE SEARCH WAS NOT EXHAUSTIVE. 213 of 2167 experiments name both a '
+        'binding and an abundance readout and only a minority were opened. '
+        'Qualifying datasets are very likely still sitting in MaveDB '
+        'unexamined, and others outside it entirely. Nothing here is a census.',
         'NO OBLIGATE COMPLEX WAS TESTED. The prediction stated in advance - '
         'that permanent complexes should show the highest f - could not be '
         'tested, because every qualifying dataset is a transient, receptor or '
@@ -358,6 +392,17 @@ def the_sample_is_biased_towards_low_f():
     return OBLIGATE_MAY_BE_UNDEFINED and not OBLIGATE_TESTED
 
 
+# LABEL, kept deliberately: that tightly matched parts sit at higher f is an
+# INFERENCE, not an observation. No obligate interface has been measured, and
+# the method cannot measure one, so the direction is ARGUED from the fact that
+# such a part has little autonomous specification to carry. It is not data. A
+# measurement could still come back showing obligate subunits at low f, and
+# nothing here would have predicted that wrongly, because nothing here
+# predicts it at all.
+HIGH_F_FOR_MATCHED_PARTS_IS_INFERENCE = True
+HIGH_F_FOR_MATCHED_PARTS_IS_OBSERVED = False
+
+
 def _print_obligate_search():
     """ Print the obligate search and why it came back empty. """
     print(f'  searched {EXPERIMENTS_SEARCHED} MaveDB experiments on '
@@ -408,7 +453,13 @@ def main():
     print()
     print('By interface type, classified before computing:')
     _print_groups()
-    print('The obligate search, run at the orchestrator\'s request:')
+    print('f across hormone dose for the one pair measured that way:')
+    for label, value in PYL1_DOSE_CURVE:
+        print(f'    {label:>12}  f = {value:.3f}')
+    print(f'    within one pair: {PYL1_WITHIN_SYSTEM_SPREAD:.2f}x, against '
+          f'{spread(values)[3]:.2f}x across all eleven')
+    print()
+    print('The obligate search:')
     _print_obligate_search()
     print('Excluded, each citing a rule:')
     _print_excluded()

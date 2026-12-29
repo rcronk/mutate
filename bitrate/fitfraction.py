@@ -7,9 +7,9 @@ MEASURED IT. This module measures it, from primary data, and the answer is
 not the one this project wanted.
 
 SUPERSEDED IN PART, SAME DAY, BY fitreplication.py. The figure below is one
-measurement. Nine more were taken on 2026-12-29 under rules frozen in advance,
-and f = 0.116 TURNED OUT TO BE THE SECOND-LOWEST OF THE TEN - eight higher,
-one lower (0.071) - with the median at 0.177 and
+measurement. Ten more were taken on 2026-12-29 under rules frozen in advance,
+and f = 0.116 TURNED OUT TO BE THE THIRD-LOWEST OF THE ELEVEN - eight higher,
+two lower (0.071 and 0.108) - with the median at 0.167 and
 the maximum 0.326, a spread of 4.59x that breaks the threefold falsifier
 registered beforehand. So the headline in the next paragraph is not wrong about
 this protein, but it is NOT a constant, and it happened to land on the end most
@@ -215,8 +215,8 @@ def this_cuts_against_us():
     """ :return: What the measurement says against the project's position. """
     return (
         'f = 0.12 HERE, NOT 1.0, though see fitreplication.py: this is the '
-        'second-lowest of ten measurements, with eight higher, and the '
-        'median is 0.177. Of 389.6 bits '
+        'third-lowest of eleven measurements, with eight higher, and the '
+        'median is 0.167. Of 389.6 bits '
         'of specification summed over 201 '
         'sites, 344.2 specify the part and only 45.4 specify the match. The '
         'claim that building parts separately conserves the total complexity '

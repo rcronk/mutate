@@ -5582,3 +5582,86 @@ only one it can declare, and it is now declared in code with a test on it.
 - Still not mechanical fit; still only the testable case; still three proteins.
 - Carried: functional-versus-random `s`; recombination pricing; Munishkin body;
   Spiegelman 1967 and Biebricher 1983 closable by the user in a browser.
+
+## Update 59 (2026-12-29) - PYL1 counted, and f is not constant within one pair
+
+Requested through the orchestrator: count PYL1 if it qualifies, audit whether
+anything else was set aside for a reason outside the frozen rules, and keep the
+high-f claim labelled as inference.
+
+### The audit, and what it found against this session
+
+**PYL1 was excluded on a reason the frozen rules do not contain** - "its class
+is already covered". That is not rule 1 to 5. A peer session caught it. Checked
+properly: PYL1 has a **measured** stability readout and **measured**
+dose-response binding to ABI1, 177 usable sites, public, author-deposited. **It
+qualifies, and it is now counted.** Setting a qualifying dataset aside on
+extra-rule grounds is the exact failure pre-registration exists to prevent, and
+it happened anyway, one commit after freezing the rules.
+
+Audit of every other exclusion: all six in EXCLUDED cite rule 1. Of the obligate
+near-misses, hTpoR carried an editorial clause ("not obligate anyway") on top of
+a sound rule-1 failure; the clause is removed and the rule now stands alone. A
+test asserts that every exclusion cites a rule.
+
+### PYL1-ABI1 added: f = 0.108
+
+At the condition stated before computing - binding at saturating hormone paired
+with stability in the hormone-present condition, since at zero hormone nothing
+binds regardless of sequence.
+
+**n = 11: min 0.071, median 0.167, max 0.326, spread 4.59x.** The falsifier is
+still fired. The median fell from 0.177 to 0.167, and RBD-ACE2 moved from rank 2
+to **rank 3 of 11** - eight higher, two lower.
+
+**The drift-guard test added in update 58 caught that rank change immediately**,
+along with four other claims made stale by the new data. That is the test doing
+exactly the job it was added for, one day after being added.
+
+### The finding that matters more than the value
+
+PYL1 is the only system here measured across a dose series, and **f is not
+constant within the single pair**:
+
+| (+)-ABA | f |
+|---|---|
+| 0 nM - 1.36 µM | 0.261 |
+| 4.76 µM | 0.255 |
+| 16.66 µM | 0.234 |
+| 58.31 µM | 0.220 |
+| 204.08 µM | 0.077 |
+| 714.29 µM | **0.066** |
+| 2500 µM | 0.108 |
+
+**3.95x inside one protein-partner pair, against 4.59x across all eleven
+systems.** Whatever f is, it is a property of a measurement condition as much as
+of a pair - and the other ten were each measured at one condition only. This is
+now recorded as the strongest single argument against quoting any f at all,
+ahead of the between-system spread.
+
+Note which way the pre-committed choice fell: saturating hormone gives 0.108,
+near the bottom of the dose curve. **The condition fixed in advance landed on
+the end favourable to the modularity argument again**, exactly as the first
+dataset did. Intermediate doses would have given about 0.22 to 0.26. The
+pre-commitment is honoured rather than revised, and the curve is reported whole
+so the choice is auditable.
+
+### Two labels added at the orchestrator's request
+
+- **That tightly matched parts sit at higher f is an INFERENCE, not an
+  observation.** No obligate interface has been measured and the method cannot
+  measure one, so the direction is argued from the fact that such a part has
+  little autonomous specification to carry. Recorded as
+  `HIGH_F_FOR_MATCHED_PARTS_IS_INFERENCE = True` and
+  `..._IS_OBSERVED = False`, with a test.
+- **The search is not a census.** 213 of 2167 experiments name both readouts and
+  only a minority were opened. Qualifying datasets are very likely still
+  unexamined in MaveDB and certainly outside it.
+
+### Still open after this update
+- The reformulation of f for parts with no unbound state - definition to be
+  committed before any computation, per the same discipline. **Not yet started.**
+- Whether f should be defined at a condition at all, given the PYL1 dose curve.
+  This now threatens the quantity more than the obligate gap does.
+- Carried: mechanical fit unmeasured; only the testable case; four proteins;
+  functional-versus-random `s`; recombination pricing; Munishkin body.

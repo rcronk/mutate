@@ -61,8 +61,8 @@ class SpreadTest(unittest.TestCase):
 class ResultTest(unittest.TestCase):
     """ The measured values. """
 
-    def test_ten_datasets_qualified(self):
-        self.assertEqual(len(fr.RESULTS), 10)
+    def test_eleven_datasets_qualified(self):
+        self.assertEqual(len(fr.RESULTS), 11)
 
     def test_every_dataset_carries_its_provenance(self):
         for item in fr.RESULTS:
@@ -77,14 +77,14 @@ class ResultTest(unittest.TestCase):
             total = item.fold_bits + item.partner_bits
             self.assertAlmostEqual(item.partner_bits / total, item.f, places=2)
 
-    def test_the_original_measurement_is_the_lowest_but_one(self):
+    def test_the_original_measurement_sits_third_from_the_bottom(self):
         values = sorted(item.f for item in fr.RESULTS)
         rbd = [i.f for i in fr.RESULTS if i.name == 'RBD-ACE2'][0]
-        self.assertEqual(values.index(rbd), 1)
+        self.assertEqual(values.index(rbd), 2)
 
     def test_the_median_is_well_above_the_first_measurement(self):
         values = [item.f for item in fr.RESULTS]
-        self.assertGreater(statistics.median(values), 0.17)
+        self.assertGreater(statistics.median(values), 0.16)
 
     def test_no_dataset_was_dropped_after_its_value_was_seen(self):
         for _, reason in fr.EXCLUDED:
@@ -114,17 +114,20 @@ class HonestyTest(unittest.TestCase):
 
     def test_the_first_measurement_is_named_at_its_true_rank(self):
         first = fr.what_the_first_measurement_got_wrong()[0]
-        self.assertIn('SECOND-LOWEST OF TEN', first)
+        self.assertIn('THIRD-LOWEST OF ELEVEN', first)
         self.assertIn('eight are higher', first)
+        self.assertIn('two', first)
         self.assertIn('0.071', first)
-        self.assertIn('CORRECTED', first)
+        self.assertIn('0.108', first)
+        self.assertIn('CORRECTED TWICE', first)
 
     def test_the_prose_rank_agrees_with_the_data(self):
         values = sorted(item.f for item in fr.RESULTS)
         rbd = [i.f for i in fr.RESULTS if i.name == 'RBD-ACE2'][0]
-        self.assertEqual(values.index(rbd) + 1, 2)
+        self.assertEqual(values.index(rbd) + 1, 3)
         self.assertEqual(sum(1 for v in values if v > rbd), 8)
-        self.assertIn('SECOND-LOWEST',
+        self.assertEqual(sum(1 for v in values if v < rbd), 2)
+        self.assertIn('THIRD-LOWEST OF ELEVEN',
                       fr.what_the_first_measurement_got_wrong()[0])
 
     def test_the_lucky_direction_is_admitted(self):
@@ -135,9 +138,19 @@ class HonestyTest(unittest.TestCase):
     def test_the_untested_prediction_is_recorded_as_untested(self):
         self.assertFalse(fr.OBLIGATE_TESTED)
         self.assertEqual(fr.by_interface_type()[fr.OBLIGATE], [])
+        joined = ' '.join(fr.what_this_does_not_settle())
+        self.assertIn('NO OBLIGATE COMPLEX WAS TESTED', joined)
+        self.assertIn('failure to test, not a null result', joined)
+
+    def test_the_within_pair_spread_leads_the_limits(self):
         first = fr.what_this_does_not_settle()[0]
-        self.assertIn('NO OBLIGATE COMPLEX WAS TESTED', first)
-        self.assertIn('failure to test, not a null result', first)
+        self.assertIn('NOT CONSTANT EVEN WITHIN ONE', first)
+        self.assertIn('strongest single argument against quoting any f', first)
+
+    def test_the_search_is_not_claimed_to_be_a_census(self):
+        joined = ' '.join(fr.what_this_does_not_settle())
+        self.assertIn('NOT EXHAUSTIVE', joined)
+        self.assertIn('Nothing here is a census', joined)
 
     def test_the_overlap_between_groups_is_admitted(self):
         joined = ' '.join(fr.what_this_does_not_settle())
@@ -193,10 +206,31 @@ class ObligateSearchTest(unittest.TestCase):
         joined = ' '.join(reason for _, reason in fr.OBLIGATE_NEAR_MISSES)
         self.assertIn('only stability', joined.lower())
 
-    def test_a_transient_candidate_is_not_counted_as_the_missing_one(self):
+    def test_the_wrongly_excluded_dataset_is_now_counted_and_says_so(self):
         joined = ' '.join(f'{n} {r}' for n, r in fr.OBLIGATE_NEAR_MISSES)
-        self.assertIn('PYL1', joined)
-        self.assertIn('not obligate', joined)
+        self.assertIn('WRONGLY SET ASIDE, NOW COUNTED', joined)
+        self.assertIn('NOT one of the frozen rules', joined)
+        self.assertIn('happened anyway', joined)
+        self.assertIn('PYL1-ABI1', [i.name for i in fr.RESULTS])
+
+    def test_every_near_miss_and_exclusion_now_cites_a_rule(self):
+        for _, reason in fr.EXCLUDED:
+            self.assertTrue(reason.strip().startswith('rule '))
+        for name, reason in fr.OBLIGATE_NEAR_MISSES:
+            if 'NOW COUNTED' in name:
+                continue
+            self.assertIn('rule 1', reason.lower())
+
+    def test_the_high_f_direction_is_labelled_inference_not_observation(self):
+        self.assertTrue(fr.HIGH_F_FOR_MATCHED_PARTS_IS_INFERENCE)
+        self.assertFalse(fr.HIGH_F_FOR_MATCHED_PARTS_IS_OBSERVED)
+
+    def test_f_is_not_constant_even_within_one_pair(self):
+        values = [f for _, f in fr.PYL1_DOSE_CURVE]
+        self.assertEqual(len(fr.PYL1_DOSE_CURVE), 12)
+        self.assertGreater(fr.PYL1_WITHIN_SYSTEM_SPREAD, 3.0)
+        self.assertAlmostEqual(max(values) / min(values),
+                               fr.PYL1_WITHIN_SYSTEM_SPREAD, places=2)
 
     def test_the_gap_is_recorded_as_structural_not_accidental(self):
         self.assertTrue(fr.OBLIGATE_MAY_BE_UNDEFINED)
