@@ -5665,3 +5665,78 @@ so the choice is auditable.
   This now threatens the quantity more than the obligate gap does.
 - Carried: mechanical fit unmeasured; only the testable case; four proteins;
   functional-versus-random `s`; recombination pricing; Munishkin body.
+
+## Update 60 (2026-12-29) - the reformulation: a sixth falsifier, found by testing it
+
+`bitrate/coupling.py` (new, definition frozen in `b9ce2d9` with RESULTS empty,
+values added after), `bitrate/test_coupling.py` (new, 20 tests).
+
+### The reformulation
+
+Stop asking what state the part is in; ask what changes when the **partner**
+changes. If a position is specified by the fold, the residues it tolerates do
+not depend on which partner is held. If it is specified by the partner, they do.
+So partner-determined specification is the share of a position's tolerance that
+is conditional on partner identity - mutual information between the position and
+which partner is bound. **That never requires the part to exist unbound.** It
+requires the same part against two or more partners.
+
+KRAS is the only qualifying system with one part against several partners by one
+method, so it is the only possible test case - which is itself a limit.
+
+### The result, and the sixth falsifier
+
+Raw: **f_coupled = 0.500** (0.627 conditioned on expression, but only 43 sites
+survive, underpowered, no null run).
+
+Against f of 0.154-0.326 for the same six partners, that is **two to three times
+higher. The advance prediction was f_coupled <= f, and it is wrong as stated.**
+
+**Then the statistic was tested against its own null, and that is the real
+finding.** The six partners differ in overall stringency - acceptance rates
+0.418 to 0.650, a 1.56x spread over the identical variant set. A null in which
+partners differ ONLY in that global stringency, with no position-specific
+coupling anywhere, still yields:
+
+    null f_coupled   0.361 +/- 0.012   (max 0.389 over 300 draws)
+    observed         0.500             (0 of 300 nulls reached it)
+
+**72% of the raw figure is manufactured by the measure itself**, out of nothing
+but different overall acceptance rates and finite sampling. This was not among
+the five falsifiers frozen in advance; it is a sixth, found only because the
+statistic was run against a null before being reported, and it is the most
+important thing in the module.
+
+### Both halves of the verdict
+
+- Against the **raw** number, the advance prediction failed.
+- Against the **corrected** number it is about right: the excess above the floor
+  is 0.139 absolute, **0.218 normalised**, which sits inside f's range of
+  0.154-0.326 and just below its median of 0.223. So the reformulation does not
+  give a different answer from f after correction; the raw statistic merely
+  looked as if it did.
+
+Both are recorded, with a test asserting both, because quoting only one would be
+a choice rather than a finding. Note the direction: **the uncorrected error
+would have favoured the user's side** - a high f_coupled makes the conservation
+argument stronger. The checks are not running in one direction only.
+
+### Frozen falsifier 1 was not escaped
+
+The reformulation was built so f could be had for a part with no unbound state.
+It needs two or more partners instead. **A strictly obligate subunit has one.**
+So the hole moved rather than closed, exactly as falsifier 1 said it might.
+
+The honest verdict: this module answers a neighbouring question - how much of a
+part depends on *which* partner - and does not answer the original one.
+
+### Still open after this update
+- **f for a part with no unbound state and no second partner remains out of
+  reach by both formulations.** Neither the measurement nor the reformulation
+  reaches the case the machine-parts objection actually concerns. Any third
+  attempt should start by asking whether the quantity is well posed at all.
+- Whether f should be defined at a condition, given PYL1's 3.95x dose range.
+- f_coupled has been computed on exactly one protein, so it is not validated.
+- The conditioned variant (43 sites) needs a null it has not had.
+- Carried: mechanical fit unmeasured; functional-versus-random `s`;
+  recombination pricing; Munishkin body; Spiegelman and Biebricher in a browser.

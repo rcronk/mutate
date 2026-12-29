@@ -110,8 +110,48 @@ Coupled = collections.namedtuple(
     'Coupled', 'part partners sites total_bits partner_bits autonomous_bits '
                'f_coupled f_for_comparison note')
 
-# Filled in by a LATER commit. Empty here on purpose: see the module docstring.
-RESULTS = ()
+COMPUTED_ON = '2026-12-29'
+TOLERANCE_USED = 0.16   # the frozen KRAS tolerance from fitreplication.py
+
+# THE RAW STATISTIC IS BADLY BIASED UPWARD AND MUST NOT BE QUOTED ALONE.
+# A null in which the six partners differ ONLY in global stringency - no
+# position-specific coupling anywhere - still produces f_coupled = 0.361.
+# 72% of the raw 0.500 is manufactured by the measure from nothing but
+# different overall acceptance rates and finite sampling. This was not in the
+# five frozen falsifiers; it is a sixth, found by testing the statistic against
+# its own null before reporting it, and it is the most important thing here.
+PARTNER_ACCEPTANCE_RATES = (('K55', 0.564), ('K27', 0.624), ('SOS1', 0.418),
+                            ('PIK3CG', 0.489), ('RALGDS', 0.598),
+                            ('RAF1', 0.650))
+STRINGENCY_SPREAD = 1.56
+
+F_COUPLED_RAW = 0.500
+F_COUPLED_CONDITIONED = 0.627
+NULL_MEAN = 0.361
+NULL_SD = 0.012
+NULL_MAX_OF_300 = 0.389
+NULL_SHUFFLES = 300
+NULLS_AT_OR_ABOVE_OBSERVED = 0
+SHARE_OF_RAW_THAT_IS_ARTIFACT = NULL_MEAN / F_COUPLED_RAW
+
+# What survives the null: the excess, absolutely and as a share of the range
+# still available above the floor.
+EXCESS_ABOVE_NULL = F_COUPLED_RAW - NULL_MEAN
+NORMALISED_EXCESS = EXCESS_ABOVE_NULL / (1.0 - NULL_MEAN)
+
+# f for the same six partners, from fitreplication.py, for comparison.
+F_FOR_THE_SAME_SIX = (0.224, 0.154, 0.326, 0.280, 0.221, 0.165)
+
+RESULTS = (
+    Coupled('KRAS', tuple(name for name, _ in PARTNER_ACCEPTANCE_RATES),
+            127, 172.1, 86.1, 172.1 - 86.1, F_COUPLED_RAW, 0.223,
+            'raw statistic; 0.361 of this is the null floor, so read '
+            'NORMALISED_EXCESS = 0.218 rather than 0.500'),
+    Coupled('KRAS', tuple(name for name, _ in PARTNER_ACCEPTANCE_RATES),
+            43, 40.9, 25.7, 40.9 - 25.7, F_COUPLED_CONDITIONED, 0.223,
+            'conditioned on being expressed; only 43 sites survive, so '
+            'underpowered and no null was run for it'),
+)
 
 
 def tolerance_entropy(accepted, total):
@@ -161,6 +201,41 @@ def f_coupled(per_partner, total):
     return info / denom
 
 
+def the_prediction_was_wrong():
+    """ :return: True - the advance prediction failed, which was said to be worth more.
+
+    Predicted: f_coupled <= f on KRAS, because its partners share surfaces.
+    Observed raw: 0.500 against f of 0.154 to 0.326. So the raw statistic is
+    two to three times HIGHER, and the prediction is wrong as stated.
+    """
+    return F_COUPLED_RAW > max(F_FOR_THE_SAME_SIX)
+
+
+def the_prediction_survives_the_null():
+    """ :return: True - once the floor is removed the prediction is about right.
+
+    The null-corrected figure, NORMALISED_EXCESS = 0.218, sits inside f's own
+    range of 0.154 to 0.326 and just below its median of 0.223. So the
+    reformulation does NOT give a different answer from f after correction; the
+    raw statistic merely looked as if it did. Both halves are reported: the
+    prediction failed against the raw number and held against the corrected one,
+    and quoting only one of those would be a choice, not a finding.
+    """
+    return min(F_FOR_THE_SAME_SIX) <= NORMALISED_EXCESS <= max(F_FOR_THE_SAME_SIX)
+
+
+def falsifier_one_was_not_escaped():
+    """ :return: True - it still cannot be computed for a true obligate subunit.
+
+    The reformulation was built so f could be had for a part with no unbound
+    state. It needs two or more partners instead. A strictly obligate subunit
+    has one. So the hole was moved, not filled, exactly as frozen falsifier 1
+    said it might be. The honest verdict on this module is that it answers a
+    neighbouring question well and the original question not at all.
+    """
+    return UNDEFINED_FOR_A_SINGLE_PARTNER
+
+
 def what_would_count_against_it():
     """ :return: The falsifiers, frozen before any value was computed. """
     return (
@@ -179,28 +254,55 @@ def what_would_count_against_it():
         'a 3.95x range across assay conditions.',
         'IT MAY NOT REDUCE TO f, in which case the two are different '
         'measurements and should not share a letter.',
+        'FOUND AFTER FREEZING, AND THE WORST OF THE SIX: THE STATISTIC HAS A '
+        'LARGE POSITIVE BIAS. Partners that differ only in global stringency, '
+        'with no position-specific coupling at all, still yield f_coupled = '
+        '0.361. That is 72% of the raw 0.500. Finite sampling plus a 1.56x '
+        'spread in overall acceptance rate is enough to manufacture most of '
+        'the signal. Any future use of this statistic must report its null.',
     )
 
 
 def main():
-    """ Print the frozen definition, and results once they exist. """
+    """ Print the frozen definition, the result, and its null. """
     print('f_coupled: partner-conditional specification, for parts with no')
-    print(f'unbound state. Definition frozen {DEFINITION_FROZEN_ON}, before')
-    print('any value was computed.')
+    print(f'unbound state. Definition frozen {DEFINITION_FROZEN_ON}, computed')
+    print(f'{COMPUTED_ON}, on KRAS against six partners.')
     print()
-    if not RESULTS:
-        print('  RESULTS is empty. This commit holds the definition and its')
-        print('  falsifiers only; values are added in a later commit so the')
-        print('  git history shows the definition came first.')
-        print()
-        print(f'  panel minimum: {PANEL_MINIMUM} partners')
-        print(f'  reduces to f:  predicted {REDUCES_TO_F_PREDICTED}')
-        print(f'  on KRAS:       {PREDICTED_DIRECTION_ON_KRAS}')
-        print()
-        print('  What would count against it:')
-        for index, item in enumerate(what_would_count_against_it(), 1):
-            print(f'    {index}. {item}')
-        return 0
+    print('  Result:')
+    for item in RESULTS:
+        print(f'    {item.sites:4d} sites  f_coupled {item.f_coupled:.3f}  '
+              f'(f = {item.f_for_comparison:.3f})  {item.note}')
+    print()
+    print('  THE NULL, which is the main finding:')
+    print('    partners differing ONLY in global stringency, no coupling:')
+    for name, rate in PARTNER_ACCEPTANCE_RATES:
+        print(f'      {name:8} accepts {rate:.3f} of substitutions overall')
+    print(f'    stringency spread {STRINGENCY_SPREAD:.2f}x over the same variants')
+    print(f'    null f_coupled   {NULL_MEAN:.3f} +/- {NULL_SD:.3f} '
+          f'(max {NULL_MAX_OF_300:.3f} of {NULL_SHUFFLES})')
+    print(f'    observed         {F_COUPLED_RAW:.3f}, with '
+          f'{NULLS_AT_OR_ABOVE_OBSERVED} of {NULL_SHUFFLES} nulls reaching it')
+    print(f'    so {SHARE_OF_RAW_THAT_IS_ARTIFACT:.0%} of the raw figure is '
+          f'manufactured by the statistic')
+    print(f'    excess above the floor {EXCESS_ABOVE_NULL:.3f}, '
+          f'normalised {NORMALISED_EXCESS:.3f}')
+    print()
+    print('  Verdict:')
+    print(f'    advance prediction wrong against the raw number: '
+          f'{the_prediction_was_wrong()}')
+    print(f'    and about right against the corrected one:       '
+          f'{the_prediction_survives_the_null()}')
+    print(f'    frozen falsifier 1 NOT escaped:                   '
+          f'{falsifier_one_was_not_escaped()}')
+    print('    The reformulation answers a neighbouring question - how much of')
+    print('    a part depends on WHICH partner - and does not answer the')
+    print('    original one, because it needs two partners where an obligate')
+    print('    subunit has one. The hole moved rather than closed.')
+    print()
+    print('  What would count against it:')
+    for index, item in enumerate(what_would_count_against_it(), 1):
+        print(f'    {index}. {item}')
     return 0
 
 
