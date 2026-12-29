@@ -5740,3 +5740,85 @@ part depends on *which* partner - and does not answer the original one.
 - The conditioned variant (43 sites) needs a null it has not had.
 - Carried: mechanical fit unmeasured; functional-versus-random `s`;
   recombination pricing; Munishkin body; Spiegelman and Biebricher in a browser.
+
+## Update 61 (2026-12-29) - the verdict: a single f does not exist
+
+`bitrate/fverdict.py` (new), `bitrate/test_fverdict.py` (new, 20 tests),
+`FIT_IN_PLAIN_ENGLISH.md` (new, a no-code summary for the user).
+
+This closes the f line of work rather than extending it.
+
+### Five conditions for a single f to exist; none holds
+
+| # | condition | verdict |
+|---|---|---|
+| 1 | threshold invariance | PARTIAL FAILURE |
+| 2 | condition invariance | **FAILS** - PYL1 gives 0.261 to 0.066 across dose |
+| 3 | convergence across systems | **FAILS** - 4.59x against a 3x falsifier |
+| 4 | definedness over the domain in dispute | **FAILS, worst one** |
+| 5 | agreement between formulations | PARTIAL FAILURE |
+
+Condition 4 is the one that matters. The decomposition needs a folded-but-unbound
+population; a tightly matched part has none, so f is **undefined** there, not
+unmeasured. The reformulation built to escape that needs two or more partners,
+which such a part also lacks. **Both formulations are blind in the same place,
+and it is the place the argument is about.**
+
+### So modularity.py carries a declared unmeasured parameter
+
+Its curve is sound as arithmetic. Its x-axis holds a parameter that may not have
+a single value to be measured. The band 0.071-0.326 applies only to parts with
+an autonomous existence, assayed at one condition each: **a sample of one corner,
+not an estimate of the whole.**
+
+### Both halves, neither softened
+
+- **NOT REFUTED.** Every measured value comes from a part that can stand alone,
+  because that is what the method requires. Tightly matched parts are excluded
+  by construction, so low values from the measurable corner say nothing about
+  the corner that cannot be measured.
+- **NOT CONFIRMED.** No measurement shows f high for tightly matched parts. The
+  expectation is an inference from such a part having little autonomous
+  specification to carry. A reasonable argument; not data; not presented as data.
+
+### What survives not knowing f, checked rather than asserted
+
+`the_scale_result_is_robust()` verifies across both topologies and the whole
+band: **the modular advantage falls monotonically with part count at every f.**
+
+| f | 3 parts | 12 parts | 24 parts |
+|---|---|---|---|
+| 0.071 | 108% | 108% | 61% |
+| 0.167 | 120% | 54% | 26% |
+| 0.326 | 148% | 28% | 13% |
+
+**At three parts the advantage is intact at every measured f. By twenty-four it
+is largely gone.** That is the one durable result of updates 55-61 and it does
+not depend on pinning f down.
+
+### And one earlier overreach, owned
+
+"Building separately is worse than building together" is **topology-dependent**:
+it happens for densely joined parts at 12-48 components depending on f, and
+**never for a chain anywhere in 3 to 48**. Update 55 and its write-up leaned on
+the clique case more than they should have. `the_worse_than_together_claim_is_not_robust()`
+asserts this, and no real machine's contact graph has been used anywhere here.
+
+### Error record for this line of work
+
+Three substantive errors, all caught and corrected: a rank wrong in five places
+(caught by a peer); a qualifying dataset dropped on a reason outside the frozen
+rules (caught by a peer); a new statistic manufacturing 72% of its own value
+(caught by running it against a null before reporting). **Two of the three would
+have favoured the position this project argues against; one would have favoured
+this project.** Recorded because the direction matters.
+
+### Still open after this update
+- Any third attempt at f should begin by asking whether the quantity is well
+  posed, not by looking for more data. Both existing formulations are blind in
+  the same place.
+- Real contact-graph topologies are still unused; both chain and clique are
+  idealisations.
+- Carried: mechanical fit unmeasured; functional-versus-random `s`;
+  recombination pricing; Munishkin body; Spiegelman 1967 and Biebricher 1983
+  closable by the user in a browser.
