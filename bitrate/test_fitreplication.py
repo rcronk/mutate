@@ -112,9 +112,20 @@ class VerdictTest(unittest.TestCase):
 class HonestyTest(unittest.TestCase):
     """ What the module says against its own earlier claim. """
 
-    def test_the_first_measurement_is_named_as_the_lowest_of_ten(self):
+    def test_the_first_measurement_is_named_at_its_true_rank(self):
         first = fr.what_the_first_measurement_got_wrong()[0]
-        self.assertIn('LOWEST OF TEN', first)
+        self.assertIn('SECOND-LOWEST OF TEN', first)
+        self.assertIn('eight are higher', first)
+        self.assertIn('0.071', first)
+        self.assertIn('CORRECTED', first)
+
+    def test_the_prose_rank_agrees_with_the_data(self):
+        values = sorted(item.f for item in fr.RESULTS)
+        rbd = [i.f for i in fr.RESULTS if i.name == 'RBD-ACE2'][0]
+        self.assertEqual(values.index(rbd) + 1, 2)
+        self.assertEqual(sum(1 for v in values if v > rbd), 8)
+        self.assertIn('SECOND-LOWEST',
+                      fr.what_the_first_measurement_got_wrong()[0])
 
     def test_the_lucky_direction_is_admitted(self):
         joined = ' '.join(fr.what_the_first_measurement_got_wrong())

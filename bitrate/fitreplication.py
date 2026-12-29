@@ -213,10 +213,12 @@ def the_falsifier_fired():
 def what_the_first_measurement_got_wrong():
     """ :return: How fitfraction.py's headline reads after ten measurements. """
     return (
-        'f = 0.116 WAS THE LOWEST OF TEN. Nine of ten qualifying measurements '
-        'are higher. The median is 0.177, about 1.5 times the figure this '
-        'project published yesterday, and the maximum is 0.326, nearly three '
-        'times it.',
+        'f = 0.116 WAS THE SECOND-LOWEST OF TEN: eight are higher and one, '
+        'INSR-mAb83-14 at 0.071, is lower. The median is 0.177, about 1.5 '
+        'times the figure this project published earlier the same day, and '
+        'the maximum is 0.326, nearly three times it. CORRECTED 2026-12-29 '
+        'after a peer session caught this module calling 0.116 the lowest '
+        'in prose while the test beside it correctly asserted rank 2.',
         'IT WAS n = 1 AND IT LANDED ON THE FAVOURABLE END. The single system '
         'first measured happened to give the value most favourable to the '
         'modularity argument, which is the direction AGAINST the user. Had the '

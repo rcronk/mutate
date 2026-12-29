@@ -145,12 +145,14 @@ class HonestyTest(unittest.TestCase):
         first = ff.this_cuts_against_us()[0]
         self.assertIn('f = 0.12 HERE, NOT 1.0', first)
         self.assertIn('fitreplication.py', first)
-        self.assertIn('lowest of ten', first)
+        self.assertIn('second-lowest of ten', first)
+        self.assertIn('eight higher', first)
         self.assertIn('wrong as stated', first.lower())
 
     def test_the_docstring_marks_itself_superseded_in_part(self):
         self.assertIn('SUPERSEDED IN PART', ff.__doc__)
-        self.assertIn('LOWEST OF THE TEN', ff.__doc__)
+        self.assertIn('SECOND-LOWEST OF THE TEN', ff.__doc__)
+        self.assertNotIn('THE LOWEST OF THE TEN', ff.__doc__)
         self.assertIn('not a constant', ff.__doc__.lower())
 
     def test_the_bit_weighting_check_is_reported_as_going_against_us(self):

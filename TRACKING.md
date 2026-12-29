@@ -5443,7 +5443,10 @@ The frozen falsifier was a threefold spread. **The spread is 4.59x, so the
 falsifier fired:** "f = 0.12" is **not a usable constant**, and modularity.py
 must be read as a curve with no single measured point on it.
 
-**Update 56's headline was the lowest of the ten.** Nine of ten are higher; the
+**Update 56's headline was the second-lowest of the ten** - eight are higher
+and one is lower (INSR-mAb83-14 at 0.071). Corrected 2026-12-29 after a peer
+session caught update 57 saying "lowest of ten" in prose while the test beside
+it correctly asserted rank 2. The
 median is 1.5x it and the maximum nearly 3x. The single system measured first
 happened to give the value most favourable to the modularity argument - the
 direction *against* the user. Had KRAS-SOS1 been first, the write-up would have
