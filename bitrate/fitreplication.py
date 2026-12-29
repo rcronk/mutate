@@ -91,12 +91,78 @@ Dataset = collections.namedtuple(
     'Dataset', 'name protein partner interface_type source url '
                'sites fold_bits partner_bits f tolerance note')
 
-# Filled in by a LATER commit. Empty here on purpose: see the module docstring.
-RESULTS = ()
+MAVEDB = 'MaveDB, api.mavedb.org'
+KRAS_URL = 'https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00000115-a-{n}/scores'
+INSR_URL = 'https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00001239-a-{n}/scores'
+RBD_URL = 'https://github.com/jbloomlab/SARS-CoV-2-RBD_DMS'
 
-# Datasets that were looked at and did not qualify, with the rule that excluded
-# them. Also filled in later; an empty tuple here is not a claim that none exist.
-EXCLUDED = ()
+# AMENDMENT TO RULE 7, made 2026-12-29 BEFORE any f was computed, and recorded
+# because an amendment made afterwards would be worthless. The frozen rule names
+# the literal value 0.6 where replicate columns are absent, but 0.6 was derived
+# on the RBD readout's scale, where a dead variant sits near -4.8. The KRAS
+# fitness scores run from 0 to about -1.1, so 0.6 there would call almost
+# nothing affected. The amendment: where replicate columns are absent, the
+# tolerance is 2 x the pooled median standard error of the deposited scores.
+# ONE tolerance is applied to BOTH readouts of a comparison. Using each file's
+# own noise instead would have set a larger threshold for abundance than for
+# binding, which moves bits out of the fold column and into the partner column
+# and INFLATES f in this project's favour. That is why it was not done.
+RULE_7_AMENDED = True
+AMENDMENT_BEFORE_VALUES = True
+
+RESULTS = (
+    Dataset('RBD-ACE2', 'SARS-CoV-2 RBD', 'ACE2', RECEPTOR, 'author deposit',
+            RBD_URL, 201, 344.2, 45.4, 0.116, 0.6,
+            'the original measurement, fitfraction.py'),
+    Dataset('KRAS-K55', 'KRAS', 'DARPin K55', DESIGNED, MAVEDB,
+            KRAS_URL, 153, 274.0, 79.3, 0.224, 0.16, 'measured fitness, not ddG'),
+    Dataset('KRAS-K27', 'KRAS', 'DARPin K27', DESIGNED, MAVEDB,
+            KRAS_URL, 148, 259.5, 47.4, 0.154, 0.16, 'measured fitness, not ddG'),
+    Dataset('KRAS-SOS1', 'KRAS', 'SOS1', TRANSIENT, MAVEDB,
+            KRAS_URL, 136, 233.4, 113.1, 0.326, 0.16, 'highest of the ten'),
+    Dataset('KRAS-PIK3CG', 'KRAS', 'PIK3CG RBD', TRANSIENT, MAVEDB,
+            KRAS_URL, 144, 252.3, 98.2, 0.280, 0.16, 'measured fitness, not ddG'),
+    Dataset('KRAS-RALGDS', 'KRAS', 'RALGDS RBD', TRANSIENT, MAVEDB,
+            KRAS_URL, 134, 228.9, 65.0, 0.221, 0.16, 'measured fitness, not ddG'),
+    Dataset('KRAS-RAF1', 'KRAS', 'RAF1 RBD', TRANSIENT, MAVEDB,
+            KRAS_URL, 152, 274.9, 54.3, 0.165, 0.16, 'measured fitness, not ddG'),
+    Dataset('INSR-insulin', 'insulin receptor', 'insulin', RECEPTOR, MAVEDB,
+            INSR_URL, 827, 237.5, 54.8, 0.188, 0.6,
+            'sweep unstable: 0.394 at tolerance 0.1 down to 0.188 at 0.6'),
+    Dataset('INSR-mAb83-07', 'insulin receptor', 'mAb 83-07', DESIGNED, MAVEDB,
+            INSR_URL, 835, 242.9, 48.8, 0.167, 0.6, 'replicate columns present'),
+    Dataset('INSR-mAb83-14', 'insulin receptor', 'mAb 83-14', DESIGNED, MAVEDB,
+            INSR_URL, 840, 254.8, 19.4, 0.071, 0.6, 'lowest of the ten'),
+)
+
+# Looked at and excluded, each citing the rule. An exclusion decided by a rule
+# before seeing f is legitimate; one decided after would not be.
+EXCLUDED = (
+    ('KRAS free-energy score sets (urn:mavedb:00000115-a-1..a-7)',
+     'rule 1: these are ddG values fitted by a thermodynamic model, not '
+     'measured readouts. The same study\'s measured fitness sets were used '
+     'instead, which is why KRAS still appears above.'),
+    ('GB1-IgG-Fc (Otwinowski, arXiv:1802.08744)',
+     'rule 1: the folding/binding split is model-inferred, and the author '
+     'states a model without the split fits similarly well. It remains '
+     'qualitative corroboration in fitfraction.py but is not a data point.'),
+    ('C. thermocellum and C. cellulolyticum cohesin-dockerin '
+     '(urn:mavedb:00000077)', 'rule 1: both deposited score sets are binding '
+     'replicates; no abundance or stability readout. This is the loss that '
+     'hurts most, because a cohesin-dockerin pair is the nearest thing '
+     'available to an OBLIGATE interface.'),
+    ('Ubiquitin-E1 (urn:mavedb:00000038)',
+     'rule 1: limiting and excess E1 are two binding conditions, not a '
+     'separate abundance readout.'),
+    ('YAP65 WW domain (urn:mavedb:00000002)',
+     'rule 1: nucleotide and amino acid scores of one binding assay.'),
+    ('PSD95 PDZ3 (urn:mavedb:00000053)',
+     'rule 1: pairwise and single mutants of one binding assay.'),
+)
+
+# The prediction stated in advance could NOT be tested: no qualifying dataset
+# has an obligate complex. Recorded as a failure to test, not as a null result.
+OBLIGATE_TESTED = False
 
 
 def qualifies(sites, has_both_readouts, publicly_downloadable, author_deposited):
@@ -135,29 +201,132 @@ def by_interface_type(results=None):
     return grouped
 
 
+def the_falsifier_fired():
+    """ :return: True if the spread broke the threshold frozen in advance.
+
+    It did. This is recorded as a function rather than a sentence because the
+    verdict was committed before the values and must not be softened now.
+    """
+    return not a_single_number_is_defensible([item.f for item in RESULTS])
+
+
+def what_the_first_measurement_got_wrong():
+    """ :return: How fitfraction.py's headline reads after ten measurements. """
+    return (
+        'f = 0.116 WAS THE LOWEST OF TEN. Nine of ten qualifying measurements '
+        'are higher. The median is 0.177, about 1.5 times the figure this '
+        'project published yesterday, and the maximum is 0.326, nearly three '
+        'times it.',
+        'IT WAS n = 1 AND IT LANDED ON THE FAVOURABLE END. The single system '
+        'first measured happened to give the value most favourable to the '
+        'modularity argument, which is the direction AGAINST the user. Had the '
+        'first dataset been KRAS-SOS1 the headline would have read f = 0.33 '
+        'and the write-up would have gone the other way. That is the argument '
+        'for replicating before building, and it was not this session\'s idea.',
+        'THE SPREAD BREAKS THE PRE-REGISTERED THRESHOLD. 0.071 to 0.326 is '
+        '4.59x against a falsifier set at 3x. By the rule frozen before any '
+        'value was seen, a single f is NOT defensible and modularity.py must '
+        'be read as a curve with no measured point on it.',
+        'THE VIRAL-TOLERANCE CAVEAT WAS RIGHT AND IT CUT OUR WAY. '
+        'fitfraction.py already recorded that a viral surface protein under '
+        'selection to tolerate change might be unusually permissive. The RBD '
+        'is indeed at the permissive end, and the caveat has now been '
+        'confirmed by measurement rather than merely stated.',
+    )
+
+
+def what_this_does_not_settle():
+    """ :return: What ten measurements still do not establish. """
+    return (
+        'NO OBLIGATE COMPLEX WAS TESTED. The prediction stated in advance - '
+        'that permanent complexes should show the highest f - could not be '
+        'tested, because every qualifying dataset is a transient, receptor or '
+        'designed interface. The cohesin-dockerin pair would have been the '
+        'nearest available and was excluded by rule 1 for having no abundance '
+        'readout. This is a failure to test, not a null result.',
+        'THE GROUPS OVERLAP HEAVILY. Transient interfaces have the highest '
+        'median at 0.251 against 0.161 designed and 0.152 receptor, but the '
+        'ranges cross and there are at most four of each. No claim that '
+        'interface type predicts f is supported.',
+        'STILL NOT MECHANICAL FIT. All ten are binding interactions. Not one '
+        'part transmits force, holds a register, or occupies a place in an '
+        'assembly whose geometry matters. The objection being tested is about '
+        'machine parts and no dataset here is one.',
+        'STILL THE TESTABLE CASE. Every partner existed during every '
+        'measurement, so all ten price an interface that can be assayed as it '
+        'is searched. The untestable case, which the argument turns on, '
+        'remains unmeasured.',
+        'ONE DATASET IS UNSTABLE UNDER ITS OWN SWEEP. INSR-insulin runs from '
+        '0.394 at tolerance 0.1 to 0.188 at 0.6. Its value is reported at the '
+        'frozen tolerance, but it should carry less weight than the others.',
+        'THREE PROTEINS, NOT TEN. The ten values come from three proteins; '
+        'the six KRAS figures share one protein and one method, so they are '
+        'not six independent samples of how proteins behave.',
+        'SINGLE SUBSTITUTIONS ONLY, in every dataset. No epistasis.',
+        'LEVEL 1 OF 6. One part against one partner.',
+    )
+
+
+def _print_results():
+    """ Print every dataset, including the ones that disagree. """
+    print('  dataset         type       sites   fold  partner      f   tol')
+    for item in RESULTS:
+        print(f'  {item.name:15} {item.interface_type:9} {item.sites:6d} '
+              f'{item.fold_bits:6.1f} {item.partner_bits:8.1f}  '
+              f'{item.f:.3f}  {item.tolerance}')
+    print()
+
+
+def _print_groups():
+    """ Print f by interface type, naming the group that was not tested. """
+    grouped = by_interface_type()
+    for kind in INTERFACE_TYPES:
+        values = grouped[kind]
+        if not values:
+            print(f'  {kind:10} NOT TESTED - no qualifying dataset')
+            continue
+        measured = spread(values)
+        print(f'  {kind:10} n={len(values)}  median {measured[1]:.3f}  '
+              f'range {measured[0]:.3f} to {measured[2]:.3f}')
+    print()
+
+
+def _print_excluded():
+    """ Print what was excluded and under which rule. """
+    for name, reason in EXCLUDED:
+        print(f'  {name}')
+        print(f'      {reason}')
+    print()
+
+
 def main():
-    """ Print the frozen rules and whatever results exist. """
+    """ Print the replication, the spread, and the verdict frozen in advance. """
     print('Replication of f across systems. Rules frozen '
           f'{RULES_FROZEN_ON}, before any value was computed.')
     print()
-    if not RESULTS:
-        print('  RESULTS is empty. This commit holds the rules only; the')
-        print('  values are added in a later commit so that the git history')
-        print('  shows the rules came first.')
-        print()
-        print(f'  inclusion: both readouts measured, >= {MIN_POSITIONS} positions,')
-        print(f'             >= {MIN_SUBSTITUTIONS_PER_SITE} substitutions per site,')
-        print('             public, author-deposited')
-        print(f'  falsifier: spread above '
-              f'{SPREAD_THAT_WOULD_FALSIFY_A_SINGLE_NUMBER:.0f}x means no single f')
-        return 0
+    print('Qualifying datasets:')
+    _print_results()
     values = [item.f for item in RESULTS]
     low, median, high, ratio = spread(values)
-    print(f'  {len(RESULTS)} qualifying datasets')
-    print(f'  f: min {low:.3f}, median {median:.3f}, max {high:.3f}, '
-          f'spread {ratio:.1f}x')
-    print(f'  single number defensible: '
-          f'{"yes" if a_single_number_is_defensible(values) else "NO"}')
+    print(f'  n = {len(values)}   min {low:.3f}   median {median:.3f}   '
+          f'max {high:.3f}   spread {ratio:.2f}x')
+    print(f'  falsifier frozen in advance: spread above '
+          f'{SPREAD_THAT_WOULD_FALSIFY_A_SINGLE_NUMBER:.0f}x')
+    print(f'  VERDICT: a single f is '
+          f'{"NOT defensible - the falsifier fired" if the_falsifier_fired() else "defensible"}')
+    print()
+    print('By interface type, classified before computing:')
+    _print_groups()
+    print('Excluded, each citing a rule:')
+    _print_excluded()
+    for header, items in (
+            ('What the first measurement got wrong:',
+             what_the_first_measurement_got_wrong()),
+            ('Not settled here:', what_this_does_not_settle())):
+        print(header)
+        for index, item in enumerate(items, 1):
+            print(f'  {index}. {item}')
+        print()
     return 0
 
 

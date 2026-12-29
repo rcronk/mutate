@@ -6,6 +6,15 @@ with rather than by the part working at all, and recorded that NOBODY HAS
 MEASURED IT. This module measures it, from primary data, and the answer is
 not the one this project wanted.
 
+SUPERSEDED IN PART, SAME DAY, BY fitreplication.py. The figure below is one
+measurement. Nine more were taken on 2026-12-29 under rules frozen in advance,
+and f = 0.116 TURNED OUT TO BE THE LOWEST OF THE TEN: the median is 0.177 and
+the maximum 0.326, a spread of 4.59x that breaks the threefold falsifier
+registered beforehand. So the headline in the next paragraph is not wrong about
+this protein, but it is NOT a constant, and it happened to land on the end most
+favourable to the modularity argument, which is the end against the user. Read
+this module as one data point and fitreplication.py for the distribution.
+
 THE ANSWER IS f = 0.12, AND THAT IS SMALL. Most of what specifies a part
 specifies it as a part, not as a match. At the measured value the modularity
 speedup survives nearly intact at small part counts, so the claim that
@@ -204,7 +213,9 @@ def the_objection_holds_at_machine_scale(parts=modularity.FLAGELLUM_CORE_PARTS):
 def this_cuts_against_us():
     """ :return: What the measurement says against the project's position. """
     return (
-        'f = 0.12, NOT 1.0. Of 389.6 bits of specification summed over 201 '
+        'f = 0.12 HERE, NOT 1.0, though see fitreplication.py: this is the '
+        'lowest of ten measurements and the median is 0.177. Of 389.6 bits '
+        'of specification summed over 201 '
         'sites, 344.2 specify the part and only 45.4 specify the match. The '
         'claim that building parts separately conserves the total complexity '
         'is wrong as stated, by roughly a factor of eight.',

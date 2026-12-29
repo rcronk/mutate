@@ -5406,3 +5406,97 @@ against, which is what the whole argument turns on.
 - Carried: functional-versus-random `s` unmeasured; recombination pricing (now
   reframed as a region of modularity.py and still not done); Munishkin body;
   Spiegelman 1967 and Biebricher 1983 closable by the user in a browser.
+
+## Update 57 (2026-12-29) - f replicated across ten systems; the falsifier fired
+
+Requested through the orchestrator session: test whether f = 0.12 holds across
+more datasets before building on it, decide the inclusion rules before looking
+at the values, and report the spread rather than the average. All three done.
+
+**The rules were committed first, as commit `a3215be`, with RESULTS empty.** The
+values went in afterwards. The git history is the evidence that the thresholds
+were not chosen to produce an answer.
+
+`bitrate/fitreplication.py` (new, 2 commits), `bitrate/test_fitreplication.py`
+(new, 30 tests), `bitrate/fitfraction.py` amended.
+
+### The result
+
+| dataset | type | sites | fold bits | partner bits | f |
+|---|---|---|---|---|---|
+| RBD-ACE2 | receptor | 201 | 344.2 | 45.4 | 0.116 |
+| KRAS-K55 | designed | 153 | 274.0 | 79.3 | 0.224 |
+| KRAS-K27 | designed | 148 | 259.5 | 47.4 | 0.154 |
+| KRAS-SOS1 | transient | 136 | 233.4 | 113.1 | **0.326** |
+| KRAS-PIK3CG | transient | 144 | 252.3 | 98.2 | 0.280 |
+| KRAS-RALGDS | transient | 134 | 228.9 | 65.0 | 0.221 |
+| KRAS-RAF1 | transient | 152 | 274.9 | 54.3 | 0.165 |
+| INSR-insulin | receptor | 827 | 237.5 | 54.8 | 0.188 |
+| INSR-mAb83-07 | designed | 835 | 242.9 | 48.8 | 0.167 |
+| INSR-mAb83-14 | designed | 840 | 254.8 | 19.4 | **0.071** |
+
+**n = 10, min 0.071, median 0.177, max 0.326, spread 4.59x.**
+
+### The verdict that was registered in advance
+
+The frozen falsifier was a threefold spread. **The spread is 4.59x, so the
+falsifier fired:** "f = 0.12" is **not a usable constant**, and modularity.py
+must be read as a curve with no single measured point on it.
+
+**Update 56's headline was the lowest of the ten.** Nine of ten are higher; the
+median is 1.5x it and the maximum nearly 3x. The single system measured first
+happened to give the value most favourable to the modularity argument - the
+direction *against* the user. Had KRAS-SOS1 been first, the write-up would have
+read f = 0.33 and gone the other way. That is the case for replicating before
+building, and it was not this session's idea.
+
+The viral-tolerance caveat recorded in update 56 as cutting our way is now
+**confirmed by measurement**: the RBD does sit at the permissive end.
+
+### Consequence at the median rather than the first value
+
+| f | 3 parts | 12 parts | 24 parts |
+|---|---|---|---|
+| 0.071 (min) | 3.23x (108%) | 12.92x (108%) | 14.70x (61%) |
+| **0.177 (median)** | 3.65x (122%) | **6.15x (51%)** | **5.88x (24%)** |
+| 0.326 (max) | 4.45x (148%) | 3.35x (28%) | 3.20x (13%) |
+
+At the median, a 12-part chain retains **51%** of the modular advantage rather
+than update 56's 78%. The shape of the conclusion is unchanged - the objection
+fails at three parts and bites at twenty-four - but the crossover arrives
+earlier than the first measurement implied.
+
+### Amendment to rule 7, made before any value was computed
+
+The frozen rule named the literal 0.6 where replicate columns are absent, but
+0.6 was derived on the RBD scale where a dead variant sits near -4.8. KRAS
+fitness runs 0 to about -1.1, where 0.6 would call almost nothing affected.
+Amended to: 2x the pooled median standard error, **one tolerance applied to both
+readouts**. Using each file's own noise would have set a larger threshold for
+abundance than for binding, moving bits from the fold column to the partner
+column and **inflating f in this project's favour** - which is why it was not
+done. Recorded in the module with that reasoning.
+
+### Excluded, each citing a rule
+- KRAS free-energy score sets (rule 1: model-fitted ddG; the same study's
+  **measured** fitness sets were used instead).
+- GB1-IgG-Fc (rule 1: model-inferred split, and its author says a model without
+  the split fits similarly well). Still qualitative corroboration, not a point.
+- **Cohesin-dockerin, both species (rule 1: no abundance readout). The loss that
+  hurts most** - it was the nearest available thing to an obligate interface.
+- Ubiquitin-E1, YAP65 WW, PSD95 PDZ3 (rule 1: one assay each).
+
+### Still open after this update
+- **No obligate complex was tested.** The advance prediction that permanent
+  complexes show the highest f could not be tested at all. Recorded as a failure
+  to test, not a null result. Finding a deposited obligate-complex scan with a
+  separate abundance readout is the cheapest way to close it.
+- Interface type does not demonstrably predict f: transient median 0.251 against
+  designed 0.161 and receptor 0.152, but ranges cross and n is at most 4 each.
+- Three proteins, not ten. The six KRAS values share one protein and one method.
+- INSR-insulin is unstable under its own tolerance sweep (0.394 at 0.1 down to
+  0.188 at 0.6) and should carry less weight.
+- **Still not mechanical fit, and still only the testable case.** Both limits
+  from update 56 survive all ten measurements untouched.
+- Carried: functional-versus-random `s`; recombination pricing; Munishkin body;
+  Spiegelman 1967 and Biebricher 1983 closable by the user in a browser.
