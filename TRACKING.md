@@ -5979,3 +5979,90 @@ safeguard and was not worked around. It is recorded in `UNCHECKED`, not
 - Two items closable in a browser: Spiegelman 1967 at
   `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
   borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
+
+## Update 64 - the error threshold is real, and it is not what it is used for (2026-12-29)
+
+Design and falsifiers frozen first (`da3b8c5`), the control arm and an amendment
+to the frozen criteria second (`d9c8f8f`, `RESULTS` still empty), the measured
+values in this commit. Arm B is **partial**: one of the three landscapes is
+complete under all four transforms, the other two were still solving and are
+recorded as incomplete rather than omitted or guessed at.
+
+The two findings are the same measurement read against two statistics, and the
+difference between them is the whole dispute.
+
+**For us.** On a real measured landscape the collapse is real, and as sharp as
+the textbook version. The best sequence loses its majority over 0.710 decades of
+mutation rate, inside the 0.691-0.838 band a true single peak gives at the same
+genome length. It also happens **earlier than the formula allows**: at 0.078 to
+0.139 of the predicted rate, against 0.163 to 0.432 for a true single peak at
+matched superiority - roughly fourfold less tolerance of copying error than
+Eigen's expression gives. The pre-registered guess that the sharp transition
+would turn out to be a single-peak artifact was **wrong**, and wrong in the
+direction of this project's own scepticism.
+
+**Against us, and it is the bigger of the two.** The population does not lose
+its function when the best sequence loses its majority. Mean population fitness
+still holds half of peak at about **eight times** the mutation rate at which the
+master halves (0.090313 against 0.011394, ratio 7.93; 0.089195 against 0.011569,
+ratio 7.71), and it declines over 1.24-1.26 decades rather than 0.71 - not sharp
+by the frozen rule at all. "The error threshold" names a collapse in one
+sequence's share; "information is lost" names a collapse in function. On a
+measured landscape the first happens and the second does not, so a barrier
+argued from the first does not transfer to the second. Mean population fitness
+is declared as a **post-freeze** addition and reported alongside the frozen
+statistic, never used to overturn it.
+
+The internal check holds: distorting the real landscape towards a single peak
+with an exponential transform narrows the gap from 7.9x to 1.39x, which is what
+must happen if the gap is caused by the master having functional neighbours.
+
+**Falsifier F4 fired, harder than designed for.** Sigma, the superiority the
+whole formula rests on, is not measured by anyone - it is fixed by choosing what
+scale to call fitness. Omicron gives 1.159, 1.454 or 4.486; CR9114 gives 1.481,
+28.696 or 157.746; the fluorescence landscape runs 7.312 to 62.551. The
+predicted threshold moves from 0.0098 to 0.273, a factor of 28. Under the rank
+transform sigma is 2 on every landscape - 2.000242, 2.000059 and 2.000029, the
+only difference being the genotype count - so it is measuring the mapping, not
+the biology. It does not even predict what it is for: CR9114 rescaled has sigma
+28.7 against the fluorescence landscape's 7.3 and its best genotype never
+approached a majority. This part needs no dynamics at all, so F4 is settled for
+all three landscapes already.
+
+Two defects in the frozen criteria were found by the control arm and amended
+before arm B ran, which the commit order shows: the 0.5-decade sharpness rule
+is one **no true single peak can satisfy** at any length in the grid, and the
+master-frequency collapse point does not locate mu*. Sharpness is now judged
+against what a single peak does at matched genome length, the same criterion
+applied to both arms.
+
+Housekeeping: h1 stays EXCLUDED under the completeness rule (442 genotypes
+short); h3 runs in its place as a labelled post-freeze substitution, not in the
+frozen slot. CR9114 is flagged compromised whichever way it lands - 89.1 per
+cent of it sits on the assay detection limit, which makes it near single-peak
+by construction, the very shape that manufactures the signature being tested
+for. That was committed before its dynamics finished.
+
+### Still open after this update
+- Arm C, the finite-population arm: designed, `FINITE_RESULTS` empty, not run.
+- The two log-affinity landscapes, still solving.
+- Whether any of this holds for a **replicator**. These are folded proteins;
+  Eigen's argument is about the copier copying itself, and no combinatorially
+  complete landscape of a replicase exists to run.
+- Whether it holds at genome length: 13-16 varying sites against the hundreds
+  the paradox concerns.
+- The error threshold has still never been demonstrated experimentally.
+- `u`, the untestable interface count: unmeasured, and shown unmeasurable by
+  chimera libraries even in principle.
+- A second qualifying recombination dataset: the capsid library stays in
+  `UNCHECKED`, not `EXCLUDED` - the fetch was stopped by a content safeguard
+  and was not worked around.
+- Whether anything there transfers to parents doing different jobs - F5 fired.
+- Mechanical fit - force transmission, register - unmeasured for any part.
+- The selective advantage `s`: unmeasured in any system, and the next topic.
+- Munishkin et al. 1991 body (`10.1016/0022-2836(91)80067-5`): ILL is the route.
+- Axe 2010 body unread; eight quoted papers not yet grep-matched.
+- `REGISTER_IS_SOURCED = False`.
+- Two items closable in a browser: Spiegelman 1967 at
+  `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
+  borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.

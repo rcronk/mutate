@@ -117,7 +117,7 @@ Listed before the answer is known, so the limits are not chosen to fit it.
 import collections
 import sys
 
-from bitrate.modularity import print_numbered
+from bitrate.modularity import print_numbered, print_closing
 
 RULES_FROZEN_ON = '2026-12-29'
 SIMULATIONS_RUN_BEFORE_RULES = False
@@ -230,10 +230,136 @@ CONTROL_PASSED = False            # as literally frozen: F1 fired
 CONTROL_PASSED_AS_CALIBRATION = True
 CONTROL_FAILURE_CAUSE = 'the frozen criteria, not the solver'
 
-RESULTS = ()
+# --- ARM B, PARTIAL ----------------------------------------------------------
+# One of the three landscapes is complete under all four frozen transforms. The
+# two log-affinity landscapes were still computing when this was written and
+# are recorded as INCOMPLETE rather than left out or guessed at; what is known
+# about them is below, and it is already enough to fire falsifier F4.
+ARM_B_COMPLETE_FOR = ('mTagBFP2 to mKate2, red channel',)
+ARM_B_STILL_COMPUTING = ('CR9114 antibody, influenza H3',
+                         'Omicron BA.1 RBD, ACE2')
+CR9114_H1_EXCLUDED = (
+    'the frozen LANDSCAPES tuple named the h1 column, which is 442 genotypes '
+    'short of combinatorially complete; EXCLUDED under the frozen '
+    'completeness rule. h3 is run in its place as a POST-FREEZE addition, '
+    'labelled as one, with its single missing genotype of 65536 set to the '
+    'observed minimum.')
+CR9114_IS_COMPROMISED = True
+CR9114_FLOORED_FRACTION = 0.891      # of h3, at the assay detection limit
+# 89 per cent of that landscape sits on one value, which makes it near
+# single-peak BY CONSTRUCTION - the very shape that manufactures the signature
+# being tested for. This was committed as the expected reading before its
+# dynamics finished, and it holds whichever way its numbers come out.
+
+Measured = collections.namedtuple(
+    'Measured',
+    'name sites transform sigma mu_pred mu_half ratio width defined')
+RESULTS = (
+    Measured('BFP->Kate red', 13, 'identity', 7.312407, 0.141908, 0.011394,
+             0.080, 0.710, True),
+    Measured('BFP->Kate red', 13, 'linear-rescaled', 8.084307, 0.148507,
+             0.011569, 0.078, 0.711, True),
+    Measured('BFP->Kate red', 13, 'exponential', 62.550743, 0.272508,
+             0.037883, 0.139, 0.790, True),
+    # Ran to 49 converged points and never crossed: UNDEFINED IN RANGE, with
+    # the highest master frequency it reached recorded, rather than chased to
+    # a crossing it cannot reach. defined=False means measured and no
+    # crossing; defined=None below means the dynamics have not been run.
+    Measured('BFP->Kate red', 13, 'rank', 2.000242, 0.051931, None, None,
+             None, False),
+    # sigma and mu_pred need no dynamics - they are the landscape's maximum
+    # against the mean of the rest - so they are reported for the two
+    # landscapes still computing, and the collapse columns are left None.
+    Measured('Omicron/ACE2', 15, 'identity', 1.159192, 0.009800, None, None,
+             None, None),
+    Measured('Omicron/ACE2', 15, 'linear-rescaled', 1.454078, 0.024649, None,
+             None, None, None),
+    Measured('Omicron/ACE2', 15, 'exponential', 4.485900, 0.095219, None,
+             None, None, None),
+    Measured('Omicron/ACE2', 15, 'rank', 2.000059, 0.045160, None, None,
+             None, None),
+    Measured('CR9114/H3', 16, 'identity', 1.480822, 0.024239, None, None,
+             None, None),
+    Measured('CR9114/H3', 16, 'linear-rescaled', 28.695720, 0.189251, None,
+             None, None, None),
+    Measured('CR9114/H3', 16, 'exponential', 157.745561, 0.271168, None,
+             None, None, None),
+    Measured('CR9114/H3', 16, 'rank', 2.000029, 0.042398, None, None,
+             None, None),
+)
+
+# --- FALSIFIER F4 FIRED ------------------------------------------------------
+# sigma, the superiority parameter the whole formula rests on, is not a
+# measured quantity. It is an artifact of the units the phenotype is reported
+# in. The same Omicron landscape gives sigma = 1.159 reading its log-affinity
+# values at face value and sigma = 1.454 after a linear rescale; CR9114 goes
+# from 1.481 to 28.696 to 157.746; and the fluorescence landscape runs from
+# 7.312 to 62.551 across transforms. mu_pred moves with it, from 0.0098 to
+# 0.273. Nobody measures sigma - it is chosen, usually implicitly, by deciding
+# what scale to call fitness. These twelve values need no dynamics at all:
+# sigma is the landscape's maximum over the mean of the rest, so F4 is settled
+# for all three landscapes even though two of them are still solving.
+F4_FIRED = True
+SIGMA_RANGE_ACROSS_TRANSFORMS = (1.159192, 157.745561)
+MU_PRED_RANGE_ACROSS_TRANSFORMS = (0.009800, 0.272508)
+# The rank transform is worse than merely different: with ranks spread evenly
+# on (0, 1] the mean is 0.5 and the maximum 1, so sigma is 2 for EVERY
+# landscape, up to a finite-size correction. Measured here it is 2.000242 at
+# 8192 genotypes, 2.000059 at 32768 and 2.000029 at 65536, which is 1 /
+# mean-of-the-rest with the top rank removed from that mean, and it goes to
+# exactly 2 as the number of genotypes grows. Under
+# that transform sigma carries no information about the landscape at all,
+# which is a clean demonstration that it is a property of the mapping rather
+# than of the biology. (Recorded to six places because the module's own drift
+# guard recomputes mu_pred from it, and 2.000 does not.)
+RANK_SIGMA_IS_ALWAYS_TWO = True
+RANK_SIGMA_MEASURED = (2.000029, 2.000059, 2.000242)
+RANK_SIGMA_GENOTYPES = (65536, 32768, 8192)
+# sigma also fails to predict whether a master sequence dominates. CR9114 under
+# the linear rescale has sigma = 28.7, far above the fluorescence landscape's
+# 7.3, yet its fittest genotype never approached a majority in the range
+# searched. Master-versus-mean is simply the wrong summary of a real landscape:
+# what governs the dynamics is how good the master's NEIGHBOURS are, which
+# sigma does not see.
+SIGMA_PREDICTS_DOMINANCE = False
+
+# --- THE SECONDARY STATISTIC, ADDED AFTER THE FREEZE --------------------------
+# The frozen statistic was the master sequence's equilibrium frequency. That
+# measures whether ONE GENOTYPE keeps a majority. Eigen's claim is that
+# INFORMATION IS LOST, which is a claim about the population, not about one
+# sequence, and on a landscape with good neighbours those come apart. Mean
+# population fitness is therefore measured as well. Declared as a post-freeze
+# addition, reported alongside the frozen statistic and never used to overturn
+# it.
+MEAN_FITNESS_IS_A_POST_FREEZE_ADDITION = True
+# (transform, mu where master frequency halves, mu where mean fitness halves,
+#  the ratio, master transition width, mean-fitness transition width), all on
+#  the one complete landscape.
+MEAN_FITNESS_RESULTS = (
+    ('identity', 0.011394, 0.090313, 7.93, 0.710, 1.256),
+    ('linear-rescaled', 0.011569, 0.089195, 7.71, 0.711, 1.241),
+    ('exponential', 0.037883, 0.052836, 1.39, 0.790, 0.860),
+)
+# Reading it: on the measured scale the population keeps half its function to
+# about EIGHT TIMES the mutation rate at which the best single sequence loses
+# its majority, and it loses it over nearly twice as many decades - 1.25 against
+# 0.71. By the frozen sharpness rule the master's collapse is as sharp as a
+# true single peak's (control band 0.691 to 0.838), while the population's
+# decline is not sharp by that rule at all.
+POPULATION_OUTLASTS_THE_MASTER_BY = (7.71, 7.93)   # on the measured scale
+# The exponential transform is the internal check on the mechanism: distorting
+# a real landscape towards a single peak narrows the gap from about 8x to
+# 1.39x, which is what should happen if the gap is caused by the master having
+# functional neighbours. The more single-peak the landscape is made, the more
+# Eigen's picture holds.
+EXPONENTIAL_NARROWS_THE_GAP = True
+
+SHARP_TRANSITION_ON_REAL_LANDSCAPES = True    # of the MASTER's frequency
+SHARP_TRANSITION_OF_POPULATION_FITNESS = False
+ERROR_THRESHOLD_IS_A_SINGLE_PEAK_ARTIFACT = False  # the collapse is real
+ERROR_THRESHOLD_MEANS_LOSS_OF_FUNCTION = False     # but it is not that
+
 FINITE_RESULTS = ()
-SHARP_TRANSITION_ON_REAL_LANDSCAPES = None
-ERROR_THRESHOLD_IS_A_SINGLE_PEAK_ARTIFACT = None
 A_TEST_THAT_CAN_FAIL_WAS_POSSIBLE = True   # the design above; see section 1
 
 
@@ -264,6 +390,17 @@ def is_sharp(width_decades):
     if width_decades is None:
         return None
     return width_decades < TRANSITION_WIDTH_DECADES
+
+
+def is_sharp_by_calibration(width_decades):
+    """ The amended criterion: as sharp as a true single peak at matched
+    genome length, rather than sharp by the frozen 0.5-decade rule that a
+    single peak itself cannot meet.
+
+    :return: Whether a transition is as sharp as the control arm's. """
+    if width_decades is None:
+        return None
+    return width_decades <= max(SINGLE_PEAK_WIDTH_DECADES)
 
 
 def agrees_with_prediction(observed, predicted):
@@ -325,6 +462,115 @@ def what_this_cannot_do():
     )
 
 
+def what_the_landscapes_show():
+    """ :return: Numbered findings. Arm B is complete for one landscape. """
+    return (
+        'The error catastrophe is REAL on a real measured landscape, and as '
+        'sharp as the textbook version. The best sequence loses its majority '
+        'over 0.71 decades of mutation rate, inside the 0.69 to 0.84 band a '
+        'true single peak gives at the same genome length. Whatever else '
+        'follows, the collapse is not an artifact of the single-peak '
+        'assumption, and the pre-registered expectation that it might be was '
+        'wrong.',
+        'It happens EARLIER than the formula says. The collapse sits at 0.078 '
+        'to 0.139 of the predicted rate, against 0.16 to 0.43 for a true '
+        'single peak at matched superiority. On the measured scale that is '
+        'roughly fourfold less tolerance of copying error than Eigen\'s '
+        'expression allows. If what must be preserved is one specific '
+        'sequence, a real landscape is harsher than the textbook, and THAT '
+        'COUNTS FOR THIS PROJECT.',
+        'But the population does not lose its function when the best sequence '
+        'loses its majority. Mean population fitness still holds half of peak '
+        'at about EIGHT TIMES the mutation rate at which the master halves, '
+        'and it declines over 1.25 decades rather than 0.71 - not sharp at '
+        'all by the frozen rule. The population slides onto a functional '
+        'neighbourhood instead of falling off the peak.',
+        'Those two findings are the same measurement read against two '
+        'statistics, and the difference between them is the whole dispute. '
+        '"The error threshold" names a collapse in one sequence\'s share. '
+        '"Information is lost" names a collapse in function. On a measured '
+        'landscape the first happens and the second does not, so a barrier '
+        'argued from the first does not transfer to the second. THAT COUNTS '
+        'AGAINST THIS PROJECT, and it is the more important of the two.',
+        'The mechanism checks out internally. Distorting the real landscape '
+        'towards a single peak with an exponential transform narrows the gap '
+        'from eightfold to 1.39-fold, which is what must happen if the gap is '
+        'caused by the master having good neighbours. The textbook picture is '
+        'recovered exactly to the extent the landscape is made textbook.',
+        'Falsifier F4 fired, and harder than expected. Sigma, the superiority '
+        'the whole formula depends on, is not measured by anyone - it is set '
+        'by choosing what scale to call fitness. The same Omicron landscape '
+        'gives 1.159, 1.454 or 4.486; CR9114 gives 1.481, 28.696 or 157.746; '
+        'the fluorescence landscape runs 7.312 to 62.551. The predicted '
+        'threshold moves with it from 0.0098 to 0.273, a factor of 28. This '
+        'part needs no dynamics - sigma is just the landscape maximum over '
+        'the mean of the rest - so it is settled for all three landscapes '
+        'already.',
+        'Under the rank transform sigma is 2 for every landscape - 2.000242, '
+        '2.000059 and 2.000029 on the three measured here, the difference '
+        'being only the number of genotypes - because evenly spread ranks '
+        'have mean 0.5 and maximum 1 whatever the biology underneath. Three '
+        'unrelated proteins, three genome lengths, one value. A parameter '
+        'that does that is measuring the transformation, not the biology.',
+        'Sigma does not even predict what it is for. CR9114 rescaled has '
+        'sigma 28.7, far above the fluorescence landscape\'s 7.3, yet its '
+        'best genotype never approached a majority in the range searched. '
+        'What drives the dynamics is how good the master\'s NEIGHBOURS are, '
+        'and master-versus-mean cannot see that.',
+        'Arm B is COMPLETE FOR ONE of the three landscapes. The two '
+        'log-affinity landscapes were still computing and are recorded as '
+        'incomplete, not omitted. CR9114 is additionally compromised whichever '
+        'way it lands: 89 per cent of it sits on the assay detection limit, '
+        'which makes it near single-peak by construction - the exact shape '
+        'that manufactures the signature being tested for. That was committed '
+        'as the expected reading before its dynamics finished.',
+    )
+
+
+def this_cuts_against_us():
+    """ :return: What this takes away from the project's position. """
+    return (
+        'The headline barrier does not say what it is used to say. A collapse '
+        'in the best sequence\'s share is not a loss of function, and on the '
+        'one landscape measured here the population keeps half its function to '
+        'eight times the mutation rate at which that share collapses.',
+        'The pre-registered guess that the sharp transition would turn out to '
+        'be a single-peak artifact was WRONG. The collapse is real and sharp '
+        'on a real landscape. Being wrong in the direction of this project\'s '
+        'own scepticism is worth recording as plainly as the reverse.',
+        'The superiority parameter is a modelling choice, not a measurement, '
+        'so any specific genome-length limit quoted from the formula inherits '
+        'a factor of 28 of pure convention. That cuts against quoting the '
+        'barrier quantitatively at all, in either direction.',
+    )
+
+
+def what_this_does_not_settle():
+    """ :return: Open questions, listed with the answers in hand. """
+    return (
+        'Whether any of this holds for a replicator. These are folded '
+        'proteins selected for binding or brightness. Eigen\'s argument is '
+        'about the copier copying itself, and no combinatorially complete '
+        'landscape of a replicase exists to run.',
+        'Whether it holds at genome length. Thirteen varying sites is not the '
+        'hundreds or thousands the paradox concerns, and the textbook '
+        'threshold is sharp only in the limit of long genomes - which is '
+        'exactly why the control arm had to be run at matched length.',
+        'What happens in a finite population. Arm C was designed and not run. '
+        'The classical threshold is a property of an infinite deterministic '
+        'population and whether it survives finite N is a standing criticism '
+        'of the construction.',
+        'The two log-affinity landscapes, which were still computing.',
+        'Whether a heavily censored assay can say anything here at all. '
+        'CR9114 is 89 per cent floored, and a landscape that flat is '
+        'near-single-peak by construction.',
+        'Eigen\'s paradox itself. Removing a quantitative barrier is not a '
+        'route from chemistry to a replicase, and this project should not '
+        'treat it as one in either direction.',
+        'Everything above level 1 of 6.',
+    )
+
+
 def main():
     """ Print the frozen design, and results once they exist. """
     print('Can the error catastrophe be tested at all? Rules frozen '
@@ -354,6 +600,42 @@ def main():
         print()
         print_numbered('WHAT THIS CANNOT DO', what_this_cannot_do())
         return 0
+    print(f'  control: {CONTROL_FAILURE_CAUSE}; used as calibration '
+          f'({len(CONTROL_RESULTS)} cells)')
+    print(f'  single-peak width band at matched L: '
+          f'{SINGLE_PEAK_WIDTH_DECADES} decades')
+    print(f'  arm B complete for: {ARM_B_COMPLETE_FOR}')
+    print(f'  still computing:    {ARM_B_STILL_COMPUTING}')
+    print()
+    print('  landscape      L transform         sigma   mu_pred  mu_half '
+          '  ratio  width')
+    for r in RESULTS:
+        def shown(v, places=6):
+            return '-' if v is None else format(v, f'.{places}f')
+        print(f'  {r.name:14}{r.sites:2d} {r.transform:16} {r.sigma:8.3f} '
+              f'{shown(r.mu_pred):>9} {shown(r.mu_half):>8} '
+              f'{shown(r.ratio, 3):>7} {shown(r.width, 3):>6}')
+    print(f'\n  F4 fired: {F4_FIRED}. sigma across transforms '
+          f'{SIGMA_RANGE_ACROSS_TRANSFORMS}, mu_pred '
+          f'{MU_PRED_RANGE_ACROSS_TRANSFORMS}')
+    print(f'  rank sigma is always 2.000: {RANK_SIGMA_IS_ALWAYS_TWO}; '
+          f'sigma predicts dominance: {SIGMA_PREDICTS_DOMINANCE}')
+    print('\n  post-freeze secondary statistic, mean population fitness:')
+    print('    transform         master mu50   fitness mu50   ratio   '
+          'widths (master, fitness)')
+    for name, mm, fm, ratio, mw, fw in MEAN_FITNESS_RESULTS:
+        print(f'    {name:17} {mm:11.6f} {fm:14.6f} {ratio:7.2f}   '
+              f'{mw:.3f}, {fw:.3f}')
+    print(f'\n  master collapse is sharp:     '
+          f'{SHARP_TRANSITION_ON_REAL_LANDSCAPES}')
+    print(f'  population collapse is sharp: '
+          f'{SHARP_TRANSITION_OF_POPULATION_FITNESS}')
+    print(f'  a single-peak artifact:       '
+          f'{ERROR_THRESHOLD_IS_A_SINGLE_PEAK_ARTIFACT}')
+    print(f'  means loss of function:       '
+          f'{ERROR_THRESHOLD_MEANS_LOSS_OF_FUNCTION}')
+    print_closing('WHAT THE LANDSCAPES SHOW', what_the_landscapes_show, this_cuts_against_us,
+                  what_this_does_not_settle, what_this_cannot_do)
     return 0
 
 

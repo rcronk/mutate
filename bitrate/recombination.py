@@ -150,7 +150,7 @@ Listed before the answer is known, so the limits are not chosen to fit it.
 import collections
 import sys
 
-from bitrate.modularity import print_numbered
+from bitrate.modularity import print_numbered, print_closing
 
 RULES_FROZEN_ON = '2026-12-29'
 DATASETS_SEEN_BEFORE_RULES = False
@@ -549,10 +549,8 @@ def main():
           f'(predicted {RECOMBINATION_BOUNDS_U_PREDICTED}), '
           f'novel junctions: {NOVEL_JUNCTIONS_IN_THE_LIBRARY}')
     print(f'  F5 fired: {F5_FIRED}; F4 untested, spread = {RATE_SPREAD}')
-    print_numbered('WHAT THE CHIMERAS SHOW', what_the_chimeras_show())
-    print_numbered('THIS CUTS AGAINST US', this_cuts_against_us())
-    print_numbered('WHAT THIS DOES NOT SETTLE', what_this_does_not_settle())
-    print_numbered('WHAT THIS CANNOT DO', what_this_cannot_do())
+    print_closing('WHAT THE CHIMERAS SHOW', what_the_chimeras_show, this_cuts_against_us,
+                  what_this_does_not_settle, what_this_cannot_do)
     return 0
 
 

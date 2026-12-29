@@ -11,15 +11,15 @@ from bitrate import errorthreshold as et
 class FreezeTest(unittest.TestCase):
     """ The design precedes the simulations. """
 
-    def test_the_measured_arm_has_not_been_run_yet(self):
-        """Arm A is in; arm B is not. The amendment below was therefore made
-        before any measured landscape was touched, which the commit history is
-        what actually shows."""
-        self.assertEqual(et.RESULTS, ())
-        self.assertEqual(et.FINITE_RESULTS, ())
-        self.assertIsNone(et.SHARP_TRANSITION_ON_REAL_LANDSCAPES)
-        self.assertIsNone(et.ERROR_THRESHOLD_IS_A_SINGLE_PEAK_ARTIFACT)
+    def test_the_rules_were_committed_before_the_values(self):
+        """Arm A, the amendment and arm B went in as three separate commits,
+        in that order, with RESULTS empty until the last of them. The commit
+        history is what actually shows it; this guards the declarations."""
         self.assertTrue(et.AMENDMENT_BEFORE_ARM_B)
+        self.assertTrue(et.CONTROL_AMENDED)
+        self.assertTrue(et.FROZEN_CRITERIA_WERE_INTERNALLY_INCONSISTENT)
+        self.assertFalse(et.SIMULATIONS_RUN_BEFORE_RULES)
+        self.assertEqual(et.FINITE_RESULTS, ())
 
     def test_the_freeze_is_dated_and_declared(self):
         self.assertEqual(et.RULES_FROZEN_ON, '2026-12-29')
@@ -238,15 +238,15 @@ class LimitsTest(unittest.TestCase):
 class MainTest(unittest.TestCase):
     """ The module runs and says what state it is in. """
 
-    def test_main_returns_zero_and_reports_the_empty_state(self):
+    def test_main_returns_zero_and_reports_which_state_it_is_in(self):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(et.main(), 0)
         out = buf.getvalue()
-        self.assertIn('RESULTS is empty', out)
-        self.assertIn('the circularity', out)
         self.assertIn('before any simulation was run', out)
         self.assertIn('WHAT THIS CANNOT DO', out)
+        self.assertIn('still computing', out)
+        self.assertNotIn('RESULTS is empty', out)
 
 
 class ControlArmTest(unittest.TestCase):
@@ -345,3 +345,239 @@ class ControlArmTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ArmBTest(unittest.TestCase):
+    """ Section 4: the measured arm, partial, and its drift guards. """
+
+    def test_the_arm_is_declared_partial_and_nothing_is_left_out(self):
+        """One landscape finished; the other two are recorded as still
+        computing rather than dropped from the table."""
+        self.assertEqual(len(et.ARM_B_COMPLETE_FOR), 1)
+        self.assertEqual(len(et.ARM_B_STILL_COMPUTING), 2)
+        covered = set(et.ARM_B_COMPLETE_FOR) | set(et.ARM_B_STILL_COMPUTING)
+        self.assertEqual(len(covered), len(et.LANDSCAPES))
+        frozen = {data.name for data in et.LANDSCAPES}
+        # One frozen landscape is NOT covered, and that is the point: h1
+        # failed the completeness rule, so h3 stands in its place as a
+        # declared post-freeze substitution rather than silently in its slot.
+        self.assertEqual(frozen - covered, {'CR9114 antibody, influenza H1'})
+        self.assertEqual(covered - frozen, {'CR9114 antibody, influenza H3'})
+
+    def test_incomplete_rows_have_no_collapse_numbers(self):
+        """A row that has not converged carries None in every column that
+        needs dynamics, instead of a guess."""
+        for row in et.RESULTS:
+            if row.defined:
+                continue
+            for column in (row.mu_half, row.ratio, row.width):
+                self.assertIsNone(column, row)
+
+    def test_every_defined_row_belongs_to_the_complete_landscape(self):
+        defined = {r.name for r in et.RESULTS if r.defined}
+        self.assertEqual(defined, {'BFP->Kate red'})
+
+    def test_all_four_frozen_transforms_appear_for_every_landscape(self):
+        for name in ('BFP->Kate red', 'Omicron/ACE2', 'CR9114/H3'):
+            ran = tuple(r.transform for r in et.RESULTS if r.name == name)
+            self.assertEqual(ran, et.FITNESS_TRANSFORMS, name)
+
+    def test_the_predicted_threshold_recomputes_from_sigma(self):
+        """mu_pred is not a hand-entered number: it is the frozen closed form
+        applied to the recorded sigma."""
+        for row in et.RESULTS:
+            expected = et.analytic_threshold(row.sigma, row.sites)
+            self.assertAlmostEqual(row.mu_pred, expected, places=5, msg=row)
+
+    def test_the_ratios_recompute(self):
+        for row in et.RESULTS:
+            if row.mu_half is None:
+                continue
+            self.assertAlmostEqual(row.ratio, row.mu_half / row.mu_pred,
+                                   places=3, msg=row)
+
+    def test_the_sigma_and_mu_pred_ranges_recompute(self):
+        sigmas = [r.sigma for r in et.RESULTS]
+        preds = [r.mu_pred for r in et.RESULTS]
+        self.assertEqual(et.SIGMA_RANGE_ACROSS_TRANSFORMS,
+                         (min(sigmas), max(sigmas)))
+        self.assertAlmostEqual(et.MU_PRED_RANGE_ACROSS_TRANSFORMS[0],
+                               min(preds), places=4)
+        self.assertAlmostEqual(et.MU_PRED_RANGE_ACROSS_TRANSFORMS[1],
+                               max(preds), places=6)
+
+    def test_f4_fired_because_sigma_moves_with_the_units(self):
+        """The same landscape under two transforms must give two different
+        sigmas, or the claim that sigma is a units artifact is unsupported."""
+        self.assertTrue(et.F4_FIRED)
+        by_landscape = {}
+        for row in et.RESULTS:
+            by_landscape.setdefault(row.name, []).append(row.sigma)
+        self.assertEqual(len(by_landscape), 3)
+        for name, sigmas in by_landscape.items():
+            self.assertEqual(len(sigmas), len(et.FITNESS_TRANSFORMS), name)
+            self.assertGreater(max(sigmas) / min(sigmas), 3.8, name)
+
+    def test_rank_sigma_is_exactly_two(self):
+        """Evenly spread ranks have mean 0.5 and maximum 1, so sigma is 2.000
+        on every landscape - it measures the mapping, not the biology."""
+        self.assertTrue(et.RANK_SIGMA_IS_ALWAYS_TWO)
+        ranked = [r for r in et.RESULTS if r.transform == 'rank']
+        self.assertTrue(ranked)
+        self.assertEqual(len(ranked), 3)
+        self.assertEqual(tuple(sorted(r.sigma for r in ranked)),
+                         et.RANK_SIGMA_MEASURED)
+        for row in ranked:
+            self.assertAlmostEqual(row.sigma, 2.0, places=3, msg=row)
+        self.assertEqual(et.superiority(1.0, 0.5), 2.0)
+        # The excess over 2 is a finite-size effect and nothing else: evenly
+        # spread ranks reproduce each recorded sigma from the genotype count
+        # alone, with no reference to the biology.
+        for sigma, count in zip(et.RANK_SIGMA_MEASURED,
+                                et.RANK_SIGMA_GENOTYPES):
+            ranks = [1e-6 + k / (count - 1) for k in range(count)]
+            rest = (sum(ranks) - max(ranks)) / (count - 1)
+            self.assertAlmostEqual(et.superiority(max(ranks), rest), sigma,
+                                   places=6)
+
+    def test_sigma_does_not_predict_dominance(self):
+        """A higher sigma failing to produce a master majority is the actual
+        evidence for this claim, so the table must still show it."""
+        self.assertFalse(et.SIGMA_PREDICTS_DOMINANCE)
+        dominant = [r for r in et.RESULTS
+                    if r.defined and r.transform == 'identity']
+        undominant = [r for r in et.RESULTS if r.defined is None
+                      and r.name == 'CR9114/H3'
+                      and r.transform == 'linear-rescaled']
+        self.assertTrue(dominant)
+        self.assertTrue(max(r.sigma for r in undominant)
+                        > max(r.sigma for r in dominant))
+
+    def test_the_master_collapse_is_sharp_by_the_calibration(self):
+        """Sharp means as sharp as a true single peak at matched L, which is
+        the amended criterion; by the frozen 0.5-decade rule neither the
+        single peak nor the real landscape qualifies."""
+        self.assertTrue(et.SHARP_TRANSITION_ON_REAL_LANDSCAPES)
+        for row in et.RESULTS:
+            if not row.defined:
+                continue
+            self.assertTrue(et.is_sharp_by_calibration(row.width), row)
+            self.assertFalse(et.is_sharp(row.width), row)
+        self.assertFalse(et.SINGLE_PEAK_IS_SHARP_BY_THE_FROZEN_RULE)
+
+    def test_the_master_widths_sit_inside_the_single_peak_band(self):
+        low, high = et.SINGLE_PEAK_WIDTH_DECADES
+        for row in et.RESULTS:
+            if row.width is None:
+                continue
+            self.assertGreaterEqual(row.width, low, row)
+            self.assertLessEqual(row.width, high, row)
+
+    def test_the_collapse_comes_earlier_than_the_formula_allows(self):
+        """Measured ratios must sit below the control arm's, or the claim that
+        a real landscape is harsher than the textbook is unsupported."""
+        control = [c.ratio for c in et.CONTROL_RESULTS]
+        measured = [r.ratio for r in et.RESULTS if r.ratio is not None]
+        self.assertTrue(measured)
+        self.assertLess(max(measured), min(control))
+
+
+class PopulationFitnessTest(unittest.TestCase):
+    """ The post-freeze secondary statistic, and what it costs us. """
+
+    def test_the_mean_fitness_ratios_recompute(self):
+        for name, master, fitness, ratio, _, _ in et.MEAN_FITNESS_RESULTS:
+            self.assertAlmostEqual(ratio, fitness / master, places=2, msg=name)
+
+    def test_the_mean_fitness_rows_match_the_frozen_table(self):
+        """The post-freeze statistic is measured on the same runs, so its
+        master column must equal the frozen table's."""
+        frozen = {r.transform: r.mu_half for r in et.RESULTS if r.defined}
+        for name, master, _, _, width, _ in et.MEAN_FITNESS_RESULTS:
+            self.assertIn(name, frozen)
+            self.assertEqual(master, frozen[name])
+            self.assertEqual(width, {r.transform: r.width
+                                     for r in et.RESULTS
+                                     if r.defined}[name])
+
+    def test_the_population_outlasts_the_master(self):
+        ratios = [row[3] for row in et.MEAN_FITNESS_RESULTS
+                  if row[0] != 'exponential']
+        self.assertEqual(et.POPULATION_OUTLASTS_THE_MASTER_BY,
+                         (min(ratios), max(ratios)))
+        for row in et.MEAN_FITNESS_RESULTS:
+            self.assertGreater(row[2], row[1], row[0])
+
+    def test_the_population_decline_is_not_sharp(self):
+        """The crux: the master's collapse is as sharp as a single peak's and
+        the population's is not, on the same runs."""
+        self.assertFalse(et.SHARP_TRANSITION_OF_POPULATION_FITNESS)
+        for name, _, _, _, master_width, fitness_width in \
+                et.MEAN_FITNESS_RESULTS:
+            if name == 'exponential':
+                continue
+            self.assertGreater(fitness_width, max(
+                et.SINGLE_PEAK_WIDTH_DECADES), name)
+            self.assertGreater(fitness_width, master_width, name)
+            self.assertIsNone(et.is_sharp_by_calibration(None))
+
+    def test_the_exponential_transform_closes_the_gap(self):
+        """The internal check: making a real landscape more single-peak must
+        recover the textbook picture, or the explanation is wrong."""
+        self.assertTrue(et.EXPONENTIAL_NARROWS_THE_GAP)
+        gaps = {row[0]: row[3] for row in et.MEAN_FITNESS_RESULTS}
+        self.assertLess(gaps['exponential'], 2.0)
+        self.assertGreater(min(gaps['identity'], gaps['linear-rescaled']),
+                           4 * gaps['exponential'])
+
+    def test_the_two_verdict_flags_say_opposite_things_deliberately(self):
+        self.assertFalse(et.ERROR_THRESHOLD_IS_A_SINGLE_PEAK_ARTIFACT)
+        self.assertFalse(et.ERROR_THRESHOLD_MEANS_LOSS_OF_FUNCTION)
+        self.assertTrue(et.MEAN_FITNESS_IS_A_POST_FREEZE_ADDITION)
+
+    def test_the_excluded_landscape_is_named_with_its_reason(self):
+        """h1 was frozen in LANDSCAPES and is 442 genotypes short, so it is
+        excluded by the completeness rule and h3 is labelled a substitution."""
+        self.assertIn('442', et.CR9114_H1_EXCLUDED)
+        self.assertIn('POST-FREEZE', et.CR9114_H1_EXCLUDED)
+        self.assertTrue(et.REQUIRE_COMBINATORIALLY_COMPLETE)
+
+    def test_the_compromised_landscape_is_flagged_before_its_result(self):
+        """Pre-committing to how a censored landscape will be read is the
+        point; it is flagged whichever way its dynamics come out."""
+        self.assertTrue(et.CR9114_IS_COMPROMISED)
+        self.assertGreater(et.CR9114_FLOORED_FRACTION, 0.8)
+        self.assertIn('CR9114 antibody, influenza H3', et.ARM_B_STILL_COMPUTING)
+
+    def test_the_findings_do_not_claim_a_finished_arm(self):
+        findings = et.what_the_landscapes_show()
+        joined = ' '.join(' '.join(f.split()) for f in findings)
+        self.assertIn('COMPLETE FOR ONE', joined)
+        self.assertIn('still computing', joined)
+        self.assertIn('THAT COUNTS AGAINST THIS PROJECT', joined)
+        self.assertIn('THAT COUNTS FOR THIS PROJECT', joined)
+
+    def test_the_cost_to_our_own_position_is_stated(self):
+        against = et.this_cuts_against_us()
+        self.assertGreaterEqual(len(against), 3)
+        joined = ' '.join(' '.join(a.split()) for a in against)
+        self.assertIn('WRONG', joined)
+
+    def test_the_open_questions_include_the_unrun_arm(self):
+        joined = ' '.join(' '.join(o.split())
+                          for o in et.what_this_does_not_settle())
+        self.assertIn('Arm C', joined)
+        self.assertIn('replicase', joined)
+        self.assertIn('level 1 of 6', joined)
+        self.assertEqual(et.FINITE_RESULTS, ())
+
+    def test_main_prints_the_measured_table(self):
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            self.assertEqual(et.main(), 0)
+        printed = buffer.getvalue()
+        self.assertIn('WHAT THE LANDSCAPES SHOW', printed)
+        self.assertIn('THIS CUTS AGAINST US', printed)
+        self.assertIn('62.551', printed)
+        self.assertIn('157.746', printed)
+        self.assertIn('7.93', printed)

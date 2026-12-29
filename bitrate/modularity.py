@@ -328,6 +328,22 @@ def print_numbered(header, items):
     print()
 
 
+def print_closing(heading, findings, against, unsettled, cannot):
+    """ Print the four closing sections every result module ends with, in the
+    order they are meant to be read: what was found, what it costs us, what is
+    still open, and what the method cannot do at all.
+
+    :param heading: The header for the first section, which differs per module.
+    :param findings: Callable returning the findings.
+    :param against: Callable returning what cuts against the project.
+    :param unsettled: Callable returning the open questions.
+    :param cannot: Callable returning the standing limits. """
+    print_numbered(heading, findings())
+    print_numbered('THIS CUTS AGAINST US', against())
+    print_numbered('WHAT THIS DOES NOT SETTLE', unsettled())
+    print_numbered('WHAT THIS CANNOT DO', cannot())
+
+
 def main():
     """ Print the modularity accounting. """
     limit = threshold.jump_limit(threshold.CELLS_EVER[1])
