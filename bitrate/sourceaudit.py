@@ -238,7 +238,7 @@ RESULTS = (
             'ridge/data/SOURCE.md published-result line'),
            'F2, RESOLVED. Published 18 of 120 accessible trajectories; this '
            'table gives 20. Cause: it is a third-party recomputation '
-           'reporting replicate MEANS where the paper reports MEDIANS, and 5 '
+           'reporting replicate MEANS where the paper reports MEDIANS, and 6 '
            'of its 32 cells differ. The paper\'s own Table 1 gives 18 under '
            'exactly the criterion SOURCE.md states, so our gloss was right '
            'and the table is wrong. The non-decreasing figure, 76, is the '
@@ -300,24 +300,32 @@ WAS_NOT_PAYWALLED_BUT_UNLOCATED = True
 # the plain criterion SOURCE.md states, gives 18 of 120 - the published figure,
 # to the trajectory. Our gloss of the criterion was RIGHT. The deposited table
 # is what differs: it is a third-party recomputation that reports the MEAN of
-# three replicates where the paper reports the MEDIAN, and five of its 32 cells
-# differ as a result. Those five are what turn 18 into 20.
+# three replicates where the paper reports the MEDIAN, and SIX of its 32 cells
+# differ as a result. Those six are what turn 18 into 20.
 F2_CAUSE = 'the deposited table reports replicate means; the paper reports medians'
 F2_CAUSE_IS_RESOLVED = True
 OUR_GLOSS_OF_THE_CRITERION_WAS_CORRECT = True
 SIGNIFICANCE_HYPOTHESIS_WAS_WRONG = True
-# (genotype as g4205a,A42G,E104K,M182T,G238S; the paper's median; our mean)
+# (genotype as g4205a,A42G,E104K,M182T,G238S; the paper's median; the mean)
+# SIX, NOT FIVE. The first comparison used a 1 per cent relative tolerance and
+# missed 01110, where the two differ by 0.83 per cent. The sixth cell was found
+# by the cell-by-cell guard in kaxis/test_provenance.py, which is the test
+# written to notice exactly this class of thing, and the earlier count of five
+# was wrong. Exact comparison, not tolerance, is what the record now uses.
 CELLS_THAT_DIFFER = (
-    ('00010', 0.063, 0.0713333),
-    ('00100', 0.13, 0.132667),
-    ('00110', 0.18, 0.163333),
-    ('11100', 2.0, 2.06667),
+    ('00010', 0.063, 0.0713333333333333),
+    ('00100', 0.13, 0.132666666666667),
+    ('00110', 0.18, 0.163333333333333),
+    ('01110', 0.8, 0.806666666666667),
+    ('11100', 2.0, 2.06666666666667),
     ('11101', 1500.0, 1700.0),
 )
-# Each one is arithmetic, not noise: 0.0713333 is (0.063 + 0.063 + 0.088) / 3,
-# 0.132667 is 0.398 / 3, 0.163333 is (0.18 + 0.18 + 0.13) / 3, and 1700 is
-# (1500 + 1500 + 2100) / 3. Every value in those triples appears elsewhere in
-# the paper's own MIC series.
+TOLERANCE_HID_A_SIXTH_CELL = True
+# Each one is arithmetic, not noise: three times the deposit's value is a sum of
+# three MIC readings, 0.214, 0.398, 0.49, 2.42, 6.2 and 5100. For the clearest
+# four, every value in the triple appears elsewhere in the paper's own series -
+# 0.0713333 is (0.063 + 0.063 + 0.088) / 3, 0.163333 is (0.18 + 0.18 + 0.13) / 3
+# and 1700 is (1500 + 1500 + 2100) / 3.
 MEAN_VERSUS_MEDIAN_IS_ARITHMETIC = True
 # Recomputed on the paper's published medians: 18 strict and 76 non-decreasing.
 # The strict figure is the published one; the non-decreasing figure is
@@ -331,7 +339,13 @@ DRIFT_FIGURE_IS_UNAFFECTED = True
 # make the repository reproduce the published figure exactly, at the cost of
 # changing ridge/betalactamase.py's strict count from 20 to 18. It changes an
 # existing result, so it is not done here on an audit's authority.
-REPLACING_THE_TABLE_IS_AN_OPEN_DECISION = True
+# DECIDED 2026-12-30: the table was replaced with the paper's own Table 1, and
+# the third-party recomputation is kept beside it as
+# weinreich2006_betalactamase_mic_ogplexus_means.csv. The analysis now
+# reproduces 18 of 120 by recomputation rather than quoting it, and the tests
+# pin both files cell by cell so a silent revert fails.
+REPLACING_THE_TABLE_IS_AN_OPEN_DECISION = False
+TABLE_WAS_REPLACED_ON = '2026-12-30'
 
 FALSIFIER_FIRED = ('F2', 'F3')
 PREDICTION_HELD = True

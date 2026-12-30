@@ -12,18 +12,22 @@ import unittest
 
 from bitrate import sourceaudit
 from kaxis import provenance
+from ridge import betalactamase
 
-MIC_TABLE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'ridge',
-                         'data', 'weinreich2006_betalactamase_mic.csv')
+DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'ridge',
+                        'data')
+MIC_TABLE = os.path.join(DATA_DIR, 'weinreich2006_betalactamase_mic.csv')
+THIRD_PARTY_TABLE = os.path.join(
+    DATA_DIR, 'weinreich2006_betalactamase_mic_ogplexus_means.csv')
 MIC_SITES = ('g4205a', 'A42G', 'E104K', 'M182T', 'G238S')
 
 
-def strictly_accessible_paths():
-    """ Recomputes the accessibility count from the deposited table under the
+def strictly_accessible_paths(path=MIC_TABLE):
+    """ Recomputes the accessibility count from a deposited table under the
     criterion ridge/data/SOURCE.md states: MIC increases at every step.
 
     :return: (accessible, total) over all orderings of the five mutations. """
-    with open(MIC_TABLE, encoding='utf-8') as handle:
+    with open(path, encoding='utf-8') as handle:
         rows = list(csv.DictReader(handle))
     mic = {tuple(int(row[site]) for site in MIC_SITES): float(row['MIC'])
            for row in rows}
@@ -106,24 +110,73 @@ class TestComparison(unittest.TestCase):
             self.assertLess(abs(proxy - reproductive), 0.10,
                             f'landscapes diverged at distance {distance}')
 
-    def test_betalactamase_published_count_does_not_reproduce(self):
-        """The old version of this test asserted (18, 120) == (18, 120), which
-        cannot fail and is why a published figure and a recomputed one sat in
-        this repository for weeks without being compared. This one recomputes
-        from the deposited table.
-
-        It passes on a KNOWN, RECORDED discrepancy and fails the moment either
-        side of it moves: if the data or the recomputation changes, or if
-        somebody "corrects" the published constant to the recomputed value and
-        so hides the discrepancy instead of resolving it."""
+    def test_betalactamase_published_count_reproduces(self):
+        """The ancestor of this test asserted (18, 120) == (18, 120), which
+        cannot fail, and that is why a published figure and a recomputed one
+        sat in this repository for weeks without being compared. This one
+        recomputes from the data file the analysis actually reads."""
         published, total = provenance.BETALACTAMASE_ACCESSIBLE
-        recomputed, recomputed_total = provenance.BETALACTAMASE_RECOMPUTED
         self.assertEqual((published, total), (18, 120))
-        self.assertEqual(total, recomputed_total)
-        self.assertEqual(strictly_accessible_paths(),
-                         (recomputed, recomputed_total))
-        self.assertNotEqual(published, recomputed)
-        self.assertTrue(provenance.BETALACTAMASE_DOES_NOT_REPRODUCE)
+        self.assertEqual(strictly_accessible_paths(), (published, total))
+        self.assertEqual(provenance.BETALACTAMASE_RECOMPUTED,
+                         provenance.BETALACTAMASE_ACCESSIBLE)
+        self.assertFalse(provenance.BETALACTAMASE_DOES_NOT_REPRODUCE)
+        self.assertTrue(provenance.BETALACTAMASE_REPRODUCES_THE_PAPER)
+
+    def test_the_superseded_table_is_kept_and_still_gives_twenty(self):
+        """The third-party recomputation is kept beside the data so the
+        discrepancy stays checkable. If it ever stops giving 20, either it has
+        been edited or the two files have been swapped."""
+        self.assertTrue(provenance.BETALACTAMASE_THIRD_PARTY_IS_KEPT)
+        self.assertTrue(os.path.exists(THIRD_PARTY_TABLE))
+        self.assertEqual(strictly_accessible_paths(THIRD_PARTY_TABLE),
+                         provenance.BETALACTAMASE_THIRD_PARTY)
+
+    def test_putting_the_old_table_back_would_fail_loudly(self):
+        """THE POINT OF THE WHOLE EXERCISE. The original failure was two
+        numbers coexisting because nothing compared them, so the fix is only
+        as good as the thing that would notice it reverting. These are the
+        six cells that differ: the canonical file must hold the paper's
+        medians and the kept file must hold the means, cell by cell. This test
+        is what found the sixth - the first comparison used a 1 per cent
+        tolerance and missed a cell differing by 0.83 per cent."""
+        canonical = self._mic(MIC_TABLE)
+        superseded = self._mic(THIRD_PARTY_TABLE)
+        differing = {g: (median, mean) for g, median, mean
+                     in sourceaudit.CELLS_THAT_DIFFER}
+        self.assertEqual(len(differing), 6)
+        for genotype, (median, mean) in differing.items():
+            key = tuple(int(bit) for bit in genotype)
+            self.assertAlmostEqual(canonical[key], median, places=6,
+                                   msg=f'{genotype} is not the paper median')
+            self.assertAlmostEqual(superseded[key], mean, places=4,
+                                   msg=f'{genotype} is not the deposit mean')
+            self.assertNotEqual(canonical[key], superseded[key], genotype)
+        # The 26 cells that agree must still agree, or something else moved.
+        agreeing = set(canonical) - {tuple(int(b) for b in g)
+                                     for g in differing}
+        self.assertEqual(len(agreeing), 26)
+        for key in agreeing:
+            self.assertAlmostEqual(canonical[key], superseded[key], places=4,
+                                   msg=str(key))
+
+    def test_the_analysis_reads_the_paper_table_not_the_deposit(self):
+        """A swap that left the analysis pointed at the old file would pass
+        every numeric test above, so the path itself is pinned."""
+        self.assertEqual(os.path.basename(betalactamase.DATA),
+                         'weinreich2006_betalactamase_mic.csv')
+        self.assertEqual(betalactamase.analyse()['strict'],
+                         provenance.BETALACTAMASE_ACCESSIBLE[0])
+        # And the drift figure is the one that was the same on both tables,
+        # which is why no conclusion moved when the data was replaced.
+        self.assertEqual(betalactamase.analyse()['drift'],
+                         sourceaudit.PAPER_TABLE_NON_DECREASING)
+
+    @staticmethod
+    def _mic(path):
+        with open(path, encoding='utf-8') as handle:
+            return {tuple(int(row[site]) for site in MIC_SITES):
+                    float(row['MIC']) for row in csv.DictReader(handle)}
 
     def test_the_cause_of_the_discrepancy_is_resolved(self):
         """Resolved by reading the paper. The expected cause - a significance
@@ -152,7 +205,7 @@ class TestComparison(unittest.TestCase):
         deposit were merely noisy this reconstruction would not close."""
         cells = dict((g, (median, mean))
                      for g, median, mean in sourceaudit.CELLS_THAT_DIFFER)
-        self.assertEqual(len(cells), 5)
+        self.assertEqual(len(cells), 6)
         for triple, genotype in (((0.063, 0.063, 0.088), '00010'),
                                  ((0.18, 0.18, 0.13), '00110'),
                                  ((1500, 1500, 2100), '11101')):
@@ -160,6 +213,7 @@ class TestComparison(unittest.TestCase):
             self.assertAlmostEqual(sum(triple) / 3, mean,
                                    delta=max(1e-4, 0.005 * mean), msg=genotype)
         self.assertTrue(sourceaudit.MEAN_VERSUS_MEDIAN_IS_ARITHMETIC)
+        self.assertTrue(sourceaudit.TOLERANCE_HID_A_SIXTH_CELL)
 
     def test_the_paper_was_unlocated_not_paywalled(self):
         """Recorded because it is the cheaper failure and the likelier one to

@@ -59,17 +59,20 @@ class TestReproducesWeinreich(unittest.TestCase):
                         'more than a fifth of paths accessible; expected a strongly '
                         'constrained landscape')
 
-    def test_the_count_on_this_dataset_is_twenty(self):
-        """Pinned for reproducibility, and honest about the gap. The paper
-        reports 18/120 on its original MIC measurements. This recomputed dataset
-        (github.com/OgPlexus/DEFPreflect) gives 20/120. The two extra paths both
-        hinge on a single step whose MIC rises by only ~10% here and was flat or
-        slightly lower in the original, i.e. sensitivity to how replicate MICs
-        were averaged. The qualitative finding (most paths blocked) is robust to
-        that; the exact integer is not."""
+    def test_the_count_on_this_dataset_is_eighteen(self):
+        """Pinned for reproducibility, and it now matches the paper exactly.
+
+        This test used to pin 20 and to explain the gap as "sensitivity to how
+        replicate MICs were averaged" - which was the right diagnosis, guessed
+        here and never connected to kaxis/provenance.py, which printed 18 "as
+        published", or to SOURCE.md, which called 18 the result to reproduce.
+        The source audit of 2026-12-30 established it: the old deposit reported
+        replicate MEANS where the paper reports MEDIANS, six of 32 cells
+        differed, and those six turned 18 into 20. The data file is now the
+        paper's own Table 1 and the superseded deposit is kept beside it."""
         land = dms.load_binary_landscape(WEINREICH, fitness_column='MIC')
         result = paths.accessible_paths(land.fitness, k=land.k, strict=True)
-        self.assertEqual(20, result.accessible)
+        self.assertEqual(18, result.accessible)
 
     def test_log_fitness_gives_the_same_accessibility(self):
         """Accessibility depends only on the order of values, so log-transforming

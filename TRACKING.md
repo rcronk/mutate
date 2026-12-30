@@ -6483,3 +6483,68 @@ changes an existing result, so it has not been done on an audit's authority.
   "Complete two-state landscapes"; the label is wrong, no result is.
 - What the audit cannot do: internally consistent fabrication, image
   manipulation, correct numbers wrongly interpreted, and the choice of sources.
+
+## Update 71 - the table is replaced, and the count was six not five (2026-12-30)
+
+Approved and done: `weinreich2006_betalactamase_mic.csv` now holds the paper's own
+Table 1 medians, and the superseded third-party recomputation is kept beside it
+as `weinreich2006_betalactamase_mic_ogplexus_means.csv`. `python -m
+ridge.betalactamase` now prints **18 accessible under strict selection (15%)**
+and **76 allowing neutral drift (63%)** - the published figure, recomputed rather
+than quoted.
+
+**A correction to update 70: six cells differ, not five.** The first comparison
+used a 1 per cent relative tolerance, which hid `01110`, where the paper's 0.80
+and the deposit's 0.806667 differ by 0.83 per cent. The cell-by-cell guard in
+`kaxis/test_provenance.py` - written specifically to notice a silent revert -
+caught it on its first run. The record now uses exact comparison, and
+`TOLERANCE_HID_A_SIXTH_CELL` marks why.
+
+| genotype | paper median | deposit mean | 3 x mean |
+| --- | --- | --- | --- |
+| 00010 | 0.063 | 0.0713333 | 0.214 = 0.063 + 0.063 + 0.088 |
+| 00100 | 0.13 | 0.132667 | 0.398 |
+| 00110 | 0.18 | 0.163333 | 0.49 = 0.18 + 0.18 + 0.13 |
+| 01110 | 0.80 | 0.806667 | 2.42 |
+| 11100 | 2.0 | 2.06667 | 6.2 |
+| 11101 | 1500 | 1700 | 5100 = 1500 + 1500 + 2100 |
+
+**The knowledge was already in the repository and nothing connected it.**
+`ridge/test_dms.py` pinned 20 with a docstring that named the cause correctly -
+"sensitivity to how replicate MICs were averaged" - while `kaxis/provenance.py`
+printed 18 "as published" and `SOURCE.md` called 18 the result to reproduce.
+Three files, two numbers, one correct diagnosis, no connection between them. The
+audit's contribution was joining them and establishing the cause exactly instead
+of guessing it. That test now pins 18 and carries the history.
+
+**The guard against a silent revert.** Four tests, not one: the canonical file
+must recompute to 18; the kept file must still recompute to 20; all 32 cells are
+checked individually against both tables, six differing and 26 agreeing; and
+`ridge.betalactamase.DATA` is pinned by filename, so a swap that left the
+analysis pointed at the old file fails even though every count would still look
+right.
+
+**The free win was not available.** The Science Advances paper carried as
+*abstract only* links its own open preprint, `10.1101/2025.08.18.670924`. Three
+fetches were refused with HTTP 429 and a Retry-After that grew each time - 32,
+then 29, then 82 seconds - so bioRxiv is actively throttling automated readers.
+The limit was not worked around, so **the abstract-only limitation stands** and
+the route is recorded in `advantage.py` instead of the win being claimed.
+
+### The two notice links, as asked
+- **Actionable:** `10.1002/bies.201800149`, one side of a published argument whose
+  reply at `10.1002/bies.201800208` we have not read. Still open.
+- **Actionable but blocked:** `10.1126/sciadv.aeh3295`, open preprint above,
+  throttled.
+- **Not actionable:** `10.1126/science.1176343` and `10.1126/science.aad6253`
+  carry accompanying commentaries, and `10.1371/journal.pbio.0040112` carries a
+  synopsis *of* the paper - none is a criticism of it.
+
+### Still open after this update
+- The reply at `10.1002/bies.201800208`, unread.
+- The preprint body at `10.1101/2025.08.18.670924`, throttled rather than read.
+- The malformed DOI `10.1101/2023.05.28.542624v2.full` in this file.
+- `PREREGISTRATION_extrapolation.md` still files `phillips2021_cr6261` under
+  "Complete two-state landscapes"; the label is wrong, no result is.
+- Items 2 to 4 of the programme - the bias audit of our own claims, the coverage
+  statistic, and the blind design-detection test - all unstarted.

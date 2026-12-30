@@ -257,8 +257,9 @@ class ResolutionTest(unittest.TestCase):
         self.assertEqual(sa.PAPER_TABLE_NON_DECREASING, 76)
         self.assertTrue(sa.DRIFT_FIGURE_IS_UNAFFECTED)
 
-    def test_five_cells_differ_and_each_is_a_mean(self):
-        self.assertEqual(len(sa.CELLS_THAT_DIFFER), 5)
+    def test_six_cells_differ_and_each_is_a_mean(self):
+        self.assertEqual(len(sa.CELLS_THAT_DIFFER), 6)
+        self.assertTrue(sa.TOLERANCE_HID_A_SIXTH_CELL)
         for genotype, median, mean in sa.CELLS_THAT_DIFFER:
             self.assertEqual(len(genotype), 5)
             self.assertEqual(set(genotype) - set('01'), set())
@@ -272,10 +273,12 @@ class ResolutionTest(unittest.TestCase):
         with open(sa.__file__, encoding='utf-8') as handle:
             self.assertIn('UNLOCATED', handle.read())
 
-    def test_replacing_the_table_is_left_as_a_decision(self):
+    def test_the_table_was_replaced_only_after_it_was_asked_for(self):
         """An audit may report that a dataset should change. It may not change
-        one, because that changes a result."""
-        self.assertTrue(sa.REPLACING_THE_TABLE_IS_AN_OPEN_DECISION)
+        one on its own authority, because that changes a result. This one was
+        left open until it was approved, and the module records both states."""
+        self.assertFalse(sa.REPLACING_THE_TABLE_IS_AN_OPEN_DECISION)
+        self.assertEqual(sa.TABLE_WAS_REPLACED_ON, '2026-12-30')
 
 class LimitsTest(unittest.TestCase):
     """ What the audit cannot do, written before it was run. """

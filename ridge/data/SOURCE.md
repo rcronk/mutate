@@ -10,7 +10,8 @@ the published analysis ran on.
 
 | File | Grant | In this repository |
 | --- | --- | --- |
-| `weinreich2006_betalactamase_mic.csv` | recomputed third-party dataset | yes |
+| `weinreich2006_betalactamase_mic.csv` | the paper's own Table 1 | yes |
+| `weinreich2006_betalactamase_mic_ogplexus_means.csv` | superseded third-party recomputation, kept for checking | yes |
 | `gb1_wu2016_landscape.csv` | eLife, CC BY 4.0 | yes |
 | `herrera2025_ancSR1_RH.csv.gz` | authors' repository | yes |
 | `johnston2024_trpb_landscape.csv` | Zenodo deposit | yes |
@@ -63,32 +64,51 @@ reading "These two values not significantly different after Bonferroni
 correction", which made that plausible. **That was wrong** - blocking those four
 pairs gives 14 of 120, not 18.
 
-**The cause is this table.** The paper's own Table 1 gives *exactly 18 of 120*
-under precisely the criterion stated above, so the gloss in this file was
-correct all along. The deposit is a third-party recomputation that reports the
-**mean of three replicates where the paper reports the median** (Table 1: "median
-value across three replicates shown in mg/ml"). Five of its 32 cells differ:
+**The cause was the old table.** The paper's own Table 1 gives *exactly 18 of
+120* under precisely the criterion stated above, so the gloss in this file was
+correct all along. The superseded deposit was a third-party recomputation
+reporting the **mean of three replicates where the paper reports the median**
+(Table 1: "median value across three replicates shown in mg/ml"). Six of its 32
+cells differed:
 
-| genotype (g4205a,A42G,E104K,M182T,G238S) | paper median | this file's mean |
-| --- | --- | --- |
-| 00010 | 0.063 | 0.0713333 |
-| 00100 | 0.13 | 0.132667 |
-| 00110 | 0.18 | 0.163333 |
-| 11100 | 2.0 | 2.06667 |
-| 11101 | 1500 | 1700 |
+| genotype (g4205a,A42G,E104K,M182T,G238S) | paper median | deposit mean | 3 x mean |
+| --- | --- | --- | --- |
+| 00010 | 0.063 | 0.0713333 | 0.214 = 0.063 + 0.063 + 0.088 |
+| 00100 | 0.13 | 0.132667 | 0.398 |
+| 00110 | 0.18 | 0.163333 | 0.49 = 0.18 + 0.18 + 0.13 |
+| 01110 | 0.80 | 0.806667 | 2.42 |
+| 11100 | 2.0 | 2.06667 | 6.2 |
+| 11101 | 1500 | 1700 | 5100 = 1500 + 1500 + 2100 |
 
-Each is arithmetic rather than noise: 0.0713333 is (0.063 + 0.063 + 0.088) / 3,
-0.163333 is (0.18 + 0.18 + 0.13) / 3, 1700 is (1500 + 1500 + 2100) / 3, and
-every value in those triples appears elsewhere in the paper's own MIC series.
+Each is arithmetic rather than noise: three times the deposit's value is a sum of
+three MIC readings, and in the clearest cases every value in the triple appears
+elsewhere in the paper's own MIC series. Anyone doubting the replacement can
+check that in a minute.
 
-On the paper's medians the counts are **18 strict and 76 non-decreasing**. The
-non-decreasing figure is identical on both tables, so `ridge/betalactamase.py`'s
-argument - strict selection against neutral drift - holds unchanged on either.
+*Six, not the five first reported.* The initial comparison used a 1 per cent
+relative tolerance and missed `01110`, where the two differ by 0.83 per cent. The
+cell-by-cell guard in `kaxis/test_provenance.py` - written to notice exactly this
+class of thing - caught it, and the record now uses exact comparison.
 
-**Open decision, not a question:** whether to replace this file with the paper's
-own Table 1. That would make the repository reproduce the published figure
-exactly, at the cost of changing the strict count from 20 to 18. It changes an
-existing result, so it has not been done on an audit's authority.
+**Resolved by replacing this file, 2026-12-30.** `weinreich2006_betalactamase_mic.csv`
+now holds the paper's own Table 1 medians, so the repository *recomputes* the
+published 18 of 120 rather than quoting it. The third-party recomputation is kept
+alongside as `weinreich2006_betalactamase_mic_ogplexus_means.csv`, so the
+discrepancy stays checkable instead of being erased, and the tests pin **both**
+files cell by cell: 18 from the medians, 20 from the means. Putting the old file
+back under the canonical name fails loudly.
+
+The non-decreasing count is **76 on both tables**, which is why no conclusion
+moved: `ridge/betalactamase.py` argues from strict selection against neutral
+drift, and only the strict figure changed, from 20 to 18.
+
+## weinreich2006_betalactamase_mic_ogplexus_means.csv
+
+The superseded third-party recomputation described above, from
+https://github.com/OgPlexus/DEFPreflect (file "1. FINAL_DataBinary_MIC.csv").
+Kept **only** so the mean-versus-median discrepancy remains checkable. Nothing
+analyses it; one test recomputes 20 of 120 from it to prove it is still the file
+it was. Do not use it as a data source.
 
 ## gb1_wu2016_landscape.csv
 

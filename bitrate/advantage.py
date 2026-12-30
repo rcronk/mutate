@@ -318,12 +318,18 @@ RESULTS = (
     Record('Science Advances 2026', '10.1126/sciadv.aeh3295',
            'E. coli LTEE beneficial mutations', 'frequency dependence of s',
            2, None, None, 'flow-cytometry competition assays', True,
-           'ABSTRACT ONLY, NOT VERIFIED IN THE BODY - marked as a summary. '
-           'Its abstract states that frequency-dependent fitness effects '
-           'occur in about 80 per cent of strain pairs tested and that '
-           'advantages usually decline as mutant frequency rises. If that '
-           'holds in the body, s is not even a constant for a FIXED variant '
-           'in a FIXED environment, which bears on F5.'),
+           'STILL ABSTRACT ONLY, NOT VERIFIED IN THE BODY - marked as a '
+           'summary. Its abstract states that frequency-dependent fitness '
+           'effects occur in about 80 per cent of strain pairs tested and '
+           'that advantages usually decline as mutant frequency rises. If '
+           'that holds in the body, s is not even a constant for a FIXED '
+           'variant in a FIXED environment, which bears on F5. A FREE ROUTE '
+           'TO THE BODY EXISTS and is recorded rather than used: the paper '
+           'links its own preprint, 10.1101/2025.08.18.670924, which is open. '
+           'Three fetches on 2026-12-30 were refused with HTTP 429 and a '
+           'Retry-After that GREW each time, 32 then 29 then 82 seconds, so '
+           'bioRxiv is throttling automated readers. The limit was not '
+           'worked around and the limitation therefore stands.'),
 )
 
 # Counted both ways, because the verdict turns on one clause of rule 1 and the

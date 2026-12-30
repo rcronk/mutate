@@ -137,21 +137,32 @@ SOURCES = {
 # the reproductive landscape that is not a four-site cube and so cannot go
 # through the accessibility comparison below.
 #
-# THIS NUMBER DOES NOT REPRODUCE FROM THE TABLE WE HOLD, found by the source
-# audit on 2026-12-30. The abstract of Weinreich et al. 2006 states that "102
+# THIS NUMBER DID NOT REPRODUCE from the table this repository used to hold,
+# which the source audit found on 2026-12-30 and which is recorded here rather
+# than tidied away. The abstract of Weinreich et al. 2006 states that "102
 # trajectories are inaccessible to Darwinian selection", which is 18 of 120
-# accessible. Recomputing from ridge/data/weinreich2006_betalactamase_mic.csv
-# under the criterion ridge/data/SOURCE.md states - MIC increases at every step
-# - gives 20 of 120, and ridge/betalactamase.py has been printing 20 all along.
-# Both numbers have sat in this repository without ever being compared.
+# accessible. The third-party table gave 20, and ridge/betalactamase.py printed
+# 20 for weeks while this constant said 18, because nothing compared them.
 #
-# BETALACTAMASE_ACCESSIBLE STAYS AT 18 BECAUSE 18 IS WHAT IS PUBLISHED. The
-# recomputed figure gets its own name below so that the two can never be
-# confused, and so that silently replacing one with the other would turn a
-# visible discrepancy into an invisible one.
+# The cause was the table, not the criterion; the data file was replaced with
+# the paper's own Table 1 on 2026-12-30 and the figure now reproduces. The note
+# below is kept because the failure mode - two numbers coexisting unchecked -
+# is worth more than the number.
+#
+# BETALACTAMASE_ACCESSIBLE STAYS AT 18 BECAUSE 18 IS WHAT IS PUBLISHED.
 BETALACTAMASE_ACCESSIBLE = (18, 120)        # published; do not "correct" this
-BETALACTAMASE_RECOMPUTED = (20, 120)        # what our deposited table yields
-BETALACTAMASE_DOES_NOT_REPRODUCE = True
+BETALACTAMASE_RECOMPUTED = (18, 120)        # what the analysis now recomputes
+BETALACTAMASE_THIRD_PARTY = (20, 120)       # what the superseded deposit gave
+BETALACTAMASE_DOES_NOT_REPRODUCE = False
+# SETTLED 2026-12-30. The analysis now reads the paper's own Table 1 and
+# reproduces the published figure exactly: 18 strict, 76 non-decreasing. The
+# third-party recomputation is kept beside it as
+# weinreich2006_betalactamase_mic_ogplexus_means.csv so the discrepancy stays
+# checkable rather than erased, and the tests pin BOTH tables - 18 from the
+# paper's medians and 20 from the means - so putting the old file back under
+# the canonical name fails loudly instead of quietly restoring the bug.
+BETALACTAMASE_REPRODUCES_THE_PAPER = True
+BETALACTAMASE_THIRD_PARTY_IS_KEPT = True
 # RESOLVED 2026-12-30 by reading the paper, which was never paywalled - it was
 # unlocated, sitting in the machine's Downloads folder while TRACKING recorded
 # it as unobtainable.
@@ -166,8 +177,9 @@ BETALACTAMASE_DOES_NOT_REPRODUCE = True
 # 120 under precisely the criterion ridge/data/SOURCE.md states, so that gloss
 # was correct all along. The deposited file is a third-party recomputation
 # (github.com/OgPlexus/DEFPreflect) that reports the MEAN of three replicates
-# where the paper reports the MEDIAN; five of its 32 cells differ, and those
-# five turn 18 into 20.
+# where the paper reports the MEDIAN; six of its 32 cells differ, and those six
+# turn 18 into 20. (Six, not the five first reported: a 1 per cent tolerance in
+# the first comparison hid a cell differing by 0.83 per cent.)
 BETALACTAMASE_CAUSE_IS_UNRESOLVED = False
 BETALACTAMASE_CAUSE = 'replicate means in the deposit where the paper took medians'
 BETALACTAMASE_PAPER_BODY_IS_UNREAD = False
@@ -271,15 +283,17 @@ def _print_comparison():
         print(f'      {distance:>8}  {proxy_share:>12.0%}  {real_share:>19.0%}'
               f'   ({proxy_targets} vs {real_targets} targets)')
     accessible, total = BETALACTAMASE_ACCESSIBLE
-    recomputed, _same_total = BETALACTAMASE_RECOMPUTED
+    third_party, _same_total = BETALACTAMASE_THIRD_PARTY
     print(f'  Beta-lactamase, the other reproductive landscape: {accessible} of '
           f'{total} trajectories')
-    print(f'  ({accessible / total:.0%}) are selectively accessible AS '
-          f'PUBLISHED - but recomputing from')
-    print(f'  the table we hold gives {recomputed} of {total} '
-          f'({recomputed / total:.0%}). The number cannot be')
-    print('  reproduced and we do not know why; see the note on '
-          'BETALACTAMASE_ACCESSIBLE.')
+    print(f'  ({accessible / total:.0%}) are selectively accessible, and that '
+          f'is now RECOMPUTED from the')
+    print("  paper's own Table 1, not quoted. The third-party recomputation "
+          'this repository')
+    print(f'  used until 2026-12-30 gave {third_party} of {total}, because it '
+          'reported replicate')
+    print('  means where the paper reported medians; it is kept beside the '
+          'data for checking.')
     print('  REFUTED, and recorded as such: the hypothesis was that measuring '
           'reproduction')
     print('  rather than a molecule is what makes a landscape look rugged. On '
