@@ -204,6 +204,12 @@ contributing nothing, and a first pass sorted by citation count that wrecked
 relevance and had to be re-run. Both findings came from inside the cap, so the
 overrun did not go looking for more.
 
+One of those two dead sources was not a failure and should not be read as one.
+OpenAlex throttles anonymous clients; getting through wants a contact email
+address, and the only one available is yours. It was not sent, and it will not
+be sent by default. Eight queries is the right price for that, and if that
+source matters for a later question it is your call to make, not mine.
+
 ## Where the argument is strong, and where it is weak
 
 **Strong.**

@@ -222,10 +222,15 @@ Record = collections.namedtuple(
 #
 # Source 2, OpenAlex, IS MISSING FROM THIS SEARCH. Every one of the eight
 # queries returned HTTP 429 after four spaced retries. Its polite pool is keyed
-# to a contact email address, and this project does not send the user's email
-# to an external service. So one of the four declared sources contributed
-# nothing, and the bound on this search is correspondingly weaker than the
-# bound that was frozen.
+# to a contact email address, and the only address available is the author's
+# personal one. NOT SENDING IT WAS A DELIBERATE CHOICE, NOT AN OVERSIGHT, and
+# it is not filed here as a process failure: a private address does not go to
+# an outside service in a header, a URL or a query string without the author's
+# explicit say-so, and eight queries is the right price. If this source matters
+# for a later question, the choice is his to make, not this module's. So one of
+# the four declared sources contributed nothing, and the bound on this search
+# is weaker than the bound that was frozen - which is a cost of the decision,
+# not evidence against it.
 #
 # Source 3, the PMC open-access subset, was attempted with the same queries
 # under an open-access filter. The filtered query broke relevance completely:
@@ -238,7 +243,9 @@ Record = collections.namedtuple(
 # selective advantage for a polymerase ribozyme over random RNA.
 SOURCE_STATUS = (
     ('Europe PMC full-text search', 'ran, eight queries, two passes'),
-    ('OpenAlex', 'BLOCKED: HTTP 429 on all eight; polite pool wants an email'),
+    ('OpenAlex', 'NOT USED: HTTP 429 on all eight; its polite pool wants a '
+                 'contact email and the author\'s private address was not '
+                 'sent, by choice'),
     ('PubMed Central open access subset',
      'ran, returned records unrelated to the query terms; contributed nothing'),
     ('the papers already read in this project, re-read for an s value',
@@ -381,10 +388,18 @@ def what_the_search_found():
         'is a general value for s, and the search found no basis for one.',
         'THE SEARCH BROKE ITS OWN BOUNDS AND THAT IS REPORTED. The cap of 400 '
         'records was exceeded, at 502, because the queries had to be re-run '
-        'after the first pass was sorted by citations and OpenAlex refused '
-        'all eight queries. Two of four declared sources contributed nothing. '
-        'Both records reported above came from the first 181 records of the '
-        'relevance pass, so the overrun did not go looking for more.',
+        'after the first pass was sorted by citations, and because the '
+        'open-access pass returned 149 records on other subjects entirely. '
+        'That is a real process failure. Both records reported above came '
+        'from the first 181 records of the relevance pass, so the overrun did '
+        'not go looking for more - which limits the damage without excusing '
+        'it.',
+        'TWO OF FOUR SOURCES CONTRIBUTED NOTHING, for different reasons that '
+        'should not be filed together. The open-access pass failed. OpenAlex '
+        'was NOT USED, because its polite pool wants a contact email and the '
+        'only one available is the author\'s private address, which does not '
+        'go to an outside service without his say-so. The search is weaker '
+        'for it and that is the right trade.',
     )
 
 

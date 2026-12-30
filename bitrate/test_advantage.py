@@ -214,7 +214,7 @@ class MainTest(unittest.TestCase):
         self.assertIn('before any search was run', out)
         self.assertIn('WHAT THIS CANNOT DO', out)
         self.assertIn(str(ad.MAX_RECORDS_EXAMINED), out)
-        self.assertIn('BLOCKED', out)
+        self.assertIn('NOT USED', out)
 
 
 class SearchTest(unittest.TestCase):
@@ -236,9 +236,23 @@ class SearchTest(unittest.TestCase):
         bound on the search is weaker than the bound that was frozen, and the
         module has to say so rather than quietly report four sources."""
         status = dict(ad.SOURCE_STATUS)
-        self.assertIn('BLOCKED', status['OpenAlex'])
-        self.assertIn('email', status['OpenAlex'])
+        self.assertIn('NOT USED', status['OpenAlex'])
+        self.assertIn('by choice', status['OpenAlex'])
         self.assertLess(ad.SOURCES_THAT_CONTRIBUTED, len(ad.SOURCES))
+
+    def test_the_withheld_address_is_not_filed_as_a_failure(self):
+        """Withholding the author's private address from an outside service
+        is a decision, not an oversight, and the record must not let a later
+        reader 'fix' it. The weaker bound is the cost of the decision."""
+        joined = ' '.join(' '.join(f.split())
+                          for f in ad.what_the_search_found())
+        with open(ad.__file__, encoding='utf-8') as handle:
+            source = handle.read()
+        self.assertIn('NOT AN OVERSIGHT', source)
+        self.assertIn('is not filed here as a process failure', source)
+        self.assertIn('should not be filed together', joined)
+        self.assertIn('that is the right trade', joined)
+        self.assertIn('a real process failure', joined)
 
     def test_the_cap_overrun_is_reported_not_rounded_down(self):
         self.assertTrue(ad.CAP_EXCEEDED)
