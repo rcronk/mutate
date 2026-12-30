@@ -236,11 +236,13 @@ RESULTS = (
            ('kaxis.provenance.BETALACTAMASE_ACCESSIBLE',
             'bitrate/README.md accessibility row',
             'ridge/data/SOURCE.md published-result line'),
-           'F2. Published 18 of 120 accessible trajectories; recomputing from '
-           'this table under the criterion SOURCE.md states gives 20. Three '
-           'causes possible, NONE ESTABLISHED. The number cannot be reproduced '
-           'and we do not know why. No conclusion moves: the argument runs on '
-           '20 against 76.'),
+           'F2, RESOLVED. Published 18 of 120 accessible trajectories; this '
+           'table gives 20. Cause: it is a third-party recomputation '
+           'reporting replicate MEANS where the paper reports MEDIANS, and 5 '
+           'of its 32 cells differ. The paper\'s own Table 1 gives 18 under '
+           'exactly the criterion SOURCE.md states, so our gloss was right '
+           'and the table is wrong. The non-decreasing figure, 76, is the '
+           'same either way, so no conclusion moves.'),
     Source('dataset', 'phillips2021_cr6261.csv.gz', 'ridge/data', 'pass',
            'pass', 'not-applicable', 'fail',
            ('ridge/extrapolation_complete.py DATASETS',
@@ -277,6 +279,60 @@ RESULTS = (
            'preprint at 10.1101/2025.08.18.670924 is open, so that limitation '
            'is removable without paying anyone.'),
 )
+# --- F2 RESOLVED, AND NOT THE WAY ANYONE EXPECTED ----------------------------
+# The paper was never paywalled, it was UNLOCATED: a copy had been sitting in
+# the machine's Downloads folder since 27 December while TRACKING recorded it
+# as unobtainable. That is a cheaper failure than a paywall and a different
+# one, and the lesson is recorded here: before filing a source as unread
+# because of a paywall, check whether a copy is already on the machine.
+WAS_NOT_PAYWALLED_BUT_UNLOCATED = True
+# Reading it settles the cause, and refutes the hypothesis this audit and its
+# reviewer both favoured.
+#
+# WHAT WE EXPECTED (cause 1): that Weinreich's accessibility criterion required
+# each MIC step to be STATISTICALLY SIGNIFICANT, which would have made our
+# gloss - "MIC increases at every step" - the thing to correct. Table 1 does
+# carry four footnotes reading "These two values not significantly different
+# after Bonferroni correction", which is what made this plausible. IT IS WRONG.
+# Blocking those four pairs as neutral gives 14 of 120, not 18.
+#
+# WHAT IS ACTUALLY THE CASE (cause 2): the paper's own Table 1, under exactly
+# the plain criterion SOURCE.md states, gives 18 of 120 - the published figure,
+# to the trajectory. Our gloss of the criterion was RIGHT. The deposited table
+# is what differs: it is a third-party recomputation that reports the MEAN of
+# three replicates where the paper reports the MEDIAN, and five of its 32 cells
+# differ as a result. Those five are what turn 18 into 20.
+F2_CAUSE = 'the deposited table reports replicate means; the paper reports medians'
+F2_CAUSE_IS_RESOLVED = True
+OUR_GLOSS_OF_THE_CRITERION_WAS_CORRECT = True
+SIGNIFICANCE_HYPOTHESIS_WAS_WRONG = True
+# (genotype as g4205a,A42G,E104K,M182T,G238S; the paper's median; our mean)
+CELLS_THAT_DIFFER = (
+    ('00010', 0.063, 0.0713333),
+    ('00100', 0.13, 0.132667),
+    ('00110', 0.18, 0.163333),
+    ('11100', 2.0, 2.06667),
+    ('11101', 1500.0, 1700.0),
+)
+# Each one is arithmetic, not noise: 0.0713333 is (0.063 + 0.063 + 0.088) / 3,
+# 0.132667 is 0.398 / 3, 0.163333 is (0.18 + 0.18 + 0.13) / 3, and 1700 is
+# (1500 + 1500 + 2100) / 3. Every value in those triples appears elsewhere in
+# the paper's own MIC series.
+MEAN_VERSUS_MEDIAN_IS_ARITHMETIC = True
+# Recomputed on the paper's published medians: 18 strict and 76 non-decreasing.
+# The strict figure is the published one; the non-decreasing figure is
+# UNCHANGED from the deposited table, so the argument in ridge/betalactamase.py
+# - which runs on strict against drift - is untouched either way.
+PAPER_TABLE_STRICT = 18
+PAPER_TABLE_NON_DECREASING = 76
+DRIFT_FIGURE_IS_UNAFFECTED = True
+# WHAT THIS LEAVES OPEN, and it is a decision rather than a question: whether
+# to replace the third-party table with the paper's own Table 1. Doing so would
+# make the repository reproduce the published figure exactly, at the cost of
+# changing ridge/betalactamase.py's strict count from 20 to 18. It changes an
+# existing result, so it is not done here on an audit's authority.
+REPLACING_THE_TABLE_IS_AN_OPEN_DECISION = True
+
 FALSIFIER_FIRED = ('F2', 'F3')
 PREDICTION_HELD = True
 # The prediction held and UNDERSTATED the result: F3 was predicted and fired,

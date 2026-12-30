@@ -239,6 +239,44 @@ class ResultTest(unittest.TestCase):
         for word in ('fraud', 'fabricat', 'falsif', 'misconduct'):
             self.assertNotIn(word, joined)
 
+
+class ResolutionTest(unittest.TestCase):
+    """ F2's cause, settled by reading the paper. """
+
+    def test_the_expected_cause_was_refuted_and_says_so(self):
+        """Both this audit and its reviewer expected the significance
+        hypothesis. Recording that it was wrong is the point."""
+        self.assertTrue(sa.F2_CAUSE_IS_RESOLVED)
+        self.assertTrue(sa.SIGNIFICANCE_HYPOTHESIS_WAS_WRONG)
+        self.assertTrue(sa.OUR_GLOSS_OF_THE_CRITERION_WAS_CORRECT)
+        self.assertIn('means', sa.F2_CAUSE)
+        self.assertIn('medians', sa.F2_CAUSE)
+
+    def test_the_papers_table_reproduces_the_published_figure(self):
+        self.assertEqual(sa.PAPER_TABLE_STRICT, 18)
+        self.assertEqual(sa.PAPER_TABLE_NON_DECREASING, 76)
+        self.assertTrue(sa.DRIFT_FIGURE_IS_UNAFFECTED)
+
+    def test_five_cells_differ_and_each_is_a_mean(self):
+        self.assertEqual(len(sa.CELLS_THAT_DIFFER), 5)
+        for genotype, median, mean in sa.CELLS_THAT_DIFFER:
+            self.assertEqual(len(genotype), 5)
+            self.assertEqual(set(genotype) - set('01'), set())
+            self.assertNotEqual(median, mean)
+        self.assertTrue(sa.MEAN_VERSUS_MEDIAN_IS_ARITHMETIC)
+
+    def test_the_paywall_was_a_misdiagnosis(self):
+        """A source filed as unobtainable was on the machine all along. The
+        lesson is in the module because it will repeat otherwise."""
+        self.assertTrue(sa.WAS_NOT_PAYWALLED_BUT_UNLOCATED)
+        with open(sa.__file__, encoding='utf-8') as handle:
+            self.assertIn('UNLOCATED', handle.read())
+
+    def test_replacing_the_table_is_left_as_a_decision(self):
+        """An audit may report that a dataset should change. It may not change
+        one, because that changes a result."""
+        self.assertTrue(sa.REPLACING_THE_TABLE_IS_AN_OPEN_DECISION)
+
 class LimitsTest(unittest.TestCase):
     """ What the audit cannot do, written before it was run. """
 

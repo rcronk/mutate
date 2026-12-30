@@ -10,6 +10,7 @@ import itertools
 import os
 import unittest
 
+from bitrate import sourceaudit
 from kaxis import provenance
 
 MIC_TABLE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'ridge',
@@ -124,14 +125,46 @@ class TestComparison(unittest.TestCase):
         self.assertNotEqual(published, recomputed)
         self.assertTrue(provenance.BETALACTAMASE_DOES_NOT_REPRODUCE)
 
-    def test_the_cause_of_the_discrepancy_is_left_unresolved(self):
-        """Three causes are possible and none is established. Picking one
-        without the paper's body would be a guess dressed as a finding."""
-        self.assertTrue(provenance.BETALACTAMASE_CAUSE_IS_UNRESOLVED)
-        self.assertTrue(provenance.BETALACTAMASE_PAPER_BODY_IS_UNREAD)
-        with open(provenance.__file__, encoding='utf-8') as handle:
-            self.assertIn('CANNOT BE REPRODUCED AND WE DO NOT KNOW',
-                          handle.read())
+    def test_the_cause_of_the_discrepancy_is_resolved(self):
+        """Resolved by reading the paper. The expected cause - a significance
+        requirement in the accessibility criterion - was wrong; the deposit
+        reports replicate means where the paper reports medians."""
+        self.assertFalse(provenance.BETALACTAMASE_CAUSE_IS_UNRESOLVED)
+        self.assertFalse(provenance.BETALACTAMASE_PAPER_BODY_IS_UNREAD)
+        self.assertIn('means', provenance.BETALACTAMASE_CAUSE)
+        self.assertIn('medians', provenance.BETALACTAMASE_CAUSE)
+        self.assertTrue(provenance.BETALACTAMASE_DRIFT_IS_UNAFFECTED)
+
+    def test_the_published_figure_reproduces_from_the_papers_own_table(self):
+        """The point of the whole exercise: the published 18 is recoverable,
+        from the paper's medians, under the criterion we had written down.
+        Our gloss was right and the deposited table is what differs."""
+        self.assertEqual(sourceaudit.PAPER_TABLE_STRICT,
+                         provenance.BETALACTAMASE_ACCESSIBLE[0])
+        self.assertTrue(sourceaudit.OUR_GLOSS_OF_THE_CRITERION_WAS_CORRECT)
+        self.assertTrue(sourceaudit.SIGNIFICANCE_HYPOTHESIS_WAS_WRONG)
+        # And the deposit still yields what this module records for it.
+        self.assertEqual(strictly_accessible_paths()[0],
+                         provenance.BETALACTAMASE_RECOMPUTED[0])
+
+    def test_the_differing_cells_are_means_of_the_papers_medians(self):
+        """Five cells differ, and each is arithmetic rather than noise. If the
+        deposit were merely noisy this reconstruction would not close."""
+        cells = dict((g, (median, mean))
+                     for g, median, mean in sourceaudit.CELLS_THAT_DIFFER)
+        self.assertEqual(len(cells), 5)
+        for triple, genotype in (((0.063, 0.063, 0.088), '00010'),
+                                 ((0.18, 0.18, 0.13), '00110'),
+                                 ((1500, 1500, 2100), '11101')):
+            _median, mean = cells[genotype]
+            self.assertAlmostEqual(sum(triple) / 3, mean,
+                                   delta=max(1e-4, 0.005 * mean), msg=genotype)
+        self.assertTrue(sourceaudit.MEAN_VERSUS_MEDIAN_IS_ARITHMETIC)
+
+    def test_the_paper_was_unlocated_not_paywalled(self):
+        """Recorded because it is the cheaper failure and the likelier one to
+        repeat: a copy was on the machine while the file said unobtainable."""
+        self.assertTrue(sourceaudit.WAS_NOT_PAYWALLED_BUT_UNLOCATED)
 
     def test_the_discrepancy_does_not_reach_the_conclusion(self):
         """18 against 20 moves the strict share from 15 to 17 per cent, and

@@ -53,24 +53,42 @@ numbers sat in different files in this repository without ever being compared,
 and the test that claimed to check the published count asserted
 `(18, 120) == (18, 120)`, which cannot fail.
 
-Three causes are possible and **none of them is established**:
+**RESOLVED the same day, by reading the paper.** It was never paywalled - a
+copy had been in the machine's Downloads folder since 27 December while
+`TRACKING.md` recorded it as unobtainable.
 
-1. Weinreich's accessibility criterion may require each MIC increase to be
-   *statistically significant*, which raw MIC ordering does not capture; two of
-   the 20 would then contain a real but non-significant step.
-2. This table is a **third-party recomputation**, not the authors' own deposit,
-   so its MIC values may differ from the paper's.
-3. The gloss of the criterion in this file - "(MIC increases at every step)" -
-   may simply be wrong, since it is ours and not the authors' wording.
+The expected cause was that the accessibility criterion required each MIC
+increase to be *statistically significant*; Table 1 carries four footnotes
+reading "These two values not significantly different after Bonferroni
+correction", which made that plausible. **That was wrong** - blocking those four
+pairs gives 14 of 120, not 18.
 
-Separating 1 from 2 needs the body of the paper, which is behind the Science
-paywall and is listed as unread in `TRACKING.md`. Until it is read, the honest
-state is: **the number cannot be reproduced and we do not know why.** The
-published figure is kept at 18 in `kaxis/provenance.py` because 18 is what is
-published; the recomputed figure is carried separately as
-`BETALACTAMASE_RECOMPUTED` so the two cannot be confused. Nothing in
-`ridge/betalactamase.py` changes: its argument runs on strict selection against
-neutral drift, 20 against 76 of 120, and 18 to 20 moves 15 per cent to 17.
+**The cause is this table.** The paper's own Table 1 gives *exactly 18 of 120*
+under precisely the criterion stated above, so the gloss in this file was
+correct all along. The deposit is a third-party recomputation that reports the
+**mean of three replicates where the paper reports the median** (Table 1: "median
+value across three replicates shown in mg/ml"). Five of its 32 cells differ:
+
+| genotype (g4205a,A42G,E104K,M182T,G238S) | paper median | this file's mean |
+| --- | --- | --- |
+| 00010 | 0.063 | 0.0713333 |
+| 00100 | 0.13 | 0.132667 |
+| 00110 | 0.18 | 0.163333 |
+| 11100 | 2.0 | 2.06667 |
+| 11101 | 1500 | 1700 |
+
+Each is arithmetic rather than noise: 0.0713333 is (0.063 + 0.063 + 0.088) / 3,
+0.163333 is (0.18 + 0.18 + 0.13) / 3, 1700 is (1500 + 1500 + 2100) / 3, and
+every value in those triples appears elsewhere in the paper's own MIC series.
+
+On the paper's medians the counts are **18 strict and 76 non-decreasing**. The
+non-decreasing figure is identical on both tables, so `ridge/betalactamase.py`'s
+argument - strict selection against neutral drift - holds unchanged on either.
+
+**Open decision, not a question:** whether to replace this file with the paper's
+own Table 1. That would make the repository reproduce the published figure
+exactly, at the cost of changing the strict count from 20 to 18. It changes an
+existing result, so it has not been done on an audit's authority.
 
 ## gb1_wu2016_landscape.csv
 

@@ -6418,3 +6418,68 @@ a URL suffix glued to the DOI and resolves nowhere as written.
 - What this audit cannot do: internally consistent fabrication, image
   manipulation, correct numbers wrongly interpreted, and the choice of sources
   itself. All five limits are in the module, written before it ran.
+
+## Update 70 - F2 resolved: the deposit took means, the paper took medians (2026-12-30)
+
+**The paper was never paywalled. It was unlocated.** A copy of
+`science.1123539.pdf` had been sitting in the machine's Downloads folder since
+27 December while this file recorded the body as unobtainable behind the Science
+paywall. That is a cheaper failure than a paywall and a different one, and the
+rule it suggests is: **before filing a source as unread because of a paywall,
+check whether a copy is already on the machine.**
+
+**The expected cause was wrong.** Both this audit and its reviewer expected that
+Weinreich's accessibility criterion required each MIC step to be *statistically
+significant* rather than merely larger, which would have made our gloss of the
+criterion the thing to correct. Table 1 does carry four footnotes reading "These
+two values not significantly different after Bonferroni correction", which is why
+it was plausible. Blocking those four pairs as neutral gives **14** of 120, not
+18. The hypothesis is refuted.
+
+**The actual cause is the deposited table.** The paper's own Table 1, under
+precisely the criterion `ridge/data/SOURCE.md` states - MIC increases at every
+step - gives **exactly 18 of 120**. Our gloss was right all along. The file in
+`ridge/data` is a third-party recomputation that reports the **mean of three
+replicates where the paper reports the median** (Table 1: "median value across
+three replicates shown in mg/ml"), and five of its 32 cells differ:
+
+| genotype | paper median | deposit mean |
+| --- | --- | --- |
+| 00010 | 0.063 | 0.0713333 |
+| 00100 | 0.13 | 0.132667 |
+| 00110 | 0.18 | 0.163333 |
+| 11100 | 2.0 | 2.06667 |
+| 11101 | 1500 | 1700 |
+
+Each is arithmetic, not noise: 0.0713333 is (0.063+0.063+0.088)/3, 0.163333 is
+(0.18+0.18+0.13)/3, 1700 is (1500+1500+2100)/3, and every value in those triples
+appears elsewhere in the paper's own MIC series. Those five cells are what turn
+18 into 20.
+
+**Nothing in the argument moves.** On the paper's medians the counts are 18
+strict and **76 non-decreasing**; the non-decreasing figure is identical on both
+tables, so `ridge/betalactamase.py`'s strict-against-drift reading holds
+unchanged on either.
+
+**What this is worth beyond the repo.** A widely available reprocessed dataset,
+honestly labelled as a recomputation, silently changes a published headline by
+two trajectories because of a median-to-mean substitution, and nothing in the
+chain catches it. That is the concrete form of "do not trust anything unless we
+have done it ourselves" - not fraud, not retraction, just a defensible
+reprocessing choice that nobody downstream re-derived.
+
+### Open decision for Robert, not a question for me
+Whether to replace `weinreich2006_betalactamase_mic.csv` with the paper's own
+Table 1. It would make the repository reproduce the published figure exactly, at
+the cost of changing the strict count from 20 to 18 wherever it is printed. It
+changes an existing result, so it has not been done on an audit's authority.
+
+### Still open after this update
+- The reply at `10.1002/bies.201800208`, unread.
+- The open preprint `10.1101/2025.08.18.670924`, which closes the abstract-only
+  limitation on frequency-dependent fitness for free.
+- The malformed bioRxiv DOI `10.1101/2023.05.28.542624v2.full` in this file.
+- `PREREGISTRATION_extrapolation.md` still files `phillips2021_cr6261` under
+  "Complete two-state landscapes"; the label is wrong, no result is.
+- What the audit cannot do: internally consistent fabrication, image
+  manipulation, correct numbers wrongly interpreted, and the choice of sources.

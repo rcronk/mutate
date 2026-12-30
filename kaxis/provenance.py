@@ -152,18 +152,28 @@ SOURCES = {
 BETALACTAMASE_ACCESSIBLE = (18, 120)        # published; do not "correct" this
 BETALACTAMASE_RECOMPUTED = (20, 120)        # what our deposited table yields
 BETALACTAMASE_DOES_NOT_REPRODUCE = True
-# Three causes are possible and NOT ONE OF THEM IS ESTABLISHED: the paper's
-# accessibility criterion may require each MIC increase to be statistically
-# significant, which raw ordering does not capture; the table is a third-party
-# recomputation (github.com/OgPlexus/DEFPreflect) rather than the authors' own
-# deposit, so its MIC values may differ from the paper's; or our gloss of the
-# criterion is wrong. Separating the first two needs the body of the paper,
-# which is behind the Science paywall and has been listed as unread in
-# TRACKING.md since long before this audit. Until it is read the honest state
-# is this, in these words: THE NUMBER CANNOT BE REPRODUCED AND WE DO NOT KNOW
-# WHY.
-BETALACTAMASE_CAUSE_IS_UNRESOLVED = True
-BETALACTAMASE_PAPER_BODY_IS_UNREAD = True
+# RESOLVED 2026-12-30 by reading the paper, which was never paywalled - it was
+# unlocated, sitting in the machine's Downloads folder while TRACKING recorded
+# it as unobtainable.
+#
+# The expected cause was that the accessibility criterion required each MIC
+# increase to be STATISTICALLY SIGNIFICANT. Table 1 carries four footnotes
+# reading "These two values not significantly different after Bonferroni
+# correction", which made that plausible. It is wrong: blocking those four
+# pairs gives 14 of 120, not 18.
+#
+# The actual cause is the table. The paper's own Table 1 gives EXACTLY 18 of
+# 120 under precisely the criterion ridge/data/SOURCE.md states, so that gloss
+# was correct all along. The deposited file is a third-party recomputation
+# (github.com/OgPlexus/DEFPreflect) that reports the MEAN of three replicates
+# where the paper reports the MEDIAN; five of its 32 cells differ, and those
+# five turn 18 into 20.
+BETALACTAMASE_CAUSE_IS_UNRESOLVED = False
+BETALACTAMASE_CAUSE = 'replicate means in the deposit where the paper took medians'
+BETALACTAMASE_PAPER_BODY_IS_UNREAD = False
+# The non-decreasing count is 76 on the paper's medians and 76 on the deposit,
+# so the strict-against-drift argument is the same on either table.
+BETALACTAMASE_DRIFT_IS_UNAFFECTED = True
 # What does NOT change: ridge/betalactamase.py argues from the contrast between
 # strict selection and neutral drift, 20 against 76 of 120. Moving 18 to 20
 # moves 15 per cent to 17 per cent and reverses nothing.
