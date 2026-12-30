@@ -6213,3 +6213,72 @@ more. The first pass was also sorted by citation count, which wrecked relevance
 - Two items closable in a browser: Spiegelman 1967 at
   `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
   borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
+
+## Update 67 - arm B finished on all three landscapes, and it corrected us twice (2026-12-29)
+
+The two log-affinity solvers finished. Arm B of the error-threshold topic is now
+complete for all three landscapes under all four frozen transforms;
+`ARM_B_STILL_COMPUTING` is empty. Two things the partial write-up said turned out
+to be wrong, and both corrections are in the module rather than quietly
+replaced.
+
+**The claim that sigma does not predict dominance was supported by a false
+statement.** The partial write-up said CR9114 under the linear rescale, at sigma
+28.7, "never approached a majority in the range searched". Finished, it reaches
+0.699. That sentence was wrong. The claim itself survives on a like-for-like
+comparison that is actually better evidence: read on the identity scale, Omicron
+at sigma 1.159 reaches 0.712 and crosses its half-point, while CR9114 at the
+*higher* sigma of 1.481 never passes 0.197. A larger superiority producing less
+dominance, between two landscapes on the same scale, rather than between two
+scales of one landscape. `MAX_MASTER_FREQUENCY` now records the highest master
+frequency reached in all twelve cells, so "never reached a majority" is a number
+in the table instead of a claim in a comment.
+
+**One transition width is outside the single-peak control band.** Six of the
+twelve cells resolved a full width: 0.710, 0.711, 0.767, 0.775, 0.790 and 0.893
+decades, against a control band of 0.691 to 0.838. Five are inside. CR9114/H3
+under the exponential transform, at 0.893, is 6.6 per cent *above* it - broader,
+so less sharp than a true single peak, not sharper. It is recorded as a named
+exception (`WIDTH_OUTSIDE_THE_BAND`) rather than averaged in, and it is on the
+landscape already flagged as 89 per cent floored and near-single-peak by
+construction.
+
+**What got stronger.** Every measured half-point still arrives earlier than the
+closed form allows, and the gap widened: eight measured ratios now run 0.019 to
+0.139 of mu_pred against the control's 0.163 to 0.432, with no overlap anywhere.
+The fold shortfall is recorded as a bracket, 1.17 to 22.72, instead of the single
+"roughly fourfold" the partial write-up quoted - both ends, because picking one
+would mean picking the flattering one. F4 is unchanged and unaffected: sigma
+still spans 1.159 to 157.746 and is still exactly 2 under rank on all three
+landscapes.
+
+The two new landscapes are finished for the *master* statistic only. The
+distribution runs that would settle whether the population-outlasts-the-master
+reversal generalises are under way as of this update;
+`REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE` stays `None` until they are in.
+`bitrate/FOUR_TOPICS_PLAIN_ENGLISH.md` has been updated to match, and its drift
+guards now check the out-of-band width and the fold bracket.
+
+One test bug of the same class as the one in update 64 was found and fixed: a
+dict keyed by transform alone silently matched the wrong landscape once the
+other two had rows with half-points. The test now names the landscape.
+
+### Still open after this update
+- Whether the distribution result generalises: the two new landscapes are
+  finished for the master statistic, the share-of-copies runs are not.
+- The numeric Cit+ fitness values in Figure 4C of `10.7554/elife.09696`.
+- Whether the random-sequence effects are the peptides or the plasmid.
+- Whether `s` is even constant: `10.1126/sciadv.aeh3295`, **abstract only, not
+  verified in the body.**
+- `u`: still unmeasured.
+- Arm C, the finite-population arm: designed, `FINITE_RESULTS` empty, not run.
+- The error threshold has still never been demonstrated experimentally.
+- A second qualifying recombination dataset: the capsid library stays in
+  `UNCHECKED`, not `EXCLUDED`.
+- Mechanical fit - force transmission, register - unmeasured for any part.
+- Munishkin et al. 1991 body (`10.1016/0022-2836(91)80067-5`): ILL is the route.
+- Axe 2010 body unread; eight quoted papers not yet grep-matched.
+- `REGISTER_IS_SOURCED = False`.
+- Two items closable in a browser: Spiegelman 1967 at
+  `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
+  borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.

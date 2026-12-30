@@ -230,14 +230,17 @@ CONTROL_PASSED = False            # as literally frozen: F1 fired
 CONTROL_PASSED_AS_CALIBRATION = True
 CONTROL_FAILURE_CAUSE = 'the frozen criteria, not the solver'
 
-# --- ARM B, PARTIAL ----------------------------------------------------------
-# One of the three landscapes is complete under all four frozen transforms. The
-# two log-affinity landscapes were still computing when this was written and
-# are recorded as INCOMPLETE rather than left out or guessed at; what is known
-# about them is below, and it is already enough to fire falsifier F4.
-ARM_B_COMPLETE_FOR = ('mTagBFP2 to mKate2, red channel',)
-ARM_B_STILL_COMPUTING = ('CR9114 antibody, influenza H3',
-                         'Omicron BA.1 RBD, ACE2')
+# --- ARM B, COMPLETE ---------------------------------------------------------
+# All three landscapes have now run under all four frozen transforms. The two
+# log-affinity landscapes finished on 2026-12-29. The partial state that came
+# before is in the git history rather than rewritten away here: commit c743558
+# recorded one landscape complete and two still computing, and the numbers it
+# predicted for the two unfinished ones - sigma and mu_pred, which need no
+# dynamics - are unchanged below.
+ARM_B_COMPLETE_FOR = ('mTagBFP2 to mKate2, red channel',
+                      'CR9114 antibody, influenza H3',
+                      'Omicron BA.1 RBD, ACE2')
+ARM_B_STILL_COMPUTING = ()
 CR9114_H1_EXCLUDED = (
     'the frozen LANDSCAPES tuple named the h1 column, which is 442 genotypes '
     'short of combinatorially complete; EXCLUDED under the frozen '
@@ -262,30 +265,50 @@ RESULTS = (
     Measured('BFP->Kate red', 13, 'exponential', 62.550743, 0.272508,
              0.037883, 0.139, 0.790, True),
     # Ran to 49 converged points and never crossed: UNDEFINED IN RANGE, with
-    # the highest master frequency it reached recorded, rather than chased to
-    # a crossing it cannot reach. defined=False means measured and no
-    # crossing; defined=None below means the dynamics have not been run.
+    # the highest master frequency it reached recorded below in
+    # MAX_MASTER_FREQUENCY, rather than chased to a crossing it cannot reach.
+    # defined=False means measured and no crossing.
     Measured('BFP->Kate red', 13, 'rank', 2.000242, 0.051931, None, None,
              None, False),
-    # sigma and mu_pred need no dynamics - they are the landscape's maximum
-    # against the mean of the rest - so they are reported for the two
-    # landscapes still computing, and the collapse columns are left None.
-    Measured('Omicron/ACE2', 15, 'identity', 1.159192, 0.009800, None, None,
-             None, None),
-    Measured('Omicron/ACE2', 15, 'linear-rescaled', 1.454078, 0.024649, None,
-             None, None, None),
-    Measured('Omicron/ACE2', 15, 'exponential', 4.485900, 0.095219, None,
-             None, None, None),
+    # The two log-affinity landscapes, finished 2026-12-29. A width of None
+    # beside defined=True means the half-point was bracketed but one of the
+    # 0.9 / 0.1 ends of the transition was not reached inside the solver's
+    # budget, so the width is left UNMEASURED rather than extrapolated from
+    # the end that was reached.
+    Measured('Omicron/ACE2', 15, 'identity', 1.159192, 0.009800, 0.000761,
+             0.078, None, True),
+    Measured('Omicron/ACE2', 15, 'linear-rescaled', 1.454078, 0.024649,
+             0.001735, 0.070, 0.767, True),
+    Measured('Omicron/ACE2', 15, 'exponential', 4.485900, 0.095219, 0.009311,
+             0.098, 0.775, True),
     Measured('Omicron/ACE2', 15, 'rank', 2.000059, 0.045160, None, None,
-             None, None),
+             None, False),
     Measured('CR9114/H3', 16, 'identity', 1.480822, 0.024239, None, None,
-             None, None),
-    Measured('CR9114/H3', 16, 'linear-rescaled', 28.695720, 0.189251, None,
-             None, None, None),
-    Measured('CR9114/H3', 16, 'exponential', 157.745561, 0.271168, None,
-             None, None, None),
+             None, False),
+    Measured('CR9114/H3', 16, 'linear-rescaled', 28.695720, 0.189251,
+             0.003603, 0.019, None, True),
+    Measured('CR9114/H3', 16, 'exponential', 157.745561, 0.271168, 0.016121,
+             0.059, 0.893, True),
     Measured('CR9114/H3', 16, 'rank', 2.000029, 0.042398, None, None,
-             None, None),
+             None, False),
+)
+# The highest master frequency each cell reached anywhere in the frozen grid,
+# recorded for ALL TWELVE cells and not only for the ones that crossed, so
+# that "never reached a majority" is a number in the table rather than a
+# claim. (name, transform, highest master frequency.)
+MAX_MASTER_FREQUENCY = (
+    ('BFP->Kate red', 'identity', 0.9011),
+    ('BFP->Kate red', 'linear-rescaled', 0.9026),
+    ('BFP->Kate red', 'exponential', 0.9080),
+    ('BFP->Kate red', 'rank', 0.0143),
+    ('Omicron/ACE2', 'identity', 0.7116),
+    ('Omicron/ACE2', 'linear-rescaled', 0.9041),
+    ('Omicron/ACE2', 'exponential', 0.9091),
+    ('Omicron/ACE2', 'rank', 0.0275),
+    ('CR9114/H3', 'identity', 0.1973),
+    ('CR9114/H3', 'linear-rescaled', 0.6994),
+    ('CR9114/H3', 'exponential', 0.9054),
+    ('CR9114/H3', 'rank', 0.0029),
 )
 
 # --- FALSIFIER F4 FIRED ------------------------------------------------------
@@ -315,13 +338,21 @@ MU_PRED_RANGE_ACROSS_TRANSFORMS = (0.009800, 0.272508)
 RANK_SIGMA_IS_ALWAYS_TWO = True
 RANK_SIGMA_MEASURED = (2.000029, 2.000059, 2.000242)
 RANK_SIGMA_GENOTYPES = (65536, 32768, 8192)
-# sigma also fails to predict whether a master sequence dominates. CR9114 under
-# the linear rescale has sigma = 28.7, far above the fluorescence landscape's
-# 7.3, yet its fittest genotype never approached a majority in the range
-# searched. Master-versus-mean is simply the wrong summary of a real landscape:
-# what governs the dynamics is how good the master's NEIGHBOURS are, which
-# sigma does not see.
+# sigma also fails to predict whether a master sequence dominates - though
+# finishing the run CORRECTED THE EVIDENCE FOR THAT CLAIM, and the correction
+# is left visible. While CR9114 was still computing this module said its
+# fittest genotype "never approached a majority" under the linear rescale at
+# sigma = 28.7. That was wrong: finished, it reaches 0.699. The claim survives
+# on a cleaner comparison, like for like at the SAME transform. Under identity,
+# Omicron at sigma = 1.159 reaches 0.712 and crosses its half-point, while
+# CR9114 at the HIGHER sigma of 1.481 never gets past 0.197. A larger
+# superiority producing less dominance is the failure, and it now rests on two
+# landscapes read on the same scale rather than on two scales of one landscape.
+# Master-versus-mean is simply the wrong summary of a real landscape: what
+# governs the dynamics is how good the master's NEIGHBOURS are, which sigma
+# does not see.
 SIGMA_PREDICTS_DOMINANCE = False
+SIGMA_DOMINANCE_CLAIM_WAS_CORRECTED = True
 
 # --- THE SECONDARY STATISTIC, ADDED AFTER THE FREEZE --------------------------
 # The frozen statistic was the master sequence's equilibrium frequency. That
@@ -413,6 +444,30 @@ RANDOM_GENOTYPE_RETAINS = 0.1236
 RANDOM_GENOTYPE_AT_FLOOR = 0.0070
 LANDSCAPE_IS_A_BENIGN_NEIGHBOURHOOD = True
 REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE = None   # the two still solving
+
+# --- WHAT THE COMPLETED WIDTHS AND RATIOS SHOW -------------------------------
+# Eight of the twelve cells located a half-point, and six of those eight also
+# resolved a full transition width. Those six run 0.710 to 0.893 decades
+# against a single-peak control band of 0.691 to 0.838, so FIVE sit inside the
+# band and ONE sits above it: CR9114/H3 under the exponential transform, at
+# 0.893, which is 6.6 per cent broader than the broadest true single peak.
+# Above the band, not below it - so it makes that one cell LESS sharp than the
+# textbook rather than more, and it is the compromised landscape under the
+# transform that distorts hardest. Recorded as an exception rather than
+# averaged into the others.
+WIDTHS_MEASURED = (0.710, 0.711, 0.767, 0.775, 0.790, 0.893)
+ALL_MEASURED_WIDTHS_ARE_SHARP_BY_CALIBRATION = False
+WIDTH_OUTSIDE_THE_BAND = ('CR9114/H3', 'exponential', 0.893)
+# Every measured half-point still arrives EARLIER than the closed form allows,
+# and completing the two landscapes widened the gap rather than closing it.
+# The eight measured ratios run 0.019 to 0.139 of mu_pred; the single-peak
+# control runs 0.163 to 0.432. The two bands do not overlap anywhere. How much
+# less tolerance of copying error that amounts to depends on which ends are
+# compared, so both are given instead of one convenient figure: 1.17-fold
+# comparing the most tolerant measured cell against the least tolerant control
+# cell, and 22.72-fold comparing the extremes the other way.
+MEASURED_RATIO_RANGE = (0.019, 0.139)
+TOLERANCE_SHORTFALL_FOLD = (1.17, 22.72)
 
 SHARP_TRANSITION_ON_REAL_LANDSCAPES = True    # of the MASTER's frequency
 SHARP_TRANSITION_OF_POPULATION_FITNESS = False
@@ -525,20 +580,27 @@ def what_this_cannot_do():
 def what_the_landscapes_show():
     """ :return: Numbered findings. Arm B is complete for one landscape. """
     return (
-        'The error catastrophe is REAL on a real measured landscape, and as '
-        'sharp as the textbook version. The best sequence loses its majority '
-        'over 0.71 decades of mutation rate, inside the 0.69 to 0.84 band a '
-        'true single peak gives at the same genome length. Whatever else '
-        'follows, the collapse is not an artifact of the single-peak '
-        'assumption, and the pre-registered expectation that it might be was '
-        'wrong.',
-        'It happens EARLIER than the formula says. The collapse sits at 0.078 '
-        'to 0.139 of the predicted rate, against 0.16 to 0.43 for a true '
-        'single peak at matched superiority. On the measured scale that is '
-        'roughly fourfold less tolerance of copying error than Eigen\'s '
-        'expression allows. If what must be preserved is one specific '
-        'sequence, a real landscape is harsher than the textbook, and THAT '
-        'COUNTS FOR THIS PROJECT.',
+        'The error catastrophe is REAL on real measured landscapes, and '
+        'about as sharp as the textbook version. Six of the twelve cells '
+        'resolved a full transition width, and they run 0.710 to 0.893 '
+        'decades of mutation rate against the 0.691 to 0.838 band a true '
+        'single peak gives at matched genome length. Five sit inside that '
+        'band; one - CR9114 under the exponential transform - sits 6.6 per '
+        'cent ABOVE it, which makes that cell less sharp than the textbook '
+        'rather than more. Whatever else follows, the collapse is not an '
+        'artifact of the single-peak assumption, and the pre-registered '
+        'expectation that it might be was wrong.',
+        'It happens EARLIER than the formula says, on all three landscapes. '
+        'The eight measured half-points sit at 0.019 to 0.139 of the '
+        'predicted rate, against 0.163 to 0.432 for a true single peak at '
+        'matched superiority, and the two bands do not overlap anywhere. In '
+        'fold terms that is between 1.2 and 23 times less tolerance of '
+        'copying error than Eigen\'s expression allows, depending which ends '
+        'are compared - both are given because picking one would be picking '
+        'the convenient one. Finishing the two log-affinity landscapes WIDENED '
+        'that gap rather than closing it. If what must be preserved is one '
+        'specific sequence, a real landscape is harsher than the textbook, '
+        'and THAT COUNTS FOR THIS PROJECT.',
         'But the population does not lose its function when the best sequence '
         'loses its majority. Mean population fitness still holds half of peak '
         'at about EIGHT TIMES the mutation rate at which the master halves, '
@@ -570,8 +632,10 @@ def what_the_landscapes_show():
         'between two working fluorescent proteins, which is a benign '
         'neighbourhood rather than a general fact about proteins. Under the '
         'exponential transform, where the floor matters, randomisation puts '
-        '87.6 per cent of the population at it. How far the result '
-        'generalises is open until the other two landscapes finish.',
+        '87.6 per cent of the population at it. The other two landscapes have '
+        'now finished for the master statistic, but measuring the SHARE OF '
+        'COPIES that still work on them is a separate and longer computation, '
+        'so how far this reversal generalises is still open.',
         'The mechanism checks out internally. Distorting the real landscape '
         'towards a single peak with an exponential transform narrows the gap '
         'from eightfold to 1.39-fold, which is what must happen if the gap is '
@@ -592,18 +656,23 @@ def what_the_landscapes_show():
         'have mean 0.5 and maximum 1 whatever the biology underneath. Three '
         'unrelated proteins, three genome lengths, one value. A parameter '
         'that does that is measuring the transformation, not the biology.',
-        'Sigma does not even predict what it is for. CR9114 rescaled has '
-        'sigma 28.7, far above the fluorescence landscape\'s 7.3, yet its '
-        'best genotype never approached a majority in the range searched. '
-        'What drives the dynamics is how good the master\'s NEIGHBOURS are, '
-        'and master-versus-mean cannot see that.',
-        'Arm B is COMPLETE FOR ONE of the three landscapes. The two '
-        'log-affinity landscapes were still computing and are recorded as '
-        'incomplete, not omitted. CR9114 is additionally compromised whichever '
-        'way it lands: 89 per cent of it sits on the assay detection limit, '
-        'which makes it near single-peak by construction - the exact shape '
-        'that manufactures the signature being tested for. That was committed '
-        'as the expected reading before its dynamics finished.',
+        'Sigma does not even predict what it is for - and the evidence for '
+        'that was CORRECTED when the run finished, which is left on the '
+        'record rather than quietly replaced. The partial write-up said '
+        'CR9114 rescaled, at sigma 28.7, never approached a majority; '
+        'finished, it reaches 0.699, so that sentence was wrong. The claim '
+        'stands on a like-for-like comparison instead: read on the identity '
+        'scale, Omicron at sigma 1.159 reaches 0.712 and crosses its '
+        'half-point, while CR9114 at the HIGHER sigma of 1.481 never passes '
+        '0.197. What drives the dynamics is how good the master\'s '
+        'NEIGHBOURS are, and master-versus-mean cannot see that.',
+        'Arm B is COMPLETE FOR ALL THREE landscapes under all four frozen '
+        'transforms. CR9114 is still compromised whichever way it landed, '
+        'exactly as was committed before its dynamics finished: 89 per cent '
+        'of it sits on the assay detection limit, which makes it '
+        'near-single-peak by construction - the exact shape that manufactures '
+        'the signature being tested for. Its out-of-band width and its early '
+        'half-point are both read with that discount applied, not without it.',
     )
 
 
@@ -644,10 +713,12 @@ def what_this_does_not_settle():
         'The classical threshold is a property of an infinite deterministic '
         'population and whether it survives finite N is a standing criticism '
         'of the construction.',
-        'The two log-affinity landscapes, which were still computing. Until '
-        'they are in, the distribution result stands for ONE landscape whose '
-        'random baseline retains 12.4 per cent of peak function, and how far '
-        'it generalises is genuinely unknown.',
+        'How far the distribution result generalises. The two log-affinity '
+        'landscapes have finished for the master statistic, but the '
+        'share-of-copies measurement on them is a separate run; until it is '
+        'in, the reversal stands for ONE landscape whose random baseline '
+        'retains 12.4 per cent of peak function, and how far it carries is '
+        'genuinely unknown.',
         'Whether a heavily censored assay can say anything here at all. '
         'CR9114 is 89 per cent floored, and a landscape that flat is '
         'near-single-peak by construction.',
@@ -692,7 +763,7 @@ def main():
     print(f'  single-peak width band at matched L: '
           f'{SINGLE_PEAK_WIDTH_DECADES} decades')
     print(f'  arm B complete for: {ARM_B_COMPLETE_FOR}')
-    print(f'  still computing:    {ARM_B_STILL_COMPUTING}')
+    print(f'  still computing:    {ARM_B_STILL_COMPUTING or "none"}')
     print()
     print('  landscape      L transform         sigma   mu_pred  mu_half '
           '  ratio  width')

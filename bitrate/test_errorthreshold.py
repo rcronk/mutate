@@ -350,11 +350,11 @@ if __name__ == '__main__':
 class ArmBTest(unittest.TestCase):
     """ Section 4: the measured arm, partial, and its drift guards. """
 
-    def test_the_arm_is_declared_partial_and_nothing_is_left_out(self):
-        """One landscape finished; the other two are recorded as still
-        computing rather than dropped from the table."""
-        self.assertEqual(len(et.ARM_B_COMPLETE_FOR), 1)
-        self.assertEqual(len(et.ARM_B_STILL_COMPUTING), 2)
+    def test_the_arm_is_complete_and_nothing_is_left_out(self):
+        """All three landscapes finished, and nothing is dropped from the
+        table."""
+        self.assertEqual(len(et.ARM_B_COMPLETE_FOR), 3)
+        self.assertEqual(et.ARM_B_STILL_COMPUTING, ())
         covered = set(et.ARM_B_COMPLETE_FOR) | set(et.ARM_B_STILL_COMPUTING)
         self.assertEqual(len(covered), len(et.LANDSCAPES))
         frozen = {data.name for data in et.LANDSCAPES}
@@ -373,9 +373,28 @@ class ArmBTest(unittest.TestCase):
             for column in (row.mu_half, row.ratio, row.width):
                 self.assertIsNone(column, row)
 
-    def test_every_defined_row_belongs_to_the_complete_landscape(self):
+    def test_every_landscape_located_at_least_one_half_point(self):
         defined = {r.name for r in et.RESULTS if r.defined}
-        self.assertEqual(defined, {'BFP->Kate red'})
+        self.assertEqual(defined,
+                         {'BFP->Kate red', 'Omicron/ACE2', 'CR9114/H3'})
+        # Eight of twelve cells crossed; the four that did not are recorded
+        # as measured-and-never-crossed, not as unrun.
+        self.assertEqual(sum(1 for r in et.RESULTS if r.defined), 8)
+        self.assertEqual(sum(1 for r in et.RESULTS if r.defined is False), 4)
+        self.assertEqual(sum(1 for r in et.RESULTS if r.defined is None), 0)
+
+    def test_the_highest_master_frequency_is_recorded_for_every_cell(self):
+        """"Never reached a majority" has to be a number in the table, for
+        all twelve cells and not only the convenient ones."""
+        cells = {(r.name, r.transform) for r in et.RESULTS}
+        self.assertEqual({(n, t) for n, t, _f in et.MAX_MASTER_FREQUENCY},
+                         cells)
+        reached = dict(((n, t), f) for n, t, f in et.MAX_MASTER_FREQUENCY)
+        for row in et.RESULTS:
+            peak = reached[(row.name, row.transform)]
+            # A cell that located a half-point must have got past a half; one
+            # that did not must not have.
+            self.assertEqual(bool(row.defined), peak > 0.5, row)
 
     def test_all_four_frozen_transforms_appear_for_every_landscape(self):
         for name in ('BFP->Kate red', 'Omicron/ACE2', 'CR9114/H3'):
@@ -441,45 +460,78 @@ class ArmBTest(unittest.TestCase):
                                    places=6)
 
     def test_sigma_does_not_predict_dominance(self):
-        """A higher sigma failing to produce a master majority is the actual
-        evidence for this claim, so the table must still show it."""
+        """The partial write-up's evidence for this was wrong and the
+        correction is kept: the claim now rests on two landscapes read on the
+        SAME scale, where the higher sigma is the one that fails."""
         self.assertFalse(et.SIGMA_PREDICTS_DOMINANCE)
-        dominant = [r for r in et.RESULTS
-                    if r.defined and r.transform == 'identity']
-        undominant = [r for r in et.RESULTS if r.defined is None
-                      and r.name == 'CR9114/H3'
-                      and r.transform == 'linear-rescaled']
-        self.assertTrue(dominant)
-        self.assertTrue(max(r.sigma for r in undominant)
-                        > max(r.sigma for r in dominant))
+        self.assertTrue(et.SIGMA_DOMINANCE_CLAIM_WAS_CORRECTED)
+        reached = dict(((n, t), f) for n, t, f in et.MAX_MASTER_FREQUENCY)
+        rows = {r.name: r for r in et.RESULTS if r.transform == 'identity'}
+        weaker, stronger = rows['Omicron/ACE2'], rows['CR9114/H3']
+        self.assertLess(weaker.sigma, stronger.sigma)
+        self.assertGreater(reached[('Omicron/ACE2', 'identity')],
+                           reached[('CR9114/H3', 'identity')])
+        self.assertTrue(weaker.defined)
+        self.assertFalse(stronger.defined)
+        # And the claim that was retracted is retracted in fact: the cell the
+        # partial write-up said never approached a majority did reach one.
+        self.assertGreater(reached[('CR9114/H3', 'linear-rescaled')], 0.5)
 
     def test_the_master_collapse_is_sharp_by_the_calibration(self):
         """Sharp means as sharp as a true single peak at matched L, which is
         the amended criterion; by the frozen 0.5-decade rule neither the
         single peak nor the real landscape qualifies."""
         self.assertTrue(et.SHARP_TRANSITION_ON_REAL_LANDSCAPES)
-        for row in et.RESULTS:
-            if not row.defined:
-                continue
-            self.assertTrue(et.is_sharp_by_calibration(row.width), row)
-            self.assertFalse(et.is_sharp(row.width), row)
         self.assertFalse(et.SINGLE_PEAK_IS_SHARP_BY_THE_FROZEN_RULE)
-
-    def test_the_master_widths_sit_inside_the_single_peak_band(self):
-        low, high = et.SINGLE_PEAK_WIDTH_DECADES
+        outlier = et.WIDTH_OUTSIDE_THE_BAND[:2]
         for row in et.RESULTS:
             if row.width is None:
                 continue
-            self.assertGreaterEqual(row.width, low, row)
-            self.assertLessEqual(row.width, high, row)
+            self.assertFalse(et.is_sharp(row.width), row)
+            self.assertEqual(et.is_sharp_by_calibration(row.width),
+                             (row.name, row.transform) != outlier, row)
+
+    def test_the_one_width_outside_the_band_is_declared_not_absorbed(self):
+        """Five of six widths sit inside the control band and one does not.
+        The exception has to be named, and it has to be ABOVE the band -
+        broader, less sharp - or the reading of it would be wrong."""
+        self.assertFalse(et.ALL_MEASURED_WIDTHS_ARE_SHARP_BY_CALIBRATION)
+        widths = sorted(r.width for r in et.RESULTS if r.width is not None)
+        self.assertEqual(tuple(widths), et.WIDTHS_MEASURED)
+        low, high = et.SINGLE_PEAK_WIDTH_DECADES
+        name, transform, width = et.WIDTH_OUTSIDE_THE_BAND
+        self.assertGreater(width, high)
+        self.assertEqual(sum(1 for w in widths if low <= w <= high), 5)
+        self.assertEqual(sum(1 for w in widths if w > high), 1)
+        row, = [r for r in et.RESULTS
+                if r.name == name and r.transform == transform]
+        self.assertEqual(row.width, width)
+        # The one that misses is the censored landscape, which was flagged as
+        # compromised before any of its dynamics were known.
+        self.assertEqual(name, 'CR9114/H3')
+        self.assertTrue(et.CR9114_IS_COMPROMISED)
 
     def test_the_collapse_comes_earlier_than_the_formula_allows(self):
         """Measured ratios must sit below the control arm's, or the claim that
         a real landscape is harsher than the textbook is unsupported."""
         control = [c.ratio for c in et.CONTROL_RESULTS]
         measured = [r.ratio for r in et.RESULTS if r.ratio is not None]
-        self.assertTrue(measured)
+        self.assertEqual(len(measured), 8)
         self.assertLess(max(measured), min(control))
+        self.assertEqual((min(measured), max(measured)),
+                         et.MEASURED_RATIO_RANGE)
+
+    def test_the_fold_shortfall_is_bracketed_not_cherry_picked(self):
+        """Both ends of the comparison are recorded, so no single flattering
+        fold figure can be quoted as the result."""
+        control = [c.ratio for c in et.CONTROL_RESULTS]
+        low, high = et.MEASURED_RATIO_RANGE
+        self.assertAlmostEqual(et.TOLERANCE_SHORTFALL_FOLD[0],
+                               min(control) / high, places=2)
+        self.assertAlmostEqual(et.TOLERANCE_SHORTFALL_FOLD[1],
+                               max(control) / low, places=2)
+        self.assertLess(et.TOLERANCE_SHORTFALL_FOLD[0],
+                        et.TOLERANCE_SHORTFALL_FOLD[1])
 
 
 class PopulationFitnessTest(unittest.TestCase):
@@ -491,14 +543,16 @@ class PopulationFitnessTest(unittest.TestCase):
 
     def test_the_mean_fitness_rows_match_the_frozen_table(self):
         """The post-freeze statistic is measured on the same runs, so its
-        master column must equal the frozen table's."""
-        frozen = {r.transform: r.mu_half for r in et.RESULTS if r.defined}
+        master column must equal the frozen table's - on THE SAME LANDSCAPE.
+        Keying this by transform alone silently matched the wrong landscape
+        once the other two finished, so the landscape is named here."""
+        rows = {r.transform: r for r in et.RESULTS
+                if r.name == 'BFP->Kate red' and r.defined}
+        self.assertEqual(len(rows), 3)
         for name, master, _, _, width, _ in et.MEAN_FITNESS_RESULTS:
-            self.assertIn(name, frozen)
-            self.assertEqual(master, frozen[name])
-            self.assertEqual(width, {r.transform: r.width
-                                     for r in et.RESULTS
-                                     if r.defined}[name])
+            self.assertIn(name, rows)
+            self.assertEqual(master, rows[name].mu_half)
+            self.assertEqual(width, rows[name].width)
 
     def test_the_population_outlasts_the_master(self):
         ratios = [row[3] for row in et.MEAN_FITNESS_RESULTS
@@ -547,13 +601,16 @@ class PopulationFitnessTest(unittest.TestCase):
         point; it is flagged whichever way its dynamics come out."""
         self.assertTrue(et.CR9114_IS_COMPROMISED)
         self.assertGreater(et.CR9114_FLOORED_FRACTION, 0.8)
-        self.assertIn('CR9114 antibody, influenza H3', et.ARM_B_STILL_COMPUTING)
+        self.assertIn('CR9114 antibody, influenza H3', et.ARM_B_COMPLETE_FOR)
 
-    def test_the_findings_do_not_claim_a_finished_arm(self):
+    def test_the_findings_claim_exactly_what_was_finished(self):
         findings = et.what_the_landscapes_show()
         joined = ' '.join(' '.join(f.split()) for f in findings)
-        self.assertIn('COMPLETE FOR ONE', joined)
-        self.assertIn('still computing', joined)
+        self.assertIn('COMPLETE FOR ALL THREE', joined)
+        # The master statistic is complete; the share-of-copies measurement on
+        # the two new landscapes is not, and the findings must still say so.
+        self.assertIn('still open', joined)
+        self.assertIn('CORRECTED', joined)
         self.assertIn('THAT COUNTS AGAINST THIS PROJECT', joined)
         self.assertIn('THAT COUNTS FOR THIS PROJECT', joined)
 

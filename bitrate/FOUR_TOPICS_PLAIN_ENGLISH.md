@@ -125,11 +125,16 @@ Three results:
   0.71 decades of mutation rate, which is inside the 0.69-to-0.84 band a true
   single peak gives at the same length. Our pre-registered guess that the
   sharpness would turn out to be an artifact of the single-peak assumption was
-  **wrong**.
-- **It arrives earlier than the formula allows** - at 0.078 to 0.139 of the
-  predicted rate, against 0.163 to 0.432 for a true single peak. Roughly
-  fourfold less tolerance of copying error than the textbook gives. That counts
-  for this project.
+  **wrong**. Across all three landscapes six transitions resolved a full width;
+  five sit inside that band and one sits just above it, at 0.893 - broader, so
+  less sharp than the textbook, on the one landscape we had already flagged as
+  compromised.
+- **It arrives earlier than the formula allows** - at 0.019 to 0.139 of the
+  predicted rate, against 0.163 to 0.432 for a true single peak. The two ranges
+  do not overlap anywhere. In fold terms that is between 1.2 and 23 times less
+  tolerance of copying error than the textbook gives, depending which ends you
+  compare; both are given here because picking one would mean picking the
+  flattering one. That counts for this project.
 - **But the population does not lose its function when the best sequence loses
   its majority.** Average function still holds half of peak at about eight times
   that mutation rate. And this is not a mean propped up by a lucky few: the
@@ -152,7 +157,10 @@ because the 13 varying sites sit between two working proteins - a benign
 neighbourhood, not a general fact. Distort the landscape toward a single peak
 and randomisation puts 87.6 per cent of the population at the floor, which is
 the check that the benign baseline belongs to this landscape and not to the
-method. Two further landscapes were still computing when this was written.
+method. The two further landscapes have now finished for the *best sequence's*
+collapse, which is what the numbers above cover; measuring the *share of copies
+that still work* on them is a separate and much longer computation, so how far
+this one reversal carries is still an open question and is recorded as one.
 
 **And the parameter the whole formula rests on is not a measured quantity.**
 "Superiority" - how much better the best sequence is than the average - is fixed
@@ -221,8 +229,9 @@ source matters for a later question it is your call to make, not mine.
   parents.
 - The arrival step in the one system where it was measured carried **no
   advantage**, and a cost without a prior enabling mutation.
-- The copying-error collapse arrives about fourfold earlier on a real landscape
-  than the standard formula allows.
+- The copying-error collapse arrives earlier on all three real landscapes than
+  the standard formula allows - by somewhere between 1.2-fold and 23-fold, with
+  no overlap between the measured range and the textbook's.
 - The "superiority" parameter in that formula is a unit convention, not a
   measurement, so any genome-length limit quoted from it inherits a factor of 28
   of pure convention.

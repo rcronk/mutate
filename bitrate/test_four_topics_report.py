@@ -169,10 +169,30 @@ class ErrorThresholdNumbersTest(unittest.TestCase):
         self.assertTrue(et.AMENDMENT_BEFORE_ARM_B)
         self.assertIn('two defects in our own frozen criteria', text)
 
-    def test_the_unfinished_landscapes_are_disclosed(self):
-        self.assertEqual(len(et.ARM_B_STILL_COMPUTING), 2)
-        self.assertIn('Two further landscapes were still computing',
-                      report_text())
+    def test_what_is_finished_and_what_is_not_is_disclosed(self):
+        """All three landscapes are in for the master statistic; the
+        share-of-copies measurement on two of them is not, and the report has
+        to say which is which rather than implying the whole topic closed."""
+        self.assertEqual(et.ARM_B_STILL_COMPUTING, ())
+        self.assertEqual(len(et.ARM_B_COMPLETE_FOR), 3)
+        text = report_text()
+        self.assertIn('have now finished for the *best sequence\'s*', text)
+        self.assertIn('still an open question', text)
+        self.assertIsNone(et.REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE)
+
+    def test_the_out_of_band_width_is_disclosed(self):
+        """The one transition broader than a true single peak's is in the
+        report, not only in the module."""
+        _name, _transform, width = et.WIDTH_OUTSIDE_THE_BAND
+        self.assertIn(f'just above it, at {width:.3f}', report_text())
+        self.assertFalse(et.ALL_MEASURED_WIDTHS_ARE_SHARP_BY_CALIBRATION)
+
+    def test_the_fold_bracket_matches_the_module(self):
+        low, high = et.TOLERANCE_SHORTFALL_FOLD
+        text = report_text()
+        self.assertIn(f'between {low:.1f} and {round(high)} times less',
+                      text)
+        self.assertIn(f'{low:.1f}-fold and {round(high)}-fold', text)
 
 
 class AdvantageNumbersTest(unittest.TestCase):
