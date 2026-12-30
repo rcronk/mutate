@@ -12,13 +12,32 @@ class FreezeTest(unittest.TestCase):
     """ The rules exist before the results, and the history proves it. """
 
     def test_the_rules_were_committed_before_the_values(self):
-        """This asserts the empty state. When the checks are run, this test is
-        replaced in the same commit as the values, so the diff shows which
-        came first."""
-        self.assertEqual(sa.RESULTS, ())
-        self.assertEqual(sa.REGISTRIES_QUERIED, ())
-        self.assertIsNone(sa.FALSIFIER_FIRED)
-        self.assertIsNone(sa.PREDICTION_HELD)
+        """The empty state was asserted in commit c71df80, before any registry
+        was queried; this replaces that assertion in the same commit as the
+        values, so the diff shows which came first."""
+        self.assertTrue(sa.RESULTS)
+        self.assertEqual(len(sa.REGISTRIES_QUERIED), 4)
+        self.assertEqual(sa.CHECKED_ON, ('2026-12-30',))
+        self.assertEqual(sa.FALSIFIER_FIRED, ('F2', 'F3'))
+        self.assertTrue(sa.PREDICTION_HELD)
+
+    def test_the_prediction_held_but_understated_what_was_found(self):
+        """F3 was predicted and fired. F2 fired too and is worse, and saying
+        so is the difference between a prediction and a boast."""
+        self.assertIn(sa.PREDICTED_FALSIFIER, sa.FALSIFIER_FIRED)
+        self.assertTrue(sa.PREDICTION_UNDERSTATED_THE_RESULT)
+        self.assertIn('F2', sa.FALSIFIER_FIRED)
+
+    def test_the_audits_own_scan_defect_is_recorded(self):
+        """The scan undercounted because its regex truncated old-style DOIs.
+        The frozen number is left alone and the defect is named."""
+        self.assertTrue(sa.SCAN_UNDERCOUNTED)
+        self.assertEqual(sa.SOURCES_EXPECTED['papers'], 43)
+        self.assertEqual(len(sa.DOI_STATUS), 44)
+        self.assertIn('truncated', sa.SCAN_DEFECT)
+        # The DOIs the first pass would have lost are in the table now.
+        parenthesised = [doi for doi, _e, _n in sa.DOI_STATUS if '(' in doi]
+        self.assertEqual(len(parenthesised), 3)
 
     def test_the_freeze_is_dated_and_declared(self):
         self.assertEqual(sa.RULES_FROZEN_ON, '2026-12-30')
@@ -117,15 +136,108 @@ class ControlTest(unittest.TestCase):
     def test_the_control_must_be_found_blind(self):
         self.assertTrue(sa.CONTROL_MUST_BE_REDETECTED_BLIND)
 
-    def test_the_control_result_is_empty_before_the_run(self):
-        self.assertIsNone(sa.CONTROL_WAS_REDETECTED)
-        self.assertIsNone(sa.AUDIT_IS_SENSITIVE_ENOUGH)
+    def test_the_control_was_redetected_blind(self):
+        """This is the sentence the clean results rest on: the check found the
+        known defect without being pointed at it."""
+        self.assertTrue(sa.CONTROL_WAS_REDETECTED)
+        self.assertTrue(sa.AUDIT_IS_SENSITIVE_ENOUGH)
+        table, column, _defect = sa.POSITIVE_CONTROL
+        found = [r for r in sa.RESULTS if r.identifier == table]
+        self.assertEqual(len(found), 1)
+        self.assertIn('442', found[0].note)
+        self.assertIn(column, found[0].note)
+        self.assertIn('POSITIVE CONTROL', found[0].note)
 
     def test_the_known_defect_is_the_one_the_other_module_recorded(self):
         """The control is only a control if it is the same defect, stated the
         same way, as the module that found it first."""
         self.assertIn('442', errorthreshold.CR9114_H1_EXCLUDED)
 
+
+
+class ResultTest(unittest.TestCase):
+    """ The findings, and the nulls the control licenses. """
+
+    def test_every_cited_doi_is_in_the_status_table(self):
+        """All 44, including the ones holding up findings that cut against
+        this project. A source dropped after the scan is an audit defect."""
+        self.assertEqual(len(sa.DOI_STATUS), 44)
+        self.assertEqual(len({doi for doi, _e, _n in sa.DOI_STATUS}), 44)
+        for _doi, existence, _notices in sa.DOI_STATUS:
+            self.assertIn(existence, ('pass', 'datacite', 'FAIL'))
+
+    def test_no_retraction_was_found_and_that_is_not_a_clean_bill(self):
+        """Reporting zero retractions as "the literature is clean" is the
+        error this flag exists to prevent."""
+        self.assertEqual(sa.RETRACTIONS_FOUND, 0)
+        self.assertEqual(sa.WITHDRAWALS_FOUND, 0)
+        self.assertEqual(sa.EXPRESSIONS_OF_CONCERN_FOUND, 0)
+        self.assertTrue(sa.NO_RETRACTION_IS_NOT_A_CLEAN_BILL)
+        self.assertFalse(sa.F1_FIRED)
+
+    def test_every_notice_was_run_down_individually(self):
+        """A count of "has a comment" hides the difference between a published
+        rebuttal and a synopsis of the paper itself."""
+        flagged = {doi for doi, _e, notices in sa.DOI_STATUS
+                   if notices != 'none'}
+        identified = {doi for doi, _what, _bears in sa.NOTICES_IDENTIFIED}
+        self.assertEqual(flagged, identified)
+        self.assertEqual(len(flagged), 5)
+        # Two of the five bear on how we use the paper; three do not, and
+        # saying which is the point of running them down.
+        bears = [b for _d, _w, b in sa.NOTICES_IDENTIFIED]
+        self.assertEqual((bears.count(True), bears.count(False)), (2, 3))
+
+    def test_the_only_unresolving_citation_is_the_malformed_one(self):
+        failures = [doi for doi, existence, _n in sa.DOI_STATUS
+                    if existence == 'FAIL']
+        self.assertEqual(failures, ['10.1101/2023.05.28.542624v2.full'])
+        row = [r for r in sa.RESULTS if r.identifier == failures[0]]
+        self.assertEqual(len(row), 1)
+        self.assertEqual(row[0].existence, 'fail')
+        self.assertIn('resolves nowhere as written', row[0].note)
+
+    def test_the_data_deposits_resolve_at_the_right_registry(self):
+        """Four DOIs are data deposits and are not in Crossref at all. That is
+        the registry's division of labour, not a broken citation."""
+        datacite = [doi for doi, existence, _n in sa.DOI_STATUS
+                    if existence == 'datacite']
+        self.assertEqual(len(datacite), 4)
+        for doi in datacite:
+            self.assertTrue(doi.startswith(('10.22002/', '10.5281/',
+                                            '10.6084/')), doi)
+
+    def test_the_structures_came_back_clean_and_matching(self):
+        """Not just that they exist: the numbers this repository recorded are
+        the PDB's own, for all 30."""
+        self.assertEqual(sa.STRUCTURES_RESOLVING, sa.STRUCTURES_CHECKED)
+        self.assertEqual(sa.STRUCTURES_OBSOLETE_OR_SUPERSEDED, 0)
+        self.assertEqual(sa.STRUCTURE_METADATA_MISMATCHES, 0)
+        self.assertFalse(sa.F4_FIRED)
+        self.assertTrue(contactgraph.PART_COUNT_AGREES_WITH_PDB)
+
+    def test_the_audit_did_not_come_back_empty(self):
+        """F5 is the falsifier that fires on a clean sweep. It did not fire,
+        which is the only reason the nulls above are reportable."""
+        self.assertFalse(sa.F5_FIRED)
+        self.assertGreaterEqual(len(sa.RESULTS), 5)
+        kinds = {r.kind for r in sa.RESULTS}
+        self.assertEqual(kinds, {'dataset', 'paper'})
+
+    def test_every_finding_names_what_depends_on_it(self):
+        """A failure has to point at what it undermines, or tracing it later
+        costs more than finding it did."""
+        for row in sa.RESULTS:
+            self.assertTrue(row.depends_on, row.identifier)
+            for dependent in row.depends_on:
+                self.assertGreater(len(dependent), 10, row.identifier)
+
+    def test_no_finding_claims_more_than_a_check_can_support(self):
+        """Nothing in the findings may call a paper fraudulent or wrong; the
+        checks are arithmetic and status, and cannot support that."""
+        joined = ' '.join(row.note for row in sa.RESULTS).lower()
+        for word in ('fraud', 'fabricat', 'falsif', 'misconduct'):
+            self.assertNotIn(word, joined)
 
 class LimitsTest(unittest.TestCase):
     """ What the audit cannot do, written before it was run. """
@@ -156,13 +268,16 @@ class LimitsTest(unittest.TestCase):
 class MainTest(unittest.TestCase):
     """ It runs and says which state it is in. """
 
-    def test_main_reports_the_empty_state(self):
+    def test_main_reports_the_findings(self):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(sa.main(), 0)
         out = buf.getvalue()
-        self.assertIn('RESULTS is empty', out)
+        self.assertNotIn('RESULTS is empty', out)
+        self.assertIn('WHAT THE AUDIT FOUND', out)
         self.assertIn('WHAT THIS CANNOT DO', out)
+        self.assertIn('re-detected blind = True', out)
+        self.assertIn('retractions found:   0', out)
         self.assertTrue(sa.REPORT_A_BREAK_IMMEDIATELY)
 
 

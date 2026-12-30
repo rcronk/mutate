@@ -6349,3 +6349,72 @@ standing `denovo.py` messages.
 - Two items closable in a browser: Spiegelman 1967 at
   `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
   borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
+
+## Update 69 - the source audit: no retractions, two defects, both ours (2026-12-30)
+
+Rules frozen and pushed at `c71df80` before any check ran, with falsifier F5
+declared in advance: *if the audit found nothing wrong across 84 sources, that
+was to be reported as a blunt instrument rather than a clean literature.*
+
+**The positive control passed, and it is what makes everything else here mean
+something.** The consistency check was pointed at all eleven deposited tables
+with none special-cased, and it printed `column 'h1': 65094 values INCOMPLETE:
+442 short of 2**16` on its own, without being told where to look. The known
+defect was re-detected blind, so the nulls below are reportable.
+
+**No retractions.** All 44 cited DOIs checked at Europe PMC and Crossref on
+2026-12-30: zero retractions, zero withdrawals, zero expressions of concern.
+`NO_RETRACTION_IS_NOT_A_CLEAN_BILL = True` is recorded next to that number,
+because registries lag by years and most unsound papers are never retracted.
+
+**All 30 structures clean, and matching.** Every PDB entry resolves, all are
+status REL, none obsoleted or superseded - and entity count, chain count and
+resolution match the PDB's own metadata for 30 of 30, which independently
+confirms `contactgraph.PART_COUNT_AGREES_WITH_PDB` instead of trusting it.
+
+**F2 fired, and it is ours.** Weinreich et al. 2006 publishes 18 of 120
+accessible trajectories; recomputing from the table we hold, under the criterion
+our own `SOURCE.md` states, gives **20**, and `ridge/betalactamase.py` has been
+printing 20 all along. Both numbers sat in this repository without ever being
+compared, because `test_betalactamase_matches_the_published_count` asserted
+`(18, 120) == (18, 120)` - a test that cannot fail. It now recomputes from the
+deposited table and fails if either side moves, including if someone "corrects"
+the published constant and hides the discrepancy. Three causes are possible and
+**none is established**; separating two of them needs the paper's body, which is
+paywalled and unread. The repository now says, in these words: *the number
+cannot be reproduced and we do not know why.* No conclusion moves - the argument
+runs on 20 against 76.
+
+**F3 fired.** `phillips2021_cr6261` carries 1,887 and 1,842 values in h1 and h9,
+161 and 206 short of 2^11, and `PREREGISTRATION_extrapolation.md` files it under
+"Complete two-state landscapes". The loader fills a 2^n array with `None` and
+never assumes a full cube, so the label is wrong and no result is.
+
+**Two notices worth acting on, three not.** Five DOIs carry comment links; each
+was run down rather than counted. `10.1002/bies.201800149` is one side of a
+published argument with a reply we have not read (`10.1002/bies.201800208`).
+`10.1126/sciadv.aeh3295`, which TRACKING has carried as *abstract only, not
+verified in the body*, links its own open preprint at
+`10.1101/2025.08.18.670924` - that limitation is removable for free. The other
+three are accompanying commentaries and a synopsis of the paper itself, not
+criticisms.
+
+**A defect in the audit's own instrument, left visible.** The first scan's regex
+excluded `)` and truncated every old-style Elsevier DOI, undercounting 44 as 43.
+`SOURCES_EXPECTED` is left at the frozen 43 and `SCAN_UNDERCOUNTED` records why.
+
+**One malformed citation.** `10.1101/2023.05.28.542624v2.full` in TRACKING.md has
+a URL suffix glued to the DOI and resolves nowhere as written.
+
+### Still open after this update
+- The Weinreich body (*Science* paywall): the only thing that can separate
+  "their criterion includes statistical significance" from "the third-party
+  recomputation differs from the paper". Not worked around.
+- The reply at `10.1002/bies.201800208`, unread.
+- The open preprint `10.1101/2025.08.18.670924`, which would close the
+  abstract-only limitation on frequency-dependent fitness.
+- The malformed bioRxiv DOI in TRACKING.md, unfixed pending a check that the
+  stripped DOI is the paper actually meant.
+- What this audit cannot do: internally consistent fabrication, image
+  manipulation, correct numbers wrongly interpreted, and the choice of sources
+  itself. All five limits are in the module, written before it ran.
