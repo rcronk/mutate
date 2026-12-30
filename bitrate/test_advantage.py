@@ -10,13 +10,14 @@ from bitrate import advantage as ad
 class FreezeTest(unittest.TestCase):
     """ The rules precede the search. """
 
-    def test_the_search_has_not_been_run_yet(self):
-        self.assertEqual(ad.RESULTS, ())
-        self.assertEqual(ad.RECORDS_EXAMINED, 0)
-        self.assertEqual(ad.TIER_COUNTS, {})
-        self.assertFalse(ad.SEARCH_COMPLETED)
-        self.assertIsNone(ad.FALSIFIER_FIRED)
-        self.assertIsNone(ad.S_IS_MEASURED_FOR_NEW_FUNCTION)
+    def test_the_rules_were_committed_before_the_search(self):
+        """The rules went in as one commit with RESULTS empty and the values
+        as a second. The commit history is what actually shows it; this guards
+        the declarations that made the freeze meaningful."""
+        self.assertFalse(ad.SEARCH_RUN_BEFORE_RULES)
+        self.assertEqual(ad.PREDICTED_FALSIFIER, 'F3')
+        self.assertTrue(ad.SEARCH_IS_NOT_A_PROOF_OF_ABSENCE)
+        self.assertTrue(ad.NOT_FOUND_IS_A_VALID_RESULT)
 
     def test_the_freeze_is_dated_and_declared(self):
         self.assertEqual(ad.RULES_FROZEN_ON, '2026-12-29')
@@ -205,12 +206,188 @@ class LimitsTest(unittest.TestCase):
 class MainTest(unittest.TestCase):
     """ The module runs and says which state it is in. """
 
-    def test_main_reports_the_empty_state(self):
+    def test_main_reports_the_rules_and_the_bounds(self):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             self.assertEqual(ad.main(), 0)
         out = buf.getvalue()
-        self.assertIn('RESULTS is empty', out)
         self.assertIn('before any search was run', out)
         self.assertIn('WHAT THIS CANNOT DO', out)
         self.assertIn(str(ad.MAX_RECORDS_EXAMINED), out)
+        self.assertIn('BLOCKED', out)
+
+
+class SearchTest(unittest.TestCase):
+    """ Section 2 as it actually ran, bounds broken and all. """
+
+    def test_the_search_ran(self):
+        self.assertTrue(ad.SEARCH_COMPLETED)
+        self.assertGreater(ad.RECORDS_EXAMINED, 0)
+        self.assertTrue(ad.RESULTS)
+
+    def test_every_declared_source_has_a_status(self):
+        self.assertEqual(len(ad.SOURCE_STATUS), len(ad.SOURCES))
+        self.assertEqual(tuple(name for name, _ in ad.SOURCE_STATUS),
+                         ad.SOURCES)
+
+    def test_the_blocked_source_is_named_as_blocked(self):
+        """One of four sources contributed nothing because its polite pool
+        wants a contact email, which this project does not send out. The
+        bound on the search is weaker than the bound that was frozen, and the
+        module has to say so rather than quietly report four sources."""
+        status = dict(ad.SOURCE_STATUS)
+        self.assertIn('BLOCKED', status['OpenAlex'])
+        self.assertIn('email', status['OpenAlex'])
+        self.assertLess(ad.SOURCES_THAT_CONTRIBUTED, len(ad.SOURCES))
+
+    def test_the_cap_overrun_is_reported_not_rounded_down(self):
+        self.assertTrue(ad.CAP_EXCEEDED)
+        self.assertGreater(ad.RECORDS_EXAMINED, ad.MAX_RECORDS_EXAMINED)
+        self.assertIn('re-run', ad.CAP_OVERRUN_REASON)
+        self.assertTrue(ad.BOTH_TIER_CANDIDATES_FOUND_WITHIN_THE_CAP)
+
+    def test_the_overrun_cannot_have_manufactured_the_finding(self):
+        """The reason the overrun is tolerable is that it added nothing: both
+        reported records came from inside the cap. If that stops being true
+        the overrun stops being defensible."""
+        self.assertIn('cannot have biased the result', ad.CAP_OVERRUN_REASON)
+
+    def test_a_null_would_have_been_reportable_at_this_size(self):
+        self.assertTrue(ad.null_is_reportable(ad.RECORDS_EXAMINED))
+
+
+class FindingTest(unittest.TestCase):
+    """ What came back, and what it costs the project. """
+
+    def test_every_record_names_its_tier_and_its_reason(self):
+        for record in ad.RESULTS:
+            self.assertIn(record.tier, ad.TIERS, record.citation)
+            self.assertTrue(record.note, record.citation)
+            self.assertTrue(record.citation)
+
+    def test_the_tier_counts_match_the_records(self):
+        counted = {}
+        for record in ad.RESULTS:
+            counted[record.tier] = counted.get(record.tier, 0) + 1
+        for tier in ad.TIERS:
+            self.assertEqual(ad.TIER_COUNTS_STRICT.get(tier, 0),
+                             counted.get(tier, 0), tier)
+        self.assertEqual(sum(ad.TIER_COUNTS_LENIENT.values()),
+                         sum(ad.TIER_COUNTS_STRICT.values()))
+
+    def test_the_contested_record_is_counted_both_ways(self):
+        """The tier of the random-sequence record turns on one clause of rule
+        1 - whether the function has to be NAMED - so the module records the
+        count under both readings rather than letting one call decide."""
+        self.assertEqual(ad.TIER_COUNTS_LENIENT[1],
+                         ad.TIER_COUNTS_STRICT[1] + 1)
+        contested = [r for r in ad.RESULTS if 'evag159' in r.doi]
+        self.assertEqual(len(contested), 1)
+        self.assertIn('TIER 2 UNDER THE RULE AS WRITTEN', contested[0].note)
+        self.assertIn('TIER 1 UNDER ITS INTENT', contested[0].note)
+
+    def test_the_verdict_is_the_same_under_both_readings(self):
+        strict = ad.verdict_for(ad.TIER_COUNTS_STRICT, False)
+        lenient = ad.verdict_for(ad.TIER_COUNTS_LENIENT, False)
+        self.assertTrue(strict.startswith(ad.FALSIFIER_FIRED))
+        self.assertTrue(lenient.startswith(ad.FALSIFIER_FIRED))
+
+    def test_the_prediction_failed_and_says_so(self):
+        """It was committed before the search and it was wrong, in the place
+        the prediction itself named as most likely to be wrong."""
+        self.assertFalse(ad.PREDICTION_HELD)
+        self.assertNotEqual(ad.FALSIFIER_FIRED, ad.PREDICTED_FALSIFIER)
+        self.assertIn('long-term experimental evolution', ad.PREDICTION_REASON)
+        joined = ' '.join(' '.join(f.split())
+                          for f in ad.what_the_search_found())
+        self.assertIn('IS WRONG', joined)
+        self.assertIn('failed exactly where it predicted it might', joined)
+
+    def test_the_claim_being_retracted_is_stated_plainly(self):
+        self.assertTrue(ad.S_IS_MEASURED_FOR_NEW_FUNCTION)
+        against = ' '.join(' '.join(a.split())
+                           for a in ad.this_cuts_against_us())
+        self.assertIn('is retracted here', against)
+
+    def test_the_frozen_f4_wording_is_kept_and_its_deviation_flagged(self):
+        """F4 was frozen expecting a few LARGE values. The values found are
+        small. The frozen wording is left as frozen and the deviation is
+        recorded beside it rather than edited into agreement."""
+        self.assertTrue(ad.F4_VALUES_ARE_SMALL_NOT_LARGE)
+        self.assertIn('FEW AND LARGE', ad.__doc__)
+        self.assertIn('a few large tier-1 measurements',
+                      ad.verdict_for({1: 2}, False))
+
+    def test_the_tier_one_record_has_a_named_function(self):
+        tier_one = [r for r in ad.RESULTS if r.tier == 1]
+        self.assertEqual(len(tier_one), 1)
+        self.assertIn('citrate', tier_one[0].change)
+        self.assertIn('absent in the ancestor', tier_one[0].change)
+
+    def test_the_tier_one_measurement_has_no_extractable_value(self):
+        """The measurement exists with its confidence limits; the number is in
+        a figure. Recording it with value None is weaker than a quotable
+        number and stronger than pretending it was not measured."""
+        tier_one = [r for r in ad.RESULTS if r.tier == 1][0]
+        self.assertIsNone(tier_one.value)
+        self.assertFalse(ad.qualifies(tier_one))
+        self.assertIn('Figure 4C', tier_one.note)
+        self.assertIn('six replicate assays', tier_one.note)
+
+    def test_the_measured_arrival_step_is_reported_as_zero_at_best(self):
+        """This is the part that cuts for the project, so it is held to the
+        same standard: the quote is in the record, not a paraphrase."""
+        tier_one = [r for r in ad.RESULTS if r.tier == 1][0]
+        self.assertIn('highly deleterious to fitness', tier_one.note)
+        self.assertIn('neutral or possibly slightly beneficial',
+                      tier_one.note)
+        joined = ' '.join(' '.join(f.split())
+                          for f in ad.what_the_search_found())
+        self.assertIn('ZERO AT BEST', joined)
+
+    def test_both_directions_are_in_the_findings(self):
+        joined = ' '.join(' '.join(f.split())
+                          for f in ad.what_the_search_found())
+        self.assertIn('CUTS FOR THE PROJECT', joined)
+        self.assertIn('they point opposite ways', joined)
+
+    def test_a_cited_value_is_recorded_but_not_admitted(self):
+        """Rule 5: a number quoted inside another paper is a pointer, not a
+        measurement, however good it looks."""
+        cited = [r for r in ad.RESULTS if 'cited inside' in r.citation]
+        self.assertEqual(len(cited), 1)
+        self.assertIn('NOT ADMITTED AS A MEASUREMENT', cited[0].note)
+        self.assertFalse(ad.qualifies(cited[0]))
+
+    def test_an_abstract_only_record_is_marked_as_a_summary(self):
+        summary = [r for r in ad.RESULTS if 'ABSTRACT ONLY' in r.note]
+        self.assertEqual(len(summary), 1)
+        self.assertIn('not verified in the body', summary[0].note.lower())
+        self.assertFalse(ad.qualifies(summary[0]))
+
+    def test_every_inadmissible_record_says_why(self):
+        for record in ad.RESULTS:
+            if ad.qualifies(record):
+                continue
+            self.assertTrue(
+                any(marker in record.note for marker in
+                    ('NOT ADMITTED', 'ABSTRACT ONLY', 'NOT IN THE TEXT')),
+                record.citation)
+
+    def test_the_open_questions_keep_u_separate_from_s(self):
+        joined = ' '.join(' '.join(o.split())
+                          for o in ad.what_this_does_not_settle())
+        self.assertIn('still says nothing about how many interfaces', joined)
+        self.assertIn('OpenAlex, which refused every query', joined)
+        self.assertIn('level 1 of 6', joined)
+
+    def test_main_prints_the_result_and_the_overrun(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(ad.main(), 0)
+        out = buf.getvalue()
+        self.assertIn('WHAT THE SEARCH FOUND', out)
+        self.assertIn('THIS CUTS AGAINST US', out)
+        self.assertIn('cap exceeded True', out)
+        self.assertIn('prediction held: False', out)
+        self.assertNotIn('RESULTS is empty', out)

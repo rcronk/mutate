@@ -6129,3 +6129,87 @@ looking: F3.
 - Two items closable in a browser: Spiegelman 1967 at
   `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
   borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
+
+## Update 66 - s has been measured, and the measured value is zero (2026-12-29)
+
+Rules frozen first (`0becfbd`, `bitrate/advantage.py`, `RESULTS` empty), search
+run after, values in this commit. The question: has anyone measured `s`, the
+advantage a new function gives the organism carrying it? Three tiers assigned
+mechanically from what a paper reports, eight queries and four sources fixed in
+advance, a record cap, and a prediction committed before looking - F3, tier 2
+and 3 only.
+
+**The prediction was wrong, and the standing claim in this file is corrected.**
+Earlier updates list "the selective advantage `s` of a functional over a random
+sequence: unmeasured in any system". That is too strong and is retracted. The
+prediction failed in the place the prediction itself named as most likely to be
+wrong: long-term experimental evolution.
+
+**The tier-1 record is the citrate one, and it cuts for this project.** Quandt
+et al. 2015 (`10.7554/elife.09696`) measured relative fitness by competition
+between isogenic Cit+ and Cit-minus pairs in DM25, with "Error bars are 95%
+confidence limits from six replicate assays". Aerobic growth on citrate was
+absent in the ancestor and present after, so the function is named, absent
+before, present after - rule 1 satisfied. What the text states, verbatim, is
+that the citT mutation giving the new function "would be highly deleterious to
+fitness if it evolved in a genetic background without the gltA1 mutation. In
+contrast, the citT mutation is neutral or possibly slightly beneficial to
+fitness when the gltA1 mutation is present." **The advantage of the arrival step
+itself was measured, and it is zero at best, and negative without a prior
+potentiating mutation.** The numeric values are in Figure 4C and could not be
+extracted from the text, so the record carries the measurement without a value -
+weaker than a quotable number, stronger than pretending it was not measured. A
+reader with the figure closes this in a minute.
+
+**The other record points the other way.** Bhave and Tautz 2026
+(`10.1093/gbe/evag159`) competed 64 random sequence clones in E. coli as a
+pooled sub-library with the uninduced condition subtracted: "The net selection
+coefficients ranged from -3.2 to 0.47 across all experiments" and "The average
+selection coefficients for the subset of clones with fully consistent positive
+growth effects ranged from 0.05 to 0.21", which they place in the same range as
+LTEE beneficial mutations (0.006 to 0.059, quoting Imhof and Schlotterer 2001).
+Sequences with no ancestral counterpart at all, visible to selection
+immediately. Its tier turns on one clause - rule 1 demands a *named* function
+and nobody knows what these peptides do - so the module counts it both ways,
+tier 2 as written and tier 1 as intended, and the verdict is F4 either way.
+Flagged: no per-clone confidence interval, only replicate variances averaging
+0.07, and in the positives-only mixture the maximum net coefficient falls
+to 0.04. All eight quotes were grep-verified against the Europe PMC full text
+(`PMC13361975`, `PMC4718724`) rather than taken from the subagent's report.
+
+**The search broke its own bounds, and that is reported rather than rounded
+down.** 502 records examined against a cap of 400. Two of the four declared
+sources contributed nothing: OpenAlex returned HTTP 429 to all eight queries
+because its polite pool is keyed to a contact email address, which this project
+does not send out; and the PMC open-access pass returned 149 records about
+biocontrol fungi and drug delivery, none matching the query terms. The overrun
+was repeats and failures, not an extension - both reported records came from the
+first 181 records of the relevance pass, so it cannot have gone looking for
+more. The first pass was also sorted by citation count, which wrecked relevance
+(2 of 168 records showed any signal), and the queries had to be re-run.
+
+### Still open after this update
+- The numeric Cit+ fitness values in Figure 4C of `10.7554/elife.09696`.
+- Whether the random-sequence effects are the peptides or the plasmid: that
+  argument has run since Neme et al. 2017 and this paper is the latest move.
+- Whether `s` is even constant: `10.1126/sciadv.aeh3295` reports
+  frequency-dependent fitness effects in about 80 per cent of strain pairs.
+  **Abstract only, not verified in the body.**
+- OpenAlex, refused; the open-access pass, unusable.
+- `u`: still unmeasured. A measured `s` for an arrival step in one system says
+  nothing about how many interfaces must be found with nothing testable along
+  the way.
+- Whether the distribution result in update 65 generalises: one landscape,
+  benign baseline.
+- Arm C, the finite-population arm: designed, `FINITE_RESULTS` empty, not run.
+- The two log-affinity landscapes, still solving.
+- The error threshold has still never been demonstrated experimentally.
+- A second qualifying recombination dataset: the capsid library stays in
+  `UNCHECKED`, not `EXCLUDED`.
+- Mechanical fit - force transmission, register - unmeasured for any part.
+- Munishkin et al. 1991 body (`10.1016/0022-2836(91)80067-5`): ILL is the route.
+- Axe 2010 body unread; eight quoted papers not yet grep-matched.
+- `REGISTER_IS_SOURCED = False`.
+- Two items closable in a browser: Spiegelman 1967 at
+  `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
+  borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.

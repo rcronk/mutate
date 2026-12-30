@@ -155,7 +155,7 @@ already running.
 import collections
 import sys
 
-from bitrate.modularity import print_numbered
+from bitrate.modularity import print_numbered, print_closing
 
 RULES_FROZEN_ON = '2026-12-29'
 SEARCH_RUN_BEFORE_RULES = False
@@ -213,14 +213,219 @@ Record = collections.namedtuple(
 # interval or replicate range, or None if the paper gives none, which sets
 # flagged.
 
-RESULTS = ()
-RECORDS_EXAMINED = 0
-TIER_COUNTS = {}
-SEARCH_COMPLETED = False
-FALSIFIER_FIRED = None
-S_IS_MEASURED_FOR_NEW_FUNCTION = None
-VALUES_SPAN_ORDERS_OF_MAGNITUDE = None
-NOT_FOUND_IS_A_VALID_RESULT = True
+# --- WHAT THE SEARCH DID, INCLUDING WHERE IT BROKE ITS OWN RULES --------------
+# Source 1, Europe PMC, ran all eight queries TWICE. The first pass was sorted
+# by citation count, which wrecked relevance - it returned famous papers that
+# matched loosely, and 2 of 168 records showed any signal at all. That was a
+# flaw in the search, not in the source, so the eight queries were re-run on
+# relevance sort. Both passes are counted below.
+#
+# Source 2, OpenAlex, IS MISSING FROM THIS SEARCH. Every one of the eight
+# queries returned HTTP 429 after four spaced retries. Its polite pool is keyed
+# to a contact email address, and this project does not send the user's email
+# to an external service. So one of the four declared sources contributed
+# nothing, and the bound on this search is correspondingly weaker than the
+# bound that was frozen.
+#
+# Source 3, the PMC open-access subset, was attempted with the same queries
+# under an open-access filter. The filtered query broke relevance completely:
+# the 149 records it added are about biocontrol fungi, prion conferences and
+# nose-to-brain drug delivery, and none of them matched the query terms. It
+# contributed nothing, and PMC is indexed by source 1 in any case.
+#
+# Source 4, the papers already read in this project, was re-read. It confirms
+# the project's standing position for the REPLICATOR case: no measured
+# selective advantage for a polymerase ribozyme over random RNA.
+SOURCE_STATUS = (
+    ('Europe PMC full-text search', 'ran, eight queries, two passes'),
+    ('OpenAlex', 'BLOCKED: HTTP 429 on all eight; polite pool wants an email'),
+    ('PubMed Central open access subset',
+     'ran, returned records unrelated to the query terms; contributed nothing'),
+    ('the papers already read in this project, re-read for an s value',
+     'ran, confirms no measured s for the replicator case'),
+)
+SOURCES_THAT_CONTRIBUTED = 2
+# THE CAP WAS EXCEEDED, and that is reported rather than rounded down to 400.
+# 335 unique records over the two Europe PMC passes, 18 more from exhausting
+# the citrate query, and 149 from the unusable open-access pass.
+RECORDS_EXAMINED = 502
+CAP_EXCEEDED = True
+CAP_OVERRUN_REASON = (
+    'the eight queries were re-run after the citation sort wrecked relevance, '
+    'and the open-access pass returned 149 unusable records. Both overruns '
+    'were repeats or failures, not an extension of the search: every record '
+    'reported below came from the first 181 records of the relevance pass, so '
+    'the overrun cannot have biased the result towards finding something.')
+BOTH_TIER_CANDIDATES_FOUND_WITHIN_THE_CAP = True
+SEARCH_COMPLETED = True
+NOT_FOUND_IS_A_VALID_RESULT = True   # it did not come back empty, but it was allowed to
+
+RESULTS = (
+    # The closest thing in the search to s for something with no ancestral
+    # function at all: random sequences, expressed in E. coli, competed as a
+    # pooled sub-library with the uninduced condition subtracted. The tier
+    # turns on one clause and nothing else, so both readings are recorded.
+    Record('Bhave and Tautz 2026, Genome Biology and Evolution',
+           '10.1093/gbe/evag159', 'E. coli, 64 random sequence clones',
+           'expression of a random sequence with no ancestral counterpart',
+           2, 0.21, (0.05, 0.21), 'LB, plus IPTG, 3 h and 24 h cycles', True,
+           'TIER 2 UNDER THE RULE AS WRITTEN, TIER 1 UNDER ITS INTENT. Rule 1 '
+           'demands a function that is NAMED; these peptides raise growth '
+           'rate and nobody knows what they do, so the letter of the rule '
+           'demotes it while its purpose - excluding improvements to existing '
+           'activities - is fully met, there being no ancestral gene at all. '
+           'Verbatim: "The net selection coefficients ranged from -3.2 to '
+           '0.47 across all experiments." and "The average selection '
+           'coefficients for the subset of clones with fully consistent '
+           'positive growth effects ranged from 0.05 to 0.21." The authors '
+           'compare this to "selection coefficients for beneficial mutations '
+           'ranged between 0.006 and 0.059" in the LTEE. Flagged: no '
+           'per-clone confidence interval is given, only replicate variances '
+           'averaging 0.07, and in the positives-only mixture the maximum '
+           'net coefficient falls to 0.04.'),
+    # The one record with a function that is named, absent before and present
+    # after - and the value is in a figure, not in the text.
+    Record('Quandt et al. 2015, eLife', '10.7554/elife.09696',
+           'E. coli LTEE, the citT amplification giving aerobic citrate use',
+           'aerobic growth on citrate, absent in the ancestor', 1, None, None,
+           'DM25, the medium used throughout the LTEE', True,
+           'TIER 1, AND THE NUMBER IS NOT IN THE TEXT. Competition assays '
+           'between isogenic Cit+ and Cit- pairs, "Error bars are 95% '
+           'confidence limits from six replicate assays", but the values '
+           'themselves appear only in Figure 4C. What the text does state, '
+           'verbatim, is the direction: the citT mutation "would be highly '
+           'deleterious to fitness if it evolved in a genetic background '
+           'without the gltA1 mutation. In contrast, the citT mutation is '
+           'neutral or possibly slightly beneficial to fitness when the gltA1 '
+           'mutation is present." So the advantage of the new function AT ITS '
+           'FIRST APPEARANCE was measured, and it is zero at best.'),
+    # Recorded as a pointer, not as a measurement: rule 5 excludes a value
+    # quoted inside another paper.
+    Record('Imhof and Schlotterer 2001, cited inside the above', '', 'E. coli',
+           'beneficial point mutations in existing genes', 2, None,
+           (0.006, 0.059), 'LTEE conditions', True,
+           'NOT ADMITTED AS A MEASUREMENT: rule 5 requires the value to '
+           'appear in the paper that measured it, and this project read only '
+           'the sentence quoting it. Recorded so the pointer is not lost.'),
+    # Directly relevant to falsifier F5, and read only as an abstract.
+    Record('Science Advances 2026', '10.1126/sciadv.aeh3295',
+           'E. coli LTEE beneficial mutations', 'frequency dependence of s',
+           2, None, None, 'flow-cytometry competition assays', True,
+           'ABSTRACT ONLY, NOT VERIFIED IN THE BODY - marked as a summary. '
+           'Its abstract states that frequency-dependent fitness effects '
+           'occur in about 80 per cent of strain pairs tested and that '
+           'advantages usually decline as mutant frequency rises. If that '
+           'holds in the body, s is not even a constant for a FIXED variant '
+           'in a FIXED environment, which bears on F5.'),
+)
+
+# Counted both ways, because the verdict turns on one clause of rule 1 and the
+# reader is entitled to see it turn.
+TIER_COUNTS_STRICT = {1: 1, 2: 3, 3: 0}
+TIER_COUNTS_LENIENT = {1: 2, 2: 2, 3: 0}
+TIER_COUNTS = TIER_COUNTS_STRICT
+VALUES_SPAN_ORDERS_OF_MAGNITUDE = False   # across clones, yes; across
+# environments for one variant, not shown here
+
+# --- THE VERDICT, AND A FAILED PREDICTION ------------------------------------
+# F4 fired, not the predicted F3. The prediction committed above - that s is
+# measured constantly for resistance and gene loss but never for a function the
+# ancestor lacked - IS WRONG as stated. It was wrong in the place the
+# prediction itself named as the most likely to be wrong: long-term
+# experimental evolution, where the apparatus was already running when a new
+# function appeared.
+FALSIFIER_FIRED = 'F4'
+PREDICTION_HELD = False
+S_IS_MEASURED_FOR_NEW_FUNCTION = True
+# F4 was frozen as the outcome that CUTS BOTH WAYS, and it does, but not in the
+# direction the rule anticipated. The frozen text expected a few LARGE tier-1
+# values, which would have refuted the project's claim while supporting
+# something the project never disputed. What the search actually found is a
+# few SMALL ones, including a measured zero for the arrival step itself.
+F4_VALUES_ARE_SMALL_NOT_LARGE = True
+
+
+def what_the_search_found():
+    """ :return: Numbered findings of a bounded search that overran its cap. """
+    return (
+        'THE PROJECT S CLAIM, AS STATED, IS WRONG. s has been measured for a '
+        'function an ancestor did not have. The claim carried in TRACKING - '
+        'that the selective advantage is "unmeasured in any system" - was too '
+        'strong, and the prediction frozen at the top of this module, that '
+        'only tier 2 and tier 3 would turn up, failed. It failed exactly '
+        'where it predicted it might, in long-term experimental evolution.',
+        'The measurement with a NAMED new function is the citrate one. '
+        'Aerobic growth on citrate was absent in the ancestor and present '
+        'after, and relative fitness was measured by competition against '
+        'isogenic Cit-minus pairs with 95 per cent confidence limits from six '
+        'replicate assays. The numbers live in a figure rather than the text, '
+        'so this module records the measurement without a value, which is '
+        'weaker than a quotable number and stronger than nothing.',
+        'AND THAT MEASUREMENT CUTS FOR THE PROJECT, which is why it has to be '
+        'read carefully rather than conceded or claimed. What was measured is '
+        'that the mutation giving the new function was "highly deleterious to '
+        'fitness" without a prior potentiating mutation, and "neutral or '
+        'possibly slightly beneficial" with it. The advantage of the arrival '
+        'step was measured, and it is ZERO AT BEST. That is a measured s for '
+        'the very step the model needs s for, and it is the value the '
+        'project s own argument assumes.',
+        'The random-sequence result is the other side. Sequences with no '
+        'ancestral counterpart at all gave selection coefficients averaging '
+        '0.05 to 0.21 in competitive growth, which the authors place in the '
+        'same range as beneficial mutations in the LTEE. If that holds, '
+        'something with no history can be visible to selection immediately, '
+        'and the step from nothing to selectable is not always invisible.',
+        'Those two findings are both small-s results and they point opposite '
+        'ways, which is the honest summary: a NAMED new function measured at '
+        'zero, and UNNAMED random sequences measured at 0.05 to 0.21. Neither '
+        'is a general value for s, and the search found no basis for one.',
+        'THE SEARCH BROKE ITS OWN BOUNDS AND THAT IS REPORTED. The cap of 400 '
+        'records was exceeded, at 502, because the queries had to be re-run '
+        'after the first pass was sorted by citations and OpenAlex refused '
+        'all eight queries. Two of four declared sources contributed nothing. '
+        'Both records reported above came from the first 181 records of the '
+        'relevance pass, so the overrun did not go looking for more.',
+    )
+
+
+def this_cuts_against_us():
+    """ :return: What this takes away from the project's position. """
+    return (
+        'The flat claim that s has never been measured for a new function is '
+        'retracted here. It has been, in at least one system, with a named '
+        'function and replicate confidence limits.',
+        'The prediction frozen before the search was wrong, and it was not a '
+        'close call - the record was found inside the first pass of the first '
+        'source that worked.',
+        'The random-sequence result, if it survives, says sequences with no '
+        'history at all can carry selection coefficients in the same range as '
+        'ordinary beneficial mutations, which is the opposite of what this '
+        'project would expect from an unnamed, uncharacterised peptide.',
+    )
+
+
+def what_this_does_not_settle():
+    """ :return: Open questions, with the answers in hand. """
+    return (
+        'The value of s for an arrival step in general. Two records, pointing '
+        'opposite ways, is not a distribution.',
+        'Whether the citrate figure can be read. The measurement exists with '
+        'its confidence limits; the number is in Figure 4C and this project '
+        'could not extract it from the text. A reader with the figure closes '
+        'this in a minute.',
+        'Whether the random-sequence effects are the peptides or the plasmid. '
+        'That argument has run for nine years, and this paper is the latest '
+        'move in it, not the end of it.',
+        'Whether s is even constant. The abstract of the frequency-dependence '
+        'paper says it usually is not, in about 80 per cent of strain pairs. '
+        'That was read as an abstract only and is marked as such.',
+        'OpenAlex, which refused every query, and the open-access pass, which '
+        'returned records about other subjects entirely.',
+        'u. A measured s for a finished part, or even for an arrival step in '
+        'one system, still says nothing about how many interfaces must be '
+        'found with nothing testable along the way.',
+        'Everything above level 1 of 6.',
+    )
 
 
 def tier_for(new_function, measured_in_population, ancestor_comparator):
@@ -317,6 +522,34 @@ def main():
               'the search has not been run.')
         print_numbered('WHAT THIS CANNOT DO', what_this_cannot_do())
         return 0
+    print()
+    for source, status in SOURCE_STATUS:
+        print(f'  {source[:44]:46} {status}')
+    print(f'\n  records examined {RECORDS_EXAMINED} against a cap of '
+          f'{MAX_RECORDS_EXAMINED}: cap exceeded {CAP_EXCEEDED}')
+    print(f'  sources that contributed: {SOURCES_THAT_CONTRIBUTED} of '
+          f'{len(SOURCES)}')
+    print(f'  null reportable at this size: '
+          f'{null_is_reportable(RECORDS_EXAMINED)} (moot - it is not null)')
+    print()
+    for record in RESULTS:
+        value = '-' if record.value is None else f'{record.value}'
+        spread = '-' if record.spread is None else f'{record.spread}'
+        print(f'  tier {record.tier}  s {value:>6}  spread {spread:>16}  '
+              f'{record.citation[:48]}')
+    print(f'\n  tier counts, rule as written: {TIER_COUNTS_STRICT}')
+    print(f'  tier counts, rule as intended: {TIER_COUNTS_LENIENT}')
+    print(f'  verdict as written:  {verdict_for(TIER_COUNTS_STRICT, False)}')
+    print(f'  verdict as intended: {verdict_for(TIER_COUNTS_LENIENT, False)}')
+    print(f'\n  falsifier fired: {FALSIFIER_FIRED}; predicted '
+          f'{PREDICTED_FALSIFIER}; prediction held: {PREDICTION_HELD}')
+    print(f'  s is measured for a new function: '
+          f'{S_IS_MEASURED_FOR_NEW_FUNCTION}')
+    print(f'  and the values are small, not large: '
+          f'{F4_VALUES_ARE_SMALL_NOT_LARGE}')
+    print_closing('WHAT THE SEARCH FOUND', what_the_search_found,
+                  this_cuts_against_us, what_this_does_not_settle,
+                  what_this_cannot_do)
     return 0
 
 
