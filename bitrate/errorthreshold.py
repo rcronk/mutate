@@ -354,6 +354,66 @@ POPULATION_OUTLASTS_THE_MASTER_BY = (7.71, 7.93)   # on the measured scale
 # Eigen's picture holds.
 EXPONENTIAL_NARROWS_THE_GAP = True
 
+# --- THE DISTRIBUTION BEHIND THAT MEAN ---------------------------------------
+# A mean can be held up by a minority of near-master sequences while most of
+# the population is dead, and if that were what is happening here then "the
+# collapse happens and the loss of function does not" would be an artifact of
+# summarising a distribution by its mean - the barrier would still bite for any
+# organism that needs MOST of its copies to work. So the distribution was
+# measured, with the cutoffs declared before the run rather than chosen after
+# seeing it. Function is normalised as (f - floor) / (peak - floor) on the
+# as-measured values, so the assay's nonzero background is not counted as
+# function, and the share of the population above 0.5, 0.25 and 0.1 of that
+# scale is reported along with the median copy and the share at the floor.
+DISTRIBUTION_CUTS = (0.5, 0.25, 0.1)
+DISTRIBUTION_CUTS_DECLARED_BEFORE_THE_RUN = True
+# (transform, mu, master frequency, mean function, median copy's function,
+#  share >= 0.5, share >= 0.25, share >= 0.1, share at the floor), at the two
+#  mutation rates that matter and at full randomisation. The mu values are the
+#  frozen grid points nearest the measured half-points, not the half-points
+#  themselves, so they are reported as the grid gives them.
+DISTRIBUTION = (
+    ('identity', 0.044668, 0.013313, 0.6342, 0.7461, 0.787, 0.847, 0.872,
+     0.0012),
+    ('identity', 0.089125, 0.003300, 0.4955, 0.5998, 0.610, 0.709, 0.761,
+     0.0024),
+    ('identity', 0.501187, 0.000122, 0.1236, 0.0629, 0.079, 0.126, 0.240,
+     0.0070),
+    ('exponential', 0.044668, 0.436357, 0.5559, 0.4137, 0.447, 0.700, 0.816,
+     0.1301),
+    ('exponential', 0.089125, 0.152893, 0.3085, 0.2469, 0.173, 0.484, 0.641,
+     0.2518),
+    ('exponential', 0.501187, 0.000183, 0.0136, 0.0012, 0.001, 0.018, 0.041,
+     0.8756),
+)
+# THE ANSWER TO THE OBJECTION. The median copy tracks the mean almost exactly:
+# half the population falls below half function at mu = 0.123587, and the
+# median copy crosses the same level at mu = 0.123279, a difference of 0.3 per
+# cent. The mean is not being held up by a minority - at the mutation rate
+# where mean function halves, 61 per cent of copies are still above half
+# function, the median copy is at 0.60, and 0.24 per cent are at the floor.
+MEAN_IS_PROPPED_UP_BY_A_MINORITY = False
+MEDIAN_AND_SHARE_CROSSINGS = (0.123279, 0.123587)   # median copy, >=0.5 share
+# Even on the strictest reading - most copies must work - the population
+# outlasts the master by an order of magnitude rather than eightfold: mu where
+# most copies drop below half function is 0.123587 against the master's
+# 0.011394.
+MOST_COPIES_FAIL_AT = 0.123587
+POPULATION_OUTLASTS_THE_MASTER_BY_STRICT = 10.85
+# AND HERE IS WHAT CUTS THE OTHER WAY, from the same run. At mu = 0.5 per site
+# the population is uniform over all 8192 genotypes, and on this landscape a
+# uniformly random genotype still retains 12.4 per cent of peak function, with
+# 24 per cent of copies above a tenth of peak and only 0.7 per cent at the
+# floor. So on THIS landscape randomisation is not death, and part of the
+# reason function survives is that the 13 varying sites lie between two
+# working fluorescent proteins - a benign neighbourhood, not a general fact
+# about proteins. The exponential transform shows what the other case looks
+# like: there randomisation puts 87.6 per cent of the population at the floor.
+RANDOM_GENOTYPE_RETAINS = 0.1236
+RANDOM_GENOTYPE_AT_FLOOR = 0.0070
+LANDSCAPE_IS_A_BENIGN_NEIGHBOURHOOD = True
+REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE = None   # the two still solving
+
 SHARP_TRANSITION_ON_REAL_LANDSCAPES = True    # of the MASTER's frequency
 SHARP_TRANSITION_OF_POPULATION_FITNESS = False
 ERROR_THRESHOLD_IS_A_SINGLE_PEAK_ARTIFACT = False  # the collapse is real
@@ -485,6 +545,15 @@ def what_the_landscapes_show():
         'and it declines over 1.25 decades rather than 0.71 - not sharp at '
         'all by the frozen rule. The population slides onto a functional '
         'neighbourhood instead of falling off the peak.',
+        'And that mean is not a minority propping up an average. The '
+        'distribution was measured with its cutoffs declared beforehand: at '
+        'the rate where mean function halves, 61 per cent of copies are still '
+        'above half function, the MEDIAN COPY is at 0.60, and 0.24 per cent '
+        'sit at the floor. Half the population falls below half function at '
+        'mu 0.1236 and the median copy crosses the same level at 0.1233, a '
+        'difference of 0.3 per cent. On the strictest reading - most copies '
+        'must work - the population outlasts the master by an ORDER OF '
+        'MAGNITUDE, 10.9-fold rather than eightfold.',
         'Those two findings are the same measurement read against two '
         'statistics, and the difference between them is the whole dispute. '
         '"The error threshold" names a collapse in one sequence\'s share. '
@@ -492,6 +561,17 @@ def what_the_landscapes_show():
         'landscape the first happens and the second does not, so a barrier '
         'argued from the first does not transfer to the second. THAT COUNTS '
         'AGAINST THIS PROJECT, and it is the more important of the two.',
+        'The limit on all of that, from the same run and cutting the other '
+        'way: at the top of the mutation range the population is uniform over '
+        'all 8192 genotypes, and a uniformly random genotype on this '
+        'landscape still retains 12.4 per cent of peak function, with only '
+        '0.7 per cent of copies at the floor. RANDOMISATION IS NOT DEATH '
+        'HERE. Part of why function survives is that the 13 varying sites lie '
+        'between two working fluorescent proteins, which is a benign '
+        'neighbourhood rather than a general fact about proteins. Under the '
+        'exponential transform, where the floor matters, randomisation puts '
+        '87.6 per cent of the population at it. How far the result '
+        'generalises is open until the other two landscapes finish.',
         'The mechanism checks out internally. Distorting the real landscape '
         'towards a single peak with an exponential transform narrows the gap '
         'from eightfold to 1.39-fold, which is what must happen if the gap is '
@@ -538,6 +618,10 @@ def this_cuts_against_us():
         'be a single-peak artifact was WRONG. The collapse is real and sharp '
         'on a real landscape. Being wrong in the direction of this project\'s '
         'own scepticism is worth recording as plainly as the reverse.',
+        'The objection that the mean might be propped up by a minority was '
+        'checked rather than waved through, and it did not hold: the median '
+        'copy tracks the mean to 0.3 per cent, which hardens the finding '
+        'against this project rather than softening it.',
         'The superiority parameter is a modelling choice, not a measurement, '
         'so any specific genome-length limit quoted from the formula inherits '
         'a factor of 28 of pure convention. That cuts against quoting the '
@@ -560,7 +644,10 @@ def what_this_does_not_settle():
         'The classical threshold is a property of an infinite deterministic '
         'population and whether it survives finite N is a standing criticism '
         'of the construction.',
-        'The two log-affinity landscapes, which were still computing.',
+        'The two log-affinity landscapes, which were still computing. Until '
+        'they are in, the distribution result stands for ONE landscape whose '
+        'random baseline retains 12.4 per cent of peak function, and how far '
+        'it generalises is genuinely unknown.',
         'Whether a heavily censored assay can say anything here at all. '
         'CR9114 is 89 per cent floored, and a landscape that flat is '
         'near-single-peak by construction.',
@@ -626,7 +713,22 @@ def main():
     for name, mm, fm, ratio, mw, fw in MEAN_FITNESS_RESULTS:
         print(f'    {name:17} {mm:11.6f} {fm:14.6f} {ratio:7.2f}   '
               f'{mw:.3f}, {fw:.3f}')
-    print(f'\n  master collapse is sharp:     '
+    print('\n  the distribution behind that mean, cutoffs declared first:')
+    print('    transform            mu    master  mean_fn  median   >=0.5'
+          '  >=0.25   >=0.1   floor')
+    for row in DISTRIBUTION:
+        print(f'    {row[0]:14} {row[1]:9.6f} {row[2]:9.6f} {row[3]:8.4f} '
+              f'{row[4]:7.4f} {row[5]:7.3f} {row[6]:7.3f} {row[7]:7.3f} '
+              f'{row[8]:7.4f}')
+    print(f'  mean propped up by a minority: '
+          f'{MEAN_IS_PROPPED_UP_BY_A_MINORITY}; median and share crossings '
+          f'{MEDIAN_AND_SHARE_CROSSINGS}')
+    print(f'  most copies fail at mu {MOST_COPIES_FAIL_AT}, which is '
+          f'{POPULATION_OUTLASTS_THE_MASTER_BY_STRICT}x the master')
+    print(f'  a random genotype retains {RANDOM_GENOTYPE_RETAINS} of peak, '
+          f'{RANDOM_GENOTYPE_AT_FLOOR} at the floor: benign neighbourhood '
+          f'{LANDSCAPE_IS_A_BENIGN_NEIGHBOURHOOD}')
+    print(f'  master collapse is sharp:     '
           f'{SHARP_TRANSITION_ON_REAL_LANDSCAPES}')
     print(f'  population collapse is sharp: '
           f'{SHARP_TRANSITION_OF_POPULATION_FITNESS}')

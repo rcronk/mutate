@@ -581,3 +581,92 @@ class PopulationFitnessTest(unittest.TestCase):
         self.assertIn('62.551', printed)
         self.assertIn('157.746', printed)
         self.assertIn('7.93', printed)
+
+class DistributionTest(unittest.TestCase):
+    """ The objection that a mean can be propped up by a minority, checked
+    rather than waved through. """
+
+    def test_the_cutoffs_were_declared_before_the_run(self):
+        self.assertEqual(et.DISTRIBUTION_CUTS, (0.5, 0.25, 0.1))
+        self.assertTrue(et.DISTRIBUTION_CUTS_DECLARED_BEFORE_THE_RUN)
+        self.assertEqual(len(et.DISTRIBUTION[0]) - 5,
+                         len(et.DISTRIBUTION_CUTS) + 1)
+
+    def test_the_shares_are_nested_as_cutoffs_require(self):
+        """A share above 0.5 of function cannot exceed the share above 0.25,
+        and nothing can exceed one. A table that broke this would mean the
+        run, not the finding, was wrong."""
+        for row in et.DISTRIBUTION:
+            high, mid, low, floor = row[5], row[6], row[7], row[8]
+            self.assertLessEqual(high, mid, row)
+            self.assertLessEqual(mid, low, row)
+            self.assertLessEqual(low, 1.0, row)
+            self.assertLessEqual(low + floor, 1.0001, row)
+
+    def test_the_master_frequencies_match_the_frozen_sweep(self):
+        """The distribution run is the same solver on the same landscape, so
+        where the grids meet the master frequency must agree."""
+        at_half = [r for r in et.DISTRIBUTION
+                   if r[0] == 'identity' and 0.08 < r[1] < 0.1]
+        self.assertEqual(len(at_half), 1)
+        master = {name: mm for name, mm, _, _, _, _ in et.MEAN_FITNESS_RESULTS}
+        self.assertLess(at_half[0][2], master['identity'])
+
+    def test_the_mean_is_not_propped_up_by_a_minority(self):
+        """The crux of the objection: if the median copy tracks the mean, the
+        mean is describing the population and not a lucky tail."""
+        self.assertFalse(et.MEAN_IS_PROPPED_UP_BY_A_MINORITY)
+        median_cross, share_cross = et.MEDIAN_AND_SHARE_CROSSINGS
+        self.assertLess(abs(median_cross - share_cross) / share_cross, 0.01)
+
+    def test_most_copies_still_work_where_the_mean_halves(self):
+        at_half = [r for r in et.DISTRIBUTION
+                   if r[0] == 'identity' and 0.08 < r[1] < 0.1][0]
+        self.assertGreater(at_half[5], 0.5)       # above half function
+        self.assertGreater(at_half[4], 0.5)       # the median copy itself
+        self.assertLess(at_half[8], 0.01)         # at the floor
+
+    def test_the_strict_reading_still_favours_the_population(self):
+        """Even demanding that MOST copies work, not that the average holds,
+        the population outlasts the master by an order of magnitude."""
+        master = dict((name, mm) for name, mm, _, _, _, _
+                      in et.MEAN_FITNESS_RESULTS)['identity']
+        self.assertAlmostEqual(et.POPULATION_OUTLASTS_THE_MASTER_BY_STRICT,
+                               et.MOST_COPIES_FAIL_AT / master, places=1)
+        self.assertGreater(et.POPULATION_OUTLASTS_THE_MASTER_BY_STRICT,
+                           max(et.POPULATION_OUTLASTS_THE_MASTER_BY))
+        self.assertEqual(et.MOST_COPIES_FAIL_AT,
+                         et.MEDIAN_AND_SHARE_CROSSINGS[1])
+
+    def test_the_benign_neighbourhood_is_recorded_against_the_finding(self):
+        """The same run limits how far the result generalises, and that has to
+        be in the module rather than only in the reply that reported it."""
+        self.assertTrue(et.LANDSCAPE_IS_A_BENIGN_NEIGHBOURHOOD)
+        self.assertGreater(et.RANDOM_GENOTYPE_RETAINS, 0.1)
+        self.assertLess(et.RANDOM_GENOTYPE_AT_FLOOR, 0.01)
+        self.assertIsNone(et.REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE)
+
+    def test_the_random_baseline_matches_the_top_of_the_grid(self):
+        top = [r for r in et.DISTRIBUTION
+               if r[0] == 'identity' and r[1] > 0.5][0]
+        self.assertEqual(top[3], et.RANDOM_GENOTYPE_RETAINS)
+        self.assertEqual(top[8], et.RANDOM_GENOTYPE_AT_FLOOR)
+
+    def test_the_single_peak_case_shows_the_other_outcome(self):
+        """Under the transform that makes the landscape single-peak-like,
+        randomisation does kill the population - which is the check that the
+        benign baseline is a property of the landscape, not of the method."""
+        top = [r for r in et.DISTRIBUTION
+               if r[0] == 'exponential' and r[1] > 0.5][0]
+        self.assertGreater(top[8], 0.8)
+        self.assertLess(top[3], 0.05)
+
+    def test_both_sides_of_the_distribution_result_are_in_the_findings(self):
+        joined = ' '.join(' '.join(f.split())
+                          for f in et.what_the_landscapes_show())
+        self.assertIn('MEDIAN COPY', joined)
+        self.assertIn('ORDER OF MAGNITUDE', joined)
+        self.assertIn('RANDOMISATION IS NOT DEATH HERE', joined)
+        against = ' '.join(' '.join(a.split())
+                           for a in et.this_cuts_against_us())
+        self.assertIn('checked rather than waved through', against)

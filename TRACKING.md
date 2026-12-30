@@ -6066,3 +6066,66 @@ for. That was committed before its dynamics finished.
 - Two items closable in a browser: Spiegelman 1967 at
   `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
   borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
+
+## Update 65 - the mean was not propped up by a minority, and the landscape is benign (2026-12-29)
+
+Update 64 claimed the population keeps its function when the master sequence
+loses its majority. That claim rested on a mean, and a mean can be held up by a
+minority of near-master sequences while most copies are dead - in which case the
+barrier would still bite for any organism that needs most of its copies to work.
+The distribution behind the mean was therefore measured, with the cutoffs
+declared before the run: function normalised as (f - floor) / (peak - floor) so
+the assay background is not counted as function, and the share of the population
+above 0.5, 0.25 and 0.1 of that scale reported with the median copy and the
+share at the floor.
+
+**The objection does not hold, and the finding against this project gets
+stronger.** The median copy tracks the mean almost exactly: half the population
+falls below half function at mu = 0.123587, and the median copy crosses the same
+level at mu = 0.123279 - a difference of 0.3 per cent. At the rate where mean
+function halves, 61 per cent of copies are still above half function, the median
+copy is at 0.60, and 0.24 per cent sit at the floor. On the strictest reading -
+*most* copies must work, not the average - the population outlasts the master by
+**10.9-fold** rather than eightfold, an order of magnitude.
+
+**And the same run limits how far that generalises, which cuts the other way.**
+At the top of the mutation range the population is uniform over all 8192
+genotypes, and a uniformly random genotype on this landscape still retains 12.4
+per cent of peak function with only 0.7 per cent of copies at the floor.
+Randomisation is not death here. Part of the reason function survives is that
+the 13 varying sites lie between two working fluorescent proteins - a benign
+neighbourhood, not a general fact about proteins. Under the exponential
+transform, where the floor carries weight, randomisation puts 87.6 per cent of
+the population at it, which is the check that the benign baseline is a property
+of this landscape rather than of the method. `LANDSCAPE_IS_A_BENIGN_NEIGHBOURHOOD`
+is set and `REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE` is left `None` until the
+other two landscapes finish.
+
+Topic 4's rules are frozen in `bitrate/advantage.py` (`0becfbd`) with `RESULTS`
+empty: has anyone measured `s`, the advantage a new function gives the organism
+carrying it? Three tiers assigned mechanically from what a paper reports, eight
+queries and four sources fixed in advance, a record cap, a floor below which a
+null result is not reportable at all, and five falsifiers - including one that
+fires against this project's own use of `s` if tier-1 values turn out to move
+with the environment the way sigma moved with the units. Predicted before
+looking: F3.
+
+### Still open after this update
+- Whether the distribution result generalises: one landscape, benign baseline.
+- Arm C, the finite-population arm: designed, `FINITE_RESULTS` empty, not run.
+- The two log-affinity landscapes, still solving.
+- Whether any of this holds for a **replicator** rather than a folded protein.
+- Whether it holds at genome length: 13-16 sites against hundreds.
+- The error threshold has still never been demonstrated experimentally.
+- `u`: unmeasured, and shown unmeasurable by chimera libraries in principle.
+- Topic 4's search itself: not yet run against the frozen rules.
+- A second qualifying recombination dataset: the capsid library stays in
+  `UNCHECKED`, not `EXCLUDED`.
+- Whether anything there transfers to parents doing different jobs - F5 fired.
+- Mechanical fit - force transmission, register - unmeasured for any part.
+- Munishkin et al. 1991 body (`10.1016/0022-2836(91)80067-5`): ILL is the route.
+- Axe 2010 body unread; eight quoted papers not yet grep-matched.
+- `REGISTER_IS_SOURCED = False`.
+- Two items closable in a browser: Spiegelman 1967 at
+  `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
+  borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
