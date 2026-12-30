@@ -365,6 +365,35 @@ F5_FIRED = False
 REPORT_A_BREAK_IMMEDIATELY = True
 
 
+# --- THE FINDING UNDER THE FINDING ------------------------------------------
+# Stated plainly rather than as a footnote, because it is the clearest evidence
+# in this audit for why the NEXT item - auditing our own claims rather than our
+# sources - is worth doing.
+#
+# THE REPOSITORY ALREADY KNEW. ridge/test_dms.py pinned the accessibility count
+# at 20 and its docstring named the cause correctly: "sensitivity to how
+# replicate MICs were averaged". At the same time kaxis/provenance.py printed 18
+# "as published" and ridge/data/SOURCE.md called 18 "the published result to
+# reproduce". Three files, two numbers, one correct diagnosis, and nothing
+# joining them - for as long as all three have existed.
+#
+# Nobody had to find anything new to catch this. Somebody had to make two
+# numbers meet. That is what the audit contributed, and it is why a defect can
+# sit in a repository that is pre-registered, drift-guarded and tested: the
+# guards all pointed at data, and none pointed at the agreement between claims.
+REPOSITORY_ALREADY_HELD_THE_DIAGNOSIS = True
+FILES_THAT_DISAGREED = ('ridge/test_dms.py',
+                        'kaxis/provenance.py',
+                        'ridge/data/SOURCE.md')
+NOTHING_COMPARED_THEM = True
+# The same shape, one level down: the test that was supposed to check the
+# published count asserted (18, 120) == (18, 120). Both failures are the same
+# failure - a claim with nothing cross-checking it - and neither is a failure of
+# data integrity, which is all this audit was pointed at.
+TAUTOLOGICAL_TEST_IS_THE_SAME_FAILURE = True
+THIS_AUDIT_DID_NOT_CHECK_CLAIM_AGREEMENT = True
+
+
 def verdict_for(value):
     """ :return: The verdict string, refusing anything not declared. """
     if value not in VERDICTS:
@@ -400,6 +429,13 @@ def what_this_cannot_do():
         'It cannot audit what this repository never cited. A source we did '
         'not use cannot be checked here, and a position supported only by '
         'sources we chose is not made sound by auditing those sources.',
+        'It cannot check whether this repository\'s own claims agree with '
+        'each other. Both defects it found that were ours - a published figure '
+        'contradicted by our own code, and a test asserting a constant equals '
+        'itself - are of that kind, and it found them by accident while '
+        'checking data. Three files held two numbers and one correct '
+        'diagnosis with nothing joining them. An audit pointed at sources '
+        'cannot find that class of thing on purpose.',
     )
 
 

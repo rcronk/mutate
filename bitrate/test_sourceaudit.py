@@ -1,6 +1,7 @@
 """ test_sourceaudit.py - the audit's rules, frozen before it was run. """
 import contextlib
 import io
+import os
 import unittest
 
 from bitrate import contactgraph
@@ -283,8 +284,28 @@ class ResolutionTest(unittest.TestCase):
 class LimitsTest(unittest.TestCase):
     """ What the audit cannot do, written before it was run. """
 
-    def test_five_limits_are_recorded(self):
-        self.assertEqual(len(sa.what_this_cannot_do()), 5)
+    def test_six_limits_are_recorded(self):
+        self.assertEqual(len(sa.what_this_cannot_do()), 6)
+
+    def test_the_audit_names_the_class_of_thing_it_cannot_find(self):
+        """The two defects that were ours were both claims disagreeing with
+        each other, and this audit found them while looking at data. Saying
+        that plainly is what makes the next item worth doing."""
+        self.assertTrue(sa.REPOSITORY_ALREADY_HELD_THE_DIAGNOSIS)
+        self.assertTrue(sa.NOTHING_COMPARED_THEM)
+        self.assertTrue(sa.TAUTOLOGICAL_TEST_IS_THE_SAME_FAILURE)
+        self.assertTrue(sa.THIS_AUDIT_DID_NOT_CHECK_CLAIM_AGREEMENT)
+        self.assertEqual(len(sa.FILES_THAT_DISAGREED), 3)
+        joined = ' '.join(sa.what_this_cannot_do())
+        self.assertIn('agree with each other', joined)
+        self.assertIn('cannot find that class of thing on purpose', joined)
+
+    def test_the_files_that_disagreed_all_exist(self):
+        """A claim about which files held which number is checkable, so it is
+        checked rather than asserted."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(sa.__file__)))
+        for name in sa.FILES_THAT_DISAGREED:
+            self.assertTrue(os.path.exists(os.path.join(root, name)), name)
 
     def test_the_limits_refuse_the_word_fraud(self):
         """An arithmetic check cannot support a fraud claim and the module

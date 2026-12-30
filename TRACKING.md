@@ -6548,3 +6548,36 @@ the route is recorded in `advantage.py` instead of the win being claimed.
   "Complete two-state landscapes"; the label is wrong, no result is.
 - Items 2 to 4 of the programme - the bias audit of our own claims, the coverage
   statistic, and the blind design-detection test - all unstarted.
+
+## Update 72 - the finding under the finding (2026-12-30)
+
+Written into `bitrate/sourceaudit.py` as a section rather than left as a remark,
+because it is the clearest argument in this audit for doing the next item.
+
+**The repository already held the diagnosis.** `ridge/test_dms.py` pinned the
+accessibility count at 20 and its docstring named the cause correctly -
+"sensitivity to how replicate MICs were averaged" - while `kaxis/provenance.py`
+printed 18 "as published" and `ridge/data/SOURCE.md` called 18 "the published
+result to reproduce". Three files, two numbers, one correct diagnosis, nothing
+joining them, for as long as all three have existed.
+
+Nobody had to find anything new to catch this. Somebody had to make two numbers
+meet. That is the whole of what the audit contributed here, and it is why a
+defect can sit untouched in a repository that is pre-registered, drift-guarded
+and tested: **every guard pointed at data, and none pointed at the agreement
+between claims.**
+
+The tautological test is the same failure one level down - `(18, 120) ==
+(18, 120)` is a claim with nothing cross-checking it, exactly like three files
+holding two numbers. Neither is a data-integrity failure, which is all this audit
+was pointed at. Both of the defects it found that were *ours* are of that kind,
+and it found them by accident.
+
+A sixth limit is therefore added to `what_this_cannot_do()`: it cannot check
+whether this repository's own claims agree with each other.
+`THIS_AUDIT_DID_NOT_CHECK_CLAIM_AGREEMENT = True`.
+
+### Still open after this update
+Unchanged from update 71. Items 2 to 4 of the programme remain unstarted, and
+item 2 - auditing our own claims for mutual agreement rather than auditing our
+sources - now has a concrete argument behind it rather than a general worry.
