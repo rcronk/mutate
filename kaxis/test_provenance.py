@@ -5,9 +5,41 @@ carries a checkable quote. The accessibility comparison is read off the same
 landscapes slice 7 used, so the figures must agree with that slice.
 """
 
+import csv
+import itertools
+import os
 import unittest
 
 from kaxis import provenance
+
+MIC_TABLE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'ridge',
+                         'data', 'weinreich2006_betalactamase_mic.csv')
+MIC_SITES = ('g4205a', 'A42G', 'E104K', 'M182T', 'G238S')
+
+
+def strictly_accessible_paths():
+    """ Recomputes the accessibility count from the deposited table under the
+    criterion ridge/data/SOURCE.md states: MIC increases at every step.
+
+    :return: (accessible, total) over all orderings of the five mutations. """
+    with open(MIC_TABLE, encoding='utf-8') as handle:
+        rows = list(csv.DictReader(handle))
+    mic = {tuple(int(row[site]) for site in MIC_SITES): float(row['MIC'])
+           for row in rows}
+    accessible = 0
+    orderings = list(itertools.permutations(range(len(MIC_SITES))))
+    for ordering in orderings:
+        genotype = [0] * len(MIC_SITES)
+        previous = mic[tuple(genotype)]
+        for site in ordering:
+            genotype[site] = 1
+            current = mic[tuple(genotype)]
+            if not current > previous:
+                break
+            previous = current
+        else:
+            accessible += 1
+    return accessible, len(orderings)
 
 
 class TestClassification(unittest.TestCase):
@@ -73,9 +105,41 @@ class TestComparison(unittest.TestCase):
             self.assertLess(abs(proxy - reproductive), 0.10,
                             f'landscapes diverged at distance {distance}')
 
-    def test_betalactamase_matches_the_published_count(self):
-        accessible, total = provenance.BETALACTAMASE_ACCESSIBLE
-        self.assertEqual((18, 120), (accessible, total))
+    def test_betalactamase_published_count_does_not_reproduce(self):
+        """The old version of this test asserted (18, 120) == (18, 120), which
+        cannot fail and is why a published figure and a recomputed one sat in
+        this repository for weeks without being compared. This one recomputes
+        from the deposited table.
+
+        It passes on a KNOWN, RECORDED discrepancy and fails the moment either
+        side of it moves: if the data or the recomputation changes, or if
+        somebody "corrects" the published constant to the recomputed value and
+        so hides the discrepancy instead of resolving it."""
+        published, total = provenance.BETALACTAMASE_ACCESSIBLE
+        recomputed, recomputed_total = provenance.BETALACTAMASE_RECOMPUTED
+        self.assertEqual((published, total), (18, 120))
+        self.assertEqual(total, recomputed_total)
+        self.assertEqual(strictly_accessible_paths(),
+                         (recomputed, recomputed_total))
+        self.assertNotEqual(published, recomputed)
+        self.assertTrue(provenance.BETALACTAMASE_DOES_NOT_REPRODUCE)
+
+    def test_the_cause_of_the_discrepancy_is_left_unresolved(self):
+        """Three causes are possible and none is established. Picking one
+        without the paper's body would be a guess dressed as a finding."""
+        self.assertTrue(provenance.BETALACTAMASE_CAUSE_IS_UNRESOLVED)
+        self.assertTrue(provenance.BETALACTAMASE_PAPER_BODY_IS_UNREAD)
+        with open(provenance.__file__, encoding='utf-8') as handle:
+            self.assertIn('CANNOT BE REPRODUCED AND WE DO NOT KNOW',
+                          handle.read())
+
+    def test_the_discrepancy_does_not_reach_the_conclusion(self):
+        """18 against 20 moves the strict share from 15 to 17 per cent, and
+        the argument runs on strict against drift, not on either alone."""
+        self.assertTrue(provenance.BETALACTAMASE_CONCLUSION_IS_UNAFFECTED)
+        recomputed, total = provenance.BETALACTAMASE_RECOMPUTED
+        published, _total = provenance.BETALACTAMASE_ACCESSIBLE
+        self.assertLess(abs(recomputed / total - published / total), 0.03)
 
 
 class TestMain(unittest.TestCase):

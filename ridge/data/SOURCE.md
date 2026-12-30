@@ -46,6 +46,32 @@ paper. The published result to reproduce: of the 120 mutational trajectories
 from wild type to full mutant, only 18 are selectively accessible (MIC
 increases at every step).
 
+**IT DOES NOT REPRODUCE. Found by the source audit, 2026-12-30.** Recomputing
+from this table under the criterion stated above gives **20** of 120, not 18,
+and `python -m ridge.betalactamase` has been printing 20 all along. The two
+numbers sat in different files in this repository without ever being compared,
+and the test that claimed to check the published count asserted
+`(18, 120) == (18, 120)`, which cannot fail.
+
+Three causes are possible and **none of them is established**:
+
+1. Weinreich's accessibility criterion may require each MIC increase to be
+   *statistically significant*, which raw MIC ordering does not capture; two of
+   the 20 would then contain a real but non-significant step.
+2. This table is a **third-party recomputation**, not the authors' own deposit,
+   so its MIC values may differ from the paper's.
+3. The gloss of the criterion in this file - "(MIC increases at every step)" -
+   may simply be wrong, since it is ours and not the authors' wording.
+
+Separating 1 from 2 needs the body of the paper, which is behind the Science
+paywall and is listed as unread in `TRACKING.md`. Until it is read, the honest
+state is: **the number cannot be reproduced and we do not know why.** The
+published figure is kept at 18 in `kaxis/provenance.py` because 18 is what is
+published; the recomputed figure is carried separately as
+`BETALACTAMASE_RECOMPUTED` so the two cannot be confused. Nothing in
+`ridge/betalactamase.py` changes: its argument runs on strict selection against
+neutral drift, 20 against 76 of 120, and 18 to 20 moves 15 per cent to 17.
+
 ## gb1_wu2016_landscape.csv
 
 Binding fitness of all four-site combinatorial variants of the IgG-binding
@@ -200,6 +226,15 @@ Phillips et al. (2021), eLife 10:e71393 (same paper as the CR9114 entry). The
   (CC BY 4.0).
 - Changes: kept `genotype`, `h1_mean` (as `h1`), `h9_mean` (as `h9`), rounded
   to four decimals, gzipped. 1,917 of the 2,048 genotypes are present.
+- **Per column it is thinner than that**, found by the source audit on
+  2026-12-30: `h1` carries 1,887 values and `h9` carries 1,842, which is 161
+  and 206 short of 2,048. The row count alone understates the gap because some
+  present rows are blank in one antigen column.
+- `PREREGISTRATION_extrapolation.md` lists this file under the heading
+  "**A. Complete two-state landscapes**", and it is not complete. The *code* is
+  unaffected - `ridge/extrapolation_complete.py` fills a 2**n array with `None`
+  where unmeasured and never assumes a full cube - so this is a defect in the
+  label, not in any result. It is recorded rather than quietly reworded.
 
 ## poelwijk2019_fp.csv.gz
 

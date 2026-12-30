@@ -136,7 +136,38 @@ SOURCES = {
 # Weinreich's published result, quoted in ridge/data/SOURCE.md. Carried here as
 # the reproductive landscape that is not a four-site cube and so cannot go
 # through the accessibility comparison below.
-BETALACTAMASE_ACCESSIBLE = (18, 120)
+#
+# THIS NUMBER DOES NOT REPRODUCE FROM THE TABLE WE HOLD, found by the source
+# audit on 2026-12-30. The abstract of Weinreich et al. 2006 states that "102
+# trajectories are inaccessible to Darwinian selection", which is 18 of 120
+# accessible. Recomputing from ridge/data/weinreich2006_betalactamase_mic.csv
+# under the criterion ridge/data/SOURCE.md states - MIC increases at every step
+# - gives 20 of 120, and ridge/betalactamase.py has been printing 20 all along.
+# Both numbers have sat in this repository without ever being compared.
+#
+# BETALACTAMASE_ACCESSIBLE STAYS AT 18 BECAUSE 18 IS WHAT IS PUBLISHED. The
+# recomputed figure gets its own name below so that the two can never be
+# confused, and so that silently replacing one with the other would turn a
+# visible discrepancy into an invisible one.
+BETALACTAMASE_ACCESSIBLE = (18, 120)        # published; do not "correct" this
+BETALACTAMASE_RECOMPUTED = (20, 120)        # what our deposited table yields
+BETALACTAMASE_DOES_NOT_REPRODUCE = True
+# Three causes are possible and NOT ONE OF THEM IS ESTABLISHED: the paper's
+# accessibility criterion may require each MIC increase to be statistically
+# significant, which raw ordering does not capture; the table is a third-party
+# recomputation (github.com/OgPlexus/DEFPreflect) rather than the authors' own
+# deposit, so its MIC values may differ from the paper's; or our gloss of the
+# criterion is wrong. Separating the first two needs the body of the paper,
+# which is behind the Science paywall and has been listed as unread in
+# TRACKING.md since long before this audit. Until it is read the honest state
+# is this, in these words: THE NUMBER CANNOT BE REPRODUCED AND WE DO NOT KNOW
+# WHY.
+BETALACTAMASE_CAUSE_IS_UNRESOLVED = True
+BETALACTAMASE_PAPER_BODY_IS_UNREAD = True
+# What does NOT change: ridge/betalactamase.py argues from the contrast between
+# strict selection and neutral drift, 20 against 76 of 120. Moving 18 to 20
+# moves 15 per cent to 17 per cent and reverses nothing.
+BETALACTAMASE_CONCLUSION_IS_UNAFFECTED = True
 
 
 def by_class():
@@ -230,9 +261,15 @@ def _print_comparison():
         print(f'      {distance:>8}  {proxy_share:>12.0%}  {real_share:>19.0%}'
               f'   ({proxy_targets} vs {real_targets} targets)')
     accessible, total = BETALACTAMASE_ACCESSIBLE
+    recomputed, _same_total = BETALACTAMASE_RECOMPUTED
     print(f'  Beta-lactamase, the other reproductive landscape: {accessible} of '
           f'{total} trajectories')
-    print(f'  ({accessible / total:.0%}) are selectively accessible, as published.')
+    print(f'  ({accessible / total:.0%}) are selectively accessible AS '
+          f'PUBLISHED - but recomputing from')
+    print(f'  the table we hold gives {recomputed} of {total} '
+          f'({recomputed / total:.0%}). The number cannot be')
+    print('  reproduced and we do not know why; see the note on '
+          'BETALACTAMASE_ACCESSIBLE.')
     print('  REFUTED, and recorded as such: the hypothesis was that measuring '
           'reproduction')
     print('  rather than a molecule is what makes a landscape look rugged. On '

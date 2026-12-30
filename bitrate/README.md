@@ -1213,7 +1213,7 @@ apart from a second quantity it is constantly confused with.
 | quantity | what it asks | measured |
 |---|---|---|
 | route count (k) | how many distinct solutions exist | 2 (Summers 2014) |
-| accessibility | what fraction of orderings to one solution can be climbed | 18 of 120 (Weinreich 2006) |
+| accessibility | what fraction of orderings to one solution can be climbed | 18 of 120 published (Weinreich 2006); **20 of 120 recomputed from the table we hold, cause unresolved** |
 
 They multiply. Dividing by a counted k assumes every counted route is walkable,
 and accessibility is the discount on that assumption. No paper reports both for
