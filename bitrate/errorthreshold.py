@@ -443,7 +443,85 @@ POPULATION_OUTLASTS_THE_MASTER_BY_STRICT = 10.85
 RANDOM_GENOTYPE_RETAINS = 0.1236
 RANDOM_GENOTYPE_AT_FLOOR = 0.0070
 LANDSCAPE_IS_A_BENIGN_NEIGHBOURHOOD = True
-REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE = None   # the two still solving
+
+# --- THE SAME MEASUREMENT ON ALL THREE LANDSCAPES ----------------------------
+# Run 2026-12-29 to 2026-12-30, after the two log-affinity landscapes finished,
+# with the same script, the same frozen grid and the same cutoffs declared
+# before the BFP run. Columns: the mutation rate where the master's frequency
+# halves (from RESULTS above), and where the floor-normalised MEAN function,
+# the MEDIAN copy and the SHARE of copies above half function each cross a
+# half. None means the series never crossed anywhere in the grid, not that it
+# was not looked for.
+#  (name, transform, master_half, mean_half, median_half, share_half)
+CROSSINGS = (
+    ('BFP->Kate red', 'identity', 0.011394, 0.087314, 0.123279, 0.123587),
+    ('BFP->Kate red', 'linear-rescaled', 0.011569, 0.089195, 0.126381,
+     0.126393),
+    ('BFP->Kate red', 'exponential', 0.037883, 0.052648, 0.039357, 0.038753),
+    ('Omicron/ACE2', 'identity', 0.000761, None, None, None),
+    ('Omicron/ACE2', 'linear-rescaled', 0.001735, None, None, None),
+    ('Omicron/ACE2', 'exponential', 0.009311, 0.070171, 0.078863, 0.079004),
+    ('CR9114/H3', 'identity', None, 0.018924, 0.021741, 0.021787),
+    ('CR9114/H3', 'linear-rescaled', 0.003603, 0.070548, 0.081953, 0.082170),
+    ('CR9114/H3', 'exponential', 0.016121, 0.045648, 0.046634, 0.047241),
+)
+# THE REVERSAL IS NOT PECULIAR TO THE FLUORESCENCE LANDSCAPE. In every cell
+# where both a master half-point and a population half-point exist, the
+# population outlasts the master on the strictest reading - most copies must
+# work - by the folds below. On Omicron's two untransformed scales the
+# population NEVER loses half its function anywhere in the grid, so only a
+# lower bound can be given.
+#  (name, transform, share_half / master_half)
+STRICT_FOLD = (
+    ('BFP->Kate red', 'identity', 10.85),
+    ('BFP->Kate red', 'linear-rescaled', 10.93),
+    ('BFP->Kate red', 'exponential', 1.02),
+    ('Omicron/ACE2', 'exponential', 8.49),
+    ('CR9114/H3', 'linear-rescaled', 22.81),
+    ('CR9114/H3', 'exponential', 2.93),
+)
+#  (name, transform, lower bound on the fold, set by the top of the grid)
+STRICT_FOLD_LOWER_BOUNDS = (
+    ('Omicron/ACE2', 'identity', 658.6),
+    ('Omicron/ACE2', 'linear-rescaled', 288.9),
+)
+REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE = True
+# The one cell where the gap nearly vanishes, 1.02-fold, is the fluorescence
+# landscape under the exponential transform - the deliberate distortion towards
+# a single peak. The mechanism check holds on the enlarged set: the more
+# single-peak the landscape is made, the more Eigen's picture is recovered.
+SMALLEST_FOLD_IS_THE_SINGLE_PEAK_DISTORTION = True
+
+# --- AND WHAT DOES NOT GENERALISE, WHICH MATTERS MORE -------------------------
+# "Randomisation is not death" was true of the fluorescence landscape and is
+# FALSE of CR9114/H3, where the median copy is dead and 89.2 per cent of copies
+# sit at the floor at the top of the grid. Two of three landscapes are benign
+# neighbourhoods and one is lethal.
+RANDOMISATION_IS_DEATH_ON = ('CR9114/H3',)
+BENIGN_NEIGHBOURHOOD_GENERALISES = False
+# AND THE CORRECTION THAT GOES WITH IT, against our own earlier framing. At
+# mu = 0.5 every site is random and the population is uniform over all
+# genotypes, so "what a random genotype retains" is IDENTICALLY the landscape's
+# own mean normalised function. It is not a result about mutation at all. The
+# three landscapes give 0.1238, 0.6877 and 0.0349, recomputed directly from the
+# data files and matching the sweep's top row to four places. That number is
+# fixed by WHICH SITES the experimenters chose to vary and how the assay was
+# scaled - a factor of 20 across three published datasets - so quoting 12.4 per
+# cent as a finding about randomisation, as the earlier write-up did, credited
+# the sweep with something that is arithmetic on the input.
+#  (name, mean normalised function of the landscape, share at the floor)
+RANDOM_BASELINE = (
+    ('BFP->Kate red', 0.1238, 0.0070),
+    ('Omicron/ACE2', 0.6877, 0.0000),
+    ('CR9114/H3', 0.0349, 0.8918),
+)
+RANDOM_BASELINE_IS_THE_LANDSCAPE_MEAN = True
+# Which leaves the size of the reversal in the same position as sigma: it runs
+# from 1.02-fold to more than 658-fold across three datasets and four scales,
+# and the spread is a property of the data chosen rather than of evolution. The
+# direction is robust on everything measured here; the magnitude supports no
+# quantitative claim in either direction.
+REVERSAL_SIZE_IS_SET_BY_THE_DATASET = True
 
 # --- WHAT THE COMPLETED WIDTHS AND RATIOS SHOW -------------------------------
 # Eight of the twelve cells located a half-point, and six of those eight also
@@ -632,10 +710,39 @@ def what_the_landscapes_show():
         'between two working fluorescent proteins, which is a benign '
         'neighbourhood rather than a general fact about proteins. Under the '
         'exponential transform, where the floor matters, randomisation puts '
-        '87.6 per cent of the population at it. The other two landscapes have '
-        'now finished for the master statistic, but measuring the SHARE OF '
-        'COPIES that still work on them is a separate and longer computation, '
-        'so how far this reversal generalises is still open.',
+        '87.6 per cent of the population at it.',
+        'The open question that limit raised is now ANSWERED, and it answers '
+        'against this project. The share-of-copies measurement was repeated on '
+        'all three landscapes with the same script, the same grid and the same '
+        'cutoffs. Wherever both a master half-point and a population '
+        'half-point exist, the population outlasts the master on the '
+        'strictest reading: 10.85 and 10.93-fold on fluorescence, 8.49-fold '
+        'on Omicron, 22.81 and 2.93-fold on CR9114. On Omicron read at face '
+        'value and after a linear rescale the population NEVER loses half its '
+        'function anywhere in the grid, so those two give lower bounds of 659 '
+        'and 289-fold instead of a figure. The reversal is a property of real '
+        'measured landscapes, not of the one landscape.',
+        'The one cell where the gap nearly disappears, at 1.02-fold, is the '
+        'fluorescence landscape under the exponential transform - the '
+        'deliberate distortion towards a single peak. That is the mechanism '
+        'check passing on three landscapes instead of one.',
+        'But "randomisation is not death" does NOT generalise, and working out '
+        'why corrects our own framing. On CR9114 the median copy is dead at '
+        'the top of the grid and 89.2 per cent of copies sit at the floor: '
+        'there, randomisation IS death. And the reason the three differ is '
+        'arithmetic rather than biology. At mu = 0.5 every site is random and '
+        'the population is uniform over all genotypes, so what a random '
+        'genotype retains is IDENTICALLY the landscape\'s own mean function. '
+        'Recomputed straight from the data files it is 0.1238, 0.6877 and '
+        '0.0349, matching the top row of the sweep to four places. Quoting '
+        '12.4 per cent as a finding about randomisation, as the earlier '
+        'write-up did, credited the simulation with a fact about which sites '
+        'the experimenters chose to vary.',
+        'Which puts the SIZE of the reversal exactly where sigma already is. '
+        'It runs from 1.02-fold to more than 658-fold across three datasets '
+        'and four scales. The direction survives everything measured here; the '
+        'magnitude is a property of the dataset chosen and supports no '
+        'quantitative claim in either direction, this project\'s included.',
         'The mechanism checks out internally. Distorting the real landscape '
         'towards a single peak with an exponential transform narrows the gap '
         'from eightfold to 1.39-fold, which is what must happen if the gap is '
@@ -680,9 +787,11 @@ def this_cuts_against_us():
     """ :return: What this takes away from the project's position. """
     return (
         'The headline barrier does not say what it is used to say. A collapse '
-        'in the best sequence\'s share is not a loss of function, and on the '
-        'one landscape measured here the population keeps half its function to '
-        'eight times the mutation rate at which that share collapses.',
+        'in the best sequence\'s share is not a loss of function, and on ALL '
+        'THREE landscapes measured here the population keeps most of its '
+        'working copies well past the mutation rate at which that share '
+        'collapses - by 2.9 to 22.8-fold where both points exist, and without '
+        'ever losing half its function at all on two of the nine scales.',
         'The pre-registered guess that the sharp transition would turn out to '
         'be a single-peak artifact was WRONG. The collapse is real and sharp '
         'on a real landscape. Being wrong in the direction of this project\'s '
@@ -713,12 +822,11 @@ def what_this_does_not_settle():
         'The classical threshold is a property of an infinite deterministic '
         'population and whether it survives finite N is a standing criticism '
         'of the construction.',
-        'How far the distribution result generalises. The two log-affinity '
-        'landscapes have finished for the master statistic, but the '
-        'share-of-copies measurement on them is a separate run; until it is '
-        'in, the reversal stands for ONE landscape whose random baseline '
-        'retains 12.4 per cent of peak function, and how far it carries is '
-        'genuinely unknown.',
+        'Whether any of these three landscapes resembles anything under '
+        'natural selection. Their mean function runs from 0.035 to 0.688 and '
+        'their floored fraction from 0 to 89 per cent, which is the whole '
+        'range from lethal to nearly indestructible; the reversal holds across '
+        'all of it, and nothing here says which end a real protein sits at.',
         'Whether a heavily censored assay can say anything here at all. '
         'CR9114 is 89 per cent floored, and a landscape that flat is '
         'near-single-peak by construction.',

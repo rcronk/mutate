@@ -157,10 +157,37 @@ because the 13 varying sites sit between two working proteins - a benign
 neighbourhood, not a general fact. Distort the landscape toward a single peak
 and randomisation puts 87.6 per cent of the population at the floor, which is
 the check that the benign baseline belongs to this landscape and not to the
-method. The two further landscapes have now finished for the *best sequence's*
-collapse, which is what the numbers above cover; measuring the *share of copies
-that still work* on them is a separate and much longer computation, so how far
-this one reversal carries is still an open question and is recorded as one.
+method.
+
+**That limit has now been tested, and it split in two.** The whole measurement
+was repeated on the two further landscapes - an antibody binding a flu protein
+across 65,536 combinations, and the Omicron receptor-binding domain across
+32,768. Wherever both the best sequence's collapse and the population's loss of
+function can be located, the population outlasts the best sequence: 10.85 and
+10.93-fold on the fluorescence data, 8.49-fold on Omicron, 22.81 and 2.93-fold
+on the antibody. On the Omicron data read at face value, the population *never*
+loses half its function at any mutation rate in the grid, which only gives a
+lower bound - more than 659-fold. **So the reversal is a property of real
+measured landscapes, not of the one landscape**, and that is the part that
+counts against this project.
+
+**But "randomisation is not death" did not survive, and working out why
+corrected us.** On the antibody landscape the median copy is dead at the top of
+the grid and 89.2 per cent of copies sit at the floor: there, randomisation *is*
+death. And the reason the three differ is arithmetic, not biology. At the top of
+the range every site is random, so what a random sequence retains is *identical
+to the landscape's own average* - 0.124, 0.688 and 0.035 for the three, which I
+recomputed straight from the data files and which match the simulation's top row
+to four decimals. Quoting 12.4 per cent as a finding about randomisation, as the
+earlier version of this report did, credited the simulation with a fact about
+*which sites the experimenters chose to vary*. A factor of twenty across three
+published datasets.
+
+Which leaves the *size* of the reversal in the same position as the superiority
+parameter below: 1.02-fold to more than 658-fold, depending which dataset and
+which scale. The direction holds on everything measured here. The magnitude is a
+property of the data chosen and supports no quantitative claim in either
+direction - ours included.
 
 **And the parameter the whole formula rests on is not a measured quantity.**
 "Superiority" - how much better the best sequence is than the average - is fixed
@@ -241,9 +268,11 @@ source matters for a later question it is your call to make, not mine.
   when you shuffle the labels and keep the geometry.
 - The copying-error collapse is real and sharp on a real landscape, contradicting
   our own pre-registered expectation that it was an artifact.
-- A collapse in the best sequence's share is not a loss of function: on a
-  measured landscape the population keeps most of its working copies to about
-  ten times the mutation rate at which the best sequence is lost.
+- A collapse in the best sequence's share is not a loss of function: on all
+  three measured landscapes the population keeps most of its working copies past
+  the mutation rate at which the best sequence is lost - by 2.9 to 22.8-fold
+  where both points exist, and without ever losing half its function at all on
+  two of the nine scales.
 - Sequences with no ancestral history at all have been measured carrying
   selection coefficients in the same range as ordinary beneficial mutations.
 - The flat claim that the advantage of a new function has never been measured

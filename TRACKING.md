@@ -6282,3 +6282,70 @@ other two had rows with half-points. The test now names the landscape.
 - Two items closable in a browser: Spiegelman 1967 at
   `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
   borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.
+
+## Update 68 - the reversal generalises; the benign baseline does not (2026-12-30)
+
+The share-of-copies measurement was repeated on the two log-affinity landscapes
+with the same script, the same frozen grid and the same cutoffs that were
+declared before the fluorescence run. `CROSSINGS` records nine cells - three
+landscapes by three transforms - giving the mutation rate where the master's
+frequency halves and where the floor-normalised mean, the median copy and the
+share above half function each cross a half.
+
+**The open question is answered, and it answers against this project.** Wherever
+both a master half-point and a population half-point exist, the population
+outlasts the master on the strictest reading: 10.85 and 10.93-fold on
+fluorescence, 8.49-fold on Omicron, 22.81 and 2.93-fold on CR9114. On Omicron
+read at face value and after a linear rescale the population never loses half
+its function anywhere in the grid, so those two give lower bounds - 659 and
+289-fold - rather than values. `REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE` is
+now `True`. The smallest gap, 1.02-fold, is the fluorescence landscape under the
+exponential transform, which is the deliberate distortion towards a single peak;
+the mechanism check therefore passes on three landscapes rather than one.
+
+**"Randomisation is not death" did not survive, and working out why corrected
+our own framing.** On CR9114/H3 the median copy is dead at the top of the grid
+and 89.2 per cent of copies sit at the floor: there randomisation is death.
+`BENIGN_NEIGHBOURHOOD_GENERALISES` is `False`. The reason the three landscapes
+differ is arithmetic rather than biology: at mu = 0.5 every site is random and
+the population is uniform over all genotypes, so what a random genotype retains
+is *identically* the landscape's own mean normalised function. Recomputed
+straight from the data files that is 0.1238, 0.6877 and 0.0349, matching the top
+row of each sweep to four places. Quoting 12.4 per cent as a finding about
+randomisation credited the simulation with a fact about which sites the
+experimenters chose to vary - a factor of twenty across three published
+datasets. `RANDOM_BASELINE_IS_THE_LANDSCAPE_MEAN = True` records that, and the
+report says it in those words.
+
+**Which puts the size of the reversal where sigma already is.** 1.02-fold to
+more than 658-fold across three datasets and four scales. The direction survives
+everything measured here; the magnitude is a property of the dataset and
+supports no quantitative claim in either direction, this project's included
+(`REVERSAL_SIZE_IS_SET_BY_THE_DATASET`).
+
+Eleven new drift guards in `ThreeLandscapeTest` recompute the folds from the
+crossings, check that a bound and a value are never reported for the same cell,
+and assert that the lethal landscape is the one named in
+`RANDOMISATION_IS_DEATH_ON`. Suite 1861 tests, pylint 10.00/10 with only the two
+standing `denovo.py` messages.
+
+### Still open after this update
+- Which of the three landscapes, if any, resembles a protein under natural
+  selection. Their mean function runs 0.035 to 0.688 and their floored fraction
+  0 to 89 per cent, and the reversal holds across all of it.
+- The numeric Cit+ fitness values in Figure 4C of `10.7554/elife.09696`.
+- Whether the random-sequence effects are the peptides or the plasmid.
+- Whether `s` is even constant: `10.1126/sciadv.aeh3295`, **abstract only, not
+  verified in the body.**
+- `u`: still unmeasured.
+- Arm C, the finite-population arm: designed, `FINITE_RESULTS` empty, not run.
+- The error threshold has still never been demonstrated experimentally.
+- A second qualifying recombination dataset: the capsid library stays in
+  `UNCHECKED`, not `EXCLUDED`.
+- Mechanical fit - force transmission, register - unmeasured for any part.
+- Munishkin et al. 1991 body (`10.1016/0022-2836(91)80067-5`): ILL is the route.
+- Axe 2010 body unread; eight quoted papers not yet grep-matched.
+- `REGISTER_IS_SOURCED = False`.
+- Two items closable in a browser: Spiegelman 1967 at
+  `https://europepmc.org/articles/PMC335620`, and Biebricher's 1983 review by
+  borrowing `https://archive.org/details/evolutionarybiol0000unse_a2e1`.

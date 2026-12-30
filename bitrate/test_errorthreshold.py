@@ -607,9 +607,10 @@ class PopulationFitnessTest(unittest.TestCase):
         findings = et.what_the_landscapes_show()
         joined = ' '.join(' '.join(f.split()) for f in findings)
         self.assertIn('COMPLETE FOR ALL THREE', joined)
-        # The master statistic is complete; the share-of-copies measurement on
-        # the two new landscapes is not, and the findings must still say so.
-        self.assertIn('still open', joined)
+        # Both of the questions the partial write-up left open are answered,
+        # and both corrections it forced are named rather than absorbed.
+        self.assertIn('ANSWERED, and it answers against this project', joined)
+        self.assertIn('does NOT generalise', joined)
         self.assertIn('CORRECTED', joined)
         self.assertIn('THAT COUNTS AGAINST THIS PROJECT', joined)
         self.assertIn('THAT COUNTS FOR THIS PROJECT', joined)
@@ -638,6 +639,121 @@ class PopulationFitnessTest(unittest.TestCase):
         self.assertIn('62.551', printed)
         self.assertIn('157.746', printed)
         self.assertIn('7.93', printed)
+
+
+class ThreeLandscapeTest(unittest.TestCase):
+    """ The generalisation question, answered on all three landscapes. """
+
+    def test_every_cell_that_crossed_is_in_the_table(self):
+        """The crossings table must cover exactly the nine measured cells -
+        three landscapes by the three transforms the sweep was run under -
+        with no cell quietly dropped."""
+        cells = {(row[0], row[1]) for row in et.CROSSINGS}
+        self.assertEqual(len(et.CROSSINGS), 9)
+        self.assertEqual(len(cells), 9)
+        for name, transform, *rest in et.CROSSINGS:
+            self.assertIn(name, {'BFP->Kate red', 'Omicron/ACE2', 'CR9114/H3'})
+            self.assertIn(transform,
+                          ('identity', 'linear-rescaled', 'exponential'))
+            self.assertEqual(len(rest), 4)
+
+    def test_the_master_column_matches_the_frozen_table(self):
+        """The master half-point here is the same number as in RESULTS, by
+        landscape AND transform rather than by transform alone."""
+        frozen = {(r.name, r.transform): r.mu_half for r in et.RESULTS}
+        for name, transform, master, *_ in et.CROSSINGS:
+            self.assertEqual(master, frozen[(name, transform)],
+                             (name, transform))
+
+    def test_the_population_series_are_ordered_as_they_must_be(self):
+        """The median copy and the share above half function are two readings
+        of the same thing and must cross within a grid step of each other; a
+        table where they parted company would mean the run was wrong, not the
+        finding. Two per cent is one step of the frozen 20-points-a-decade
+        grid."""
+        for name, transform, _m, mean, median, share in et.CROSSINGS:
+            if median is None or share is None:
+                self.assertIsNone(median, (name, transform))
+                self.assertIsNone(share, (name, transform))
+                continue
+            self.assertAlmostEqual(median, share, delta=0.02 * share,
+                                   msg=(name, transform))
+            self.assertIsNotNone(mean, (name, transform))
+
+    def test_the_strict_folds_recompute_from_the_crossings(self):
+        folds = {(n, t): f for n, t, f in et.STRICT_FOLD}
+        found = {}
+        for name, transform, master, _mean, _median, share in et.CROSSINGS:
+            if master is None or share is None:
+                continue
+            found[(name, transform)] = round(share / master, 2)
+        self.assertEqual(found, folds)
+
+    def test_the_reversal_generalises_and_says_so(self):
+        """Every fold is above one: in no cell does the master outlast the
+        population. That is the claim, and it is checked rather than asserted.
+        """
+        self.assertTrue(et.REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE)
+        self.assertTrue(all(f > 1.0 for _n, _t, f in et.STRICT_FOLD))
+        landscapes = {n for n, _t, _f in et.STRICT_FOLD}
+        self.assertEqual(len(landscapes), 3)
+
+    def test_the_lower_bounds_are_bounds_not_values(self):
+        """Where the population never crossed, the fold is reported as a
+        bound set by the top of the grid, not as a measurement."""
+        bounded = {(n, t) for n, t, _f in et.STRICT_FOLD_LOWER_BOUNDS}
+        self.assertEqual(bounded, {('Omicron/ACE2', 'identity'),
+                                   ('Omicron/ACE2', 'linear-rescaled')})
+        crossings = {(n, t): (mean, median, share)
+                     for n, t, _m, mean, median, share in et.CROSSINGS}
+        measured = {(n, t) for n, t, _f in et.STRICT_FOLD}
+        for name, transform in bounded:
+            self.assertEqual(crossings[(name, transform)],
+                             (None, None, None), (name, transform))
+            self.assertNotIn((name, transform), measured)
+        # A bound and a value are never reported for the same cell.
+        self.assertEqual(bounded & measured, set())
+
+    def test_the_smallest_gap_is_the_single_peak_distortion(self):
+        """If the gap were an artifact, distorting a landscape towards a
+        single peak would not be the thing that closes it."""
+        self.assertTrue(et.SMALLEST_FOLD_IS_THE_SINGLE_PEAK_DISTORTION)
+        smallest = min(et.STRICT_FOLD, key=lambda row: row[2])
+        self.assertEqual(smallest[1], 'exponential')
+        self.assertTrue(et.EXPONENTIAL_NARROWS_THE_GAP)
+
+    def test_the_benign_baseline_does_not_generalise(self):
+        """One of the three landscapes is lethal at full randomisation, and
+        saying so is the point of running the other two."""
+        self.assertFalse(et.BENIGN_NEIGHBOURHOOD_GENERALISES)
+        self.assertEqual(et.RANDOMISATION_IS_DEATH_ON, ('CR9114/H3',))
+        baseline = {n: (mean, floor) for n, mean, floor in et.RANDOM_BASELINE}
+        self.assertEqual(len(baseline), 3)
+        for name, (mean, floor) in baseline.items():
+            dead = name in et.RANDOMISATION_IS_DEATH_ON
+            self.assertEqual(dead, floor > 0.5, name)
+            self.assertEqual(dead, mean < 0.1, name)
+
+    def test_the_random_baseline_is_just_the_landscape_mean(self):
+        """The correction to our own framing: at mu = 0.5 the population is
+        uniform, so this number is arithmetic on the input. It must match the
+        sweep's own top row on the landscape where both were recorded."""
+        self.assertTrue(et.RANDOM_BASELINE_IS_THE_LANDSCAPE_MEAN)
+        baseline = {n: mean for n, mean, _f in et.RANDOM_BASELINE}
+        self.assertAlmostEqual(baseline['BFP->Kate red'],
+                               et.RANDOM_GENOTYPE_RETAINS, places=3)
+        floors = {n: floor for n, _m, floor in et.RANDOM_BASELINE}
+        self.assertAlmostEqual(floors['BFP->Kate red'],
+                               et.RANDOM_GENOTYPE_AT_FLOOR, places=4)
+        # A factor of nearly twenty across three published datasets is the
+        # reason the figure cannot be quoted as a result.
+        self.assertGreater(max(baseline.values()) / min(baseline.values()), 19)
+
+    def test_the_magnitude_is_not_offered_as_a_result(self):
+        self.assertTrue(et.REVERSAL_SIZE_IS_SET_BY_THE_DATASET)
+        folds = [f for _n, _t, f in et.STRICT_FOLD]
+        bounds = [f for _n, _t, f in et.STRICT_FOLD_LOWER_BOUNDS]
+        self.assertGreater(max(bounds) / min(folds), 500)
 
 class DistributionTest(unittest.TestCase):
     """ The objection that a mean can be propped up by a minority, checked
@@ -701,7 +817,11 @@ class DistributionTest(unittest.TestCase):
         self.assertTrue(et.LANDSCAPE_IS_A_BENIGN_NEIGHBOURHOOD)
         self.assertGreater(et.RANDOM_GENOTYPE_RETAINS, 0.1)
         self.assertLess(et.RANDOM_GENOTYPE_AT_FLOOR, 0.01)
-        self.assertIsNone(et.REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE)
+        # The limit was recorded before the other two landscapes were run and
+        # it survived them: the reversal generalises, the benign baseline does
+        # not. Both halves of that are asserted so neither can drift alone.
+        self.assertTrue(et.REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE)
+        self.assertFalse(et.BENIGN_NEIGHBOURHOOD_GENERALISES)
 
     def test_the_random_baseline_matches_the_top_of_the_grid(self):
         top = [r for r in et.DISTRIBUTION

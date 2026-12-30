@@ -169,16 +169,33 @@ class ErrorThresholdNumbersTest(unittest.TestCase):
         self.assertTrue(et.AMENDMENT_BEFORE_ARM_B)
         self.assertIn('two defects in our own frozen criteria', text)
 
-    def test_what_is_finished_and_what_is_not_is_disclosed(self):
-        """All three landscapes are in for the master statistic; the
-        share-of-copies measurement on two of them is not, and the report has
-        to say which is which rather than implying the whole topic closed."""
+    def test_the_generalisation_result_is_reported_both_ways(self):
+        """All three landscapes are in, on both statistics. The report has to
+        carry the half that went against this project AND the half that did
+        not, with the correction to its own earlier framing."""
         self.assertEqual(et.ARM_B_STILL_COMPUTING, ())
         self.assertEqual(len(et.ARM_B_COMPLETE_FOR), 3)
         text = report_text()
-        self.assertIn('have now finished for the *best sequence\'s*', text)
-        self.assertIn('still an open question', text)
-        self.assertIsNone(et.REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE)
+        self.assertTrue(et.REVERSAL_GENERALISES_BEYOND_THIS_LANDSCAPE)
+        self.assertFalse(et.BENIGN_NEIGHBOURHOOD_GENERALISES)
+        self.assertIn('not of the one landscape', text)
+        self.assertIn('randomisation *is* death', text)
+        self.assertIn('as the earlier version of this report did', text)
+        folds = [f for _n, _t, f in et.STRICT_FOLD]
+        self.assertIn(f'{max(folds):.2f}', text)
+        self.assertIn(f'{min(folds):.2f}-fold', text)
+        bound = max(f for _n, _t, f in et.STRICT_FOLD_LOWER_BOUNDS)
+        self.assertIn(f'more than {bound:.0f}-fold', text)
+
+    def test_the_random_baseline_correction_is_in_the_report(self):
+        """The three landscape means have to appear, because the point of the
+        correction is that this number is arithmetic on the input."""
+        self.assertTrue(et.RANDOM_BASELINE_IS_THE_LANDSCAPE_MEAN)
+        text = report_text()
+        means = [mean for _n, mean, _f in et.RANDOM_BASELINE]
+        self.assertIn(', '.join(f'{m:.3f}' for m in sorted(means)[:1]), text)
+        for mean in means:
+            self.assertIn(f'{mean:.3f}', text)
 
     def test_the_out_of_band_width_is_disclosed(self):
         """The one transition broader than a true single peak's is in the
