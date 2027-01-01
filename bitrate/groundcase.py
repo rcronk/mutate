@@ -90,6 +90,13 @@ MEASURES = (
             'earlier work, re-detected blind by a generic checker with no '
             'table special-cased',
             PASSED, REPORTED),
+    Measure('rarityaxis.py', 'every measured rarity on one axis',
+            INVENTED,
+            'the Avida exhaustive census (914 of 26**8), reproduced at the '
+            'authors\' own value by two independent units, plus a required '
+            'refusal - which fired on eight figures, one of them ours and one '
+            'of them the figure this project relies on most',
+            PASSED, REPORTED),
     Measure('contactgraph.py', 'how clique-like a real machine is',
             INVENTED,
             'label-shuffle null over the same 30 structures',

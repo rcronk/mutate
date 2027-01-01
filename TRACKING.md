@@ -6675,3 +6675,89 @@ or retirement; the eleven unreviewed modules need classifying; and the rarity of
 a part that fits and functions - the quantity the user has been asking about
 since the piano analogy - is measured elsewhere in this repository and is still
 connected to nothing.
+
+## Update 74 - every rarity on one axis, and counting stops at the instrument (2027-01-01)
+
+The user asked for the rarity numbers to be joined onto one axis. Rules frozen
+first in `a2aec16` with `ENTRIES = ()`, per the rule frozen this morning.
+`bitrate/rarityaxis.py`. It is a join and adds no estimate of its own.
+
+**Two columns nothing had.** `handed_over`, because the five-system gradient
+audit found every system measures a property of its own substrate and no figure
+anywhere recorded what its substrate supplied free. `denominator`, because a
+frequency among sequences that already fold is not the same quantity as one
+among all sequences - the error that withdrew `fitfraction.py` - and
+`comparable()` refuses it in code.
+
+### The ground cases both did their job
+
+**Positive.** The Avida census (914 in all 26**8 genomes) reproduces at
+**27.77 bits / 5.91 mers**, the authors' own value, by two independent units.
+Their sampled estimate differs by **0.46 bits**, inside the 1-bit bar set before
+either was computed. F1 and F2 did not fire: the unit is sound.
+
+**Negative.** The axis refused **eight** figures, so F5 did not fire.
+
+### The headline, which was NOT predicted
+
+**Counting stops where the instrument runs out, not where biology gets hard.**
+The largest protein library whose sequence count was read at source is 6.7e12,
+which cannot resolve a frequency rarer than **42.61 bits**. The largest figure
+anyone has ever counted is **41.86**. The gap is **0.75 bits**.
+
+So `scaling.py`'s empirical hole begins exactly at the instrument limit, and the
+absence of counted figures above it needs no fact about biology to explain it.
+Found by putting two numbers from this repository next to each other - the third
+time in three days that the finding was already here and nothing joined it.
+
+### F4 fired, as predicted before any value was computed
+
+The whole counted range, across every substrate anyone has used, is **24.99 to
+41.86 bits**. Every figure above it is inferred. And the figures that can be
+counted *exhaustively* come from substrates that hand over a copy primitive;
+every figure from a substrate handing over no copying machinery is an estimate.
+**Rarity as measured is a property of the substrate as much as of the target**,
+so the join fails as a unification and succeeds as a map of where counting
+stops. Recorded as predicted, because it was.
+
+**Adding the digital systems did not fill the hole - it extended the counted
+region downward.** Avida and the BFF soup bound land at 26.6 to 27.8 bits,
+*below* Keefe-Szostak at 36.5 and Gianni at 41.9, not above.
+
+### What the refusals cost this project
+
+**Axe 2004 is refused**, both ends (176 and 256 bits), on exactly the grounds
+that refuse our own BFF ablation: a constraint measured at 40 of 153 positions
+of a **working** enzyme and raised to the 153rd power is not a frequency among
+all sequences. That was the largest measured-looking figure this project had,
+and it was the one putting protein folds above the blind-search limit. Also
+refused: Reidhaar-Olson and Sauer 1990, Durston's alignment, Gianni's landscape
+product, Taylor's patterned library, the affibody scaffold frequency.
+
+After the refusals **the only survivors above 42 bits are Tian and Best, whose
+range was not confirmed at source.** The honest position is that the rarity of a
+real protein fold is *unknown*, not that it is large.
+
+**And everything counted is inside blind search's reach.** 25 to 42 bits against
+a limit near 130. Nothing that has ever been counted is out of reach.
+
+**Length is not rarity**, refuted with our own data: treating every byte of the
+46-byte BFF replicator body as specified gives 368 bits against a measured 56.4,
+an overstatement of **6.5-fold**. So the SUBLEQ 480-bit figure is evidence about
+what a language makes expressible, not about rarity.
+
+### One error of mine, caught by a guard
+
+`COUNTED_CEILING_GAP_BITS` was recorded as 0.74 from a rounded intermediate;
+the computed value is 0.7473, which rounds to 0.75. The drift guard recomputing
+it from `scaling.measurement_ceiling` failed on its first run. Same class as the
+six-versus-five tolerance error: a rounded print quoted as a value.
+
+### Still open after this update
+
+Everything from update 73, plus: whether any conversion exists between an
+already-functional constraint and an all-sequences frequency (the axis refuses
+the conversion, it does not show none exists); whether anything would be counted
+above 42 bits if a bigger library existed; and the fact that the cleanest
+numbers in this area are the least applicable to biology while the most
+applicable are the least measured.
