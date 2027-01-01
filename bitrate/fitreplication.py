@@ -1,5 +1,24 @@
 """ fitreplication.py - does f = 0.12 hold across other systems? Rules first.
 
+WITHDRAWN ON 2027-01-01, under the rule in groundcase.py. This measure was
+never tested on a case whose answer is known independently of it. That is a
+different claim from "it was tried and failed": no ground case was ever
+constructed for it, so it was reported without the one check that could have
+refuted it. When such a case was finally applied - a turbofan engine, where
+thousands of parts and tight fit plainly do not make a randomly printed part
+usable - the model in modularity.py failed it outright.
+
+Nothing below is deleted, and the code still runs. It is kept so the withdrawal
+can be checked rather than taken on trust, and so the reasoning that produced it
+stays readable. It may not be cited as a finding.
+
+WHAT FAILED. Eleven systems replicate the statistic defined in fitfraction.py,
+and that statistic measures partner-dependence of working parts rather than fit
+specificity. Replication establishes that the quantity is stable across systems;
+it cannot establish that the quantity is the one the argument needs. The spread
+(0.071 to 0.326, 4.59x) stands as a measurement of what it measures.
+
+
 fitfraction.py measured f = 0.116 in one protein against one partner, with GB1
 agreeing. Two systems is not a distribution, and both are simple binding pairs.
 This module replicates across more published datasets.
@@ -69,8 +88,25 @@ as a curve evaluated at a measured value. That verdict is recorded in advance.
 Run: python3 -m bitrate.fitreplication
 """
 
+
 import collections
 import sys
+
+from bitrate import modularity
+
+# --- WITHDRAWN -----------------------------------------------------------
+# pylint: disable=duplicate-code
+# Machine-readable so the withdrawal cannot be undone by editing prose alone.
+# Repeated in each withdrawn module rather than shared deliberately: the guards
+# in test_groundcase.py read these from the modules themselves, so that editing
+# one shared constant cannot quietly make five modules citable again. The
+# failure this rule came out of was exactly a shared claim nothing compared.
+WITHDRAWN_ON = '2027-01-01'
+WITHDRAWN_UNDER = 'groundcase.RULE'
+MEASURE_WAS_NEVER_TESTED_ON_A_KNOWN_ANSWER_CASE = True
+MEASURE_WAS_TRIED_AND_FAILED = False      # a different claim; not this one
+MAY_BE_CITED_AS_A_FINDING = False
+WITHDRAWAL_REVERSES_THE_NEGATIVE_RESULTS = False
 
 OBLIGATE = 'obligate'
 TRANSIENT = 'transient'
@@ -437,6 +473,9 @@ def _print_excluded():
 
 def main():
     """ Print the replication, the spread, and the verdict frozen in advance. """
+    modularity.print_withdrawal(
+        'fitreplication.py',
+        'Replicating a statistic cannot establish it is the right statistic.')
     print('Replication of f across systems. Rules frozen '
           f'{RULES_FROZEN_ON}, before any value was computed.')
     print()

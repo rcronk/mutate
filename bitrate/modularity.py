@@ -1,5 +1,32 @@
 """ modularity.py - what building parts separately actually buys, as a function of fit.
 
+WITHDRAWN ON 2027-01-01, under the rule in groundcase.py. This measure was
+never tested on a case whose answer is known independently of it. That is a
+different claim from "it was tried and failed": no ground case was ever
+constructed for it, so it was reported without the one check that could have
+refuted it. When such a case was finally applied - a turbofan engine, where
+thousands of parts and tight fit plainly do not make a randomly printed part
+usable - the model in modularity.py failed it outright.
+
+Nothing below is deleted, and the code still runs. It is kept so the withdrawal
+can be checked rather than taken on trust, and so the reasoning that produced it
+stays readable. It may not be cited as a finding.
+
+WHAT FAILED. `joint_block` takes max() of the autonomous block and the interface
+block, which charges for the single hardest jump and never for the fact that
+every block must be found AND that the blocks must be mutually consistent.
+Splitting a requirement always shrinks its largest piece, so the metric rewards
+splitting as such. At f = 0.326 on a three-part chain it returns 4.45x against
+3.00x at f = 0, and main() printed that as "some fit specificity HELPS".
+
+AND THE QUANTITY IT NEEDED WAS A PLACEHOLDER. `part_bits` is passed as 100.0 at
+every call site, and every figure reported from this module is a RATIO, so the
+absolute rarity of a working part cancels out exactly. The rarity of a part that
+fits and functions - the quantity the user was asking about throughout - was
+never in the model. This repository measures rarity elsewhere and nothing
+connected the two.
+
+
 The user raised this on 2026-12-29, against our own proposed next step rather
 than against the literature: if you build an engine part by part instead of all
 at once, the standard accounting says you have turned A**(n*L) into n*(A**L).
@@ -78,10 +105,25 @@ Level 1 of 6 (scale.py): one machine's parts, not a cell, a tissue or an organ.
 Run: python3 -m bitrate.modularity
 """
 
+
 import sys
 
 from bitrate import threshold
 from bitrate.machine import FLAGELLUM_CORE_PARTS, PART_BITS
+
+# --- WITHDRAWN -----------------------------------------------------------
+# pylint: disable=duplicate-code
+# Machine-readable so the withdrawal cannot be undone by editing prose alone.
+# Repeated in each withdrawn module rather than shared deliberately: the guards
+# in test_groundcase.py read these from the modules themselves, so that editing
+# one shared constant cannot quietly make five modules citable again. The
+# failure this rule came out of was exactly a shared claim nothing compared.
+WITHDRAWN_ON = '2027-01-01'
+WITHDRAWN_UNDER = 'groundcase.RULE'
+MEASURE_WAS_NEVER_TESTED_ON_A_KNOWN_ANSWER_CASE = True
+MEASURE_WAS_TRIED_AND_FAILED = False      # a different claim; not this one
+MAY_BE_CITED_AS_A_FINDING = False
+WITHDRAWAL_REVERSES_THE_NEGATIVE_RESULTS = False
 
 # Fit fractions shown. Not measured; the whole point is that the answer moves.
 FIT_FRACTIONS = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0)
@@ -320,6 +362,23 @@ def _print_bands(parts, limit):
     print()
 
 
+def print_withdrawal(module, what_failed):
+    """ Print the withdrawal notice at the head of a withdrawn module's output.
+
+    Printed first, so that running the module cannot present its old findings
+    as if they were live. Shared by every module in the withdrawn f cluster.
+    """
+    print('=' * 72)
+    print(f'  {module} IS WITHDRAWN as of {WITHDRAWN_ON}, under groundcase.RULE.')
+    print('  The measure was never tested on a case whose answer is known')
+    print('  independently of it. That is not the same as tried and failed.')
+    print(f'  {what_failed}')
+    print('  Everything below is kept so the withdrawal can be checked, and')
+    print('  may not be cited as a finding.')
+    print('=' * 72)
+    print()
+
+
 def print_numbered(header, items):
     """ Print a numbered list under a header. Shared with fitfraction.py. """
     print(header)
@@ -346,6 +405,9 @@ def print_closing(heading, findings, against, unsettled, cannot):
 
 def main():
     """ Print the modularity accounting. """
+    print_withdrawal(
+        'modularity.py',
+        'The metric rewards splitting a requirement, and part size cancels out.')
     limit = threshold.jump_limit(threshold.CELLS_EVER[1])
     print('What building parts separately buys, as a function of how specific')
     print('the fit has to be. Part cost is held at 100 bits so the ratios show.')

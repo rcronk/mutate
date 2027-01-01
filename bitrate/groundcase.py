@@ -114,12 +114,27 @@ MEASURES = (
             INVENTED, 'none', NO_CASE, WITHDRAWN),
     Measure('fverdict.py', 'whether a single f exists',
             INVENTED, 'none', NO_CASE, WITHDRAWN),
+    Measure('coupling.py', 'f_coupled, a reformulation of the same quantity',
+            INVENTED,
+            "its own null, which showed 72% of the raw figure was manufactured "
+            "by the measure - a real negative result, and not a ground case "
+            "for the quantity itself",
+            NO_CASE, WITHDRAWN),
     Measure('fitgeometry.py', 'the 3D fit term our number does not price',
             INVENTED, 'none', NO_CASE, UNTESTED),
     Measure('bearing.py', 'the cost of a shaft turning inside a sleeve',
             INVENTED, 'none', NO_CASE, UNTESTED),
     Measure('softmachine.py', 'whether bearing intuition transfers to that scale',
             INVENTED, 'none', NO_CASE, UNTESTED),
+)
+
+# Modules that are NOT withdrawn but carry a section resting on the withdrawn
+# measure. The measurements in them stand; the conclusions drawn through
+# modularity.py do not, and are marked in place rather than deleted.
+DEPENDENT_SECTIONS = (
+    ('contactgraph.py', 'feeding the real graphs through modularity.py at the '
+                        'measured f band'),
+    ('advantage.py', 'measuring s in order to supply u to modularity.py'),
 )
 
 UNREVIEWED_MODULES = (

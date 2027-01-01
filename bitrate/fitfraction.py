@@ -1,5 +1,29 @@
 """ fitfraction.py - f, measured: how much of a part is fixed by its partner.
 
+WITHDRAWN ON 2027-01-01, under the rule in groundcase.py. This measure was
+never tested on a case whose answer is known independently of it. That is a
+different claim from "it was tried and failed": no ground case was ever
+constructed for it, so it was reported without the one check that could have
+refuted it. When such a case was finally applied - a turbofan engine, where
+thousands of parts and tight fit plainly do not make a randomly printed part
+usable - the model in modularity.py failed it outright.
+
+Nothing below is deleted, and the code still runs. It is kept so the withdrawal
+can be checked rather than taken on trust, and so the reasoning that produced it
+stays readable. It may not be cited as a finding.
+
+WHAT FAILED. f was described as the share of a part that is decided by what it
+bolts onto - fit specificity. What site_bits() actually computes is the split of
+a WORKING protein's mutational intolerance into a folding share and a binding
+share: of the substitutions that still fold, how many still bind. That is the
+partner-dependence of a part that already fits. It is not, and cannot be, a
+measure of how rare a part that fits would be among possible parts.
+
+The numbers are not wrong as numbers. 0.116 is a real property of the deposited
+RBD data. The identification of it with fit specificity is what is withdrawn,
+and everything built on that identification goes with it.
+
+
 modularity.py showed that the whole parts-must-fit dispute reduces to one
 number, `f`, the fraction of a part's specification fixed by what it must mate
 with rather than by the part working at all, and recorded that NOBODY HAS
@@ -82,12 +106,27 @@ Level 1 of 6 (scale.py): one part against one partner.
 Run: python3 -m bitrate.fitfraction
 """
 
+
 import collections
 import csv
 import math
 import sys
 
 from bitrate import modularity
+
+# --- WITHDRAWN -----------------------------------------------------------
+# pylint: disable=duplicate-code
+# Machine-readable so the withdrawal cannot be undone by editing prose alone.
+# Repeated in each withdrawn module rather than shared deliberately: the guards
+# in test_groundcase.py read these from the modules themselves, so that editing
+# one shared constant cannot quietly make five modules citable again. The
+# failure this rule came out of was exactly a shared claim nothing compared.
+WITHDRAWN_ON = '2027-01-01'
+WITHDRAWN_UNDER = 'groundcase.RULE'
+MEASURE_WAS_NEVER_TESTED_ON_A_KNOWN_ANSWER_CASE = True
+MEASURE_WAS_TRIED_AND_FAILED = False      # a different claim; not this one
+MAY_BE_CITED_AS_A_FINDING = False
+WITHDRAWAL_REVERSES_THE_NEGATIVE_RESULTS = False
 
 Quote = collections.namedtuple('Quote', 'text source locator url verified')
 
@@ -317,6 +356,7 @@ def _print_consequence():
 
 def main():
     """ Print the measurement and what follows from it. """
+    modularity.print_withdrawal('fitfraction.py', 'f measures partner-dependence of a working part, not fit specificity.')
     print('f, the fraction of a part fixed by its partner, measured.')
     print()
     print('Provenance:')

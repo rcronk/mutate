@@ -406,6 +406,16 @@ NULL_RESULTS = (
 )
 
 # --- Feeding the real graphs through modularity.py ----------------------------
+# WITHDRAWN 2027-01-01 under groundcase.RULE, with modularity.py itself. The
+# GRAPHS below are measured and survive: they have a label-shuffle null and that
+# null already cost this project a headline in its favour. What does not survive
+# is anything computed THROUGH modularity.py, which is every speedup figure in
+# this section. The note that part size cancels is the clearest sign of the
+# defect rather than a reassurance: the rarity of a working part cancels out of
+# the ratio, so these numbers were never about findability at all.
+SECTION_IS_WITHDRAWN_WITH_MODULARITY = True
+SPEEDUP_FIGURES_MAY_BE_CITED = False
+GRAPH_MEASUREMENTS_STAND = True
 # speedup = n / max(1 - f, u * f).  part_bits cancels out of the ratio entirely,
 # so none of this depends on how many bits a part is taken to be.
 SPEEDUP_IS_INDEPENDENT_OF_PART_SIZE = True

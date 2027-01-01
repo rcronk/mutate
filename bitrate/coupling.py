@@ -1,5 +1,27 @@
 """ coupling.py - f for parts with no unbound state. Definition first, again.
 
+WITHDRAWN ON 2027-01-01, under the rule in groundcase.py. This measure was
+never tested on a case whose answer is known independently of it. That is a
+different claim from "it was tried and failed": no ground case was ever
+constructed for it, so it was reported without the one check that could have
+refuted it. When such a case was finally applied - a turbofan engine, where
+thousands of parts and tight fit plainly do not make a randomly printed part
+usable - the model in modularity.py failed it outright.
+
+Nothing below is deleted, and the code still runs. It is kept so the withdrawal
+can be checked rather than taken on trust, and so the reasoning that produced it
+stays readable. It may not be cited as a finding.
+
+WHAT FAILED. f_coupled is a reformulation within the same withdrawn family, so
+it inherits the defect rather than escaping it.
+
+ITS OWN NEGATIVE RESULT IS NOT REVERSED. Running the statistic against its own
+null showed 72% of the raw figure was manufactured by the measure out of
+nothing, and that finding was correct and is kept. A withdrawal says the measure
+should not have been reported as a finding; it does not restore a value the
+measure's own null had already destroyed.
+
+
 fitreplication.py found that f cannot be measured for an obligate subunit, and
 that the reason is structural rather than accidental: the decomposition charges
 log2(N/F) to the fold and log2(F/B) to the partner, which needs a FOLDED BUT
@@ -87,9 +109,26 @@ Level 1 of 6 (scale.py): one part against a panel of partners.
 Run: python3 -m bitrate.coupling
 """
 
+
 import collections
 import math
 import sys
+
+from bitrate import modularity
+
+# --- WITHDRAWN -----------------------------------------------------------
+# pylint: disable=duplicate-code
+# Machine-readable so the withdrawal cannot be undone by editing prose alone.
+# Repeated in each withdrawn module rather than shared deliberately: the guards
+# in test_groundcase.py read these from the modules themselves, so that editing
+# one shared constant cannot quietly make five modules citable again. The
+# failure this rule came out of was exactly a shared claim nothing compared.
+WITHDRAWN_ON = '2027-01-01'
+WITHDRAWN_UNDER = 'groundcase.RULE'
+MEASURE_WAS_NEVER_TESTED_ON_A_KNOWN_ANSWER_CASE = True
+MEASURE_WAS_TRIED_AND_FAILED = False      # a different claim; not this one
+MAY_BE_CITED_AS_A_FINDING = False
+WITHDRAWAL_REVERSES_THE_NEGATIVE_RESULTS = False
 
 RESIDUES = 20
 H_MAX = math.log2(RESIDUES)
@@ -265,6 +304,7 @@ def what_would_count_against_it():
 
 def main():
     """ Print the frozen definition, the result, and its null. """
+    modularity.print_withdrawal('coupling.py', 'A reformulation inside the same family inherits the defect.')
     print('f_coupled: partner-conditional specification, for parts with no')
     print(f'unbound state. Definition frozen {DEFINITION_FROZEN_ON}, computed')
     print(f'{COMPUTED_ON}, on KRAS against six partners.')

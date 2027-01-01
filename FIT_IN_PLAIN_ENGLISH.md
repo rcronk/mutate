@@ -1,5 +1,36 @@
 # How much of a part is decided by what it bolts onto?
 
+> ## WITHDRAWN — 1 January 2027
+>
+> **Everything below is withdrawn.** The measure it describes was never tested
+> on a case whose answer is known independently of it. That is not the same as
+> saying it was tried and failed: no such case was ever constructed, so it was
+> written up and shown to the user without the one check that could have
+> refuted it.
+>
+> When a case was finally applied, it failed. A turbofan engine has thousands of
+> parts that must fit precisely. On the model below, more parts and tighter fit
+> make assembly *easier* — so a randomly printed part ought to find a place in
+> one. It does not. The model says otherwise and is therefore wrong, whatever
+> its arithmetic.
+>
+> **Two specific defects.** First, `f` is not what this document says it is. It
+> is the split of a *working* protein's mutational intolerance into a folding
+> share and a binding share — the partner-dependence of a part that already
+> fits. It is not a measure of how rare a part that fits would be. Second, the
+> rarity of a working part was set to a placeholder (100 bits) and cancels out
+> of every number reported, so none of these figures was ever about findability.
+>
+> **What is not withdrawn.** The measured numbers are real properties of the
+> data they came from; only the claim about what they mean is void. And the
+> negative results here — that a single `f` does not exist, that "building
+> separately is worse than together" is not robust — are not reversed by the
+> withdrawal. Withdrawing a measure does not turn its negatives into positives.
+>
+> Kept rather than deleted so the withdrawal can be checked. See
+> `bitrate/groundcase.py` for the rule, and TRACKING.md update 73.
+
+
 A plain-language summary of updates 55–61. No code, no biology jargon.
 Written 2026-12-29. The code behind it is `bitrate/modularity.py`,
 `fitfraction.py`, `fitreplication.py`, `coupling.py` and `fverdict.py`.

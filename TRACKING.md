@@ -6581,3 +6581,97 @@ whether this repository's own claims agree with each other.
 Unchanged from update 71. Items 2 to 4 of the programme remain unstarted, and
 item 2 - auditing our own claims for mutual agreement rather than auditing our
 sources - now has a concrete argument behind it rather than a general worry.
+
+## Update 73 - the f cluster withdrawn, and the rule that withdrew it (2027-01-01)
+
+The user read update 55-61's write-up and rejected it in one message: if the
+model says more parts and tighter fit make assembly easier, then a randomly 3D
+printed part should find a place in a turbofan engine. It does not.
+
+**He was right, and the model says what he said it says.** Recomputed from the
+code: on a three-part chain, `modularity.speedup` returns 3.00x at f = 0 and
+**4.45x at f = 0.326**. `main()` printed that as "some fit specificity HELPS".
+
+**Two defects, not one.**
+
+1. `joint_block` takes `max()` of the autonomous and interface blocks. That
+   charges for the single hardest jump and never for the fact that every block
+   must be found AND that the blocks must be mutually consistent. Splitting a
+   requirement always shrinks its largest piece, so the metric rewards splitting
+   as such.
+2. `f` is not fit specificity. `fitfraction.site_bits` splits a **working**
+   protein's mutational intolerance into a folding share and a binding share.
+   That is partner-dependence of a part that already fits - "survival of the
+   fittest, not arrival of the fittest", landing on our own statistic.
+
+**And the quantity the argument needed was a placeholder.** `part_bits` is
+100.0 at every call site, every reported figure is a ratio, so the rarity of a
+working part **cancels out exactly**. FOUR_TOPICS_PLAIN_ENGLISH.md printed that
+cancellation as a reassurance ("it does not matter") and called `u` "the formal
+name for your objection". `u` is a count of untestable interfaces. The objection
+never had a slot in the model; it had a cancellation. This repository measures
+rarity elsewhere and nothing connected the two - **the update 72 failure again,
+one level up.**
+
+### What the existing machinery did not do
+
+The rules were frozen before the data was touched, the pre-registered falsifiers
+fired as designed, the drift guards held, and `coupling.py`'s statistic was run
+against its own null. All of it held. **Pre-registration stops you moving the
+goalposts; it gives no protection against freezing the wrong goalposts.** Every
+guard pointed at the data and none at whether the quantity meant anything.
+
+### The rule, frozen first (commit `8ce6904`)
+
+`bitrate/groundcase.py`, committed before any module was classified against it:
+
+> A measure this project invented is not reported as a finding until it has been
+> run on a case whose answer is known independently of the measure. If no such
+> case can be constructed, say so and report the measure as untested.
+
+The technique was never missing. `sourceaudit.py`'s positive control and
+`contactgraph.py`'s label-shuffle null both worked, and the second cost us a
+headline in our own favour. It had been applied to other people's data and not
+to the measures we built for ourselves.
+
+The registry scans for the repository's own finding convention rather than
+trusting a hand-written list, so a module added later cannot escape
+classification by omission. **Eleven finding-reporting modules are unreviewed
+and the count is pinned: a backlog, not a pass.**
+
+### The withdrawal
+
+**Five modules withdrawn**, not four: `modularity.py`, `fitfraction.py`,
+`fitreplication.py`, `coupling.py`, `fverdict.py`. `coupling.py` was added on
+inspection - it is a reformulation inside the same family and inherits the
+defect.
+
+**Withdrawn means never tested, not tried and failed.** Those are different
+claims and both the code and the write-ups say which one this is. Nothing is
+deleted; the code still runs and announces the withdrawal before any output.
+
+**Three modules marked UNTESTED, not withdrawn** - `fitgeometry.py`,
+`bearing.py`, `softmachine.py` are our own measures with no ground case. They
+may not be cited as findings. This was not in the approved scope and is flagged
+rather than acted on.
+
+**Two dependent sections marked in place.** `contactgraph.py`'s graph
+measurements stand - they have a null - but every speedup figure computed
+through `modularity.py` goes. `advantage.py` is not withdrawn: its result is
+that no single s can be carried anywhere, which does not depend on the model it
+was measured for.
+
+### What is NOT reversed
+
+Withdrawing a measure does not turn its negative results into positives.
+"A single f does not exist", "the worse-than-together claim is not robust", and
+coupling's own null destroying 72% of its raw figure all stand.
+`WITHDRAWAL_REVERSES_THE_NEGATIVE_RESULTS = False` in all five modules.
+
+### Still open after this update
+
+Everything from update 72, plus: the three UNTESTED measures need ground cases
+or retirement; the eleven unreviewed modules need classifying; and the rarity of
+a part that fits and functions - the quantity the user has been asking about
+since the piano analogy - is measured elsewhere in this repository and is still
+connected to nothing.

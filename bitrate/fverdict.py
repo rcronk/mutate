@@ -1,5 +1,28 @@
 """ fverdict.py - whether a single f exists at all. The answer is no.
 
+WITHDRAWN ON 2027-01-01, under the rule in groundcase.py. This measure was
+never tested on a case whose answer is known independently of it. That is a
+different claim from "it was tried and failed": no ground case was ever
+constructed for it, so it was reported without the one check that could have
+refuted it. When such a case was finally applied - a turbofan engine, where
+thousands of parts and tight fit plainly do not make a randomly printed part
+usable - the model in modularity.py failed it outright.
+
+Nothing below is deleted, and the code still runs. It is kept so the withdrawal
+can be checked rather than taken on trust, and so the reasoning that produced it
+stays readable. It may not be cited as a finding.
+
+WHAT FAILED. This module's subject is the withdrawn quantity, so its verdict
+goes with it.
+
+ITS NEGATIVE CONCLUSIONS ARE NOT REVERSED. "A single f does not exist" and "the
+worse-than-together claim is not robust" were both arguments against positions
+this project held, and withdrawing the measure does not turn them into their
+opposites. Withdrawing f does not establish that f is constant, and it does not
+restore the clique result that the_worse_than_together_claim_is_not_robust()
+retired.
+
+
 Three modules tried to put a number on f, the fraction of a part's
 specification fixed by what it must mate with:
 
@@ -84,10 +107,25 @@ neither is softened here.
 Level 1 of 6 (scale.py). Run: python3 -m bitrate.fverdict
 """
 
+
 import collections
 import sys
 
 from bitrate import modularity
+
+# --- WITHDRAWN -----------------------------------------------------------
+# pylint: disable=duplicate-code
+# Machine-readable so the withdrawal cannot be undone by editing prose alone.
+# Repeated in each withdrawn module rather than shared deliberately: the guards
+# in test_groundcase.py read these from the modules themselves, so that editing
+# one shared constant cannot quietly make five modules citable again. The
+# failure this rule came out of was exactly a shared claim nothing compared.
+WITHDRAWN_ON = '2027-01-01'
+WITHDRAWN_UNDER = 'groundcase.RULE'
+MEASURE_WAS_NEVER_TESTED_ON_A_KNOWN_ANSWER_CASE = True
+MEASURE_WAS_TRIED_AND_FAILED = False      # a different claim; not this one
+MAY_BE_CITED_AS_A_FINDING = False
+WITHDRAWAL_REVERSES_THE_NEGATIVE_RESULTS = False
 
 Condition = collections.namedtuple('Condition', 'number name requirement verdict evidence')
 
@@ -271,6 +309,9 @@ def _print_what_survives():
 
 def main():
     """ Print the verdict on f. """
+    modularity.print_withdrawal(
+        'fverdict.py',
+        'Its subject is the withdrawn quantity; its negatives are not reversed.')
     print('Does a single f exist? No. Five conditions, four failures.')
     print()
     _print_conditions()

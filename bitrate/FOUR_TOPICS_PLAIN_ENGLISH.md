@@ -84,9 +84,16 @@ not stuck at a fixed small number of partners (exponent 0). Past 20 parts, 12 of
 13 machines use only **7 to 18 per cent** of the connections they could have.
 Real machines are sparse.
 
-Feeding those measurements back into the cost model gives a speedup of **3.2x to
-67x** for building parts separately, median 17x. But that depends on one number
-nobody has ever measured, described next.
+> **WITHDRAWN 2027-01-01.** The sparsity measurements above stand - they have a
+> label-shuffle null, and that null already cost this project a headline in its
+> own favour. Everything from here to the end of section 2 is withdrawn with
+> `modularity.py` under `groundcase.RULE`: the cost model was never tested on a
+> case whose answer is known independently of it, and the first such case applied
+> to it - a turbofan engine - refutes it. The speedup figures below are kept so
+> the withdrawal can be checked and may not be cited.
+
+Feeding those measurements back into the cost model gave a speedup of **3.2x to
+67x** for building parts separately, median 17x. That figure is withdrawn.
 
 ### 2. The one number everything depends on
 
@@ -103,6 +110,15 @@ the reason given above. It is the whole argument, and it is empty.
 Your point lands here precisely: `u` is the formal name for "the parts have to
 be the specific ones that fit". The model has a slot for your objection. Nobody
 has put a number in it, in either direction.
+
+> **That last paragraph was wrong, and it is the reason the whole model went.**
+> `u` is a *count of untestable interfaces*, not a rarity. The quantity the
+> objection is actually about - how rare a part that fits and functions would be
+> among possible parts - is `part_bits`, which the model sets to a placeholder
+> and which, as the line above proudly says, **cancels out exactly**. A cost
+> model in which the rarity of a working part does not matter is not a model of
+> finding a working part. The objection never had a slot; it had a cancellation.
+> This repository measures rarity elsewhere and nothing connected the two.
 
 ### 3. The copying-error threshold
 

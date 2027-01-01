@@ -1,5 +1,12 @@
 """ advantage.py - has anyone measured s, the advantage of a new function?
 
+NOTE ADDED 2027-01-01. modularity.py, named below as what s was being measured
+FOR, is withdrawn under groundcase.RULE. This module is not withdrawn: its
+result is that no single s can be carried anywhere, which is a negative result
+about the literature and does not depend on the withdrawn model being sound.
+Only the stated PURPOSE of the measurement is void.
+
+
 Every model in this line of work needs a number nobody in it has supplied.
 modularity.py needs u, how many interfaces must be found with nothing testable
 along the way. errorthreshold.py needed sigma, and found that nobody measures

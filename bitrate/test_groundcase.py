@@ -1,8 +1,12 @@
 """ Tests for groundcase.py - the rule, and the guards that keep it in force. """
 
+import contextlib
+import importlib
+import io
+import os
 import unittest
 
-from bitrate import groundcase
+from bitrate import contactgraph, fverdict, groundcase
 
 
 class RuleTest(unittest.TestCase):
@@ -108,3 +112,86 @@ class MainTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WithdrawalTest(unittest.TestCase):
+    """ The f cluster is withdrawn, and cannot be un-withdrawn quietly. """
+
+    CLUSTER = ('modularity', 'fitfraction', 'fitreplication', 'coupling',
+               'fverdict')
+
+    def test_every_cluster_module_carries_the_withdrawal(self):
+        """ Checked on the modules themselves, not on the registry, so editing
+        the registry alone does not make a module citable again. """
+        for name in self.CLUSTER:
+            module = importlib.import_module(f'bitrate.{name}')
+            self.assertEqual('2027-01-01', module.WITHDRAWN_ON, name)
+            self.assertEqual('groundcase.RULE', module.WITHDRAWN_UNDER, name)
+            self.assertFalse(module.MAY_BE_CITED_AS_A_FINDING, name)
+            self.assertTrue(
+                module.MEASURE_WAS_NEVER_TESTED_ON_A_KNOWN_ANSWER_CASE, name)
+
+    def test_the_registry_and_the_modules_agree(self):
+        """ The failure this whole rule came out of was three files holding two
+        numbers with nothing comparing them. This compares them. """
+        registered = {m.module for m in groundcase.withdrawn()}
+        self.assertEqual({f'{name}.py' for name in self.CLUSTER}, registered)
+
+    def test_never_tested_is_not_recorded_as_tried_and_failed(self):
+        """ Two different claims. The wording was asked for specifically. """
+        for name in self.CLUSTER:
+            module = importlib.import_module(f'bitrate.{name}')
+            self.assertFalse(module.MEASURE_WAS_TRIED_AND_FAILED, name)
+
+    def test_the_withdrawal_does_not_reverse_the_negative_results(self):
+        """ Withdrawing f does not establish that f is constant, and it does
+        not restore the clique result that fverdict.py retired. """
+        for name in self.CLUSTER:
+            module = importlib.import_module(f'bitrate.{name}')
+            self.assertFalse(module.WITHDRAWAL_REVERSES_THE_NEGATIVE_RESULTS,
+                             name)
+        self.assertFalse(fverdict.the_worse_than_together_claim_is_not_robust()
+                         is None)
+
+    def test_running_a_withdrawn_module_announces_it_first(self):
+        """ So that running the code cannot present old findings as live. """
+        for name in self.CLUSTER:
+            module = importlib.import_module(f'bitrate.{name}')
+            captured = io.StringIO()
+            with contextlib.redirect_stdout(captured):
+                module.main()
+            head = captured.getvalue()[:400]
+            self.assertIn('WITHDRAWN', head, name)
+            self.assertIn('never tested', head, name)
+
+    def test_the_dependent_sections_are_marked_not_deleted(self):
+        """ contactgraph.py's graphs survive; what was computed through the
+        withdrawn model does not. Both halves are asserted. """
+        self.assertTrue(contactgraph.SECTION_IS_WITHDRAWN_WITH_MODULARITY)
+        self.assertFalse(contactgraph.SPEEDUP_FIGURES_MAY_BE_CITED)
+        self.assertTrue(contactgraph.GRAPH_MEASUREMENTS_STAND)
+        self.assertEqual(2, len(groundcase.DEPENDENT_SECTIONS))
+
+    def test_the_write_ups_carry_the_withdrawal(self):
+        """ The cluster reached the user as prose, so prose is where the
+        withdrawal has to be visible. """
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for name, needle in (
+                ('FIT_IN_PLAIN_ENGLISH.md', 'WITHDRAWN'),
+                (os.path.join('bitrate', 'FOUR_TOPICS_PLAIN_ENGLISH.md'),
+                 'WITHDRAWN 2027-01-01')):
+            with open(os.path.join(root, name), encoding='utf-8') as handle:
+                text = handle.read()
+            self.assertIn(needle, text, name)
+            self.assertIn('never tested', text, name)
+
+    def test_the_placeholder_defect_is_named_in_the_write_up(self):
+        """ That part size cancels was printed as a reassurance. It is the
+        defect, and the write-up now has to say so. """
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, 'bitrate',
+                               'FOUR_TOPICS_PLAIN_ENGLISH.md'),
+                  encoding='utf-8') as handle:
+            text = handle.read()
+        self.assertIn('cancels out exactly', text)
+        self.assertIn('not a model of', text)
