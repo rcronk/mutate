@@ -102,6 +102,20 @@ REGISTERED_SOUP_BUDGET_WAS_WRONG = 32768
 OPERATIVE_BYTES = (91, 93, 43, 45, 60, 62, 123, 125)   # [ ] + - < > { }
 REPLICATOR_BODY_BYTES = 46      # Measured here in slice 16, seeds 3 and 1.
 TAKEOFF_COUNT = 1000            # The control arm's own threshold.
+
+# ADDED 2027-01-02, before any arm's log was read. TAKEOFF_COUNT answers "did it
+# take over the soup", which is the control's question. It is the wrong question
+# here. This module asks whether copying can assemble AT ALL, and for that a
+# handful of detections is the signal. The authors' CheckSelfRep count is
+# already logged every 16 epochs in every arm, so reading it against a threshold
+# of one costs no further compute and needs no re-run - it is a second reading
+# of data already being recorded, not a new experiment. Declared here, with the
+# arms running and none of their output yet looked at, so the record shows the
+# threshold was not chosen after seeing the counts.
+ANY_DETECTION_COUNT = 1
+THRESHOLDS = ((ANY_DETECTION_COUNT, 'any replicator detected'),
+              (TAKEOFF_COUNT, 'took over the soup'))
+SECOND_THRESHOLD_DECLARED_BEFORE_READING_LOGS = True
 EPOCH_BUDGET = 20000            # Slice 17's control ran 17,153 to 19,713.
 SEEDS = (1, 2, 3, 4, 5)
 PAIRS_PER_EPOCH = 65536
