@@ -56,8 +56,14 @@ Five findings, all measured here, n = 5 seeds and two traced first replicators. 
      of runs within 16k epochs at the default mutation rate. Here 4 of 5 seeds took off by
      epoch 5089 and 1 had not by 13,000. With n = 5 and a true rate of 40%, 4 or more of 5
      has probability 0.087, so this is a tension, not a refutation. The criteria differ
-     (theirs is a drop in compressed size, mine is the authors' own replicator count) and
-     the step limit may differ (code default 32768; my pair evaluations used 8192).
+     (theirs is a drop in compressed size, mine is the authors' own replicator count).
+     CORRECTED 2027-01-02: this finding also offered a differing step limit as an
+     explanation - "code default 32768; my pair evaluations used 8192" - and that was
+     wrong. The 32,768 is the --run_steps flag, which reaches only the interactive
+     one-program runner. The soup's own per-pair execution is a hardcoded 8 * 1024
+     (common_language.h), the same as `an` uses, so the two MATCH and this explanation
+     of the tension evaporates. The differing criteria stand; the step limit does not.
+     Found while reading the same file for nocopy.py.
 
 What this does NOT show. It does not price a replicator in chemistry. It measures a CPU
 language with copy heads whose loop and increment commands can write a neighbour's tape.

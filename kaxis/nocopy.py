@@ -55,9 +55,9 @@ value * (2 * distance + 4) instructions, the destination sits
 kSingleTapeSize = 64 cells from the source, and the operative characters have
 byte values 43 to 125. The optimistic figure - destructive transfer only, no
 zeroing of the destination, mean operative byte value - is computed by
-assembled_self_copy_cost() and compared with the budgets, which are 32,768
-steps for a program in the soup and 8,192 inside the authors' CheckSelfRep -
-both hardcoded, see the correction on SOUP_STEP_BUDGET below. If the
+assembled_self_copy_cost() and compared with the budgets, which are 8,192 both
+for a program in the soup and inside the authors' CheckSelfRep, each hardcoded;
+see the correction on SOUP_STEP_BUDGET below. If the
 cheapest assembled self-copy does not fit, then a
 null in arm N is mostly a statement about the step budget, and saying otherwise
 would be the same error as reading a local constraint as a global frequency.

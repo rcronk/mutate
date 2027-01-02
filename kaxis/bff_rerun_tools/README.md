@@ -50,7 +50,10 @@ Runs are deterministic for a seed (the resumed run reproduced the original log).
 
 ## Limits of the tools
 
-`an` evaluates pairs with 8192 steps; the simulator's flag default is 32768. `an rate`
+`an` evaluates pairs with 8192 steps, and so does the simulator's soup: the hardcoded
+`8 * 1024` at `common_language.h:196`. An earlier version of this line said the
+simulator's default is 32768, which is the `--run_steps` flag and reaches only the
+interactive one-program runner, not the soup. The two match. `an rate`
 scores only outputs that contain a loop and a copy command, a necessary condition
 for the authors' test but still a prefilter. `an ablate` tries single-byte
 changes only and treats positions as independent.
