@@ -56,8 +56,9 @@ kSingleTapeSize = 64 cells from the source, and the operative characters have
 byte values 43 to 125. The optimistic figure - destructive transfer only, no
 zeroing of the destination, mean operative byte value - is computed by
 assembled_self_copy_cost() and compared with the budgets, which are 32,768
-steps for a program in the soup (--run_steps) and 8,192 hardcoded inside the
-authors' CheckSelfRep. If the cheapest assembled self-copy does not fit, then a
+steps for a program in the soup and 8,192 inside the authors' CheckSelfRep -
+both hardcoded, see the correction on SOUP_STEP_BUDGET below. If the
+cheapest assembled self-copy does not fit, then a
 null in arm N is mostly a statement about the step budget, and saying otherwise
 would be the same error as reading a local constraint as a global frequency.
 
@@ -84,8 +85,20 @@ Run: python -m kaxis.nocopy
 import collections
 
 TAPE_BYTES = 64                 # kSingleTapeSize in the authors' common.h.
-SOUP_STEP_BUDGET = 32768        # --run_steps default.
+# CORRECTED 2027-01-01, before any arm was run and after the rules were
+# committed. The registration said the soup budget was 32,768, taken from the
+# --run_steps flag default. Reading common_language.h shows --run_steps reaches
+# only RunSingleProgram, the interactive one-program runner at main.cc:331. The
+# soup's own per-pair execution at common_language.h:196 is a hardcoded 8 * 1024,
+# the same as the two inside CheckSelfRep. So the budget is 8,192 everywhere
+# that matters and the shortfall is 59.5x in both places rather than 14.9x and
+# 59.5x. The correction makes the step budget MORE binding, not less.
+# kaxis/bff_rerun_tools/README.md also has this wrong, under 'Limits of the
+# tools': it says the simulator's flag default is 32,768, which is true of the
+# flag and false of the soup.
+SOUP_STEP_BUDGET = 8192         # common_language.h:196, hardcoded.
 DETECTOR_STEP_BUDGET = 8192     # Hardcoded 8 * 1024 inside CheckSelfRep.
+REGISTERED_SOUP_BUDGET_WAS_WRONG = 32768
 OPERATIVE_BYTES = (91, 93, 43, 45, 60, 62, 123, 125)   # [ ] + - < > { }
 REPLICATOR_BODY_BYTES = 46      # Measured here in slice 16, seeds 3 and 1.
 TAKEOFF_COUNT = 1000            # The control arm's own threshold.
@@ -108,8 +121,8 @@ ARMS = (
 )
 
 # Arm NB exists because the feasibility calculation below fires before any run:
-# the cheapest assembled self-copy is about 14.9 times the soup budget and 59.5
-# times the detector's. F5 requires that a null be separated from a budget
+# the cheapest assembled self-copy is about 59.5 times either budget.
+# F5 requires that a null be separated from a budget
 # artefact, so the budget is raised past the cheapest assembled copy and the
 # epoch count cut to fit the same machine time. The weaker search bound that
 # follows is the price, and it is stated rather than hidden.
