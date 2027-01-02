@@ -197,6 +197,38 @@ def pair_executions(epochs):
     return epochs * PAIRS_PER_EPOCH
 
 
+# --- deviations from the registration --------------------------------------
+# Recorded 2027-01-02, BEFORE arm NB ran and with its results still empty, so
+# that the record shows what forced each change and when.
+
+# Measured on this machine: 32 epochs of the raised-budget build took 3m39s on
+# about 15.5 cores, which is 106 core-seconds an epoch. The registered arm NB -
+# 2,000 epochs across 5 seeds - is therefore near 19 hours of whole-machine
+# time, and about 49 hours inside the 6-core cap this machine is under while
+# another job runs. That is not affordable at any concurrency, so arm NB is cut
+# rather than quietly dropped or silently shortened.
+NB_MEASURED_CORE_SECONDS_PER_EPOCH = 106
+DEVIATIONS = (
+    ('arm NB seeds', 5, 2,
+     'machine time: 5 seeds of arm NB is about 49 hours under the 6-core cap. '
+     'Two seeds is a probe, not a search, and the weaker bound is stated '
+     'wherever arm NB is reported.'),
+    ('arm NB step budget', 1048576, 524288,
+     'halves the cost and still sits above the 487,278-step cheapest assembled '
+     'self-copy, which is the threshold the arm exists to clear. Below that '
+     'figure the arm would test nothing, so this is the floor, not a '
+     'convenience.'),
+)
+
+# THE STANDING WEAKNESS OF ARM NB, STATED BEFORE IT RUNS. Raising the budget to
+# just above the CHEAPEST assembled self-copy leaves no slack: to be counted, a
+# program must find close to the optimal construction. So a null in arm NB is
+# weaker than a null in arm N, not stronger, and it cannot be reported as
+# "copying was still not found when the budget allowed it". The budget allows
+# only the best possible version of it.
+ARM_NB_IS_A_PROBE_NOT_A_SEARCH = True
+
+
 # --- results ---------------------------------------------------------------
 # Empty at freeze. Filled in a later commit.
 RUNS = ()
