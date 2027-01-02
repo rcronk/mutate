@@ -33,6 +33,15 @@ number about finding one. `denominator` records which it is, and comparing
 across denominators without a stated conversion is refused in code, not in
 prose.
 
+SETTLED SINCE, AND IT CHANGES HOW THE REFUSALS READ. conversion.py took up the
+question this module left open - whether any conversion exists between the
+denominators - and found none in the direction the argument needs. A constraint
+measured on a working sequence bounds rarity from ABOVE and cannot bound it from
+below. So five of the eight refusals below are retired outright rather than
+merely set aside, Axe 2004 and our own BFF figure among them. The three that
+remain set aside are Taylor's patterned library, Dickinson's already-folded
+denominator and the SUBLEQ length, which fail for other reasons.
+
 GROUND CASE, required by groundcase.RULE. Two, one of each sign:
 
   POSITIVE. Nitash et al. 2017 enumerated ALL 26**8 = 208,827,064,576 genomes

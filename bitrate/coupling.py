@@ -304,7 +304,9 @@ def what_would_count_against_it():
 
 def main():
     """ Print the frozen definition, the result, and its null. """
-    modularity.print_withdrawal('coupling.py', 'A reformulation inside the same family inherits the defect.')
+    modularity.print_withdrawal(
+        'coupling.py',
+        'A reformulation inside the same family inherits the defect.')
     print('f_coupled: partner-conditional specification, for parts with no')
     print(f'unbound state. Definition frozen {DEFINITION_FROZEN_ON}, computed')
     print(f'{COMPUTED_ON}, on KRAS against six partners.')

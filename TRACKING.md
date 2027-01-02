@@ -6761,3 +6761,112 @@ the conversion, it does not show none exists); whether anything would be counted
 above 42 bits if a bigger library existed; and the fact that the cleanest
 numbers in this area are the least applicable to biology while the most
 applicable are the least measured.
+
+## Update 75 - the conversion is valid in one direction, and it is the useless one (2027-01-01)
+
+Update 74 left this as the open question: whether any conversion exists between
+a constraint measured on something already functional and a frequency among all
+sequences. The axis refused the conversion; it did not show none exists. Taken
+up at Robert's steer, on the reasoning that the library-size question is
+downstream of it - a bigger library still needs a valid conversion before it
+says anything.
+
+Frozen first in `bitrate/conversion.py` with `GROUND_CASES`, `LANDSCAPES` and
+`VERDICTS` empty (commit 866d4e1), filled afterwards.
+
+### Writing the step out shows it is two steps, and this repository had already tested one
+
+Step A is the multiplication: from single-site tolerances to the share of
+combinations that work. **This was already done here**, preregistered
+2026-12-13, in `ridge/EXTRAPOLATION.md`. It mostly works - 0.58x to 2.05x of
+the truth on nine complete landscapes, in both directions, and about 7x
+overcounting at eight mutations on whole proteins. Not the fatal step, and not
+re-run.
+
+Step B is the denominator switch. `EXTRAPOLATION.md` says in its own last
+bullet that nothing there tests it. Step B had never been touched.
+
+### The answer
+
+**There is no valid conversion, and the reason is structural.** The product of
+site tolerances is computed only from sequences near the one that works. Add
+working sequences far away and every measured tolerance is unchanged while the
+frequency rises. One local reading is consistent with every frequency from that
+island's volume up to 1.
+
+**It is valid in exactly one direction, and that is the direction nobody
+needs.** Other islands can only add sequences that work, so a local figure says
+rarity is *at most* that much. An argument that search cannot find function
+needs rarity to be *at least* something. The conversion cannot supply it.
+
+Four routes were tested. Two refused: the all-sequences reading, and
+volume-times-island-count (valid arithmetic, and the island count is not
+obtainable by any local method). Two stand: reading the figure as one island's
+volume, and **counting hits in an unbiased pool**, which converts nothing
+because the denominator is every sequence from the start.
+
+**So update 74 and update 75 meet.** The only sound route to the quantity is
+direct counting, and by `rarityaxis.LARGEST_LIBRARY_CEILING_BITS` direct
+counting stops at 42.61 bits. The inference everyone uses to get past that has
+no valid form in the direction the argument requires.
+
+### The prediction on record failed
+
+`PREDICTED_FALSIFIER` said F3 would hold: the functional set fragments as it
+thins. **It does not.** Nothing in this repository had computed the component
+structure of a functional set before; now it has, on all nine complete
+landscapes:
+
+- The sparsest landscape, CR9114 against influenza B at **0.26% functional**,
+  is a **single connected component**.
+- The only landscapes that split at all sit at **32% and 43% functional**, and
+  they split off singletons at the assay threshold - 19 of 3526, 16 of 2618.
+- The largest component not holding the reference, anywhere in the nine, is
+  **two sequences**. No rival island was found in any of them.
+- **99.39% to 100%** of the functional set is visible from the reference. F4
+  fires: measured where the truth is known, step B's error is under 0.61%.
+
+### And the ground case I proposed for step B does not bear on step B
+
+Recorded in the module rather than dropped, because `groundcase.RULE` applies
+here too. A complete two-state landscape varies only the 11 to 16 positions
+that differ between two *related working* proteins. A subspace built from the
+difference between two members of one island cannot contain a second island. So
+F4 firing says a local measurement sees nearly all of **its own island**, which
+was never the part in dispute. The argument against step B therefore rests on
+construction, not on measurement, and `THE_ARGUMENT_AGAINST_STEP_B_RESTS_ON_CONSTRUCTION`
+says so.
+
+### What this costs us
+
+Five of the axis's eight refusals are now retired outright, including **Axe
+2004 at both ends** - the largest measured-looking figure this project had, and
+the only one that put a protein fold past blind search - and **our own BFF
+ablation at 56.4 bits**, on identical grounds. Taken with update 74, no figure
+this project holds now shows function is rare enough to be out of search's
+reach. The honest state above 42 bits is *unknown*, not large.
+
+The other three refusals stand on different grounds and are untouched: Taylor's
+patterned library, Dickinson's already-folded denominator, and the SUBLEQ
+length, which is not a frequency at all.
+
+Real islands are not hypothetical. `replisome.py` already holds the sourced
+case, with Koonin's own later softening recorded: the replicative polymerases of
+bacteria and of archaea/eukaryotes "adopt different protein folds as their
+catalytic cores" for the same function. More than one island is established.
+How many is not, and nothing bounds it.
+
+### One error of mine
+
+I reported pylint 10.00/10 at commit 774e1d1. Two `print_withdrawal` call lines,
+in `coupling.py` and `fitfraction.py`, were over 100 characters and I had missed
+them while fixing the other three. Wrapped here.
+
+### Still open after this update
+
+Everything from update 74 except the conversion question itself, plus: whether
+the 99.4% visible share survives at twenty states per site (every complete
+landscape here has two); whether near-total connectivity inside a corridor
+between two related proteins generalises at all, which the same caution refuses
+to the other side as well; how many islands a given function has; and the
+standing one - a system where copying must be built from parts that do not copy.

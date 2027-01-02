@@ -154,11 +154,111 @@ FALSIFIERS = (
 )
 PREDICTED_FALSIFIER = 'F3 holds: fragmentation rises as the functional set thins'
 
+Ground = collections.namedtuple('Ground', 'name truth estimate factor expected passed')
+Landscape = collections.namedtuple(
+    'Landscape', 'name sites working fraction visible_dead visible_live parts_dead parts_live')
+Verdict = collections.namedtuple('Verdict', 'route condition holds_in_data valid')
+
 # --- results ---------------------------------------------------------------
-# Empty at freeze. Filled in a later commit.
-GROUND_CASES = ()
-LANDSCAPES = ()
-VERDICTS = ()
+# Added 2027-01-01, after the rules above were committed with these empty.
+
+# F1 and F2: the constructed ground cases, computed by the routines below.
+# k is the number of islands; the factor is truth / local estimate.
+GROUND_CASES = (
+    Ground('product set, one island', 0.000732421875, 0.000732421875, 1.0, 1.0, True),
+    Ground('two islands', 0.00146484375, 0.000732421875, 2.0, 2.0, True),
+    Ground('three islands', 0.002197265625, 0.000732421875, 3.0, 3.0, True),
+    Ground('four islands', 0.0029296875, 0.000732421875, 4.0, 4.0, True),
+)
+F1_FIRED = False        # The product set returned its closed-form F exactly.
+F2_FIRED = False        # k islands came back low by exactly k, every k tried.
+
+# F3 and F4: the real landscapes. Primary bar, gaps both ways.
+LANDSCAPES = (
+    Landscape('Omicron spike, ACE2 / ones', 15, 20829, 0.6357, 1.0, 1.0, 1, 1),
+    Landscape('Omicron spike, ACE2 / zeros', 15, 26547, 0.8102, 1.0, 1.0, 1, 1),
+    Landscape('Fluorescent protein, red / ones', 13, 3526, 0.4304, 0.9946, 0.9946, 20, 20),
+    Landscape('Fluorescent protein, blue / zeros', 13, 2618, 0.3196, 0.9939, 0.9939, 16, 16),
+    Landscape('CR6261 antibody, H1 / ones', 11, 1394, 0.7387, 1.0, 1.0, 1, 1),
+    Landscape('CR6261 antibody, H9 / ones', 11, 899, 0.4881, 1.0, 1.0, 1, 1),
+    Landscape('CR9114 antibody, H1 / ones', 16, 49767, 0.7645, 1.0, 1.0, 1, 1),
+    Landscape('CR9114 antibody, H3 / ones', 16, 1258, 0.0192, 0.9992, 0.9992, 2, 2),
+    Landscape('CR9114 antibody, B / ones', 16, 171, 0.0026, 1.0, 1.0, 1, 1),
+)
+MIN_VISIBLE_SHARE = 0.9939
+LARGEST_COMPONENT_NOT_HOLDING_THE_REFERENCE = 2
+SPARSEST_LANDSCAPE_FRACTION = 0.0026
+SPARSEST_LANDSCAPE_COMPONENTS = 1
+
+# THE PREDICTION FAILED. F3 said the falsifier fires if the functional set does
+# not fragment as it thins. It does not fragment. The sparsest landscape here,
+# 0.26% functional, is a SINGLE connected component, while the only landscapes
+# that split at all sit at 32% and 43% functional - and they split into
+# singletons at the assay threshold, never into a rival island: the largest
+# component not holding the reference, anywhere in the nine, is two sequences.
+F3_FIRED = True
+PREDICTION_HELD = False
+FRAGMENTATION_TRACKS_SPARSITY = False
+
+# F4 fires in substance: 99.39% to 100% of the functional set is visible from
+# the reference in every landscape. Measured where the truth is known, step B's
+# error is under 0.61%.
+F4_FIRED = True
+
+# AND THE GROUND CASE I PROPOSED DOES NOT BEAR ON THE QUESTION. Recorded
+# because groundcase.RULE applies to this module too. A complete two-state
+# landscape varies only the 11 to 16 positions that differ between two RELATED
+# WORKING proteins. A subspace built from the difference between two members of
+# one island cannot contain a second island. So F4 firing says a local
+# measurement sees nearly all of its own island, which was never the part in
+# dispute. The disputed quantity - how many islands there are - is not in this
+# data, and the identifiability argument says no local method can put it there.
+THE_REAL_GROUND_CASE_DOES_NOT_BEAR_ON_STEP_B = True
+THE_ARGUMENT_AGAINST_STEP_B_RESTS_ON_CONSTRUCTION = True
+
+# The direction result, which is the answer to the question asked.
+LOCAL_BOUNDS_RARITY_FROM_ABOVE = True
+LOCAL_BOUNDS_RARITY_FROM_BELOW = False
+THE_ARGUMENT_FROM_RARITY_NEEDS_THE_LOWER_BOUND = True
+
+# Real islands are not hypothetical, though their number is unknown. This
+# repository already holds a sourced case, with its own retraction recorded:
+# the replicative polymerases of bacteria and of archaea/eukaryotes "adopt
+# different protein folds as their catalytic cores" for the same function. See
+# replisome.py, including the caution that Koonin's group softened
+# "non-homologous" to "distant homolog" between 1999 and 2020.
+ISLAND_COUNT_IS_KNOWN_TO_EXCEED_ONE = True
+ISLAND_COUNT_SOURCE = 'replisome.py, different folds for the same function'
+ISLAND_COUNT_IS_UNBOUNDED_BY_MEASUREMENT = True
+
+VERDICTS = (
+    Verdict('multiply local tolerances, report as an all-sequences frequency',
+            'the functional set is a product set across the whole space',
+            False, False),
+    Verdict('multiply local tolerances, report as one island\'s volume',
+            'step A\'s error is tolerable, which the preregistered result measured',
+            True, True),
+    Verdict('one island\'s volume times the number of islands',
+            'the number of islands is known independently',
+            False, False),
+    Verdict('count hits in an unbiased pool',
+            'the denominator is all sequences by construction, so nothing is converted',
+            True, True),
+)
+F5_FIRED = False        # Two routes validated, two refused.
+F6_FIRED = False        # Axe 2004 and our own BFF figure fall together, below.
+# Named exactly as rarityaxis.REFUSALS names them, so the two cannot drift.
+# Five of the eight refusals are retired by THIS result. The other three were
+# refused on different grounds: Taylor's library was patterned, Dickinson's
+# denominator was sequences that already fold, and the SUBLEQ figure is a
+# length rather than a frequency at all.
+RETIRED_BY_THIS_RESULT = ('Axe 2004, low and high end',
+                          'Reidhaar-Olson and Sauer 1990',
+                          'Gianni 2026, matured QT45 fold',
+                          'Durston 2007, ankyrin repeat',
+                          'Re-run in this repository 2027, BFF first replicator '
+                          '(seeds 3 and 1)')
+THE_RETIRED_LIST_INCLUDES_OUR_OWN = True
 
 
 # --- machinery -------------------------------------------------------------
@@ -170,12 +270,6 @@ ALPHABET = 4
 LENGTH = 8
 TAG_SITES = 3           # Islands differ across all three, so they sit at distance 3.
 OMEGA = (2, 3, 1, 4, 2)  # Letters that work at each of the five free sites.
-
-Ground = collections.namedtuple('Ground', 'name truth estimate factor expected passed')
-Landscape = collections.namedtuple(
-    'Landscape', 'name sites working fraction visible_dead visible_live parts_dead parts_live')
-Verdict = collections.namedtuple('Verdict', 'route condition holds_in_data valid')
-
 
 def product_members(omega=OMEGA, tag=None):
     """ :return: Set of sequences in a product set, optionally behind a tag. """
@@ -290,6 +384,109 @@ def analyse_landscapes():
     return rows
 
 
+def check_ground_cases(start=(0,) * LENGTH):
+    """ :return: Recomputed Ground rows, so the recorded factors cannot drift. """
+    rows = []
+    for count, row in enumerate(GROUND_CASES, 1):
+        members = islands(count)
+        truth = true_fraction(members)
+        estimate = local_estimate(members, start)
+        factor = truth / estimate
+        rows.append(Ground(row.name, truth, estimate, factor, float(count),
+                           abs(factor - count) < 1e-9))
+    return rows
+
+
+def what_the_conversion_shows():
+    """ :return: The findings, the answer to the question first. """
+    return (
+        'There is no valid conversion from a constraint measured on an '
+        'already-working sequence to a frequency among all sequences. The '
+        'measurement is computed only from sequences near the one that works, '
+        'so adding working sequences far away changes the frequency and leaves '
+        'every measured tolerance untouched. One reading is consistent with '
+        'every frequency from that island\'s volume up to 1.',
+        'It is valid in one direction, and that is the direction nobody needs. '
+        'Other islands can only add sequences that work, so a local figure '
+        'says rarity is AT MOST that much. An argument that search cannot find '
+        'function needs rarity to be AT LEAST something, and no local '
+        'measurement can supply it.',
+        'The multiplication step is not the broken one. Under rules fixed '
+        'before the data was opened, it lands within 0.58x to 2.05x of the '
+        'truth on nine complete landscapes. The broken step is the denominator.',
+        'A valid route to an all-sequences frequency does exist, and it is not '
+        'a conversion: count hits in an unbiased pool, where the denominator '
+        'is every sequence from the start. It needs no assumption about '
+        'islands or independence - and by rarityaxis.py it stops at 42.61 bits '
+        'for want of a big enough library.',
+        'So the two questions meet. The only sound route to the quantity runs '
+        'out at about 42 bits, and the inference everybody uses to get past it '
+        'has no valid form in the direction the argument requires.',
+    )
+
+
+def this_cuts_against_us():
+    """ :return: What this costs the position this project is testing. """
+    return (
+        'The prediction on record failed. F3 expected the functional set to '
+        'break into islands as it thinned. It does not. The sparsest landscape '
+        'here is 0.26% functional and is a SINGLE connected piece, while the '
+        'only ones that split at all sit at 32% and 43% - and they split off '
+        'singletons at the assay threshold, never a rival island. The largest '
+        'component not holding the reference, in all nine, is two sequences. '
+        'The mechanism expected to carry the argument has no support in data.',
+        'Axe 2004 goes, at both ends, 176 and 256 bits. It was the largest '
+        'measured-looking figure this project had and the only one that put a '
+        'protein fold past the reach of blind search. It survives as an '
+        'estimate of one island\'s volume, which is a bound the wrong way up.',
+        'Our own BFF ablation, 56.4 bits, goes on identical grounds, together '
+        'with Reidhaar-Olson and Sauer, Gianni\'s matured ribozyme and '
+        'Durston\'s ankyrin figure. Nothing here falls on one side only.',
+        'Step A is the step a critic would most want broken, and it holds up. '
+        'Multiplying across positions is a fair approximation over 11 to 16 '
+        'sites, in both directions.',
+        'Taken with rarityaxis.py, no figure this project holds now shows that '
+        'function is rare enough to be out of search\'s reach. The honest '
+        'state of knowledge above 42 bits is unknown, not large.',
+    )
+
+
+def what_this_does_not_settle():
+    """ :return: Questions left open. """
+    return (
+        'How many islands there are. That there is more than one is sourced '
+        'in replisome.py, where the same function is carried by different '
+        'folds. Nothing measures how many, and nothing bounds it.',
+        'Whether near-total connectivity inside a corridor between two related '
+        'proteins says anything about sequence space at large. It probably '
+        'does not - and the same caution refuses this result to the other '
+        'side, which is why it is not offered as evidence that function is '
+        'common.',
+        'Whether the visible share stays above 99% with twenty states per '
+        'site. Every complete landscape here has two.',
+        'Whether any particular figure above 42.61 bits is right. This retires '
+        'a method of getting one; it does not supply a value.',
+    )
+
+
+def what_this_cannot_do():
+    """ :return: Limits of this module. """
+    return (
+        'It cannot measure the number of islands, and neither can any local '
+        'method. That is the result itself, not a gap waiting to be filled.',
+        'It cannot test step B against truth, because no dataset varies enough '
+        'of a sequence to contain a second island. The ground case proposed '
+        'for it turned out not to bear on it, and that is recorded above '
+        'rather than quietly dropped.',
+        'It cannot rescue a retired figure by re-reading it, but it does not '
+        'destroy one either: an island volume is still an island volume.',
+        'Level 1 of 6. One functional part, in a short window. Nothing here '
+        'touches the hundreds of parts that must fit in one cell, the '
+        'trillions of differentiated cells, the organs, their dependencies or '
+        'their signalling.',
+    )
+
+
 def main():
     """ Print the registration. Results are empty until a later commit. """
     print('Is there a valid conversion from an already-working constraint to an')
@@ -302,8 +499,31 @@ def main():
     modularity.print_numbered('Rules:', [f'{tag}. {text}' for tag, text in RULES])
     modularity.print_numbered('Falsifiers:', [f'{tag}. {text}' for tag, text in FALSIFIERS])
     print(f'Predicted: {PREDICTED_FALSIFIER}\n')
-    if not GROUND_CASES:
-        print('Results are empty. The rules above were committed before any value.')
+
+    print('Constructed ground cases (truth / local estimate):')
+    for row in check_ground_cases():
+        print(f'  {row.name:26s} factor {row.factor:.4f}  expected {row.expected:.0f}  '
+              f'{"ok" if row.passed else "FAILED"}')
+    print()
+    print(f'{"landscape":34s} {"sites":>5s} {"works":>7s} {"visible":>8s} {"parts":>6s}')
+    for row in LANDSCAPES:
+        print(f'  {row.name:32s} {row.sites:5d} {row.fraction:7.4f} '
+              f'{row.visible_dead:8.4f} {row.parts_dead:6d}')
+    print()
+    print(f'Predicted falsifier F3 fired: {F3_FIRED}. Prediction held: {PREDICTION_HELD}.')
+    print(f'The functional set does not fragment as it thins. Sparsest landscape '
+          f'{SPARSEST_LANDSCAPE_FRACTION:.4f} functional, '
+          f'{SPARSEST_LANDSCAPE_COMPONENTS} component.')
+    print(f'Smallest visible share anywhere: {MIN_VISIBLE_SHARE}. Largest component not '
+          f'holding the\nreference: {LARGEST_COMPONENT_NOT_HOLDING_THE_REFERENCE} sequences.')
+    print(f'The ground case proposed for step B does not bear on step B: '
+          f'{THE_REAL_GROUND_CASE_DOES_NOT_BEAR_ON_STEP_B}.\n')
+    modularity.print_numbered('Routes, and whether each is valid:', [
+        f'{row.route}\n     condition: {row.condition}\n     holds in data: '
+        f'{row.holds_in_data}   VALID: {row.valid}' for row in VERDICTS])
+    modularity.print_closing('What the conversion question settles:',
+                             what_the_conversion_shows, this_cuts_against_us,
+                             what_this_does_not_settle, what_this_cannot_do)
 
 
 if __name__ == '__main__':

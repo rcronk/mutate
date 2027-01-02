@@ -97,6 +97,16 @@ MEASURES = (
             'refusal - which fired on eight figures, one of them ours and one '
             'of them the figure this project relies on most',
             PASSED, REPORTED),
+    Measure('conversion.py',
+            'whether a local constraint converts to an all-sequences frequency',
+            INVENTED,
+            'a product set built here, where the local estimate must return '
+            'the closed-form answer exactly and does, plus k disjoint islands, '
+            'where it must come back low by exactly k and does for every k '
+            'tried. The real-data case proposed for the disputed step turned '
+            'out not to bear on it, and that is recorded in the module rather '
+            'than dropped',
+            PASSED, REPORTED),
     Measure('contactgraph.py', 'how clique-like a real machine is',
             INVENTED,
             'label-shuffle null over the same 30 structures',

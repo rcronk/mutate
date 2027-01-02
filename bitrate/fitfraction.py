@@ -356,7 +356,9 @@ def _print_consequence():
 
 def main():
     """ Print the measurement and what follows from it. """
-    modularity.print_withdrawal('fitfraction.py', 'f measures partner-dependence of a working part, not fit specificity.')
+    modularity.print_withdrawal(
+        'fitfraction.py',
+        'f measures partner-dependence of a working part, not fit specificity.')
     print('f, the fraction of a part fixed by its partner, measured.')
     print()
     print('Provenance:')
