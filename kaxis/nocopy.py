@@ -152,9 +152,31 @@ ARMS = (
     Arm('C', 'control, plain BFF', 'none; archived slice 16 runs', 'handed over'),
     Arm('N', 'no copy', "'.' and ',' return kNoop", 'assemblable, not handed over'),
     Arm('D', 'density control', "'+' and '-' return kNoop", 'handed over'),
-    Arm('NB', 'no copy, budget raised', "'.' and ',' return kNoop, both step "
-        'budgets raised', 'assemblable, not handed over'),
+    Arm('NB', 'no copy, budget raised (DROPPED, never run)',
+        "'.' and ',' return kNoop, both step budgets raised",
+        'assemblable, not handed over'),
 )
+
+# ARM NB WAS DROPPED ON 2027-01-02, BY THE USER, AND NEVER RAN. Kept in ARMS so
+# the record shows it was designed, costed and dropped rather than never
+# considered. The reasoning, which was this module's own argument against it:
+# raising the budget to just above the CHEAPEST assembled self-copy leaves no
+# slack, so a program must find close to optimal code to be counted at all. A
+# null in arm NB would therefore have been WEAKER than the null arm N is already
+# producing, at 15 to 29 hours of a shared machine. The feasibility arithmetic
+# stands as the answer to the budget question instead.
+ARM_NB_DROPPED = True
+ARM_NB_EVER_RAN = False
+ARM_NB_DROPPED_ON = '2027-01-02'
+
+# THE LIMITATION THIS LEAVES, STATED RATHER THAN LEFT TO BE NOTICED. With arm NB
+# dropped, this experiment never DIRECTLY tests whether search finds assembled
+# copying when the step budget is not the binding constraint. That question is
+# answered here by arithmetic - the cheapest assembled self-copy is 59.5 times
+# the budget - and not by a run. Anyone who wants it answered by a run needs
+# about 6,000 epochs at a raised budget, which is the control's own detection
+# latency, and that was not affordable.
+BUDGET_QUESTION_ANSWERED_BY_ARITHMETIC_NOT_BY_A_RUN = True
 
 # Arm NB exists because the feasibility calculation below fires before any run:
 # the cheapest assembled self-copy is about 59.5 times either budget.
@@ -245,6 +267,14 @@ def pair_executions(epochs):
 # rather than quietly dropped or silently shortened.
 NB_MEASURED_CORE_SECONDS_PER_EPOCH = 106
 DEVIATIONS = (
+    ('arm NB', 'registered: 5 seeds x 2,000 epochs', 'DROPPED, never run',
+     'Dropped by the user on 2027-01-02 on this module\'s own argument: the '
+     'arm was recorded as a probe rather than a search, and a null in it would '
+     'have been weaker than the null arm N is already producing. The two '
+     'rescopings first proposed - 5 seeds x 800 and 2 seeds x 2,000 - were '
+     'withdrawn before being put to him, because the control needs up to 5,057 '
+     'epochs to start and both sat below that. An arm that cannot detect its '
+     'own positive control is worse than no arm.'),
     ('arm NB seeds', 5, 2,
      'machine time: 5 seeds of arm NB is about 49 hours under the 6-core cap. '
      'Two seeds is a probe, not a search, and the weaker bound is stated '
@@ -265,7 +295,60 @@ DEVIATIONS = (
 ARM_NB_IS_A_PROBE_NOT_A_SEARCH = True
 
 
+def what_this_cannot_do():
+    """ :return: Standing limits, including the one arm NB was to have covered. """
+    return (
+        'It does not test whether search finds assembled copying when the step '
+        'budget is not binding. Arm NB was designed for that, costed at 15 to '
+        '29 hours, and dropped: raising the budget to just above the cheapest '
+        'assembled copy leaves no slack, so a null there would have been '
+        'weaker than arm N\'s. The question is answered by arithmetic - 59.5 '
+        'times the budget - and not by a run.',
+        'It does not price a replicator in chemistry. It measures a CPU '
+        'language whose increment and loop commands can reach a neighbour\'s '
+        'tape, which is the harness\'s design, not a fact about molecules.',
+        'A null converts to a bound and never to a proof that copying cannot '
+        'be assembled. The bound uses random pairs from the initial soup only; '
+        'epochs of an evolving soup are opportunities, not independent draws.',
+        'Level 1 of 6. One copying part, in one substrate, at one tape size. '
+        'Nothing here touches the hundreds of parts that must fit in one cell, '
+        'the trillions of differentiated cells, the organs, their dependencies '
+        'or their signalling.',
+    )
+
+
+def main():
+    """ Print the design, the dropped arm and the feasibility calculation. """
+    print('Does replication emerge when copying is NOT handed over?')
+    print(f'Rules frozen {RULES_FROZEN_ON}.\n')
+    for arm in ARMS:
+        print(f'  {arm.key:3s} {arm.name:42s} copying: {arm.copying_available}')
+    print()
+    print('Feasibility, computed before any arm ran:')
+    print(f'  cheapest assembled self-copy  {assembled_self_copy_cost():>12,.0f} steps')
+    print(f'  soup budget                   {SOUP_STEP_BUDGET:>12,d} steps')
+    print(f'  detector budget               {DETECTOR_STEP_BUDGET:>12,d} steps')
+    print(f'  short by                      {budget_shortfall(SOUP_STEP_BUDGET):>12.1f}x\n')
+    print('Control latency, which sizes every arm (seed, started, took over):')
+    for seed, started, took in CONTROL_LATENCY:
+        print(f'  seed {seed}  {str(started):>6s}  {str(took):>6s}')
+    print(f'  slowest start {CONTROL_SLOWEST_START}, so an arm under ~6,000 epochs '
+          'cannot see its own control.\n')
+    if ARM_NB_DROPPED:
+        print(f'Arm NB was dropped on {ARM_NB_DROPPED_ON} and never ran.')
+        print('The budget question is answered by arithmetic, not by a run.\n')
+    for index, limit in enumerate(what_this_cannot_do(), 1):
+        print(f'  {index}. {limit}')
+    print()
+    if not RUNS:
+        print('Arm results are empty. The rules above were committed before any value.')
+
+
 # --- results ---------------------------------------------------------------
 # Empty at freeze. Filled in a later commit.
 RUNS = ()
 OUTCOMES = ()
+
+
+if __name__ == '__main__':
+    main()

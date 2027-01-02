@@ -6870,3 +6870,100 @@ landscape here has two); whether near-total connectivity inside a corridor
 between two related proteins generalises at all, which the same caution refuses
 to the other side as well; how many islands a given function has; and the
 standing one - a system where copying must be built from parts that do not copy.
+
+## Update 76 - copying built from parts that do not copy: registered and running (2027-01-02)
+
+The one experiment the gradient audit named as genuinely open. Taken at
+Robert's steer over the library-size question, which stays on the list. Running
+on VectorPrime under a 6-core cap while another job holds the machine.
+**Arm results are not in yet**; everything below is design, and the design is
+frozen in `kaxis/nocopy.py` with `RUNS` and `OUTCOMES` empty.
+
+### The substrate was already here
+
+Reading the authors' own `bff.inc.h`: BFF has eight operative characters and
+only two of them duplicate a value - `.` is `tape[head1] = tape[head0]` and `,`
+is the reverse. There are no registers, so those two are the whole of copying.
+Two facts make removing them a real experiment:
+
+- It removes **every** copy operation.
+- Copying stays **assemblable**: `head0` ranges over both halves of the joined
+  tape and `+`/`-` act on the byte under it, so `[ - >^k + <^k ]` moves a byte
+  with no copy operation at all.
+
+That is the difference from every system in the audit - including the Z80 soup,
+where the harness aims the writes and no control removed the block-copy family.
+Here the thing being searched for exists in the substrate and must be built.
+The diff between the control build and the no-copy build is **two lines**.
+
+### Ground case for the build, passed before anything ran
+
+`main_plain` reproduces the archived slice 16 control log for seed 3 byte for
+byte. A build that cannot reproduce the control cannot be trusted to report a
+null.
+
+### The feasibility calculation, which is arithmetic and is already in
+
+Moving a byte by the assembled loop costs `value * (2 * distance + 4)`; the
+destination sits 64 cells away; operative characters are bytes 43 to 125. The
+optimistic figure - destructive transfer only, destination not even zeroed:
+
+**Cheapest assembled self-copy 487,278 steps against a budget of 8,192: 59.5x
+over.** So self-replication without a copy primitive is not merely rare at this
+tape size, it is close to step-budget-infeasible, and a null in arm N is
+therefore mostly about the budget rather than about search. Registered in
+advance precisely so it could not be dressed up later.
+
+### Two errors of mine, both caught before results
+
+**A frozen constant was wrong.** The registration put the soup's step budget at
+32,768 from the `--run_steps` default. That flag reaches only the interactive
+one-program runner; the soup's own execution is a hardcoded 8,192, same as the
+detector. Corrected before any arm ran, and it makes the budget *more* binding.
+
+**The same error was already in slice 16's write-up.** `bff_rerun.py` finding 5
+explained the tension with the paper's 40% rate two ways, one of which was a
+differing step limit. Both are 8,192, so that explanation evaporates. The
+finding stands (4 of 5 seeds, p = 0.087, a tension not a refutation) but now
+rests on one leg. Fixed in three places including our own tooling README.
+
+### The control sizes the arms, and it killed my own rescoping
+
+Calibrated on archived control logs only, without reading the running arms:
+
+| control seed | started (>=10) | took over (>=1000) | peak |
+|---|---|---|---|
+| 1 | 4801 | 4833 | 4,859 |
+| 2 | 4849 | 4881 | 2,109 |
+| 3 | 513 | 529 | 9,545 |
+| 4 | 5057 | 5137 | 3,043 |
+| 5 | never | never | 3 |
+
+- A sensitive threshold of **1 replicator fires on noise** - seed 5 detects at
+  epoch 1 and never exceeds 3. **Ten** separates perfectly: all four takeoff
+  seeds, never seed 5. Committed at 1 first, then fixed on evidence.
+- **First detection is barely ahead of takeoff** and three of four seeds needed
+  over 3,000 epochs to start at all. So an arm under ~6,000 epochs cannot see
+  its own positive control. The registered 20,000 for arms D and N is right.
+  The 2,000 for arm NB was not, **and neither were either of the rescopings I
+  was about to propose** (5x800, 2x2000). Withdrawn before being sent.
+
+### Arm NB dropped
+
+Robert dropped it on this module's own argument: raising the budget to just
+above the *cheapest* assembled copy leaves no slack, so a program must find
+near-optimal code to be counted, and a null there would be weaker than arm N's
+at 15 to 29 hours of a shared machine.
+
+**The limitation that leaves, stated rather than left to be noticed:** this
+experiment now never *directly* tests whether search finds assembled copying
+when the step budget is not binding. That question is answered by arithmetic -
+59.5x - and not by a run. It is the first entry in `what_this_cannot_do()`.
+
+### Still open after this update
+
+Everything from update 75, plus: arm D and arm N results (running, ~10 hours);
+whether the no-copy null converts to a bound worth putting on the rarity axis;
+the library-size question, deferred not rejected; and whether `nocopy.py`
+should be registered in `groundcase.MEASURES`, which currently scans only the
+`bitrate` package.
