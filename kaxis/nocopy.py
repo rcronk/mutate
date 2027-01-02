@@ -112,10 +112,32 @@ TAKEOFF_COUNT = 1000            # The control arm's own threshold.
 # of data already being recorded, not a new experiment. Declared here, with the
 # arms running and none of their output yet looked at, so the record shows the
 # threshold was not chosen after seeing the counts.
-ANY_DETECTION_COUNT = 1
-THRESHOLDS = ((ANY_DETECTION_COUNT, 'any replicator detected'),
+# CALIBRATED 2027-01-02 on the ARCHIVED CONTROL LOGS ONLY - slice 16's five
+# seeds - and still without reading any output of arms D, N or NB. A threshold
+# of one was committed first and is wrong: control seed 5 logs a detection at
+# epoch 1 and never exceeds 3, so a threshold of one fires on sporadic noise in
+# a soup that never replicates. Ten separates the two cleanly on the control:
+# it is crossed by all four seeds that took off and by neither the non-takeoff
+# seed nor anything before real replication starts. Zero false positives and
+# zero false negatives on the five control seeds.
+ANY_DETECTION_COUNT = 10
+THRESHOLD_ONE_FIRES_ON_NOISE = True
+THRESHOLDS = ((ANY_DETECTION_COUNT, 'replication started'),
               (TAKEOFF_COUNT, 'took over the soup'))
 SECOND_THRESHOLD_DECLARED_BEFORE_READING_LOGS = True
+
+# AND THE CONTROL'S OWN LATENCY IS WHAT SIZES EVERY ARM. Epoch at which each
+# archived control seed first crossed ten, then a thousand. Detection is barely
+# ahead of takeoff - the transition is explosive once it begins - and three of
+# the four takeoff seeds needed more than three thousand epochs to begin at all.
+CONTROL_LATENCY = ((1, 4801, 4833), (2, 4849, 4881), (3, 513, 529),
+                   (4, 5057, 5137), (5, None, None))
+CONTROL_SLOWEST_START = 5057
+# So an arm shorter than about six thousand epochs would have MISSED three of
+# the four control seeds even with copying handed over. The registered 20,000
+# for arms D and N is correctly sized. The 2,000 registered for arm NB is not,
+# and no rescoping of arm NB that fits the available machine time is.
+EPOCH_BUDGET_IS_SIZED_BY_THE_CONTROL = True
 EPOCH_BUDGET = 20000            # Slice 17's control ran 17,153 to 19,713.
 SEEDS = (1, 2, 3, 4, 5)
 PAIRS_PER_EPOCH = 65536
