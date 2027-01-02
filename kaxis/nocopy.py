@@ -1,0 +1,190 @@
+""" nocopy.py - does replication emerge when copying is NOT handed over?
+
+RULES FROZEN 2027-01-01 WITH RESULTS EMPTY. Values are added in a later commit;
+git history is the evidence that the rules came first.
+
+WHY THIS EXISTS. The five-system gradient audit ended with one experiment named
+as genuinely open: a system where copying must be BUILT from parts that do not
+copy. Every system surveyed hands a copy primitive over. Avida's instruction set
+contains h-copy, h-alloc and h-divide. BFF was made by replacing Brainfuck's I/O
+with two head-to-head copy operations. digital_soup.py checked the closest
+candidate, a Z80 soup, and found it still is not one: its first replicator
+assembles copying from a constant-load and a PUSH, but the stack pointer starts
+at 0xFF and wraps into the partner's half, so the harness aims the writes, and
+every later replicator uses the designed block-copy family, which no control
+removed. conversion.py then showed that counting in an unbiased pool is the only
+valid route to a frequency among all candidates. This module takes that route,
+in the substrate that hands over the least.
+
+THE SUBSTRATE, AND WHY IT IS THE RIGHT ONE. BFF has eight operative characters:
+[ and ] loop, + and - change the byte under head0, < and > move head0, { and }
+move head1, and . and , are the only two operations that duplicate a value
+(tape[head1] = tape[head0] and the reverse). Read from the authors' bff.inc.h,
+not assumed. Two facts make the experiment well posed:
+
+  1. REMOVING . AND , REMOVES EVERY VALUE-DUPLICATING OPERATION. There are no
+     registers in BFF. Those two are the whole of it.
+  2. COPYING REMAINS ASSEMBLABLE. head0 ranges over BOTH halves of the joined
+     tape (headpos is modulo 2 * kSingleTapeSize), and + and - act on the byte
+     under head0. So a program can still write into its partner. A value can be
+     moved with no copy operation at all by the loop [ - >^k + <^k ], which
+     decrements the source, walks head0 to the destination, increments it, and
+     walks back. The target is reachable in the language. It is not handed over.
+
+That is the difference between this and every system in the audit: the thing
+being searched for exists in the substrate and has to be assembled.
+
+THE ARMS. One change of two lines each, against a build that reproduces the
+archived control log exactly.
+
+  C, control. Plain BFF. NOT re-run: five seeds are already logged from slice
+  16, four of which reached a thousand replicators between epochs 529 and 5137.
+  The build here reproduces seed 3's log byte for byte, which is the ground case
+  for the build itself.
+  N, no copy. '.' and ',' return kNoop. Copying must be assembled.
+  D, density control. '+' and '-' return kNoop, copying left intact. Removing
+  copy necessarily removes two of eight operative characters, and arm D is how
+  that confound is separated from the thing being tested. The two arms are
+  complements: N keeps exactly what D removes.
+
+THE FEASIBILITY CALCULATION, FROZEN BEFORE THE RUNS. A null in arm N has two
+possible causes and they are not the same claim: a no-copy replicator might be
+too rare to FIND, or too slow to COUNT. The second is arithmetic and is settled
+below rather than by simulation. Moving one byte by the loop above costs about
+value * (2 * distance + 4) instructions, the destination sits
+kSingleTapeSize = 64 cells from the source, and the operative characters have
+byte values 43 to 125. The optimistic figure - destructive transfer only, no
+zeroing of the destination, mean operative byte value - is computed by
+assembled_self_copy_cost() and compared with the budgets, which are 32,768
+steps for a program in the soup (--run_steps) and 8,192 hardcoded inside the
+authors' CheckSelfRep. If the cheapest assembled self-copy does not fit, then a
+null in arm N is mostly a statement about the step budget, and saying otherwise
+would be the same error as reading a local constraint as a global frequency.
+
+WHAT A NULL CONVERTS TO, AND WHAT IT DOES NOT. By conversion.py only one route
+is valid: count in an unbiased pool. A null over random pairs drawn from the
+initial soup converts to a bound by the rule of three, frequency < 3/N. Epochs
+of an evolving soup are NOT independent draws and are reported as opportunities,
+never multiplied into the bound. This is the same treatment the BFF initial-soup
+bound already gets in rarityaxis.py.
+
+GROUND CASES, required by groundcase.RULE:
+
+  POSITIVE, AND ALREADY PASSED. The plain build must reproduce the archived
+  control log exactly. It does, over the logged epochs of seed 3. A build that
+  cannot reproduce the control cannot be trusted to report a null.
+  DENSITY. Arm D must take off. If losing two operative characters is by itself
+  enough to stop replication, arm N says nothing about copying and the whole
+  experiment is void. This is the case whose answer is known independently:
+  copying is intact in arm D, so it should still work.
+
+Run: python -m kaxis.nocopy
+"""
+
+import collections
+
+TAPE_BYTES = 64                 # kSingleTapeSize in the authors' common.h.
+SOUP_STEP_BUDGET = 32768        # --run_steps default.
+DETECTOR_STEP_BUDGET = 8192     # Hardcoded 8 * 1024 inside CheckSelfRep.
+OPERATIVE_BYTES = (91, 93, 43, 45, 60, 62, 123, 125)   # [ ] + - < > { }
+REPLICATOR_BODY_BYTES = 46      # Measured here in slice 16, seeds 3 and 1.
+TAKEOFF_COUNT = 1000            # The control arm's own threshold.
+EPOCH_BUDGET = 20000            # Slice 17's control ran 17,153 to 19,713.
+SEEDS = (1, 2, 3, 4, 5)
+PAIRS_PER_EPOCH = 65536
+
+RULES_FROZEN_ON = '2027-01-01'
+RESULTS_WERE_EMPTY_WHEN_RULES_WERE_FROZEN = True
+CONTROL_ARM_IS_NOT_RE_RUN = True
+BUILD_REPRODUCES_ARCHIVED_CONTROL_LOG = True
+
+Arm = collections.namedtuple('Arm', 'key name change copying_available')
+ARMS = (
+    Arm('C', 'control, plain BFF', 'none; archived slice 16 runs', 'handed over'),
+    Arm('N', 'no copy', "'.' and ',' return kNoop", 'assemblable, not handed over'),
+    Arm('D', 'density control', "'+' and '-' return kNoop", 'handed over'),
+    Arm('NB', 'no copy, budget raised', "'.' and ',' return kNoop, both step "
+        'budgets raised', 'assemblable, not handed over'),
+)
+
+# Arm NB exists because the feasibility calculation below fires before any run:
+# the cheapest assembled self-copy is about 14.9 times the soup budget and 59.5
+# times the detector's. F5 requires that a null be separated from a budget
+# artefact, so the budget is raised past the cheapest assembled copy and the
+# epoch count cut to fit the same machine time. The weaker search bound that
+# follows is the price, and it is stated rather than hidden.
+RAISED_STEP_BUDGET = 1048576    # 2**20, above the 487,278-step cheapest copy.
+RAISED_EPOCH_BUDGET = 2000      # The fastest control seed took off at 529.
+
+RULES = (
+    ('R1', 'Every arm differs from the control build by exactly two lines in '
+           'GetOpKind and nothing else. The detector, the harness, the mutation '
+           'rate, the seeds and the epoch budget are untouched.'),
+    ('R2', 'The control arm is not re-run and not re-tuned. It is the archived '
+           'slice 16 data, and the build is checked against its log instead.'),
+    ('R3', 'A null in arm N is reported as a bound and never as a '
+           'demonstration that copying cannot be assembled.'),
+    ('R4', 'The bound uses random pairs from the initial soup only. Epochs of '
+           'an evolving soup are opportunities, not independent draws, and are '
+           'never multiplied into the frequency.'),
+    ('R5', 'The feasibility calculation is reported alongside any null, in the '
+           'same breath, because too-slow-to-count and too-rare-to-find are '
+           'different claims and only one of them is about search.'),
+)
+
+FALSIFIERS = (
+    ('F1', 'The plain build does not reproduce the archived control log. The '
+           'build is then wrong and no arm counts. Checked before any run.'),
+    ('F2', 'Arm D does not take off. Losing two operative characters is then '
+           'enough on its own to stop replication, arm N is confounded, and '
+           'the experiment is void rather than negative.'),
+    ('F3', 'Arm N takes off. This is the result that would matter most and it '
+           'runs against the position this project is testing: copying '
+           'assembled from parts that do not copy, from a random start, with '
+           'no copy primitive supplied. It must be reported first and loudest.'),
+    ('F4', 'A null in arm N is stated as anything stronger than a bound, or '
+           'the feasibility calculation is left out of the same paragraph.'),
+    ('F5', 'The step budget is not checked. If the cheapest assembled self-copy '
+           'does not fit the budget, a null is mostly about the budget, and '
+           'the arm must be re-run with it raised before the null is reported.'),
+)
+PREDICTED = ('Arm D takes off in at least one seed; arm N does not reach '
+             f'{TAKEOFF_COUNT} replicators in any seed within {EPOCH_BUDGET} '
+             'epochs; and the feasibility calculation shows the step budget is '
+             'a binding constraint, so the null is mostly about the budget.')
+
+
+def mean_operative_byte():
+    """ :return: Mean byte value of the operative characters. """
+    return sum(OPERATIVE_BYTES) / len(OPERATIVE_BYTES)
+
+
+def transfer_cost(value, distance):
+    """ :return: Instructions to move one byte of `value` across `distance` cells.
+
+    The loop is [ - >^k + <^k ]: per pass a loop test, a decrement, k moves out,
+    an increment, k moves back and the closing jump.
+    """
+    return value * (2 * distance + 4)
+
+
+def assembled_self_copy_cost(body=REPLICATOR_BODY_BYTES, distance=TAPE_BYTES):
+    """ :return: Optimistic instruction cost of assembling a self-copy with no
+    copy operation: destructive transfer only, destination not zeroed first. """
+    return body * transfer_cost(mean_operative_byte(), distance)
+
+
+def budget_shortfall(budget):
+    """ :return: How many times over `budget` the cheapest assembled copy runs. """
+    return assembled_self_copy_cost() / budget
+
+
+def pair_executions(epochs):
+    """ :return: Pair executions in a run of the given number of epochs. """
+    return epochs * PAIRS_PER_EPOCH
+
+
+# --- results ---------------------------------------------------------------
+# Empty at freeze. Filled in a later commit.
+RUNS = ()
+OUTCOMES = ()
